@@ -237,7 +237,7 @@ export const WITHDRAWAL_INFO: Record<Tag, WithdrawalInfo> = {
  */
 export const EARLY_START: Record<Tag, string> = {
   "en-US":
-    "I ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.",
+    "I expressly ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.",
   "de-DE":
     "Ich verlange ausdrücklich, dass Sie vor Ablauf der 14-tägigen Widerrufsfrist mit der Leistung beginnen. Mir ist bekannt, dass mein Widerrufsrecht mit der vollständigen Erbringung der Leistung erlischt und dass ich bei einem früheren Widerruf für das bereits Geleistete Wertersatz zahle.",
   "fr-FR":
@@ -306,7 +306,7 @@ export const MODEL_FORM: Record<Tag, ModelForm> = {
     translation: null,
   },
   "fr-FR": {
-    title: "Formulaire de rétractation",
+    title: "Modèle de formulaire de rétractation",
     intro: "(Veuillez compléter et renvoyer le présent formulaire uniquement si vous souhaitez vous rétracter du contrat.)",
     to: "À l'attention de {to} :",
     lines: [

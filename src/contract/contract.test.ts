@@ -500,6 +500,22 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           await box.update("events", studio.id, { training: false });
         }
 
+        // A course further off than the withdrawal period: the right, and no ask.
+        const pale = venue.events.find((e) => e["name"] === "Pale Harbour: stories after dark")!;
+        const paleSeat = venue.types.find((t) => t["event_id"] === pale.id && Number(t["price"]) > 0)!;
+        await box.update("events", pale.id, { training: true });
+        try {
+          const later = await audience();
+          const lbody = { values: { event_id: pale.id, room_id: pale["room_id"], buyer_name: "Vic Okafor", email: `vic.${engine}@waveform.dev`, language: "en-US" }, tickets: [{ ticket_type_id: paleSeat.id }] };
+          await later.buy({ ...lbody, expect: { total: Number((await later.quote(lbody)).data["total"]) } }, key("course-later"));
+          const far = await later.order();
+          expect([yesNo(far.order["training"]), Number(far.order["early_start_needed"])]).toEqual([true, 0]);
+          await later.nameTicket(far.tickets[0]!.id, "Vic Okafor");
+          expect((await later.choose("door"))["status"]).toBe("door");
+        } finally {
+          await box.update("events", pale.id, { training: false });
+        }
+
         // A show on a set date: no ask, and the line in the mail.
         const low = venue.events.find((e) => e["name"] === "Low Ceiling: new material night")!;
         const seat = venue.types.find((t) => t["event_id"] === low.id && Number(t["price"]) > 0)!;

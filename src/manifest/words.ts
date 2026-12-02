@@ -125,6 +125,7 @@ export const WORDS: Record<string, Translation> = {
   "Draft": {"de-DE": "Entwurf", "fr-FR": "Brouillon", "da-DK": "Kladde", "cs-CZ": "Koncept", "ar-EG": "مسودة", "zh-CN": "草稿", "zh-TW": "草稿"},
   "Due": {"de-DE": "Fällig", "fr-FR": "Échéance", "da-DK": "Forfalder", "cs-CZ": "Naplánováno na", "ar-EG": "موعد الإرسال", "zh-CN": "到期", "zh-TW": "期限"},
   "Early entry": {"de-DE": "Früher Einlass", "fr-FR": "Entrée anticipée", "da-DK": "Tidlig adgang", "cs-CZ": "Dřívější vstup", "ar-EG": "دخول مبكر", "zh-CN": "提前入场", "zh-TW": "提早入場"},
+  "Early start asked": {"de-DE": "Vorzeitiger Beginn verlangt", "fr-FR": "Début anticipé demandé", "da-DK": "Tidlig start anmodet", "cs-CZ": "Dřívější začátek vyžádán", "ar-EG": "طُلب البدء المبكر", "zh-CN": "已申请提前开始", "zh-TW": "已申請提前開始"},
   "Early start not asked": {"de-DE": "Vorzeitiger Beginn nicht verlangt", "fr-FR": "Début anticipé non demandé", "da-DK": "Tidlig start ikke anmodet", "cs-CZ": "Dřívější začátek nevyžádán", "ar-EG": "لم يُطلب البدء المبكر", "zh-CN": "未申请提前开始", "zh-TW": "未申請提前開始"},
   "Email": {"de-DE": "E-Mail", "fr-FR": "E-mail", "da-DK": "Mail", "cs-CZ": "E-mail", "ar-EG": "البريد الإلكتروني", "zh-CN": "邮箱", "zh-TW": "電子郵件"},
   "Email when paid": {"de-DE": "E-Mail bei Zahlung", "fr-FR": "E-mail au paiement", "da-DK": "Mail ved betaling", "cs-CZ": "E-mail po zaplacení", "ar-EG": "رسالة عند الدفع", "zh-CN": "付款后的邮件", "zh-TW": "付款後的信件"},

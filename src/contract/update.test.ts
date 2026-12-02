@@ -67,7 +67,7 @@ const NEW_TABLES: string[] = [];
 const NEW_COLUMNS: Record<string, string[]> = {
   customers: ["language"],
   events: ["training"],
-  orders: ["early_start", "early_start_at", "early_start_missing", "early_start_needed", "no_withdrawal", "training", "withdrawal_right"],
+  orders: ["early_start", "early_start_at", "early_start_missing", "early_start_needed", "early_start_record", "no_withdrawal", "training", "withdrawal_right"],
 };
 
 const yesNoColumns = (ref: string): string[] => (TABLES.find((t) => t.ref === ref)?.columns ?? []).filter((c) => c.type === "bool").map((c) => c.ref);

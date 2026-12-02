@@ -411,7 +411,7 @@ function legalBlocks(tag: Tag): Block[] {
     ...info.sections.map((section, i) => only(text(`withdraw-${String(i + 1)}`, section.heading, ...section.paras), right)),
     only(heading("form-title", form.title), right),
     only(text("form", form.translation === null ? form.intro : `${form.translation} ${form.intro}`, form.to.replace("{to}", TRADER), ...form.lines, form.note), right),
-    only(text("early-start", EARLY_RECORD[tag], `“${EARLY_START[tag]}”`), "order.early_start_at"),
+    only(text("early-start", EARLY_RECORD[tag], `“${EARLY_START[tag]}”`), "order.early_start_record"),
   ];
 }
 

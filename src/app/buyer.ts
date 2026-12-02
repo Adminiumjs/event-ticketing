@@ -401,7 +401,7 @@ export class Buyer {
       const c = isApiError(error) ? error.code : null;
       // Refused for want of the early-start ask (Adminium's own rule): said on the box, never as a lost hold. The
       // public door names no rule, so the order is read again to tell.
-      if (c === "STATE_MOVE_REFUSED" && isApiError(error) && error.params["column"] === "early_start_missing") return this.askEarly({ early_start_needed: 1 });
+      if (c === "STATE_MOVE_REFUSED" && isApiError(error) && (error.params["requires"] === "early_start_missing" || error.params["column"] === "early_start_missing")) return this.askEarly({ early_start_needed: 1 });
       if (c === "PUBLIC_WRITE_REFUSED" && !co.early) {
         const now = await this.port.order().catch(() => null);
         if (now !== null && earlyNeeded(now.order)) return this.askEarly(now.order);

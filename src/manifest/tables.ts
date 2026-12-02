@@ -297,6 +297,8 @@ const ORDER_TIMED = [
 
 /** Paid: only when nothing is owed. */
 const PAID = { to: "paid", requires: { where: [{ column: "balance", lte: 0 }] } };
+/** An order made at a distance: online, or a waitlist offer (made by the box office, claimed by the buyer online). */
+const BOUGHT_AT_A_DISTANCE = { or: [eq("channel", "online"), { neq: ["waitlist_id", 0] }] };
 /**
  * A course bought online that starts within 14 days moves on only once its buyer asked for the early start (the
  * order's own `early_start_missing`): without the ask the venue could not start it inside the withdrawal period.
@@ -922,17 +924,29 @@ export const TABLES: Table[] = [
       json("answers", "Answers"),
       // The withdrawal right, as the show had it when the order was made: a course or training keeps it.
       bool("training", "Course or training", false, { rules: copyOf("event_id", "training") }),
-      // 1 when the order carries the 14-day right (a priced course or training), empty when it does not: the e-mails
-      // carry the withdrawal information then, and the "no right of withdrawal" line otherwise.
-      worked("withdrawal_right", "Right of withdrawal", { formula: { if: [{ and: [eq("training", true), { gt: [{ coalesce: ["total", 0] }, 0] }] }, 1, { div: [0, 0] }] } }),
+      // 1 when the order carries the 14-day right, empty when it does not: a priced course or training bought at a
+      // distance (online, or claimed from the waitlist online). The e-mails carry the withdrawal information then, and
+      // the "no right of withdrawal" line for a priced show. A course sold at the box office or the door carries
+      // neither: the box office cannot tell a counter sale from a phone one, and tells the buyer itself.
+      worked("withdrawal_right", "Right of withdrawal", {
+        formula: { if: [{ and: [eq("training", true), { gt: [{ coalesce: ["total", 0] }, 0] }, BOUGHT_AT_A_DISTANCE] }, 1, { div: [0, 0] }] },
+      }),
       // 1 when it carries none (a priced ticket for an event on a set date), empty otherwise.
       worked("no_withdrawal", "No right of withdrawal", { formula: { if: [eq("training", true), { div: [0, 0] }, { if: [{ gt: [{ coalesce: ["total", 0] }, 0] }, 1, { div: [0, 0] }] }] } }),
-      // A course bought online that starts within 14 days of the order: the buyer must ask for the early start, with
-      // the box ticked, before the order moves on (decided here, never by the page).
+      // A course bought at a distance whose doors open before its withdrawal period ends: the buyer must ask for the
+      // early start, with the box ticked, before the order moves on (decided here, never by the page). The period
+      // ends with the 14th day after the order, so a course is counted in when its doors are less than 15 days and an
+      // hour (the clock change) after the order; a waitlist claim counts from the end of its offer, the latest it can
+      // be made. Too early by part of a day asks a buyer once too often, never once too few.
       worked("early_start_needed", "Must ask to start early", {
         formula: {
           if: [
-            { and: [eq("withdrawal_right", 1), eq("channel", "online"), { lt: [{ coalesce: [{ hoursBetween: ["created_at", "doors_at"] }, 0] }, 14 * 24] }] },
+            {
+              and: [
+                eq("withdrawal_right", 1),
+                { lt: [{ coalesce: [{ hoursBetween: ["offer_until", "doors_at"] }, { coalesce: [{ hoursBetween: ["created_at", "doors_at"] }, 0] }] }, 15 * 24 + 1] },
+              ],
+            },
             1,
             0,
           ],
@@ -941,6 +955,8 @@ export const TABLES: Table[] = [
       bool("early_start", "Asked to start within the 14 days", false),
       at("early_start_at", "Asked to start early", { ...opt, rules: stamp("now", { column: "early_start", values: [true] }) }),
       worked("early_start_missing", "Early start not asked", { formula: { if: [eq("early_start_needed", 1), { if: [eq("early_start", true), 0, 1] }, 0] } }),
+      // 1 when the e-mail repeats the buyer's ask: an order that carries the right and was asked for, empty otherwise.
+      worked("early_start_record", "Early start asked", { formula: { if: [{ and: [eq("withdrawal_right", 1), eq("early_start", true)] }, 1, { div: [0, 0] }] } }),
       // What a buyer says they need to get in and around: personal, read only where a role reads a buyer's details.
       text("access_note", 500, "Access needs", { ...opt, rules: { personal: true } }),
       bool("opt_in", "News from the venue", false),

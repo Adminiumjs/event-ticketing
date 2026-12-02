@@ -6454,6 +6454,22 @@
                           },
                           0
                         ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "channel",
+                              "online"
+                            ]
+                          },
+                          {
+                            "neq": [
+                              "waitlist_id",
+                              0
+                            ]
+                          }
+                        ]
                       }
                     ]
                   },
@@ -6549,25 +6565,29 @@
                         ]
                       },
                       {
-                        "eq": [
-                          "channel",
-                          "online"
-                        ]
-                      },
-                      {
                         "lt": [
                           {
                             "coalesce": [
                               {
                                 "hoursBetween": [
-                                  "created_at",
+                                  "offer_until",
                                   "doors_at"
                                 ]
                               },
-                              0
+                              {
+                                "coalesce": [
+                                  {
+                                    "hoursBetween": [
+                                      "created_at",
+                                      "doors_at"
+                                    ]
+                                  },
+                                  0
+                                ]
+                              }
                             ]
                           },
-                          336
+                          361
                         ]
                       }
                     ]
@@ -6655,6 +6675,50 @@
                     ]
                   },
                   0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "early_start_record",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Early start asked",
+              "de-DE": "Vorzeitiger Beginn verlangt",
+              "fr-FR": "Début anticipé demandé",
+              "da-DK": "Tidlig start anmodet",
+              "cs-CZ": "Dřívější začátek vyžádán",
+              "ar-EG": "طُلب البدء المبكر",
+              "zh-CN": "已申请提前开始",
+              "zh-TW": "已申請提前開始"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "withdrawal_right",
+                          1
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "early_start",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
                 ]
               }
             }
@@ -18857,9 +18921,9 @@
               "data": {
                 "paras": [
                   "Your request of {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
-                  "“I ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.”"
+                  "“I expressly ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -19000,7 +19064,7 @@
                   "Ihr Verlangen vom {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
                   "“Ich verlange ausdrücklich, dass Sie vor Ablauf der 14-tägigen Widerrufsfrist mit der Leistung beginnen. Mir ist bekannt, dass mein Widerrufsrecht mit der vollständigen Erbringung der Leistung erlischt und dass ich bei einem früheren Widerruf für das bereits Geleistete Wertersatz zahle.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -19110,7 +19174,7 @@
               "block": "email.heading",
               "id": "form-title",
               "data": {
-                "text": "Formulaire de rétractation",
+                "text": "Modèle de formulaire de rétractation",
                 "level": 2,
                 "onlyWith": "order.withdrawal_right"
               }
@@ -19141,7 +19205,7 @@
                   "Votre demande du {{order.early_start_at.date}}, {{order.early_start_at.time}} :",
                   "“Je demande expressément que vous commenciez avant la fin de mon délai de rétractation de 14 jours. Je sais que mon droit de rétractation prend fin une fois le service entièrement exécuté et que, si je me rétracte avant, je paie ce qui a déjà été fourni.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -19282,7 +19346,7 @@
                   "Din anmodning af {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
                   "“Jeg anmoder udtrykkeligt om, at I begynder, før min fortrydelsesfrist på 14 dage udløber. Jeg ved, at min fortrydelsesret ophører, når ydelsen er fuldt leveret, og at jeg betaler for det, der allerede er leveret, hvis jeg fortryder før.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -19423,7 +19487,7 @@
                   "Vaše žádost ze dne {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
                   "“Výslovně žádám, abyste začali před uplynutím mé čtrnáctidenní lhůty pro odstoupení od smlouvy. Vím, že mé právo odstoupit zaniká úplným poskytnutím služby a že při dřívějším odstoupení zaplatím za to, co již bylo poskytnuto.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -19574,7 +19638,7 @@
                   "طلبك بتاريخ {{order.early_start_at.date}}، {{order.early_start_at.time}}:",
                   "“أطلب صراحةً أن تبدأوا قبل انتهاء مهلة الانسحاب البالغة 14 يومًا. وأعلم أن حقي في الانسحاب ينتهي بعد تقديم الخدمة كاملةً، وأنني إذا انسحبت قبل ذلك أدفع مقابل ما قُدِّم بالفعل.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -19725,7 +19789,7 @@
                   "您于{{order.early_start_at.date}} {{order.early_start_at.time}}提出的要求：",
                   "“我明确要求在14天撤销期结束前开始提供服务。我知道服务全部完成后我的撤销权即告终止；若我在此之前撤销，需为已提供的部分付费。”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -19876,7 +19940,7 @@
                   "您於{{order.early_start_at.date}} {{order.early_start_at.time}}提出的要求：",
                   "“我明確要求在14天撤銷期結束前開始提供服務。我知道服務全部完成後我的撤銷權即告終止；若我在此之前撤銷，需為已提供的部分付費。”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -20046,9 +20110,9 @@
               "data": {
                 "paras": [
                   "Your request of {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
-                  "“I ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.”"
+                  "“I expressly ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -20189,7 +20253,7 @@
                   "Ihr Verlangen vom {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
                   "“Ich verlange ausdrücklich, dass Sie vor Ablauf der 14-tägigen Widerrufsfrist mit der Leistung beginnen. Mir ist bekannt, dass mein Widerrufsrecht mit der vollständigen Erbringung der Leistung erlischt und dass ich bei einem früheren Widerruf für das bereits Geleistete Wertersatz zahle.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -20299,7 +20363,7 @@
               "block": "email.heading",
               "id": "form-title",
               "data": {
-                "text": "Formulaire de rétractation",
+                "text": "Modèle de formulaire de rétractation",
                 "level": 2,
                 "onlyWith": "order.withdrawal_right"
               }
@@ -20330,7 +20394,7 @@
                   "Votre demande du {{order.early_start_at.date}}, {{order.early_start_at.time}} :",
                   "“Je demande expressément que vous commenciez avant la fin de mon délai de rétractation de 14 jours. Je sais que mon droit de rétractation prend fin une fois le service entièrement exécuté et que, si je me rétracte avant, je paie ce qui a déjà été fourni.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -20471,7 +20535,7 @@
                   "Din anmodning af {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
                   "“Jeg anmoder udtrykkeligt om, at I begynder, før min fortrydelsesfrist på 14 dage udløber. Jeg ved, at min fortrydelsesret ophører, når ydelsen er fuldt leveret, og at jeg betaler for det, der allerede er leveret, hvis jeg fortryder før.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -20612,7 +20676,7 @@
                   "Vaše žádost ze dne {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
                   "“Výslovně žádám, abyste začali před uplynutím mé čtrnáctidenní lhůty pro odstoupení od smlouvy. Vím, že mé právo odstoupit zaniká úplným poskytnutím služby a že při dřívějším odstoupení zaplatím za to, co již bylo poskytnuto.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -20763,7 +20827,7 @@
                   "طلبك بتاريخ {{order.early_start_at.date}}، {{order.early_start_at.time}}:",
                   "“أطلب صراحةً أن تبدأوا قبل انتهاء مهلة الانسحاب البالغة 14 يومًا. وأعلم أن حقي في الانسحاب ينتهي بعد تقديم الخدمة كاملةً، وأنني إذا انسحبت قبل ذلك أدفع مقابل ما قُدِّم بالفعل.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -20914,7 +20978,7 @@
                   "您于{{order.early_start_at.date}} {{order.early_start_at.time}}提出的要求：",
                   "“我明确要求在14天撤销期结束前开始提供服务。我知道服务全部完成后我的撤销权即告终止；若我在此之前撤销，需为已提供的部分付费。”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -21065,7 +21129,7 @@
                   "您於{{order.early_start_at.date}} {{order.early_start_at.time}}提出的要求：",
                   "“我明確要求在14天撤銷期結束前開始提供服務。我知道服務全部完成後我的撤銷權即告終止；若我在此之前撤銷，需為已提供的部分付費。”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -21772,9 +21836,9 @@
               "data": {
                 "paras": [
                   "Your request of {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
-                  "“I ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.”"
+                  "“I expressly ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -21917,7 +21981,7 @@
                   "Ihr Verlangen vom {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
                   "“Ich verlange ausdrücklich, dass Sie vor Ablauf der 14-tägigen Widerrufsfrist mit der Leistung beginnen. Mir ist bekannt, dass mein Widerrufsrecht mit der vollständigen Erbringung der Leistung erlischt und dass ich bei einem früheren Widerruf für das bereits Geleistete Wertersatz zahle.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -22029,7 +22093,7 @@
               "block": "email.heading",
               "id": "form-title",
               "data": {
-                "text": "Formulaire de rétractation",
+                "text": "Modèle de formulaire de rétractation",
                 "level": 2,
                 "onlyWith": "order.withdrawal_right"
               }
@@ -22060,7 +22124,7 @@
                   "Votre demande du {{order.early_start_at.date}}, {{order.early_start_at.time}} :",
                   "“Je demande expressément que vous commenciez avant la fin de mon délai de rétractation de 14 jours. Je sais que mon droit de rétractation prend fin une fois le service entièrement exécuté et que, si je me rétracte avant, je paie ce qui a déjà été fourni.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -22203,7 +22267,7 @@
                   "Din anmodning af {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
                   "“Jeg anmoder udtrykkeligt om, at I begynder, før min fortrydelsesfrist på 14 dage udløber. Jeg ved, at min fortrydelsesret ophører, når ydelsen er fuldt leveret, og at jeg betaler for det, der allerede er leveret, hvis jeg fortryder før.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -22346,7 +22410,7 @@
                   "Vaše žádost ze dne {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
                   "“Výslovně žádám, abyste začali před uplynutím mé čtrnáctidenní lhůty pro odstoupení od smlouvy. Vím, že mé právo odstoupit zaniká úplným poskytnutím služby a že při dřívějším odstoupení zaplatím za to, co již bylo poskytnuto.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -22499,7 +22563,7 @@
                   "طلبك بتاريخ {{order.early_start_at.date}}، {{order.early_start_at.time}}:",
                   "“أطلب صراحةً أن تبدأوا قبل انتهاء مهلة الانسحاب البالغة 14 يومًا. وأعلم أن حقي في الانسحاب ينتهي بعد تقديم الخدمة كاملةً، وأنني إذا انسحبت قبل ذلك أدفع مقابل ما قُدِّم بالفعل.”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -22652,7 +22716,7 @@
                   "您于{{order.early_start_at.date}} {{order.early_start_at.time}}提出的要求：",
                   "“我明确要求在14天撤销期结束前开始提供服务。我知道服务全部完成后我的撤销权即告终止；若我在此之前撤销，需为已提供的部分付费。”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {
@@ -22805,7 +22869,7 @@
                   "您於{{order.early_start_at.date}} {{order.early_start_at.time}}提出的要求：",
                   "“我明確要求在14天撤銷期結束前開始提供服務。我知道服務全部完成後我的撤銷權即告終止；若我在此之前撤銷，需為已提供的部分付費。”"
                 ],
-                "onlyWith": "order.early_start_at"
+                "onlyWith": "order.early_start_record"
               }
             },
             {

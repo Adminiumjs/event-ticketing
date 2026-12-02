@@ -23,9 +23,14 @@ keeps every row as it was.
 - With it on, checkout says the buyer can withdraw within 14 days and opens the withdrawal information and the
   model withdrawal form, with your venue's name, address and contact e-mail in them; the order e-mails carry the
   same in place of the "no right of withdrawal" line.
-- If the course starts within 14 days of the order, the buyer must tick a box asking you to start it inside the
-  withdrawal period (and saying they know what that costs them if they withdraw). Adminium decides when the box is
-  needed and refuses the order without it; the order keeps when they asked, and the e-mail repeats it.
+- If the course starts before the buyer's 14-day withdrawal period ends, the buyer must tick a box asking you to
+  start it inside the period (and saying they know what that costs them if they withdraw). Adminium decides when the
+  box is needed (an order online, or a waitlist offer claimed online) and refuses the order without it; the order
+  keeps when they asked, and the e-mail repeats it.
+- A course sold at the box office or the door carries neither the withdrawal information nor the "no right of
+  withdrawal" line: tell a phone buyer yourself where the law asks.
+- The switch shows in a show's editor once the venue has a show saved on 0.2.7; on a venue with no shows yet, save
+  the first show, then open it again to switch it on.
 - Buyers withdraw by writing to you. There is no "Cancel a contract" button in the app yet: German law asks for one
   (section 356a BGB) where buyers in the EU have a right of withdrawal, and it comes in a later release. Until then,
   switch a show on only after taking advice.
@@ -36,6 +41,7 @@ keeps every row as it was.
 - If you edited the order e-mails' templates in Adminium, your edited copies do not carry the new lines: reset them,
   or add the lines yourself.
 - If you run several copies of Event Ticketing on one server, update them back to back: the audience pages are
-  shared, and a copy still on 0.2.6 takes its checkout without the new parts.
+  shared, so a copy still on 0.2.6 already shows the new button words and the "no right of withdrawal" line, but its
+  orders and e-mails have none of the new parts (no course switch, no early-start rule, no new e-mail lines).
 
 The words are product guidance, not legal advice; have them checked for your venue.

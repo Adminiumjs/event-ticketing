@@ -1054,6 +1054,8 @@ function confirmVals(app: WaveApp, w: World): V {
     busy: c.busy,
     // The press that makes the transfer order: the law's words, as at checkout, never the amount.
     btn: tr("Confirm and pay"),
+    totalOn: n(o["total"]) > 0,
+    totalTxt: money(n(o["total"])),
     legal: legalVals(w, keepsRight(o, show?.training ?? false), n(o["total"]) > 0),
     press: () => void app.buyer.confirmByEmail(),
     bank: [

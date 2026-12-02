@@ -77,13 +77,17 @@ describe("how an order is paid is the ticket types' and the Settings', not the p
     }
   });
 
-  it("moves a course bought online that starts within 14 days on only once its buyer asked for the early start", () => {
-    // Decided by Adminium on the order, never by the page: a priced course or training, made online, whose doors are
-    // less than 14 days (336 hours) after the order was made.
-    const needed = (column("orders", "early_start_needed")["rules"] as Json)["formula"];
-    expect(JSON.stringify(needed)).toContain('"hoursBetween":["created_at","doors_at"]');
-    expect(JSON.stringify(needed)).toContain('"eq":["channel","online"]');
-    expect(JSON.stringify(needed)).toContain("336");
+  it("moves a course bought at a distance that starts inside the withdrawal period on only once its buyer asked for the early start", () => {
+    // Decided by Adminium on the order, never by the page: a priced course or training made online or claimed from the
+    // waitlist, whose doors are less than 15 days and an hour (361 hours) after the order or the offer's end.
+    const right = JSON.stringify((column("orders", "withdrawal_right")["rules"] as Json)["formula"]);
+    expect(right).toContain('"eq":["training",true]');
+    expect(right).toContain('{"or":[{"eq":["channel","online"]},{"neq":["waitlist_id",0]}]}');
+    const needed = JSON.stringify((column("orders", "early_start_needed")["rules"] as Json)["formula"]);
+    expect(needed).toContain('"eq":["withdrawal_right",1]');
+    expect(needed).toContain('"hoursBetween":["offer_until","doors_at"]');
+    expect(needed).toContain('"hoursBetween":["created_at","doors_at"]');
+    expect(needed).toContain("361");
     // The box office's own moves (a phone sale on to waiting) never ask for the tick.
     const staff = move("orders", "held", "awaiting_transfer")["requires"] as Json;
     expect(staff["where"]).not.toContainEqual(EARLY_START_ASKED);
