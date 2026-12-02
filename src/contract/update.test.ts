@@ -109,7 +109,7 @@ const realNow = () => performance.timeOrigin + performance.now();
 
 const released = why === null ? releasedBundle() : null;
 const FROM = released?.version ?? "0.2.4";
-const TO = why === null ? appBundle().version : "0.2.7";
+const TO = why === null ? appBundle().version : "0.2.8";
 
 describe.skipIf(why !== null)(`the update of a live ${FROM} venue to ${TO}${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
