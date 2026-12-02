@@ -505,13 +505,13 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const paleSeat = venue.types.find((t) => t["event_id"] === pale.id && Number(t["price"]) > 0)!;
         await box.update("events", pale.id, { training: true });
         try {
-          const later = await audience();
+          // The same buyer's page, as a second checkout from it is: one page's worth of requests, not three.
           const lbody = { values: { event_id: pale.id, room_id: pale["room_id"], buyer_name: "Vic Okafor", email: `vic.${engine}@waveform.dev`, language: "en-US" }, tickets: [{ ticket_type_id: paleSeat.id }] };
-          await later.buy({ ...lbody, expect: { total: Number((await later.quote(lbody)).data["total"]) } }, key("course-later"));
-          const far = await later.order();
+          await buyer.buy({ ...lbody, expect: { total: Number((await buyer.quote(lbody)).data["total"]) } }, key("course-later"));
+          const far = await buyer.order();
           expect([yesNo(far.order["training"]), Number(far.order["early_start_needed"])]).toEqual([true, 0]);
-          await later.nameTicket(far.tickets[0]!.id, "Vic Okafor");
-          expect((await later.choose("door"))["status"]).toBe("door");
+          await buyer.nameTicket(far.tickets[0]!.id, "Vic Okafor");
+          expect((await buyer.choose("door"))["status"]).toBe("door");
         } finally {
           await box.update("events", pale.id, { training: false });
         }
@@ -520,14 +520,13 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const low = venue.events.find((e) => e["name"] === "Low Ceiling: new material night")!;
         const seat = venue.types.find((t) => t["event_id"] === low.id && Number(t["price"]) > 0)!;
         const email = `uma.${engine}@waveform.dev`;
-        const show = await audience();
         const body = { values: { event_id: low.id, room_id: low["room_id"], buyer_name: "Uma Berg", email, language: "en-US" }, tickets: [{ ticket_type_id: seat.id }] };
-        await show.buy({ ...body, expect: { total: Number((await show.quote(body)).data["total"]) } }, key("show"));
-        const made = await show.order();
+        await buyer.buy({ ...body, expect: { total: Number((await buyer.quote(body)).data["total"]) } }, key("show"));
+        const made = await buyer.order();
         expect([yesNo(made.order["training"]), Number(made.order["early_start_needed"])]).toEqual([false, 0]);
-        await show.nameTicket(made.tickets[0]!.id, "Uma Berg");
+        await buyer.nameTicket(made.tickets[0]!.id, "Uma Berg");
         const before = await sinkCount();
-        expect((await show.choose("door"))["status"]).toBe("door");
+        expect((await buyer.choose("door"))["status"]).toBe("door");
         const mail = await mailTo(email, before, /Your tickets/);
         expect(mail.text).toContain("No right of withdrawal: an event on a set date.");
         expect(mail.text).not.toContain("Model withdrawal form");
