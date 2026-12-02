@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.8
+
+Needs Adminium 0.3.62 or later (0.2.7 needed 0.3.49): **update Adminium first**, then the app.
+
+- **Paying online.** Event Ticketing takes payments online through Adminium's own pay page, with the Stripe or
+  PayPal account you connect in Adminium; nothing changes until someone who manages payments switches the app on in
+  **Studio → Payments → Apps**. See "Paying online" in the README for what checkout, waitlist offers, the box office
+  and refunds then do.
+- **The same law's words on the online press.** Choosing "Pay now" at checkout ends with **Order and pay** (German
+  *Zahlungspflichtig bestellen*), never the amount on the button: the total stands just above it, as for the door and
+  the transfer since 0.2.7.
+- **A course's early-start ask before the pay page.** For a course or training that starts before the buyer's
+  withdrawal period ends, the order goes to the pay page only once the box is ticked, as it goes to the door or the
+  transfer only then since 0.2.7.
+- **The tickets e-mail of an order paid online** carries the "no right of withdrawal" line, or a course's withdrawal
+  information and form, as the other order e-mails do since 0.2.7.
+
+The update adds what paying online keeps (on orders, payments and refunds, and the switch for automatic refunds) and
+keeps every row as it was.
+
 ## 0.2.7
 
 Needs Adminium 0.3.49 or later, as 0.2.6 did. The update adds one column to the shows and seven to the orders, and

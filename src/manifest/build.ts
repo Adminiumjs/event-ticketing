@@ -26,7 +26,7 @@ import { TABLES } from "./tables.ts";
  * withdrawal" line and a course's withdrawal information. 0.2.8 takes payments online, with the same words on its
  * "Pay now" press.
  */
-export const VERSION = "0.2.7";
+export const VERSION = "0.2.8";
 
 /**
  * The Adminium release that first reads everything below: places counted by
