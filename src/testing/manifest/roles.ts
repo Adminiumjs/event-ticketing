@@ -242,9 +242,13 @@ export type ListingWhile = z.infer<typeof listingWhileSchema>;
  *    some values, or while it is empty or not (`isNull`): a member row whose
  *    `ended_at` is set lists nobody;
  *  - `via`: whoever belongs to the row this link points at (a quote's deal).
+ *
+ * A `column` way marked `identity` says the column is WHO THE ROW IS ABOUT, not
+ * who looks after it: a leaver's leave days stay theirs, so a hand-over neither
+ * counts nor moves it. It holds the person directly and is never set by a writer.
  */
 export const belongsWaySchema = z.union([
-  z.object({ column: refSchema, person: refSchema.optional(), set: z.enum(STAFF_SET_RULES).optional() }).strict(),
+  z.object({ column: refSchema, person: refSchema.optional(), set: z.enum(STAFF_SET_RULES).optional(), identity: z.literal(true).optional() }).strict(),
   z
     .object({
       through: z
@@ -538,14 +542,20 @@ export function belongsIssues<C extends ColumnShape>(tables: readonly BelongsTab
     const found = index.column(table, via);
     return found?.type === 'fk' ? found.references : undefined;
   };
+  // A calendar's busy times, kept by Adminium for a booking rule: their rows are nobody's to read, so they name no one.
+  const keptBusy = new Set(
+    tables.flatMap((table) => ((table as { booking?: { busy?: readonly { table: string; engine?: unknown }[] } }).booking?.busy ?? []).filter((source) => source.engine !== undefined).map((source) => source.table)),
+  );
   tables.forEach((table, t) => {
     const here = ['requiredSchema', 'tables', t];
-    if (table.private === true && table.belongs === undefined) out.push({ path: [...here, 'private'], message: 'a private table says whose its rows are: give it "belongs"' });
+    if (table.private === true && table.belongs === undefined && !keptBusy.has(table.ref)) out.push({ path: [...here, 'private'], message: 'a private table says whose its rows are: give it "belongs"' });
     (table.belongs ?? []).forEach((way, w) => {
       const at = [...here, 'belongs', w];
       if ('column' in way) {
         person(table.ref, way.column, way.person, at, 'column');
         if (table.private === true && way.person !== undefined) out.push({ path: [...at, 'person'], message: 'a private table is reached by its own staff columns only' });
+        if (way.identity === true && way.person !== undefined) out.push({ path: [...at, 'identity'], message: 'an identity column holds the person itself: not a link to a row that names them' });
+        if (way.identity === true && way.set !== undefined) out.push({ path: [...at, 'identity'], message: 'an identity column says who the row is about, so no writer picks it: remove "set"' });
         return;
       }
       if (table.private === true) {
@@ -721,18 +731,22 @@ export function privateShapeIssues(
   tables: readonly {
     ref: string;
     private?: true | undefined;
+    readLog?: unknown;
     belongs?: readonly unknown[] | undefined;
-    states?: { timed?: unknown; effects?: readonly { via?: string }[] | undefined; children?: Readonly<Record<string, { moveOnCreate?: string | undefined }>> | undefined } | undefined;
+    states?: { timed?: unknown; effects?: readonly { via?: string }[] | undefined; children?: Readonly<Record<string, { moveOnCreate?: string | undefined }>> | undefined; supersedes?: unknown } | undefined;
     postings?: unknown;
     adjust?: unknown;
     check?: unknown;
     columns: readonly { ref: string; type?: string; references?: string | undefined; rules?: { rollup?: { from: string } | undefined; copy?: { via: string } | undefined; lookup?: { table: unknown } | undefined; band?: { table: string } | undefined } | undefined }[];
   }[],
 ): ReferenceIssue[] {
-  const held = new Set(tables.filter((table) => table.private === true).map((table) => table.ref));
+  // A read-logged table takes the same refusals: whatever reads it for somebody else would read it unlogged.
+  const held = new Set(tables.filter((table) => table.private === true || table.readLog !== undefined).map((table) => table.ref));
   if (held.size === 0) return [];
+  const logged = new Set(tables.filter((table) => table.private !== true && table.readLog !== undefined).map((table) => table.ref));
   const out: ReferenceIssue[] = [];
-  const said = (ref: string, what: string): string => `"${ref}" is private: only the people its rows belong to read it, so ${what}`;
+  const said = (ref: string, what: string): string =>
+    logged.has(ref) ? `"${ref}" is read-logged: every open of it is logged, so ${what}` : `"${ref}" is private: only the people its rows belong to read it, so ${what}`;
   /** The staff columns that say whose a private table's row is: its own `belongs` columns. */
   const ownPeople = (ref: string): ReadonlySet<string> =>
     new Set(
@@ -754,6 +768,8 @@ export function privateShapeIssues(
       for (const [child, rule] of Object.entries(table.states?.children ?? {})) {
         if (rule.moveOnCreate !== undefined) out.push({ path: at('states', 'children', child, 'moveOnCreate'), message: said(table.ref, "another table's new row does not move its rows") });
       }
+      // Nor does one person's new row move the rows of another it shares a link with.
+      if (table.states?.supersedes !== undefined) out.push({ path: at('states', 'supersedes'), message: said(table.ref, "a new row does not move another person's rows") });
       return;
     }
     table.columns.forEach((column, c) => {
@@ -788,6 +804,26 @@ export function privateShapeIssues(
         out.push({ path: at('belongs', w, 'person'), message: said(person, `another table's rows are reached through it only by a person its own rows name: "${column.person!}" is not one of its "belongs" columns`) });
       }
     });
+  });
+  return out;
+}
+
+/**
+ * NAMED ACCESS AND THE READ LOG. A read log says whose record was opened, so
+ * it needs a real column to say it with, and it only means something on a
+ * table no wildcard reaches: `readLog` requires `access: 'named'`.
+ */
+export function namedAccessIssues(
+  tables: readonly { ref: string; access?: 'named' | undefined; readLog?: { subject: string } | undefined; columns: readonly { ref: string }[] }[],
+): ReferenceIssue[] {
+  const out: ReferenceIssue[] = [];
+  tables.forEach((table, t) => {
+    if (table.readLog === undefined) return;
+    const at = ['requiredSchema', 'tables', t, 'readLog'];
+    if (table.access !== 'named') out.push({ path: at, message: `"${table.ref}" is read-logged: give it "access": "named", or a wildcard grant would read it` });
+    if (!table.columns.some((column) => column.ref === table.readLog?.subject)) {
+      out.push({ path: [...at, 'subject'], message: `"${table.readLog.subject}" is not a column of "${table.ref}": the read log's subject names whose record a row is` });
+    }
   });
   return out;
 }
@@ -845,7 +881,11 @@ const BLOCKS_THAT_READ_FOR_OTHERS = ['publicAccess', 'documents', 'outbox', 'ema
  * one is refused where it is written. Reads the plain document: a block it
  * does not know the shape of is walked all the same.
  */
-export function privateTableIssues(document: Readonly<Record<string, unknown>>, privateTables: readonly string[]): ReferenceIssue[] {
+export function privateTableIssues(
+  document: Readonly<Record<string, unknown>>,
+  privateTables: readonly string[],
+  why = 'private: only the people its rows belong to read it',
+): ReferenceIssue[] {
   if (privateTables.length === 0) return [];
   const held = new Set(privateTables);
   const out: ReferenceIssue[] = [];
@@ -857,7 +897,7 @@ export function privateTableIssues(document: Readonly<Record<string, unknown>>, 
     if (typeof value !== 'object' || value === null) return;
     for (const [key, inner] of Object.entries(value)) {
       if (key === 'table' && typeof inner === 'string' && held.has(inner)) {
-        out.push({ path: [...path, key], message: `"${inner}" is private: only the people its rows belong to read it, so no ${String(path[0])} entry names it` });
+        out.push({ path: [...path, key], message: `"${inner}" is ${why}, so no ${String(path[0])} entry names it` });
       } else walk(inner, [...path, key]);
     }
   };
