@@ -108,3 +108,44 @@ describe("the signed-in person's own account row", () => {
     expect((await door.me().then(() => null, refusalOf) as unknown[])[0]).toBe(503);
   });
 });
+
+/**
+ * One customer bundle serves every install of the app: the newest version's. A field a newer version added (the
+ * buyer's ask to start a course early) goes only to an install whose own config lists it as writable; an install on
+ * an older version, whose rules refuse an unknown column, gets the change without it, and its checkout goes on.
+ */
+describe("the early-start ask, on an install that takes it and one that does not", () => {
+  const config = { baseUrl: "http://venue.test", publishableKey: "pk_customer", publicKeys: { link: "pk_link" } };
+  const install = (writable: string[]) => {
+    const sent: unknown[] = [];
+    const server = fakeServer((method, path) => {
+      if (method === "GET" && path === "/api/v1/public/config") {
+        return { status: 200, body: { data: { version: 1, side: "customer", timezone: "Europe/Berlin", currency: "EUR", claim: null, refs: { events_orders_claimed: { actions: ["GET", "PATCH"], expose: [], filterable: [], searchable: [], orderable: [], writable, limit: 50 } } } } };
+      }
+      if (method === "POST" && path === "/api/v1/public/claim/token") return { status: 200, body: { data: { session: "link-session", level: "verified", expiresAt: Date.now() + 1_800_000 } } };
+      if (method === "GET" && path === "/api/v1/public/records/events_orders_claimed") return { status: 200, body: { data: [{ id: "42", status: "held" }] } };
+      if (method === "PATCH" && path === "/api/v1/public/records/events_orders_claimed/42") return { status: 200, body: { data: { id: "42", status: "held" } } };
+      return { status: 404, body: { error: { code: "PUBLIC_REF_NOT_FOUND", message: "no" } } };
+    });
+    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if ((init?.method ?? "GET") === "PATCH") sent.push(JSON.parse(String(init?.body ?? "{}")));
+      return server.fetchImpl(input, init);
+    }) as typeof fetch;
+    return { door: new AdminiumAudience(config, { fetch: fetchImpl, storage: null }), sent };
+  };
+  const BEFORE = ["status", "buyer_name", "opt_in", "answers", "access_note", "language", "kept_at"];
+
+  it("sends the ask to an install whose order entry takes it", async () => {
+    const { door, sent } = install([...BEFORE, "early_start"]);
+    await door.openOrder("A".repeat(16));
+    await door.updateOrder({ opt_in: false, early_start: true });
+    expect(sent).toEqual([{ values: { opt_in: false, early_start: true } }]);
+  });
+
+  it("leaves it out for an install on an older version, and sends the rest as before", async () => {
+    const { door, sent } = install(BEFORE);
+    await door.openOrder("A".repeat(16));
+    await door.updateOrder({ opt_in: true, early_start: true });
+    expect(sent).toEqual([{ values: { opt_in: true } }]);
+  });
+});

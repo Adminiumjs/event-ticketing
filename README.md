@@ -93,8 +93,10 @@ Payments → Apps**: until then every screen reads as it always has, with no
 
 Once it is on:
 
-- **At checkout**, "Pay now" comes first, beside the door and the transfer.
-  The order waits as **Paying online** and keeps its hold (the venue's
+- **At checkout**, "Pay now" comes first, beside the door and the transfer,
+  and the press that sends the buyer to the pay page reads **Order and pay**
+  (German *Zahlungspflichtig bestellen*), as for every priced order (see
+  `CHANGELOG.md`, 0.2.7). The order waits as **Paying online** and keeps its hold (the venue's
   "Minutes a checkout holds tickets", 10 by default): its places stay off
   sale, and the clock lets them go at the hold's end, unless a payment is
   landing then. The pay page offers only ways that settle at once (cards,

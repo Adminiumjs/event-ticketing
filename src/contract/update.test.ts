@@ -60,8 +60,9 @@ const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", p
 const PREFIX = "events_";
 
 /**
- * What 0.2.5 to 0.2.7 add to 0.2.4's tables, from the manifest: the update's plan must be exactly this — a
- * customer's language, and what paying online keeps (what came in online and went back elsewhere on an order,
+ * What 0.2.5 to 0.2.8 add to 0.2.4's tables, from the manifest: the update's plan must be exactly this — a
+ * customer's language; a show's course-or-training switch, and on an order the withdrawal right it carries and the
+ * early-start ask (0.2.7); and what paying online keeps (what came in online and went back elsewhere on an order,
  * a payment's reference, service and currency, the payment a refund sends back and where it stands, and the
  * venue's switch for automatic refunds).
  */
@@ -85,10 +86,18 @@ const WORKED_OUT: Record<string, (row: Record<string, string | null>, column: st
   counted: (row, c) => row[c] === null || Number(row[c]) === Number(row["amount"]),
   auto_refund: (row, c) => row[c] === null || yes(row[c]),
   refund_email: (row, c) => row[c] === null || Number(row[c]) === (yes(row["voided"]) ? 0 : 1),
+  // 0.2.7's: no show was a course before it, so no order carries the right or needs the ask; a priced one says it
+  // has no right of withdrawal.
+  training: (row, c) => row[c] === null || !yes(row[c]),
+  early_start: (row, c) => row[c] === null || !yes(row[c]),
+  early_start_needed: (row, c) => row[c] === null || Number(row[c]) === 0,
+  early_start_missing: (row, c) => row[c] === null || Number(row[c]) === 0,
+  no_withdrawal: (row, c) => row[c] === null || (Number(row[c]) === 1 && Number(row["total"] ?? 0) > 0),
 };
 const NEW_COLUMNS: Record<string, string[]> = {
   customers: ["language"],
-  orders: ["back_elsewhere", "online_in"],
+  events: ["training"],
+  orders: ["back_elsewhere", "early_start", "early_start_at", "early_start_missing", "early_start_needed", "early_start_record", "no_withdrawal", "online_in", "training", "withdrawal_right"],
   payments: ["currency", "payment_ref", "provider", "refunded_elsewhere"],
   refunds: ["counted", "payment_id", "provider_ref", "refund_email", "refund_state"],
   settings: ["auto_refund"],
@@ -100,7 +109,7 @@ const realNow = () => performance.timeOrigin + performance.now();
 
 const released = why === null ? releasedBundle() : null;
 const FROM = released?.version ?? "0.2.4";
-const TO = why === null ? appBundle().version : "0.2.6";
+const TO = why === null ? appBundle().version : "0.2.8";
 
 describe.skipIf(why !== null)(`the update of a live ${FROM} venue to ${TO}${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {

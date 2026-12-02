@@ -67,13 +67,13 @@ async function heldCinder(o: Awaited<ReturnType<typeof open>>) {
 }
 
 describe("the checkout's ways to pay", () => {
-  it("puts Pay now first when the venue takes payments online, chosen, and its button says the amount", async () => {
+  it("puts Pay now first when the venue takes payments online, chosen; its button says the law's words, the total stands above it", async () => {
     const o = await open();
     await heldCinder(o);
     const co = (await o.v())["co"] as V;
     expect((co["pays"] as V[]).map((p) => p["title"])).toEqual(["Pay now", "Pay at the door", "Pay by bank transfer"]);
     expect((co["pays"] as V[])[0]!["desc"]).toBe("You'll pay on the Stripe or PayPal page.");
-    expect([o.app.state.co!.pay, bidi(co["cta"]), co["ctaNow"]]).toEqual(["now", "Pay now · $48.00", true]);
+    expect([o.app.state.co!.pay, bidi(co["cta"]), co["ctaNow"], co["totalOn"], bidi(co["totalTxt"])]).toEqual(["now", "Order and pay", true, true, "$48.00"]);
   }, 30_000);
 
   it("reads as it always has while the venue takes no payments online", async () => {
@@ -81,7 +81,7 @@ describe("the checkout's ways to pay", () => {
     await heldCinder(o);
     const co = (await o.v())["co"] as V;
     expect((co["pays"] as V[]).map((p) => p["title"])).toEqual(["Pay at the door", "Pay by bank transfer"]);
-    expect([bidi(co["cta"]), co["ctaNow"], co["testOn"]]).toEqual(["Confirm — 2 tickets, pay at the door", false, false]);
+    expect([bidi(co["cta"]), co["ctaNow"], co["testOn"]]).toEqual(["Order and pay", false, false]);
   }, 30_000);
 });
 

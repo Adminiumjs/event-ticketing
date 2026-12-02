@@ -206,8 +206,6 @@
  "We'll show you our bank details and a reference. Pay by {date}, {time}, or the tickets go back on sale.": "سنعرض لك بياناتنا البنكية ومرجعا للتحويل. ادفع قبل {date}، {time}، وإلا تعود التذاكر إلى البيع.",
  "Get my tickets": "احصل على تذاكري",
  "Get my ticket": "احصل على تذكرتي",
- "Confirm — {n}, pay by transfer": "تأكيد — {n}، الدفع بالتحويل",
- "Confirm — {n}, pay at the door": "تأكيد — {n}، الدفع عند الباب",
  "Bank transfer closes {n} days before a show.": "لا يُتاح التحويل البنكي في الأيام الـ{n} الأخيرة قبل الحفل.",
  "{name} is pay at the door only.": "{name} يُدفع عند الباب فقط.",
  "Back to {name}": "العودة إلى {name}",
@@ -1185,7 +1183,6 @@
  "If you don't claim them, they go to the next person on the list.": "إن لم تحصل عليها، تذهب إلى الشخص التالي في القائمة.",
  "This offer has run out": "انتهت مهلة هذا العرض",
  "Back to what's on": "العودة إلى البرنامج",
- "Confirm my order": "أكّد طلبي",
  "We'll only email you once.": "سنراسلك مرة واحدة فقط.",
  "Coming up": "قريبا",
  "Just announced": "أُعلن حديثا",
@@ -1473,7 +1470,6 @@
  "We couldn't take you to the payment page just now. Try again.": "تعذر نقلك إلى صفحة الدفع الآن. حاول مرة أخرى.",
  "Pay now": "ادفع الآن",
  "You'll pay on the Stripe or PayPal page.": "ستدفع على صفحة Stripe أو PayPal.",
- "Pay now · {amount}": "ادفع الآن · {amount}",
  "Your tickets went back on sale because the payment didn't finish in time. Nothing was taken.": "عادت تذاكرك إلى البيع لأن الدفع لم يكتمل في الوقت المحدد. لم يُخصم أي مبلغ.",
  "Test mode — only you see this. No money moves. This order is sample data and goes when you remove sample data.": "وضع الاختبار — أنت وحدك ترى هذا. لا تنتقل أي أموال. هذا الطلب بيانات نموذجية ويُحذف عند حذف البيانات النموذجية.",
  "Taking you to the secure payment page…": "جارٍ نقلك إلى صفحة الدفع الآمنة…",
@@ -1488,5 +1484,12 @@
  "Paid online": "مدفوع عبر الإنترنت",
  "Your bank is confirming the payment": "يؤكد بنكك الدفع",
  "Some ways to pay take a few days. Please don't pay again. We'll email you when it has gone through.": "بعض طرق الدفع تستغرق بضعة أيام. من فضلك لا تدفع مرة أخرى. سنرسل إليك بريدا إلكترونيا عندما يكتمل الدفع.",
- "Refund sent": "تم إرسال المبلغ المسترد"
+ "Refund sent": "تم إرسال المبلغ المسترد",
+ "A course or training: you can withdraw from this order within 14 days.": "دورة أو تدريب: يمكنك الانسحاب من هذا الطلب خلال 14 يومًا.",
+ "Confirm and pay": "أكّد مع الالتزام بالدفع",
+ "Order and pay": "اطلب مع الالتزام بالدفع",
+ "This course starts within 14 days: tick the box to ask us to start it.": "تبدأ هذه الدورة خلال 14 يومًا: ضع علامة في المربع لتطلب منا بدءها.",
+ "Withdrawal information and form": "معلومات الانسحاب والنموذج",
+ "A course or training": "دورة أو تدريب",
+ "Buyers of a course or training may keep a 14-day right of withdrawal: checkout then shows it, with its information and form, instead of “No right of withdrawal”. Leave it off for a show or a talk on a set date.": "قد يحتفظ مشترو الدورة أو التدريب بحق الانسحاب خلال 14 يومًا: تعرضه صفحة الدفع حينها مع المعلومات والنموذج بدلًا من «لا يوجد حق في الانسحاب». اتركه مغلقًا للعرض أو المحاضرة في موعد محدد."
 }

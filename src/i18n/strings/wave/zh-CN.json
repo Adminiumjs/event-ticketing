@@ -206,8 +206,6 @@
  "We'll show you our bank details and a reference. Pay by {date}, {time}, or the tickets go back on sale.": "我们会告诉你银行信息和付款附言。请在 {date} {time} 前付款，否则门票将重新开售。",
  "Get my tickets": "领取我的门票",
  "Get my ticket": "领取我的门票",
- "Confirm — {n}, pay by transfer": "确认——{n}，转账付款",
- "Confirm — {n}, pay at the door": "确认——{n}，门口付款",
  "Bank transfer closes {n} days before a show.": "演出前 {n} 天停止银行转账付款。",
  "{name} is pay at the door only.": "{name} 只能门口付款。",
  "Back to {name}": "返回 {name}",
@@ -1185,7 +1183,6 @@
  "If you don't claim them, they go to the next person on the list.": "如果你不领取，票会转给名单上的下一位。",
  "This offer has run out": "这个邀约已过期",
  "Back to what's on": "返回近期演出",
- "Confirm my order": "确认我的订单",
  "We'll only email you once.": "我们只会发一封邮件。",
  "Coming up": "即将上演",
  "Just announced": "最新公布",
@@ -1473,7 +1470,6 @@
  "We couldn't take you to the payment page just now. Try again.": "暂时无法带你前往付款页面。请重试。",
  "Pay now": "立即付款",
  "You'll pay on the Stripe or PayPal page.": "你将在 Stripe 或 PayPal 页面付款。",
- "Pay now · {amount}": "立即付款 · {amount}",
  "Your tickets went back on sale because the payment didn't finish in time. Nothing was taken.": "付款没有及时完成，你的门票已重新开售。没有扣款。",
  "Test mode — only you see this. No money moves. This order is sample data and goes when you remove sample data.": "测试模式——只有你能看到。不会产生任何付款。此订单是示例数据，移除示例数据时会一并删除。",
  "Taking you to the secure payment page…": "正在前往安全付款页面…",
@@ -1488,5 +1484,12 @@
  "Paid online": "已在线支付",
  "Your bank is confirming the payment": "你的银行正在确认这笔付款",
  "Some ways to pay take a few days. Please don't pay again. We'll email you when it has gone through.": "有些付款方式需要几天时间。请不要重复付款。付款完成后我们会发邮件通知你。",
- "Refund sent": "退款已发出"
+ "Refund sent": "退款已发出",
+ "A course or training: you can withdraw from this order within 14 days.": "课程或培训：你可以在14天内撤销此订单。",
+ "Confirm and pay": "确认并付款",
+ "Order and pay": "下单并付款",
+ "This course starts within 14 days: tick the box to ask us to start it.": "本课程在14天内开始：请勾选此框，要求我们开始提供。",
+ "Withdrawal information and form": "撤销须知和表格",
+ "A course or training": "课程或培训",
+ "Buyers of a course or training may keep a 14-day right of withdrawal: checkout then shows it, with its information and form, instead of “No right of withdrawal”. Leave it off for a show or a talk on a set date.": "课程或培训的买家可能享有14天撤销权：结账时会显示该权利及须知和表格，而不是“不享有撤销权”。演出或讲座在指定日期举行时请保持关闭。"
 }

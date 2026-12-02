@@ -206,8 +206,6 @@
  "We'll show you our bank details and a reference. Pay by {date}, {time}, or the tickets go back on sale.": "Ukážeme vám naše bankovní údaje a variabilní symbol. Zaplaťte do {date}, {time}, jinak se vstupenky vrátí do prodeje.",
  "Get my tickets": "Chci vstupenky",
  "Get my ticket": "Chci vstupenku",
- "Confirm — {n}, pay by transfer": "Potvrdit — {n}, platba převodem",
- "Confirm — {n}, pay at the door": "Potvrdit — {n}, platba u vchodu",
  "Bank transfer closes {n} days before a show.": "Bankovním převodem lze platit nejpozději {n} d před akcí.",
  "{name} is pay at the door only.": "{name} se platí jen u vchodu.",
  "Back to {name}": "Zpět na {name}",
@@ -1185,7 +1183,6 @@
  "If you don't claim them, they go to the next person on the list.": "Pokud je neuplatníte, dostane je další člověk na listině.",
  "This offer has run out": "Tato nabídka vypršela",
  "Back to what's on": "Zpět na program",
- "Confirm my order": "Potvrdit objednávku",
  "We'll only email you once.": "Napíšeme vám jen jednou.",
  "Coming up": "Připravujeme",
  "Just announced": "Právě oznámeno",
@@ -1473,7 +1470,6 @@
  "We couldn't take you to the payment page just now. Try again.": "Teď jsme vás nemohli převést na platební stránku. Zkuste to znovu.",
  "Pay now": "Zaplatit teď",
  "You'll pay on the Stripe or PayPal page.": "Zaplatíte na stránce Stripe nebo PayPal.",
- "Pay now · {amount}": "Zaplatit teď · {amount}",
  "Your tickets went back on sale because the payment didn't finish in time. Nothing was taken.": "Vaše vstupenky jsou znovu v prodeji, protože platba nebyla dokončena včas. Nic se nestrhlo.",
  "Test mode — only you see this. No money moves. This order is sample data and goes when you remove sample data.": "Testovací režim — vidíte to jen vy. Žádné peníze se nepřevádějí. Tato objednávka jsou vzorová data a zmizí, když vzorová data odstraníte.",
  "Taking you to the secure payment page…": "Převádíme vás na zabezpečenou platební stránku…",
@@ -1488,5 +1484,12 @@
  "Paid online": "Zaplaceno online",
  "Your bank is confirming the payment": "Vaše banka platbu potvrzuje",
  "Some ways to pay take a few days. Please don't pay again. We'll email you when it has gone through.": "Některé způsoby platby trvají několik dní. Neplaťte prosím znovu. Až platba projde, pošleme vám e-mail.",
- "Refund sent": "Peníze odeslány zpět"
+ "Refund sent": "Peníze odeslány zpět",
+ "A course or training: you can withdraw from this order within 14 days.": "Kurz nebo školení: od této objednávky můžete odstoupit do 14 dnů.",
+ "Confirm and pay": "Objednávka zavazující k platbě",
+ "Order and pay": "Objednávka zavazující k platbě",
+ "This course starts within 14 days: tick the box to ask us to start it.": "Tento kurz začíná do 14 dnů: zaškrtněte políčko a požádejte nás o jeho zahájení.",
+ "Withdrawal information and form": "Poučení o odstoupení a formulář",
+ "A course or training": "Kurz nebo školení",
+ "Buyers of a course or training may keep a 14-day right of withdrawal: checkout then shows it, with its information and form, instead of “No right of withdrawal”. Leave it off for a show or a talk on a set date.": "Kupující kurzu nebo školení mohou mít 14denní právo odstoupit od smlouvy: pokladna ho pak ukáže s poučením a formulářem místo „Od smlouvy nelze odstoupit“. U představení nebo přednášky v pevném termínu to nechte vypnuté."
 }

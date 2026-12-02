@@ -70,6 +70,10 @@ export const ORDER_SELECT = [
   "cancelled_at",
   "opt_in",
   "kept_at",
+  // Whether the order keeps the 14-day right (a course or training), and whether its buyer must ask for the early start.
+  "training",
+  "early_start_needed",
+  "early_start",
 ];
 
 /** What a create answers: nothing personal goes back to an endpoint anyone may call. */
@@ -185,6 +189,7 @@ const EVENT_SELECT = [
   "postponed_at",
   "cancelled_at",
   "code_types",
+  "training",
 ];
 const TYPE_SELECT = [
   "id",
@@ -238,7 +243,8 @@ function orderEntry(keyed: Record<string, unknown>, who: Record<string, unknown>
     methods: ["GET", "PATCH"],
     ...who,
     select: ORDER_SELECT,
-    writable: ["status", "buyer_name", "opt_in", "answers", "access_note", "language", "kept_at"],
+    // `early_start`: the buyer's ask to start a course within the 14 days, ticked at "Order and pay".
+    writable: ["status", "buyer_name", "opt_in", "answers", "access_note", "language", "kept_at", "early_start"],
     writableValues: { status: ["paying", "confirming", "door", "no_charge", "let_go"] },
     writableWhen: { status: LIVE_ORDER },
     documents: ["receipt"],
@@ -456,7 +462,7 @@ export const PUBLIC_ACCESS = [
     key: "confirm",
     methods: ["GET", "PATCH"],
     claim: { by: "token", column: "confirm_token", own: true, address: "email" },
-    select: ["id", "number", "status", "event_id", "total", "ticket_count", "held_until", "offer_until", "pay_by"],
+    select: ["id", "number", "status", "event_id", "total", "ticket_count", "held_until", "offer_until", "pay_by", "training"],
     writable: ["status"],
     writableValues: { status: ["awaiting_transfer"] },
     writableWhen: { status: ["confirming"] },

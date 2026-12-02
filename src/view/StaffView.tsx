@@ -1344,6 +1344,19 @@ export function StaffView({ v }: { v: any }) {
                               {tr("Waitlist when sold out")}
                             </button>
                           ) : null}
+                          {v.ed.trOn ? (
+                            <>
+                              <button role="switch" aria-checked={v.ed.training} aria-describedby="ed-training-hint" onClick={v.ed.toggleTr} className="wv-gi" style={st("display:flex; align-items:center; gap:10px; min-height:36px; padding:0 10px; border-radius:10px; border:0; background:transparent; font-size:13.5px; font-weight:700; align-self:flex-start;")}>
+                                <span style={st(v.ed.trTrack)}>
+                                  <span style={st(v.ed.trKnob)}></span>
+                                </span>
+                                {tr("A course or training")}
+                              </button>
+                              <span id="ed-training-hint" style={st(v.s.hint)}>
+                                {tr("Buyers of a course or training may keep a 14-day right of withdrawal: checkout then shows it, with its information and form, instead of “No right of withdrawal”. Leave it off for a show or a talk on a set date.")}
+                              </span>
+                            </>
+                          ) : null}
                           {" "}
                           <span style={st(v.s.hint)}>
                             {v.ed.pubHint}
