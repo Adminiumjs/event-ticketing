@@ -19,8 +19,12 @@ import { PUBLIC_ACCESS, PUBLIC_KEYS } from "./public.ts";
 import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
-/** This release, a patch over 0.2.x (the version moved 0.1.3 → 0.2.0 once: its tables were new). */
-export const VERSION = "0.2.6";
+/**
+ * This release, a patch over 0.2.x (the version moved 0.1.3 → 0.2.0 once: its tables were new). 0.2.7 adds a
+ * show's course-or-training switch and an order's early-start ask: the contract button's words, the "no right of
+ * withdrawal" line and a course's withdrawal information.
+ */
+export const VERSION = "0.2.7";
 
 /**
  * The Adminium release that first reads everything below: places counted by
