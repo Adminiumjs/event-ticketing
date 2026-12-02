@@ -21,12 +21,25 @@ import { focusLater } from "./focus.ts";
 
 export type PayWay = "door" | "transfer";
 
+/** Whether Adminium says the order needs the buyer's ask to start within the 14 days (a course that starts soon). */
+export function earlyNeeded(order: Row | null | undefined): boolean {
+  const v = order?.["early_start_needed"];
+  return v === 1 || v === "1" || v === true;
+}
+
+/** The early-start box's error: what is missing, and why. */
+export function earlyMissing(): string {
+  return tr("This course starts within 14 days: tick the box to ask us to start it.");
+}
+
 export interface Co {
   evId: Id;
   lines: { typeId: Id; q: number }[];
   tix: { typeId: Id; name: string; answers: Record<string, string> }[];
   buyer: { name: string; email: string };
   optIn: boolean;
+  /** The buyer's ask to start a course within the 14 days (the tick Adminium asks for, `early_start_needed`). */
+  early: boolean;
   access: string;
   orderAnswers: Record<string, string>;
   pay: PayWay | null;
@@ -166,6 +179,7 @@ export class Buyer {
       busy: false,
       said: [],
       codeDropped: false,
+      early: false,
       nameAsk: false,
       again: null,
       againAt: 0,
@@ -338,10 +352,12 @@ export class Buyer {
       for (const q of qs.filter((q) => q["per"] !== "order" && q["required"] === true)) if ((x.answers[String(q.id)] ?? "") === "") errs[`q${String(i)}`] = tr("Pick an answer");
     });
     for (const q of qs.filter((q) => q["per"] === "order" && q["required"] === true)) if ((co.orderAnswers[String(q.id)] ?? "") === "") errs["qo"] = tr("Pick an answer");
+    // A course that starts within the 14 days: Adminium says so on the order, and the box must be ticked.
+    if (earlyNeeded(co.order) && !co.early) errs["early"] = earlyMissing();
     if (Object.keys(errs).length > 0) {
       this.setCo({ errs });
       const first = Object.keys(errs).find((k) => k.startsWith("t"));
-      focusLater(first === undefined ? "co-err" : `f-t${first.slice(1)}`, 40);
+      focusLater(first !== undefined ? `f-t${first.slice(1)}` : Object.keys(errs).length === 1 && errs["early"] !== undefined ? "f-early" : "co-err", 40);
       return;
     }
     this.setCo({ busy: true, errs: {} });
@@ -365,11 +381,15 @@ export class Buyer {
       }
       // A checkout made here works through the order's own link; a claim from My tickets through the sign-in.
       const via = co.claim && this.s.going?.via === "me" ? co.orderId ?? undefined : undefined;
-      await this.port.updateOrder({
+      const kept = await this.port.updateOrder({
         opt_in: co.optIn,
         ...(co.access.trim() === "" ? {} : { access_note: co.access.trim() }),
         ...(Object.keys(co.orderAnswers).length > 0 ? { answers: co.orderAnswers } : {}),
+        // Sent only when ticked: an order that needs no ask gets nothing new, and an older install nothing it can't take.
+        ...(co.early ? { early_start: true } : {}),
       }, via);
+      // Adminium works the need out again on every write: a course that came to need the ask since the hold says so.
+      if (earlyNeeded(kept) && !co.early) return this.askEarly(kept);
       const free = Number(co.order?.["total"] ?? 0) <= 0;
       if (co.claim) {
         const moved = await this.port.choose(free ? "no_charge" : co.pay === "transfer" ? "confirming" : "door", co.tix.length, via);
@@ -379,12 +399,34 @@ export class Buyer {
       this.after(moved, co);
     } catch (error) {
       const c = isApiError(error) ? error.code : null;
+      // Refused for want of the early-start ask (Adminium's own rule): said on the box, never as a lost hold. The
+      // public door names no rule, so the order is read again to tell.
+      if (c === "STATE_MOVE_REFUSED" && isApiError(error) && (error.params["requires"] === "early_start_missing" || error.params["column"] === "early_start_missing")) return this.askEarly({ early_start_needed: 1 });
+      if (c === "PUBLIC_WRITE_REFUSED" && !co.early) {
+        const now = await this.port.order().catch(() => null);
+        if (now !== null && earlyNeeded(now.order)) return this.askEarly(now.order);
+      }
       if (c === "STATE_MOVE_REFUSED" || c === "PUBLIC_REF_NOT_FOUND") {
         // The hold ended before the confirm reached it.
         return this.expire();
       }
       this.setCo({ busy: false, errs: { confirm: tr("We couldn't confirm that just now. Try again.") } });
     }
+  }
+
+  /** The order needs the early-start ask the box did not give: the box shows, with its error, and takes the focus. */
+  private askEarly(said: Record<string, unknown>): void {
+    const co = this.s.co;
+    const order = co?.order === null || co?.order === undefined ? null : ({ ...co.order, ...said, id: co.order.id } as Row);
+    this.setCo({ busy: false, order, early: false, errs: { early: earlyMissing() } });
+    focusLater("f-early", 40);
+  }
+
+  /** The early-start box ticked or not; its error goes once it is ticked. */
+  toggleEarly(): void {
+    const co = this.s.co;
+    if (co === null) return;
+    this.setCo({ early: !co.early, errs: { ...co.errs, early: null } });
   }
 
   private after(moved: Row, co: Co): void {
@@ -768,6 +810,7 @@ export class Buyer {
         busy: false,
         said: [],
         codeDropped: false,
+        early: false,
         nameAsk: false,
         again: null,
         againAt: 0,

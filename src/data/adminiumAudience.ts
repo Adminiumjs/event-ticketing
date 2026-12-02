@@ -17,7 +17,7 @@
  */
 import { createPublicClient, PublicApiError, type HeldSession, type PublicClient, type Row as ClientRow } from "@adminiumjs/public-client";
 
-import type { AudiencePort, BankDoor, OrderWithTickets, Person, Venue } from "./ports.ts";
+import type { AudiencePort, BankDoor, OrderChange, OrderWithTickets, Person, Venue } from "./ports.ts";
 import { publicRefs, type Refs } from "./publicRefs.ts";
 import { ApiError, type ClaimReply, type Config, type Id, type OrderBody, type OrderReply, type QuoteReply, type Row, type TypeLeft, ticketRows } from "./wire.ts";
 
@@ -87,6 +87,19 @@ async function all(client: PublicClient, ref: string, options: { code?: string }
 }
 
 /** The tab's storage, or none (a private window, a test). */
+/**
+ * Whether this install's own config lists `column` as writable on `ref`: false when it does not say, or cannot be
+ * read. One customer bundle serves every install of the app, so a field a newer version added is sent only where
+ * the install says it takes it.
+ */
+export async function takes(client: Pick<PublicClient, "config">, ref: string, column: string): Promise<boolean> {
+  try {
+    return ((await client.config()).refs[ref]?.writable ?? []).includes(column);
+  } catch {
+    return false;
+  }
+}
+
 function tabStorage(): Storage | null {
   try {
     return typeof sessionStorage === "undefined" ? null : sessionStorage;
@@ -415,12 +428,18 @@ export class AdminiumAudience implements AudiencePort {
     return this.changeTicket(ticketId, { holder_name: name, ...(answers === undefined ? {} : { answers }) }, { link: this.refs.linkNames, mine: this.refs.myNames });
   }
 
-  updateOrder(values: { answers?: Record<string, string> | null; access_note?: string | null; opt_in?: boolean }, orderId?: Id): Promise<Row> {
+  updateOrder(values: OrderChange, orderId?: Id): Promise<Row> {
     return answer(async () => {
       const viaLink = this.byLink(orderId);
       const id = orderId ?? this.openedId;
       if (id === null) throw new ApiError(404, "PUBLIC_REF_NOT_FOUND");
-      return rowOf(await (viaLink ? this.client("link") : this.customer).update(viaLink ? this.refs.linkOrder : this.refs.myOrders, String(id), values as ClientRow));
+      const client = viaLink ? this.client("link") : this.customer;
+      const ref = viaLink ? this.refs.linkOrder : this.refs.myOrders;
+      const send: OrderChange = { ...values };
+      // The early-start ask goes only to an install whose own order entry takes it: one built before the column
+      // existed refuses an unknown column, and its checkout must not break on a newer page.
+      if (send.early_start !== undefined && !(await takes(client, ref, "early_start"))) delete send.early_start;
+      return rowOf(await client.update(ref, String(id), send as ClientRow));
     });
   }
 

@@ -206,8 +206,6 @@
  "We'll show you our bank details and a reference. Pay by {date}, {time}, or the tickets go back on sale.": "我们会告诉你银行信息和付款附言。请在 {date} {time} 前付款，否则门票将重新开售。",
  "Get my tickets": "领取我的门票",
  "Get my ticket": "领取我的门票",
- "Confirm — {n}, pay by transfer": "确认——{n}，转账付款",
- "Confirm — {n}, pay at the door": "确认——{n}，门口付款",
  "Bank transfer closes {n} days before a show.": "演出前 {n} 天停止银行转账付款。",
  "{name} is pay at the door only.": "{name} 只能门口付款。",
  "Back to {name}": "返回 {name}",
@@ -1185,7 +1183,6 @@
  "If you don't claim them, they go to the next person on the list.": "如果你不领取，票会转给名单上的下一位。",
  "This offer has run out": "这个邀约已过期",
  "Back to what's on": "返回近期演出",
- "Confirm my order": "确认我的订单",
  "We'll only email you once.": "我们只会发一封邮件。",
  "Coming up": "即将上演",
  "Just announced": "最新公布",
@@ -1429,5 +1426,12 @@
  "Someone else is sending this message already — it goes out once.": "已有其他人在发送这条消息——它只会发出一次。",
  "Adminium asks this sign-in to slow down: going on at {time}. Keep this page open.": "Adminium 要求此登录放慢速度：将于 {time} 继续。请保持此页面打开。",
  "Every email has a link to stop them.": "每封邮件都附有停止接收的链接。",
- "For news about this show only. Offers go out as campaigns.": "仅用于本场演出的消息。优惠信息请另以邮件活动发送。"
+ "For news about this show only. Offers go out as campaigns.": "仅用于本场演出的消息。优惠信息请另以邮件活动发送。",
+ "A course or training: you can withdraw from this order within 14 days.": "课程或培训：你可以在14天内撤销此订单。",
+ "Confirm and pay": "确认并付款",
+ "Order and pay": "下单并付款",
+ "This course starts within 14 days: tick the box to ask us to start it.": "本课程在14天内开始：请勾选此框，要求我们开始提供。",
+ "Withdrawal information and form": "撤销须知和表格",
+ "A course or training": "课程或培训",
+ "Buyers of a course or training may keep a 14-day right of withdrawal: checkout then shows it, with its information and form, instead of “No right of withdrawal”. Leave it off for a show or a talk on a set date.": "课程或培训的买家可能享有14天撤销权：结账时会显示该权利及须知和表格，而不是“不享有撤销权”。演出或讲座在指定日期举行时请保持关闭。"
 }

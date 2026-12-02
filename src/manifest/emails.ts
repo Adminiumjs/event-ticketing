@@ -20,6 +20,7 @@
  * its buyer, the confirm link only in "Confirm your order", a ticket's own
  * link only to the friend it is sent to or held by.
  */
+import { EARLY_START, MODEL_FORM, NO_WITHDRAWAL, WITHDRAWAL_INFO, withTrader } from "../legal/texts.ts";
 import { EMAIL_AR, EMAIL_CS, EMAIL_DA, EMAIL_DE, EMAIL_FR, EMAIL_ZH_CN, EMAIL_ZH_TW } from "./email-words.ts";
 import type { Tag } from "./labels.ts";
 import type { Kind } from "./outbox.ts";
@@ -95,7 +96,7 @@ export const EMAIL_EN: EmailWords = {
       "You chose to pay for your {{order.event.name}} tickets by bank transfer. Press the button by {{order.held_until.time}} to confirm the order, and we will send the bank details.",
       "Until then your tickets are held for you.",
     ],
-    button: "Confirm my order",
+    button: "Confirm and pay",
     foot: "You're getting this because this address was used to order tickets at {{appName}}. Didn't order? Ignore it.",
   },
   "transfer-confirm-offer": {
@@ -107,7 +108,7 @@ export const EMAIL_EN: EmailWords = {
       "You chose to pay for your {{order.event.name}} tickets from the waitlist by bank transfer. Press the button by {{order.offer_until.date}}, {{order.offer_until.time}} to confirm the order, and we will send the bank details.",
       "Until then your tickets are held for you.",
     ],
-    button: "Confirm my order",
+    button: "Confirm and pay",
     foot: "You're getting this because this address was used to claim tickets from the waitlist at {{appName}}. Didn't? Ignore it.",
   },
   "transfer-waiting": {
@@ -374,6 +375,46 @@ const TICKET_ROWS: Block = {
   },
 };
 
+/**
+ * The emails that confirm a priced order (to pay at the door, paid at the box office, or waiting for its transfer):
+ * each carries, below the order, the "no right of withdrawal" line of an event on a set date, or, for a course or
+ * training, the withdrawal information and the model form; and the buyer's ask to start early, where they made it.
+ * A block shows only while the order's own column says it applies (`onlyWith`), so a free order carries neither.
+ */
+const CONFIRMS_ORDER: ReadonlySet<Kind> = new Set(["tickets", "tickets-paid", "transfer-waiting"]);
+/** The venue as the withdrawal information and the form name it: its name, address and e-mail. */
+const TRADER = "{{appName}}, {{practice.address|}}, {{practice.contact_email|}}";
+/** "Your request of …:" before the early-start ask the buyer ticked, quoted. */
+const EARLY_RECORD: Record<Tag, string> = {
+  "en-US": "Your request of {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
+  "de-DE": "Ihr Verlangen vom {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
+  "fr-FR": "Votre demande du {{order.early_start_at.date}}, {{order.early_start_at.time}} :",
+  "da-DK": "Din anmodning af {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
+  "cs-CZ": "Vaše žádost ze dne {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
+  "ar-EG": "طلبك بتاريخ {{order.early_start_at.date}}، {{order.early_start_at.time}}:",
+  "zh-CN": "您于{{order.early_start_at.date}} {{order.early_start_at.time}}提出的要求：",
+  "zh-TW": "您於{{order.early_start_at.date}} {{order.early_start_at.time}}提出的要求：",
+};
+
+const only = (block: Block, onlyWith: string): Block => ({ ...block, data: { ...block.data, onlyWith } });
+const text = (id: string, ...paras: string[]): Block => ({ block: "email.text", id, data: { paras } });
+const heading = (id: string, words: string): Block => ({ block: "email.heading", id, data: { text: words, level: 2 } });
+
+function legalBlocks(tag: Tag): Block[] {
+  const info = withTrader(WITHDRAWAL_INFO[tag], TRADER);
+  const form = MODEL_FORM[tag];
+  const right = "order.withdrawal_right";
+  return [
+    only(text("no-withdrawal", NO_WITHDRAWAL[tag]), "order.no_withdrawal"),
+    only(heading("withdraw-title", info.title), right),
+    ...(info.translation === null ? [] : [only(text("withdraw-translation", info.translation), right)]),
+    ...info.sections.map((section, i) => only(text(`withdraw-${String(i + 1)}`, section.heading, ...section.paras), right)),
+    only(heading("form-title", form.title), right),
+    only(text("form", form.translation === null ? form.intro : `${form.translation} ${form.intro}`, form.to.replace("{to}", TRADER), ...form.lines, form.note), right),
+    only(text("early-start", EARLY_RECORD[tag], `“${EARLY_START[tag]}”`), "order.early_start_record"),
+  ];
+}
+
 /** The emails that carry the order's tickets. */
 const WITH_TICKETS: ReadonlySet<Kind> = new Set(["tickets", "tickets-paid", "payment-received", "tonight", "tomorrow"]);
 /** The emails that carry the receipt, when an add-on draws one: without it they go as they are, minus the line saying so. */
@@ -400,12 +441,13 @@ const BUTTON_URL: Partial<Record<Kind, string>> = {
   "on-sale-presale": "{{booking_url}}",
 };
 
-function layout(kind: Kind, all: EmailWords) {
+function layout(kind: Kind, all: EmailWords, tag: Tag) {
   const w = all[kind];
   const blocks: Block[] = [{ block: "email.heading", id: "heading", data: { text: w.heading } }];
   blocks.push({ block: "email.text", id: "body", data: { paras: w.paras } });
   if (WITH_TICKETS.has(kind)) blocks.push(TICKET_ROWS);
   if (WITH_RECEIPT.has(kind)) blocks.push({ block: "email.text", id: "receipt", data: { paras: [all.receiptAttached], withAttachment: true } });
+  if (CONFIRMS_ORDER.has(kind)) blocks.push(...legalBlocks(tag));
   if (WITH_BANK.has(kind)) {
     blocks.push({
       block: "email.stats",
@@ -443,7 +485,7 @@ export function emailWords(): Record<Tag, EmailWords> {
 
 /** The variables each template reads, for the template editor's list. */
 function varsOf(kind: Kind): string[] {
-  const text = JSON.stringify(layout(kind, EMAIL_EN));
+  const text = JSON.stringify(layout(kind, EMAIL_EN, "en-US"));
   const found = new Set<string>();
   for (const [, name] of text.matchAll(/\{\{([A-Za-z_.]+)\}\}/g)) found.add(name!);
   return [...found].filter((name) => /^[a-z_]+(\.[a-z_]+)*$/.test(name) && !name.startsWith("row.")).sort();
@@ -457,6 +499,6 @@ export function emailTemplates(kinds: readonly Kind[]): unknown[] {
     name: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w[kind].name])),
     vars: varsOf(kind),
     ...(WITH_RECEIPT.has(kind) ? { attach: RECEIPT } : {}),
-    locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w)])),
+    locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w, tag as Tag)])),
   }));
 }

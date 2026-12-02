@@ -59,9 +59,29 @@ const PORT_BASE = Number(process.env["CONTRACT_UPDATE_PORT_BASE"] ?? Number(proc
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 const PREFIX = "events_";
 
-/** What 0.2.5 and 0.2.6 add to 0.2.4's tables, from the manifest: the update's plan must be exactly this. */
+/**
+ * What 0.2.5 to 0.2.7 add to 0.2.4's tables, from the manifest: the update's plan must be exactly this. 0.2.7 adds
+ * a show's course-or-training switch, and on an order the withdrawal right it carries and the early-start ask.
+ */
 const NEW_TABLES: string[] = [];
-const NEW_COLUMNS: Record<string, string[]> = { customers: ["language"] };
+const NEW_COLUMNS: Record<string, string[]> = {
+  customers: ["language"],
+  events: ["training"],
+  orders: ["early_start", "early_start_at", "early_start_missing", "early_start_needed", "early_start_record", "no_withdrawal", "training", "withdrawal_right"],
+};
+
+/**
+ * The added columns Adminium fills with their default or works out on the rows that were there (0.2.7's): each
+ * may be filled, only with what the old rows say — no show was a course, so no order carries the right or needs the
+ * early-start ask, and a priced one says it has no right of withdrawal. Every other added column stays empty.
+ */
+const WORKED_OUT: Record<string, (row: Record<string, string | null>, column: string) => boolean> = {
+  training: (row, c) => row[c] === null || !yes(row[c]),
+  early_start: (row, c) => row[c] === null || !yes(row[c]),
+  early_start_needed: (row, c) => row[c] === null || Number(row[c]) === 0,
+  early_start_missing: (row, c) => row[c] === null || Number(row[c]) === 0,
+  no_withdrawal: (row, c) => row[c] === null || (Number(row[c]) === 1 && Number(row["total"] ?? 0) > 0),
+};
 
 const yesNoColumns = (ref: string): string[] => (TABLES.find((t) => t.ref === ref)?.columns ?? []).filter((c) => c.type === "bool").map((c) => c.ref);
 const yes = (value: unknown) => value === true || value === 1 || value === "1" || value === "true" || value === "t";
@@ -69,7 +89,7 @@ const realNow = () => performance.timeOrigin + performance.now();
 
 const released = why === null ? releasedBundle() : null;
 const FROM = released?.version ?? "0.2.4";
-const TO = why === null ? appBundle().version : "0.2.6";
+const TO = why === null ? appBundle().version : "0.2.7";
 
 describe.skipIf(why !== null)(`the update of a live ${FROM} venue to ${TO}${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
@@ -386,7 +406,11 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} venue to ${TO}${why 
           } else {
             expect(kept, `the rows of ${name}`).toEqual(was.rows);
           }
-          for (const column of added[name]!) expect([name, column, now!.rows.filter((found) => found[column] !== null).length]).toEqual([name, column, 0]);
+          for (const column of added[name]!) {
+            const worked = WORKED_OUT[column];
+            const off = now!.rows.filter((found) => (worked === undefined ? found[column] !== null : !worked(found, column)));
+            expect([name, column, off.length]).toEqual([name, column, 0]);
+          }
         }
         console.info(`[redeclared, ${engine}] ${JSON.stringify(redeclared)}`);
         expect(redeclared).toEqual([]);

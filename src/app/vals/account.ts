@@ -11,7 +11,7 @@ import type { OrderWithTickets } from "../../data/ports.ts";
 import type { Id, Row } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { cssUrl, poster, svgData, wave } from "../art.ts";
-import { masked, refusalWords, transferDeadline } from "../buyer.ts";
+import { earlyNeeded, masked, refusalWords, transferDeadline } from "../buyer.ts";
 import { codeFace, dur, fD, fT, money, ms, places, sameDay, strip, tickets as ticketsW } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
 import type { Show, World } from "../world.ts";
@@ -19,6 +19,9 @@ import { ageWords, stStyle, type Status } from "./audience.ts";
 import { readable, savePdf, ticketPdf, type PdfLine } from "../pdf.ts";
 import { S, type V } from "./base.ts";
 import { isWorkshop, refundSentence } from "./event.ts";
+import { keepsRight, legalVals } from "./legal.ts";
+import { EARLY_START } from "../../legal/texts.ts";
+import { locale } from "../../i18n/tr.ts";
 import type { SheetKit } from "./sheets.ts";
 
 const n = (v: unknown): number => Number(v ?? 0);
@@ -217,8 +220,13 @@ function checkoutVals(app: WaveApp, w: World): V {
   });
   const unit = isWorkshop(show) || free ? places : ticketsW;
   const nm = unit(count);
-  const cta = free ? (count > 1 ? tr("Get my tickets") : tr("Get my ticket")) : co.pay === "transfer" ? tr("Confirm — {n}, pay by transfer", { n: nm }) : tr("Confirm — {n}, pay at the door", { n: nm });
-  const errN = Object.entries(co.errs).filter(([k, v]) => v !== null && v !== undefined && (k.startsWith("t") || k.startsWith("q"))).length;
+  // A priced order is a contract to pay, at the door or by transfer too: its button says so in the law's words, the
+  // same for every way to pay, and never carries the amount (the total stands just above it). Free keeps its words.
+  const cta = free ? (count > 1 ? tr("Get my tickets") : tr("Get my ticket")) : tr("Order and pay");
+  const training = keepsRight(co.order, show.training);
+  const earlyOn = !free && ph === "held" && earlyNeeded(co.order);
+  const earlyErr = co.errs["early"] ?? null;
+  const errN = Object.entries(co.errs).filter(([k, v]) => v !== null && v !== undefined && (k.startsWith("t") || k.startsWith("q") || k === "early")).length;
   const warn = left < 120_000;
   const q = co.holdQ;
   const qType = q?.kind === "last" ? show.types.find((t) => t.id === q.typeId) : undefined;
@@ -331,6 +339,17 @@ function checkoutVals(app: WaveApp, w: World): V {
     checkOk: co.check === "ok",
     checkTxt: co.check === "ok" ? tr("You're a person. Thanks.") : co.check === "fail" ? tr("We couldn't check that this browser is a person.") : tr("Checking you're a person…"),
     cta,
+    legal: legalVals(w, training, !free),
+    // The total, in mono, directly above the contract button (the button never carries it).
+    totalOn: !free && total !== null,
+    totalTxt: total === null ? "" : money(total),
+    earlyOn,
+    early: co.early,
+    earlyTxt: EARLY_START[locale()],
+    toggleEarly: () => b.toggleEarly(),
+    earlyErrOn: earlyErr !== null,
+    earlyErr: earlyErr ?? "",
+    earlyBox: `width:20px; height:20px; flex-shrink:0; margin-block-start:2px; border-radius:6px; display:flex; align-items:center; justify-content:center; border:${co.early ? "0" : `2px solid ${earlyErr !== null ? "var(--danger)" : "var(--border-strong)"}`}; background:${co.early ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
     masked: masked(email),
     confirmBy: co.heldUntil === null ? "" : `${fD(co.heldUntil)}, ${fT(co.heldUntil)}`,
     otherPay: () => void b.payOtherWay(),
@@ -1033,6 +1052,11 @@ function confirmVals(app: WaveApp, w: World): V {
     doneTxt: tr("Send {amount} by bank transfer with the reference below. Your tickets appear once we've seen the payment.", { amount: money(n(o["total"])) }),
     dueTxt: o["pay_by"] ? tr("Pay by {date}", { date: `${fD(o["pay_by"])}, ${fT(o["pay_by"])}` }) : "",
     busy: c.busy,
+    // The press that makes the transfer order: the law's words, as at checkout, never the amount.
+    btn: tr("Confirm and pay"),
+    totalOn: n(o["total"]) > 0,
+    totalTxt: money(n(o["total"])),
+    legal: legalVals(w, keepsRight(o, show?.training ?? false), n(o["total"]) > 0),
     press: () => void app.buyer.confirmByEmail(),
     bank: [
       { k: tr("Account name"), v: String(settings?.["bank_account_name"] ?? "") },

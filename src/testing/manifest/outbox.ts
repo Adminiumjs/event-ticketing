@@ -58,8 +58,16 @@ import {
   type TableIndex,
 } from './refs.ts';
 
+/** The most producers an outbox declares: as many as an app may have templates. */
+export const OUTBOX_PRODUCERS_MAX = 32;
+/** The most an Adminium before 0.3.62 reads (`outbox.manyProducers`). */
+export const OUTBOX_PRODUCERS_BEFORE = 24;
+
 /** The statuses an outbox table's status column must offer. */
 export const OUTBOX_STATUSES = ['queued', 'sent', 'failed', 'skipped'] as const;
+
+/** How a kind reaches a person. One kind has one: "email and text" is two kinds. A kind that names none is email. */
+export const OUTBOX_CHANNELS = ['email', 'sms'] as const;
 
 /** The status a held message waits in, when any producer holds. */
 export const OUTBOX_HELD = 'held';
@@ -131,6 +139,20 @@ const producerBase = {
       z.object({ feature: z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, 'a feature id'), setting: settingRefSchema }).strict(),
     ])
     .optional(),
+  /**
+   * Queued only while the app takes payments online for the row the message
+   * is about (`on`) — its payable switched on, a live service, customers able
+   * to reach the pay page — or only while it does not (`off`). Judged when
+   * the message is queued, beside `gate`: a print shop's "Delivery quote
+   * accepted, pay online" goes only with payments on; a shop's "We'll send an
+   * invoice" order mail only with them off, and its "not paid yet, pay here"
+   * mail only with them on. Two producers of one event, one `on` and one
+   * `off`, each with its own template, send one mail whichever way the shop
+   * is set — each with its own subject and preheader. A message already
+   * waiting is not judged again: its pay blocks follow `{{pay_url}}` when it
+   * goes. A row someone who manages payments is rehearsing counts as on.
+   */
+  payments: z.enum(['on', 'off']).optional(),
   /** The part of the app the email belongs to: nothing is queued while it is off (see `modules.ts`). */
   module: z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, 'a module id is kebab-case').optional(),
   /** Skipped for a recipient whose `recipient.optIn` column is false. */
@@ -303,7 +325,8 @@ const recipientSchema = z
     /** The outbox column pointing at the person, and their table's columns. */
     via: refSchema,
     table: refSchema,
-    email: refSchema,
+    /** Where an email goes. Left out only by an outbox whose every kind is a text: a person known only by phone. */
+    email: refSchema.optional(),
     name: refSchema.optional(),
     /**
      * The language the message is written in: a text column of the person's
@@ -314,11 +337,25 @@ const recipientSchema = z
     /** A bool the person sets: false means no reminders. */
     optIn: refSchema.optional(),
     /**
+     * The text column of the person's row that holds their mobile number,
+     * which a text kind (`channels`) is sent to. A row with a number and an
+     * empty address is a person who can be texted.
+     */
+    phone: refSchema.optional(),
+    /**
+     * Where a text kind's number comes from instead of the person's row: a
+     * text column (`column`) of the row an outbox column links (`via`), the
+     * number the person typed on that order and gave their yes for. Consent
+     * and the stop list are judged for that number. A row that holds none:
+     * the person's own number, as without it.
+     */
+    textPhone: z.object({ via: refSchema, column: refSchema }).strict().optional(),
+    /**
      * Where the address comes from when `via` is empty — a first visit made
      * by someone not yet on file carries their details on the row itself.
      */
     fallback: z
-      .object({ via: refSchema, email: refSchema, name: refSchema.optional(), language: refSchema.optional() })
+      .object({ via: refSchema, email: refSchema.optional(), phone: refSchema.optional(), name: refSchema.optional(), language: refSchema.optional() })
       .strict()
       .optional(),
   })
@@ -346,10 +383,20 @@ export const outboxSchema = z
         /** When `onSent`'s change was made, or why it was refused. */
         effectAt: refSchema.optional(),
         effectError: refSchema.optional(),
+        /** When the mail relay accepted this message: stamped by Adminium, and emptied again if the mail bounces. */
+        relayAcceptedAt: refSchema.optional(),
         /** A text column (at least 43 characters) Adminium fills with the digest of a producer's `repeatBy` value. */
         repeatKey: refSchema.optional(),
         /** A text column (unbounded, or at least 1000 characters) Adminium fills with a producer's `was` columns, as they were. */
         was: refSchema.optional(),
+        /**
+         * A text column (at least 40 characters) Adminium fills, beside the
+         * sentence in `error`, with one code saying how a text kind's row
+         * stands (`TEXT_REASON_CODES`): `queued`, `waiting`, `sent`,
+         * `no-number`, `not-set-up`, `no-consent`, `stopped`, and every other
+         * reason a text is not sent. An app reads it instead of the sentence.
+         */
+        textReason: refSchema.optional(),
       })
       .strict(),
     /**
@@ -370,6 +417,14 @@ export const outboxSchema = z
         enabled: refSchema.optional(),
         name: refSchema.optional(),
         phone: refSchema.optional(),
+        /**
+         * The column holding the name the app's automatic texts give the
+         * business by (the "not read" answer, a STOP's confirmation, a
+         * country's opt-out line): a neutral name a sensitive practice chose
+         * for texts. Empty or absent: the sender name set in Studio → Texts,
+         * never the name the emails are signed with.
+         */
+        textName: refSchema.optional(),
         /** The address a reply to any of the app's messages goes to (the house's own): a Reply-To on each. Empty or not an address: none. */
         replyTo: refSchema.optional(),
       })
@@ -408,6 +463,18 @@ export const outboxSchema = z
      */
     classes: z.record(z.string().min(1).max(40), z.enum(MAIL_CLASSES)).optional(),
     /**
+     * How a kind reaches a person, beside `kinds` so nothing that reads an
+     * email kind changes. `sms`: its template is one of the app's
+     * `textTemplates`, sent to `recipient.phone`. A kind not named is email.
+     */
+    channels: z.record(z.string().min(1).max(40), z.enum(OUTBOX_CHANNELS)).optional(),
+    /**
+     * The text kinds a customer is waiting for right now ("your order is
+     * ready"): these may go outside the business's sending hours. Only a
+     * service text can be one.
+     */
+    waiting: z.array(z.string().min(1).max(40)).min(1).max(16).optional(),
+    /**
      * The consent purpose a kind is sent for (`newsletter`, `surveys`). A
      * marketing kind is judged by the consent log's answer for it instead of
      * the newsletter's; a service kind that names one is skipped for a
@@ -426,7 +493,28 @@ export const outboxSchema = z
      * which reads the invitations table. From Adminium 0.3.40.
      */
     surveyLinks: z.array(z.string().min(1).max(40)).min(1).max(8).optional(),
-    producers: z.array(outboxProducerSchema).max(24).optional(),
+    /**
+     * The kinds whose template may print `{{reviewLink}}`: a link that reviews
+     * one row and does nothing else, made when the mail goes, for the address
+     * that row's person holds. `link` is the outbox link naming the reviewed
+     * row, and `page` the path of the app's customer side that opens it (the
+     * token rides in the fragment). From Adminium 0.3.71.
+     */
+    reviewLinks: z
+      .object({
+        kinds: z.array(z.string().min(1).max(40)).min(1).max(8),
+        link: z.string().min(1).max(40),
+        page: z.string().max(200).regex(/^\/(?:[A-Za-z0-9._~-]+\/?)*$/, 'a path on the app\'s customer side, such as "/review": no query, no fragment'),
+      })
+      .strict()
+      .optional(),
+    /**
+     * At most {@link OUTBOX_PRODUCERS_MAX}, as many as an app has templates:
+     * a sanity bound, not a cost — each producer is one more check on a
+     * write of its table and, for a reminder, one bounded query a minute.
+     * More than {@link OUTBOX_PRODUCERS_BEFORE} needs Adminium 0.3.62.
+     */
+    producers: z.array(outboxProducerSchema).max(OUTBOX_PRODUCERS_MAX).optional(),
   })
   .strict();
 export type Outbox = z.infer<typeof outboxSchema>;
@@ -532,6 +620,13 @@ export const emailTemplateSchema = z
       })
       .strict()
       .optional(),
+    /**
+     * The calendar entry the email carries: of the booking an outbox link
+     * names (its table has `table.booking.calendar`). An invitation while the
+     * booking still takes its time, a cancellation once it does not. From
+     * Adminium 0.3.71.
+     */
+    calendar: z.object({ link: z.string().min(1).max(40) }).strict().optional(),
     /** A `template` an outbox or a rule sends (the default), or a `campaign` the owner sends to an audience. */
     kind: z.enum(['template', 'campaign']).optional(),
     /** What the mail is for: `transactional` (the default), `lifecycle` or `marketing`. */
@@ -568,6 +663,8 @@ export function removalTableOf(producer: OutboxProducer): string | undefined {
 
 /** How long a `repeatKey` is: a SHA-256 digest in base64url. */
 export const REPEAT_KEY_LENGTH = 43;
+/** The least a `textReason` column holds: the longest reason code, and room to grow. */
+export const TEXT_REASON_LENGTH = 40;
 /** The fewest characters a bounded `was` column holds: the columns a message keeps, as they were. */
 export const WAS_MIN_LENGTH = 1000;
 /** The mark on a template's block that is sent only with the document the template carries (`attach.optional`). */
@@ -585,8 +682,10 @@ export const OUTBOX_WRITTEN = {
   approvedBy: [...DECIDING_RULES, ...REFUSING_RULES],
   effectAt: [...DECIDING_RULES, ...REFUSING_RULES],
   effectError: [...DECIDING_RULES, ...REFUSING_RULES],
+  relayAcceptedAt: [...DECIDING_RULES, ...REFUSING_RULES],
   repeatKey: [...DECIDING_RULES, ...REFUSING_RULES],
   was: [...DECIDING_RULES, ...REFUSING_RULES],
+  textReason: [...DECIDING_RULES, ...REFUSING_RULES],
   // Left empty by a desk that asks Adminium to look the address up, and written when it sends.
   to: [...DECIDING_RULES, 'options', 'required', 'requiredWhen'],
   language: [...DECIDING_RULES, 'options', 'required', 'requiredWhen'],
@@ -623,6 +722,8 @@ export function outboxIssues(
     addOns?: AddOnNeeds | undefined;
     /** `add-on` when the outbox is an add-on's own: it links into its apps' pages, and has no guest side of its own. */
     kind?: string | undefined;
+    /** The app's payable tables: a producer judged by payments being on reads one. */
+    payments?: { payables?: readonly { table: string }[] | undefined } | undefined;
   } & Parameters<typeof unlistedColumn>[0],
   index: TableIndex,
 ): ReferenceIssue[] {
@@ -631,6 +732,13 @@ export function outboxIssues(
   (m.emailTemplates ?? []).forEach((template, i) => {
     if (template.attach !== undefined && m.outbox?.links?.[template.attach.link] === undefined) {
       out.push({ path: ['emailTemplates', i, 'attach', 'link'], message: `"${template.attach.link}" is not one of the outbox's links` });
+    }
+    if (template.calendar !== undefined) {
+      const column = m.outbox?.links?.[template.calendar.link];
+      const target = column === undefined || m.outbox === undefined ? undefined : index.column(m.outbox.table, column)?.references;
+      const booked = (m as { requiredSchema?: { tables?: readonly { ref: string; booking?: { calendar?: unknown } }[] } }).requiredSchema?.tables?.find((table) => table.ref === target)?.booking?.calendar;
+      if (column === undefined) out.push({ path: ['emailTemplates', i, 'calendar', 'link'], message: `"${template.calendar.link}" is not one of the outbox's links` });
+      else if (booked === undefined) out.push({ path: ['emailTemplates', i, 'calendar', 'link'], message: `"${template.calendar.link}" does not name a booking with a calendar word (table.booking.calendar)` });
     }
     // A block sent only with the document: marked `true`, and only where the document may be left out.
     for (const [locale, content] of Object.entries(template.locales)) {
@@ -745,10 +853,17 @@ export function outboxIssues(
     if (ref !== undefined) col(box.table, ref, name === 'skipReason' ? ['text', 'enum'] : ['text'], at('columns', name), 'a text column');
   }
   if (box.columns.effectAt !== undefined) col(box.table, box.columns.effectAt, ['timestamptz'], at('columns', 'effectAt'), 'a timestamptz');
+  if (box.columns.relayAcceptedAt !== undefined) col(box.table, box.columns.relayAcceptedAt, ['timestamptz'], at('columns', 'relayAcceptedAt'), 'a timestamptz');
   if (box.columns.repeatKey !== undefined) {
     const found = col(box.table, box.columns.repeatKey, ['text'], at('columns', 'repeatKey'), 'a text column');
     if (found !== undefined && found.maxLength !== undefined && found.maxLength < REPEAT_KEY_LENGTH) {
       out.push({ path: at('columns', 'repeatKey'), message: `"${box.table}.${found.ref}" must hold ${REPEAT_KEY_LENGTH} characters (a digest)` });
+    }
+  }
+  if (box.columns.textReason !== undefined) {
+    const found = col(box.table, box.columns.textReason, ['text'], at('columns', 'textReason'), 'a text column');
+    if (found !== undefined && found.maxLength !== undefined && found.maxLength < TEXT_REASON_LENGTH) {
+      out.push({ path: at('columns', 'textReason'), message: `"${box.table}.${found.ref}" holds a text's reason code: it holds ${TEXT_REASON_LENGTH} characters or more` });
     }
   }
   if (box.columns.was !== undefined) {
@@ -823,18 +938,27 @@ export function outboxIssues(
 
   const r = box.recipient;
   fk(box.table, r.via, r.table, at('recipient', 'via'));
-  col(r.table, r.email, ['text'], at('recipient', 'email'), 'a text column');
+  // A kind not named in `channels` is an email, and an email needs an address to go to.
+  const sendsEmail = Object.keys(box.kinds).some((kind) => box.channels?.[kind] !== 'sms');
+  if (r.email !== undefined) col(r.table, r.email, ['text'], at('recipient', 'email'), 'a text column');
+  else if (sendsEmail) out.push({ path: at('recipient', 'email'), message: 'an outbox that sends email names the column holding the address: only an outbox of texts alone can leave it out' });
   if (r.name !== undefined) col(r.table, r.name, ['text'], at('recipient', 'name'), 'a text column');
   if (typeof r.language === 'string') col(r.table, r.language, ['text'], at('recipient', 'language'), 'a text column');
   else if (r.language !== undefined && box.columns.language === undefined) {
     out.push({ path: at('recipient', 'language'), message: 'a message\'s language read from the row it is about is kept in the outbox\'s language column: name it' });
   }
   if (r.optIn !== undefined) col(r.table, r.optIn, ['bool'], at('recipient', 'optIn'), 'a bool');
+  if (r.textPhone !== undefined) {
+    const holder = fk(box.table, r.textPhone.via, undefined, at('recipient', 'textPhone', 'via'))?.references;
+    if (holder !== undefined) col(holder, r.textPhone.column, ['text'], at('recipient', 'textPhone', 'column'), 'a text column (a phone number)');
+    if (!Object.keys(box.kinds).some((kind) => box.channels?.[kind] === 'sms')) out.push({ path: at('recipient', 'textPhone'), message: 'a number a text goes to is read only for a text kind: this outbox sends no text (channels)' });
+  }
   if (r.fallback !== undefined) {
     const via = fk(box.table, r.fallback.via, undefined, at('recipient', 'fallback', 'via'));
     const holder = via?.references;
     if (holder !== undefined) {
-      col(holder, r.fallback.email, ['text'], at('recipient', 'fallback', 'email'), 'a text column');
+      if (r.fallback.email !== undefined) col(holder, r.fallback.email, ['text'], at('recipient', 'fallback', 'email'), 'a text column');
+      else if (sendsEmail) out.push({ path: at('recipient', 'fallback', 'email'), message: 'an outbox that sends email names the column holding the fallback address' });
       if (r.fallback.name !== undefined) col(holder, r.fallback.name, ['text'], at('recipient', 'fallback', 'name'), 'a text column');
       if (r.fallback.language !== undefined) col(holder, r.fallback.language, ['text'], at('recipient', 'fallback', 'language'), 'a text column');
     }
@@ -846,6 +970,7 @@ export function outboxIssues(
     if (box.settings.enabled !== undefined) col(box.settings.table, box.settings.enabled, ['bool'], at('settings', 'enabled'), 'a bool');
     if (box.settings.name !== undefined) col(box.settings.table, box.settings.name, ['text'], at('settings', 'name'), 'a text column');
     if (box.settings.phone !== undefined) col(box.settings.table, box.settings.phone, ['text'], at('settings', 'phone'), 'a text column');
+    if (box.settings.textName !== undefined) col(box.settings.table, box.settings.textName, ['text'], at('settings', 'textName'), 'a text column');
     if (box.settings.replyTo !== undefined) col(box.settings.table, box.settings.replyTo, ['text'], at('settings', 'replyTo'), 'a text column (an address)');
   }
 
@@ -853,7 +978,8 @@ export function outboxIssues(
     if (kind !== undefined && !(kind.enum ?? []).includes(value)) {
       out.push({ path: at('kinds', value), message: `"${value}" is not a value of "${box.table}.${kind.ref}"` });
     }
-    if (!templates.has(template)) out.push({ path: at('kinds', value), message: `"${template}" is not one of the app's emailTemplates` });
+    // A text kind's template is one of the app's textTemplates (`text-messages.ts`).
+    if (box.channels?.[value] !== 'sms' && !templates.has(template)) out.push({ path: at('kinds', value), message: `"${template}" is not one of the app's emailTemplates` });
   }
   // A class is said of a kind the outbox sends.
   for (const value of Object.keys(box.classes ?? {})) {
@@ -864,6 +990,7 @@ export function outboxIssues(
     if (box.kinds[value] === undefined) out.push({ path: at('purposes', value), message: `"${value}" is not one of the outbox's kinds` });
   }
   out.push(...surveyLinkIssues(m, box, at));
+  out.push(...reviewLinkIssues(m, box, index, at));
 
   const unlisted = (table: string, column: string) => unlistedColumn(m, table, column);
   (box.producers ?? []).forEach((producer, p) => {
@@ -885,6 +1012,14 @@ export function outboxIssues(
       out.push({ path: here('optIn'), message: 'the recipient names no opt-in column' });
     }
     const source = 'onCreate' in producer ? producer.onCreate : 'onChange' in producer ? producer.onChange : 'onDelete' in producer ? producer.onDelete : producer.before;
+    // Payments on or off, for the row the message is about: one of the app's payable tables (a child row's, through `via`).
+    if (producer.payments !== undefined) {
+      const payable = new Set((m.payments?.payables ?? []).map((entry) => entry.table));
+      const via = 'via' in source ? source.via : undefined;
+      if (payable.size === 0) out.push({ path: here('payments'), message: 'the app takes no payments (payments.payables), so they are never on' });
+      else if (via === undefined && !payable.has(source.table)) out.push({ path: here('payments'), message: `"${source.table}" is not one of this app's payable tables (payments.payables)` });
+      if ('onDelete' in producer) out.push({ path: here('payments'), message: 'a removed row is paid for no longer: payments are judged for a row that is still there' });
+    }
     if (index.table(source.table) === undefined) {
       out.push({ path: here(), message: `"${source.table}" is not a table of this app` });
       return;
@@ -1480,6 +1615,35 @@ export function rowFormsOf(column: Parameters<typeof clockShaped>[0] & { rules?:
 
 /** The name a template prints a survey's link under (`outbox.surveyLinks`). */
 export const SURVEY_LINK_VARIABLE = 'survey_link';
+
+/** The name a template prints a review's link under (`outbox.reviewLinks`). */
+export const REVIEW_LINK_VARIABLE = 'reviewLink';
+
+/** The name a template prints the stop link of a service mail sent for a consent purpose under (`outbox.purposes`). */
+export const STOP_LINK_VARIABLE = 'stopLink';
+
+/** A review's link is sent for one reviewed row: its link names a table with the `review` word, and each kind is the outbox's. */
+function reviewLinkIssues(m: { kind?: string | undefined }, box: Outbox, index: TableIndex, at: (...rest: (string | number)[]) => (string | number)[]): ReferenceIssue[] {
+  const out: ReferenceIssue[] = [];
+  const block = box.reviewLinks;
+  if (block === undefined) return out;
+  if (m.kind === 'add-on') out.push({ path: at('reviewLinks'), message: "a review's link is an app's: an add-on's own tables carry no review word" });
+  const seen = new Set<string>();
+  block.kinds.forEach((kind, k) => {
+    if (seen.has(kind)) out.push({ path: at('reviewLinks', 'kinds', k), message: `"${kind}" is named twice` });
+    seen.add(kind);
+    if (box.kinds[kind] === undefined) out.push({ path: at('reviewLinks', 'kinds', k), message: `"${kind}" is not one of the outbox's kinds` });
+  });
+  const column = box.links?.[block.link];
+  if (column === undefined) {
+    out.push({ path: at('reviewLinks', 'link'), message: `"${block.link}" is not one of the outbox's links` });
+    return out;
+  }
+  const target = index.column(box.table, column)?.references;
+  const reviewed = (m as { requiredSchema?: { tables?: readonly { ref: string; review?: unknown }[] } }).requiredSchema?.tables?.find((table) => table.ref === target)?.review;
+  if (reviewed === undefined) out.push({ path: at('reviewLinks', 'link'), message: `"${block.link}" does not name a table whose rows are reviewed (the table's review word)` });
+  return out;
+}
 
 /**
  * A survey's link is sent only to the invitation it was made for: the kinds

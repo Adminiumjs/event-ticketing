@@ -35,6 +35,18 @@ export interface OrderWithTickets {
   tickets: Row[];
 }
 
+/**
+ * What a buyer's page changes on their order at "Order and pay". `early_start` is the buyer's ask to start a course
+ * within the 14 days: sent only to an install whose own order entry lists it as writable (an install on an older
+ * version takes no such column, and its checkout must still go through), so a port drops it there.
+ */
+export interface OrderChange {
+  answers?: Record<string, string> | null;
+  access_note?: string | null;
+  opt_in?: boolean;
+  early_start?: boolean;
+}
+
 export interface AudiencePort {
   config(): Promise<Config>;
   venue(): Promise<Venue>;
@@ -101,7 +113,7 @@ export interface AudiencePort {
   /** A ticket's name (and its answers) written: the ticket keeps its code. */
   nameTicket(ticketId: Id, name: string, answers?: Record<string, string> | null): Promise<Row>;
   /** The opened order's own details: the answers, the access note, the opt-in. */
-  updateOrder(values: { answers?: Record<string, string> | null; access_note?: string | null; opt_in?: boolean }, orderId?: Id): Promise<Row>;
+  updateOrder(values: OrderChange, orderId?: Id): Promise<Row>;
   /** A moved show: the buyer keeps their tickets for the new date. */
   keep(orderId: Id): Promise<Row>;
   /** A transfer checkout's confirm link: the order it confirms, read before the press. */
