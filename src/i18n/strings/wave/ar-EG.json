@@ -206,8 +206,6 @@
  "We'll show you our bank details and a reference. Pay by {date}, {time}, or the tickets go back on sale.": "سنعرض لك بياناتنا البنكية ومرجعا للتحويل. ادفع قبل {date}، {time}، وإلا تعود التذاكر إلى البيع.",
  "Get my tickets": "احصل على تذاكري",
  "Get my ticket": "احصل على تذكرتي",
- "Confirm — {n}, pay by transfer": "تأكيد — {n}، الدفع بالتحويل",
- "Confirm — {n}, pay at the door": "تأكيد — {n}، الدفع عند الباب",
  "Bank transfer closes {n} days before a show.": "لا يُتاح التحويل البنكي في الأيام الـ{n} الأخيرة قبل الحفل.",
  "{name} is pay at the door only.": "{name} يُدفع عند الباب فقط.",
  "Back to {name}": "العودة إلى {name}",
@@ -1185,7 +1183,6 @@
  "If you don't claim them, they go to the next person on the list.": "إن لم تحصل عليها، تذهب إلى الشخص التالي في القائمة.",
  "This offer has run out": "انتهت مهلة هذا العرض",
  "Back to what's on": "العودة إلى البرنامج",
- "Confirm my order": "أكّد طلبي",
  "We'll only email you once.": "سنراسلك مرة واحدة فقط.",
  "Coming up": "قريبا",
  "Just announced": "أُعلن حديثا",
@@ -1429,5 +1426,12 @@
  "Someone else is sending this message already — it goes out once.": "شخص آخر يرسل هذه الرسالة بالفعل — ستُرسل مرة واحدة فقط.",
  "Adminium asks this sign-in to slow down: going on at {time}. Keep this page open.": "يطلب Adminium من تسجيل الدخول هذا الإبطاء: نكمل في {time}. أبقِ هذه الصفحة مفتوحة.",
  "Every email has a link to stop them.": "كل رسالة فيها رابط لإيقاف هذه الرسائل.",
- "For news about this show only. Offers go out as campaigns.": "لأخبار هذا الحفل فقط. العروض تُرسل في حملات."
+ "For news about this show only. Offers go out as campaigns.": "لأخبار هذا الحفل فقط. العروض تُرسل في حملات.",
+ "A course or training: you can withdraw from this order within 14 days.": "دورة أو تدريب: يمكنك الانسحاب من هذا الطلب خلال 14 يومًا.",
+ "Confirm and pay": "أكّد مع الالتزام بالدفع",
+ "Order and pay": "اطلب مع الالتزام بالدفع",
+ "This course starts within 14 days: tick the box to ask us to start it.": "تبدأ هذه الدورة خلال 14 يومًا: ضع علامة في المربع لتطلب منا بدءها.",
+ "Withdrawal information and form": "معلومات الانسحاب والنموذج",
+ "A course or training": "دورة أو تدريب",
+ "Buyers of a course or training may keep a 14-day right of withdrawal: checkout then shows it, with its information and form, instead of “No right of withdrawal”. Leave it off for a show or a talk on a set date.": "قد يحتفظ مشترو الدورة أو التدريب بحق الانسحاب خلال 14 يومًا: تعرضه صفحة الدفع حينها مع المعلومات والنموذج بدلًا من «لا يوجد حق في الانسحاب». اتركه مغلقًا للعرض أو المحاضرة في موعد محدد."
 }

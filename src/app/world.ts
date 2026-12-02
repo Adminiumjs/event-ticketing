@@ -86,6 +86,13 @@ export interface Show {
   bags: string | null;
   reEntry: string | null;
   waitlistOn: boolean;
+  /**
+   * A course or training the venue marked as such: its buyers keep the 14-day right of withdrawal. False when the
+   * venue did not mark it, and on an install whose shows carry no such column.
+   */
+  training: boolean;
+  /** Whether this install's shows carry the `training` column at all (an install on an older version does not). */
+  trainingKnown: boolean;
   setsPublished: boolean;
   cancelled: boolean;
   publishedAt: number | null;
@@ -252,6 +259,8 @@ export function worldOf(venue: Venue, unlocked: Map<Id, { code: string; types: R
       bags: str(e["bags"]),
       reEntry: str(e["re_entry"]),
       waitlistOn: bool(e["waitlist_on"], false),
+      training: bool(e["training"], false),
+      trainingKnown: e["training"] !== undefined,
       setsPublished: bool(e["sets_published"], false),
       cancelled: e["status"] === "cancelled",
       publishedAt: ms(e["published_at"]),

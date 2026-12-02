@@ -206,8 +206,6 @@
  "We'll show you our bank details and a reference. Pay by {date}, {time}, or the tickets go back on sale.": "Vi viser dig vores bankoplysninger og en reference. Betal senest {date}, {time}, ellers kommer billetterne til salg igen.",
  "Get my tickets": "Hent mine billetter",
  "Get my ticket": "Hent min billet",
- "Confirm — {n}, pay by transfer": "Bekræft — {n}, betal via overførsel",
- "Confirm — {n}, pay at the door": "Bekræft — {n}, betal ved døren",
  "Bank transfer closes {n} days before a show.": "Bankoverførsel lukker {n} dage før et arrangement.",
  "{name} is pay at the door only.": "{name} kan kun betales ved døren.",
  "Back to {name}": "Tilbage til {name}",
@@ -1185,7 +1183,6 @@
  "If you don't claim them, they go to the next person on the list.": "Tager du ikke imod dem, går de til den næste på listen.",
  "This offer has run out": "Dette tilbud er udløbet",
  "Back to what's on": "Tilbage til programmet",
- "Confirm my order": "Bekræft min ordre",
  "We'll only email you once.": "Vi mailer dig kun én gang.",
  "Coming up": "Kommende",
  "Just announced": "Netop offentliggjort",
@@ -1429,5 +1426,12 @@
  "Someone else is sending this message already — it goes out once.": "En anden sender allerede denne besked — den sendes kun én gang.",
  "Adminium asks this sign-in to slow down: going on at {time}. Keep this page open.": "Adminium beder dette login om at sætte tempoet ned: det fortsætter kl. {time}. Hold siden åben.",
  "Every email has a link to stop them.": "Hver mail har et link, så du kan stoppe dem.",
- "For news about this show only. Offers go out as campaigns.": "Kun til nyt om dette arrangement. Tilbud sendes som kampagner."
+ "For news about this show only. Offers go out as campaigns.": "Kun til nyt om dette arrangement. Tilbud sendes som kampagner.",
+ "A course or training: you can withdraw from this order within 14 days.": "Et kursus eller en uddannelse: Du kan fortryde denne ordre inden for 14 dage.",
+ "Confirm and pay": "Ordre med betalingsforpligtelse",
+ "Order and pay": "Ordre med betalingsforpligtelse",
+ "This course starts within 14 days: tick the box to ask us to start it.": "Kurset starter inden for 14 dage: Sæt flueben for at bede os om at starte det.",
+ "Withdrawal information and form": "Oplysninger om fortrydelse og formular",
+ "A course or training": "Et kursus eller en uddannelse",
+ "Buyers of a course or training may keep a 14-day right of withdrawal: checkout then shows it, with its information and form, instead of “No right of withdrawal”. Leave it off for a show or a talk on a set date.": "Købere af et kursus eller en uddannelse kan have 14 dages fortrydelsesret: Kassen viser den så, med oplysninger og formular, i stedet for „Ingen fortrydelsesret“. Lad den være slået fra for et show eller et foredrag på en fast dato."
 }

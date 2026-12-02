@@ -206,8 +206,6 @@
  "We'll show you our bank details and a reference. Pay by {date}, {time}, or the tickets go back on sale.": "Nous vous indiquerons nos coordonnées bancaires et une référence. Payez avant le {date}, {time}, sinon les billets seront remis en vente.",
  "Get my tickets": "Obtenir mes billets",
  "Get my ticket": "Obtenir mon billet",
- "Confirm — {n}, pay by transfer": "Confirmer — {n}, paiement par virement",
- "Confirm — {n}, pay at the door": "Confirmer — {n}, paiement à l'entrée",
  "Bank transfer closes {n} days before a show.": "Le virement bancaire n'est plus possible {n} jours avant un spectacle.",
  "{name} is pay at the door only.": "{name} se paie uniquement à l'entrée.",
  "Back to {name}": "Retour à {name}",
@@ -1185,7 +1183,6 @@
  "If you don't claim them, they go to the next person on the list.": "Si vous ne les récupérez pas, ils passent à la personne suivante sur la liste.",
  "This offer has run out": "Cette offre a expiré",
  "Back to what's on": "Retour à la programmation",
- "Confirm my order": "Confirmer ma commande",
  "We'll only email you once.": "Nous ne vous écrirons qu'une seule fois.",
  "Coming up": "À venir",
  "Just announced": "Tout juste annoncé",
@@ -1429,5 +1426,12 @@
  "Someone else is sending this message already — it goes out once.": "Quelqu'un d'autre envoie déjà ce message — il ne part qu'une fois.",
  "Adminium asks this sign-in to slow down: going on at {time}. Keep this page open.": "Adminium demande à cette connexion de ralentir : reprise à {time}. Gardez cette page ouverte.",
  "Every email has a link to stop them.": "Chaque e-mail contient un lien pour ne plus les recevoir.",
- "For news about this show only. Offers go out as campaigns.": "Uniquement pour des nouvelles de ce spectacle. Les offres partent en campagnes."
+ "For news about this show only. Offers go out as campaigns.": "Uniquement pour des nouvelles de ce spectacle. Les offres partent en campagnes.",
+ "A course or training: you can withdraw from this order within 14 days.": "Un cours ou une formation : vous pouvez vous rétracter de cette commande dans un délai de 14 jours.",
+ "Confirm and pay": "Commande avec obligation de paiement",
+ "Order and pay": "Commande avec obligation de paiement",
+ "This course starts within 14 days: tick the box to ask us to start it.": "Ce cours commence dans les 14 jours : cochez la case pour nous demander de le commencer.",
+ "Withdrawal information and form": "Informations sur la rétractation et formulaire",
+ "A course or training": "Un cours ou une formation",
+ "Buyers of a course or training may keep a 14-day right of withdrawal: checkout then shows it, with its information and form, instead of “No right of withdrawal”. Leave it off for a show or a talk on a set date.": "Les acheteurs d’un cours ou d’une formation peuvent garder un droit de rétractation de 14 jours : la commande l’affiche alors, avec ses informations et le formulaire, au lieu de « Pas de droit de rétractation ». Laissez-le désactivé pour un spectacle ou une conférence à une date fixée."
 }

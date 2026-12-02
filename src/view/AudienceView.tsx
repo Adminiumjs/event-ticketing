@@ -4,6 +4,7 @@ import { Fragment } from "react";
 
 import { tr } from "../i18n/tr.ts";
 import { Icon, roving, st, trx } from "./dom.tsx";
+import { LegalLines } from "./LegalLines.tsx";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function AudienceView({ v }: { v: any }) {
@@ -1705,6 +1706,29 @@ export function AudienceView({ v }: { v: any }) {
                         </div>
                       ) : null}
                       <div style={st("display:flex; flex-direction:column; gap:10px; padding-block-end:24px;")}>
+                        <LegalLines l={v.co.legal} />
+                        {v.co.earlyOn ? (
+                          <div style={st("display:flex; flex-direction:column; gap:6px;")}>
+                            <button id="f-early" type="button" role="checkbox" aria-checked={v.co.early} aria-invalid={v.co.earlyErrOn} aria-describedby={v.co.earlyErrOn ? "e-early" : undefined} onClick={v.co.toggleEarly} className="wv-gi" style={st(`display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:12px; border:1px solid ${v.co.earlyErrOn ? "var(--danger)" : "var(--border)"}; background:transparent; font-size:13.5px; font-weight:600; line-height:1.55; text-align:start; color:var(--fg);`)}>
+                              <span style={st(v.co.earlyBox)}>
+                                {v.co.early ? <Icon name={"check"} style={st("width:13px;height:13px;")} /> : null}
+                              </span>
+                              <span>{v.co.earlyTxt}</span>
+                            </button>
+                            {v.co.earlyErrOn ? (
+                              <span id="e-early" style={st(v.s.err)}>
+                                <Icon name={"circle-alert"} style={st("width:14px;height:14px;flex-shrink:0;")} />
+                                {v.co.earlyErr}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : null}
+                        {v.co.totalOn ? (
+                          <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:10px;")}>
+                            <span style={st(v.s.lbl)}>{tr("Total")}</span>
+                            <span style={st("font-family:var(--mono); font-size:18px; font-weight:600; color:var(--fg);")}>{v.co.totalTxt}</span>
+                          </div>
+                        ) : null}
                         <button type="submit" className="wv-btn" disabled={v.co.busy} aria-busy={v.co.busy} style={st(`${v.s.btnP}width:100%; min-height:54px; font-size:16px;`)}>
                           {v.co.cta}
                         </button>
@@ -2815,9 +2839,10 @@ export function AudienceView({ v }: { v: any }) {
           {v.cf.askOn ? (
             <>
               <p style={st(`${v.s.p}font-size:16px;`)}>{v.cf.askTxt}</p>
+              <LegalLines l={v.cf.legal} />
               <button className="wv-btn" onClick={v.cf.press} disabled={v.cf.busy} aria-busy={v.cf.busy} style={st(`${v.s.btnP}align-self:flex-start;`)}>
                 <Icon name={"badge-check"} style={st("width:16px;height:16px;")} />
-                {tr("Confirm my order")}
+                {v.cf.btn}
               </button>
             </>
           ) : null}

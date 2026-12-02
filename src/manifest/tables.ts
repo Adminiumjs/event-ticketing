@@ -297,10 +297,15 @@ const ORDER_TIMED = [
 
 /** Paid: only when nothing is owed. */
 const PAID = { to: "paid", requires: { where: [{ column: "balance", lte: 0 }] } };
+/**
+ * A course bought online that starts within 14 days moves on only once its buyer asked for the early start (the
+ * order's own `early_start_missing`): without the ask the venue could not start it inside the withdrawal period.
+ */
+const EARLY_START_ASKED = { column: "early_start_missing", lte: 0 };
 /** Pay at the door: switched on in Settings, and no ticket of the order is one its type keeps from the door. */
 const DOOR = {
   to: "door",
-  requires: { setting: [{ table: "settings", column: "door_on", eq: true }], where: [{ column: "no_door", lte: 0 }] },
+  requires: { setting: [{ table: "settings", column: "door_on", eq: true }], where: [{ column: "no_door", lte: 0 }, EARLY_START_ASKED] },
 };
 /**
  * A bank transfer: switched on in Settings, no ticket of the order kept from it by its type, and not in the last
@@ -310,7 +315,7 @@ const TRANSFER_OPEN = {
   setting: [{ table: "settings", column: "transfer_on", eq: true }],
   time: { before: { column: "doors_at", minus: { days: setting("transfer_cutoff_days") } } },
 };
-const CONFIRMING = { to: "confirming", requires: { ...TRANSFER_OPEN, where: [{ column: "no_transfer", lte: 0 }] } };
+const CONFIRMING = { to: "confirming", requires: { ...TRANSFER_OPEN, where: [{ column: "no_transfer", lte: 0 }, EARLY_START_ASKED] } };
 /** The box office takes a phone order by transfer straight to waiting, with the buyer's email. */
 const AWAITING_BY_STAFF = {
   to: "awaiting_transfer",
@@ -593,6 +598,9 @@ export const TABLES: Table[] = [
       text("bags", 300, "Bags", opt),
       text("re_entry", 300, "Re-entry", opt),
       bool("waitlist_on", "Waitlist when sold out", false),
+      // A course or training, marked by the venue (off by default): it may not be a leisure event on a set date, so
+      // its buyers keep the 14-day right of withdrawal, and are told so instead of "no right of withdrawal".
+      bool("training", "Course or training: buyers may withdraw", false),
       bool("sets_published", "Set times are up", false),
       int("guest_places", "Guest-list places", { default: 0, rules: { validation: { min: 0, max: 1000 } } }),
       at("guest_list_closes_at", "Guest list closes", opt),
@@ -912,6 +920,27 @@ export const TABLES: Table[] = [
       }),
       fk("waitlist_id", "waitlist", "Waitlist place", opt),
       json("answers", "Answers"),
+      // The withdrawal right, as the show had it when the order was made: a course or training keeps it.
+      bool("training", "Course or training", false, { rules: copyOf("event_id", "training") }),
+      // 1 when the order carries the 14-day right (a priced course or training), empty when it does not: the e-mails
+      // carry the withdrawal information then, and the "no right of withdrawal" line otherwise.
+      worked("withdrawal_right", "Right of withdrawal", { formula: { if: [{ and: [eq("training", true), { gt: [{ coalesce: ["total", 0] }, 0] }] }, 1, { div: [0, 0] }] } }),
+      // 1 when it carries none (a priced ticket for an event on a set date), empty otherwise.
+      worked("no_withdrawal", "No right of withdrawal", { formula: { if: [eq("training", true), { div: [0, 0] }, { if: [{ gt: [{ coalesce: ["total", 0] }, 0] }, 1, { div: [0, 0] }] }] } }),
+      // A course bought online that starts within 14 days of the order: the buyer must ask for the early start, with
+      // the box ticked, before the order moves on (decided here, never by the page).
+      worked("early_start_needed", "Must ask to start early", {
+        formula: {
+          if: [
+            { and: [eq("withdrawal_right", 1), eq("channel", "online"), { lt: [{ coalesce: [{ hoursBetween: ["created_at", "doors_at"] }, 0] }, 14 * 24] }] },
+            1,
+            0,
+          ],
+        },
+      }),
+      bool("early_start", "Asked to start within the 14 days", false),
+      at("early_start_at", "Asked to start early", { ...opt, rules: stamp("now", { column: "early_start", values: [true] }) }),
+      worked("early_start_missing", "Early start not asked", { formula: { if: [eq("early_start_needed", 1), { if: [eq("early_start", true), 0, 1] }, 0] } }),
       // What a buyer says they need to get in and around: personal, read only where a role reads a buyer's details.
       text("access_note", 500, "Access needs", { ...opt, rules: { personal: true } }),
       bool("opt_in", "News from the venue", false),

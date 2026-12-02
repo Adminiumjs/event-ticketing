@@ -59,9 +59,16 @@ const PORT_BASE = Number(process.env["CONTRACT_UPDATE_PORT_BASE"] ?? Number(proc
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 const PREFIX = "events_";
 
-/** What 0.2.5 and 0.2.6 add to 0.2.4's tables, from the manifest: the update's plan must be exactly this. */
+/**
+ * What 0.2.5 to 0.2.7 add to 0.2.4's tables, from the manifest: the update's plan must be exactly this. 0.2.7 adds
+ * a show's course-or-training switch, and on an order the withdrawal right it carries and the early-start ask.
+ */
 const NEW_TABLES: string[] = [];
-const NEW_COLUMNS: Record<string, string[]> = { customers: ["language"] };
+const NEW_COLUMNS: Record<string, string[]> = {
+  customers: ["language"],
+  events: ["training"],
+  orders: ["early_start", "early_start_at", "early_start_missing", "early_start_needed", "no_withdrawal", "training", "withdrawal_right"],
+};
 
 const yesNoColumns = (ref: string): string[] => (TABLES.find((t) => t.ref === ref)?.columns ?? []).filter((c) => c.type === "bool").map((c) => c.ref);
 const yes = (value: unknown) => value === true || value === 1 || value === "1" || value === "true" || value === "t";
@@ -69,7 +76,7 @@ const realNow = () => performance.timeOrigin + performance.now();
 
 const released = why === null ? releasedBundle() : null;
 const FROM = released?.version ?? "0.2.4";
-const TO = why === null ? appBundle().version : "0.2.6";
+const TO = why === null ? appBundle().version : "0.2.7";
 
 describe.skipIf(why !== null)(`the update of a live ${FROM} venue to ${TO}${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {

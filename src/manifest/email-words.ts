@@ -54,7 +54,7 @@ export const EMAIL_DE: EmailWords = {
       "Du möchtest deine Tickets für {{order.event.name}} per Überweisung bezahlen. Drück bis {{order.held_until.time}} auf den Button, um die Bestellung zu bestätigen – dann schicken wir dir die Bankdaten.",
       "Bis dahin sind deine Tickets für dich reserviert."
     ],
-    "button": "Bestellung bestätigen",
+    "button": "Zahlungspflichtig bestellen",
     "foot": "Du bekommst diese E-Mail, weil mit dieser Adresse Tickets bei {{appName}} bestellt wurden. Du hast nichts bestellt? Dann ignoriere sie einfach."
   },
   "transfer-confirm-offer": {
@@ -66,7 +66,7 @@ export const EMAIL_DE: EmailWords = {
       "Du möchtest deine Tickets von der Warteliste für {{order.event.name}} per Überweisung bezahlen. Drück bis {{order.offer_until.date}}, {{order.offer_until.time}} auf den Button, um die Bestellung zu bestätigen – dann schicken wir dir die Bankdaten.",
       "Bis dahin sind deine Tickets für dich reserviert."
     ],
-    "button": "Bestellung bestätigen",
+    "button": "Zahlungspflichtig bestellen",
     "foot": "Du bekommst diese E-Mail, weil mit dieser Adresse Tickets von der Warteliste bei {{appName}} angenommen wurden. Das warst du nicht? Dann ignoriere sie einfach."
   },
   "transfer-waiting": {
@@ -403,7 +403,7 @@ export const EMAIL_FR: EmailWords = {
       "Vous avez choisi de payer vos billets pour {{order.event.name}} par virement bancaire. Appuyez sur le bouton avant {{order.held_until.time}} pour confirmer la commande, et nous vous enverrons les coordonnées bancaires.",
       "D'ici là, vos billets vous sont réservés."
     ],
-    "button": "Confirmer ma commande",
+    "button": "Commande avec obligation de paiement",
     "foot": "Vous recevez cet e-mail car cette adresse a servi à commander des billets chez {{appName}}. Vous n'avez rien commandé ? Ignorez-le."
   },
   "transfer-confirm-offer": {
@@ -415,7 +415,7 @@ export const EMAIL_FR: EmailWords = {
       "Vous avez choisi de payer par virement bancaire vos billets de la liste d'attente pour {{order.event.name}}. Appuyez sur le bouton avant le {{order.offer_until.date}}, {{order.offer_until.time}} pour confirmer la commande, et nous vous enverrons les coordonnées bancaires.",
       "D'ici là, vos billets vous sont réservés."
     ],
-    "button": "Confirmer ma commande",
+    "button": "Commande avec obligation de paiement",
     "foot": "Vous recevez cet e-mail car cette adresse a servi à accepter des billets de la liste d'attente chez {{appName}}. Ce n'était pas vous ? Ignorez-le."
   },
   "transfer-waiting": {
@@ -752,7 +752,7 @@ export const EMAIL_DA: EmailWords = {
       "Du har valgt at betale for dine billetter til {{order.event.name}} via bankoverførsel. Tryk på knappen senest kl. {{order.held_until.time}} for at bekræfte ordren, så sender vi bankoplysningerne.",
       "Indtil da holder vi dine billetter til dig."
     ],
-    "button": "Bekræft min ordre",
+    "button": "Ordre med betalingsforpligtelse",
     "foot": "Du får denne mail, fordi adressen blev brugt til at bestille billetter hos {{appName}}. Har du ikke bestilt noget? Så se bort fra den."
   },
   "transfer-confirm-offer": {
@@ -764,7 +764,7 @@ export const EMAIL_DA: EmailWords = {
       "Du har valgt at betale for dine billetter fra ventelisten til {{order.event.name}} via bankoverførsel. Tryk på knappen senest {{order.offer_until.date}} kl. {{order.offer_until.time}} for at bekræfte ordren, så sender vi bankoplysningerne.",
       "Indtil da holder vi dine billetter til dig."
     ],
-    "button": "Bekræft min ordre",
+    "button": "Ordre med betalingsforpligtelse",
     "foot": "Du får denne mail, fordi adressen blev brugt til at tage imod billetter fra ventelisten hos {{appName}}. Var det ikke dig? Så se bort fra den."
   },
   "transfer-waiting": {
@@ -1101,7 +1101,7 @@ export const EMAIL_CS: EmailWords = {
       "Vstupenky na {{order.event.name}} jste se rozhodli zaplatit bankovním převodem. Do {{order.held_until.time}} stiskněte tlačítko a objednávku potvrďte, pak vám pošleme bankovní údaje.",
       "Do té doby vám vstupenky držíme."
     ],
-    "button": "Potvrdit objednávku",
+    "button": "Objednávka zavazující k platbě",
     "foot": "Tento e-mail dostáváte, protože tato adresa byla použita k objednání vstupenek v {{appName}}. Nic jste neobjednávali? Stačí ho ignorovat."
   },
   "transfer-confirm-offer": {
@@ -1113,7 +1113,7 @@ export const EMAIL_CS: EmailWords = {
       "Vstupenky z čekací listiny na {{order.event.name}} jste se rozhodli zaplatit bankovním převodem. Do {{order.offer_until.date}}, {{order.offer_until.time}} stiskněte tlačítko a objednávku potvrďte, pak vám pošleme bankovní údaje.",
       "Do té doby vám vstupenky držíme."
     ],
-    "button": "Potvrdit objednávku",
+    "button": "Objednávka zavazující k platbě",
     "foot": "Tento e-mail dostáváte, protože tato adresa byla použita k přijetí vstupenek z čekací listiny v {{appName}}. Nebyli jste to vy? Stačí ho ignorovat."
   },
   "transfer-waiting": {
@@ -1450,7 +1450,7 @@ export const EMAIL_AR: EmailWords = {
       "اخترت دفع ثمن تذاكر {{order.event.name}} بتحويل بنكي. اضغط الزر قبل {{order.held_until.time}} لتأكيد الطلب، وسنرسل إليك بيانات البنك.",
       "حتى ذلك الحين، تذاكرك محجوزة لك."
     ],
-    "button": "تأكيد طلبي",
+    "button": "أكّد مع الالتزام بالدفع",
     "foot": "وصلتك هذه الرسالة لأن هذا العنوان استُخدم لطلب تذاكر من {{appName}}. لم تطلب شيئا؟ تجاهلها."
   },
   "transfer-confirm-offer": {
@@ -1462,7 +1462,7 @@ export const EMAIL_AR: EmailWords = {
       "اخترت دفع ثمن تذاكرك من قائمة الانتظار لحضور {{order.event.name}} بتحويل بنكي. اضغط الزر قبل {{order.offer_until.date}}، {{order.offer_until.time}} لتأكيد الطلب، وسنرسل إليك بيانات البنك.",
       "حتى ذلك الحين، تذاكرك محجوزة لك."
     ],
-    "button": "تأكيد طلبي",
+    "button": "أكّد مع الالتزام بالدفع",
     "foot": "وصلتك هذه الرسالة لأن هذا العنوان استُخدم لقبول تذاكر من قائمة الانتظار في {{appName}}. لم تكن أنت؟ تجاهلها."
   },
   "transfer-waiting": {
@@ -1799,7 +1799,7 @@ export const EMAIL_ZH_CN: EmailWords = {
       "你选择了通过银行转账支付 {{order.event.name}} 的门票。请在 {{order.held_until.time}} 前点击按钮确认订单，我们随后会把银行信息发给你。",
       "在此之前，门票会一直为你保留。"
     ],
-    "button": "确认我的订单",
+    "button": "确认并付款",
     "foot": "你收到这封邮件，是因为有人用这个邮箱在 {{appName}} 订了票。如果不是你本人，请忽略即可。"
   },
   "transfer-confirm-offer": {
@@ -1811,7 +1811,7 @@ export const EMAIL_ZH_CN: EmailWords = {
       "你选择了通过银行转账支付 {{order.event.name}} 的候补门票。请在 {{order.offer_until.date}} {{order.offer_until.time}} 前点击按钮确认订单，我们随后会把银行信息发给你。",
       "在此之前，门票会一直为你保留。"
     ],
-    "button": "确认我的订单",
+    "button": "确认并付款",
     "foot": "你收到这封邮件，是因为有人用这个邮箱在 {{appName}} 领取了候补门票。如果不是你本人，请忽略即可。"
   },
   "transfer-waiting": {
@@ -2148,7 +2148,7 @@ export const EMAIL_ZH_TW: EmailWords = {
       "你選擇以銀行轉帳支付 {{order.event.name}} 的票款。請在 {{order.held_until.time}} 前按下按鈕確認訂單，我們會寄上轉帳資料。",
       "在那之前，你的票會先為你保留。"
     ],
-    "button": "確認我的訂單",
+    "button": "確認並付款",
     "foot": "你收到這封信，是因為有人用這個信箱在 {{appName}} 訂票。如果不是你訂的，請忽略這封信。"
   },
   "transfer-confirm-offer": {
@@ -2160,7 +2160,7 @@ export const EMAIL_ZH_TW: EmailWords = {
       "你選擇以銀行轉帳支付 {{order.event.name}} 的候補票款。請在 {{order.offer_until.date}} {{order.offer_until.time}} 前按下按鈕確認訂單，我們會寄上轉帳資料。",
       "在那之前，你的票會先為你保留。"
     ],
-    "button": "確認我的訂單",
+    "button": "確認並付款",
     "foot": "你收到這封信，是因為有人用這個信箱在 {{appName}} 領取候補票。如果不是你，請忽略這封信。"
   },
   "transfer-waiting": {

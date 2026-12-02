@@ -65,15 +65,28 @@ describe("a show that is not on sale sells nothing", () => {
 
 describe("how an order is paid is the ticket types' and the Settings', not the page's", () => {
   const TRANSFER_TIME = { before: { column: "doors_at", minus: { days: { table: "settings", column: "transfer_cutoff_days" } } } };
+  const EARLY_START_ASKED = { column: "early_start_missing", lte: 0 };
 
   it("keeps a door-only order from a transfer and a transfer-only one from the door, from every state that offers them", () => {
     for (const from of ["held", "confirming", "offered"]) {
-      expect((move("orders", from, "door")["requires"] as Json)["where"]).toEqual([{ column: "no_door", lte: 0 }]);
+      expect((move("orders", from, "door")["requires"] as Json)["where"]).toEqual([{ column: "no_door", lte: 0 }, EARLY_START_ASKED]);
     }
     for (const from of ["held", "offered"]) {
       const requires = move("orders", from, "confirming")["requires"] as Json;
-      expect([requires["where"], requires["time"]]).toEqual([[{ column: "no_transfer", lte: 0 }], TRANSFER_TIME]);
+      expect([requires["where"], requires["time"]]).toEqual([[{ column: "no_transfer", lte: 0 }, EARLY_START_ASKED], TRANSFER_TIME]);
     }
+  });
+
+  it("moves a course bought online that starts within 14 days on only once its buyer asked for the early start", () => {
+    // Decided by Adminium on the order, never by the page: a priced course or training, made online, whose doors are
+    // less than 14 days (336 hours) after the order was made.
+    const needed = (column("orders", "early_start_needed")["rules"] as Json)["formula"];
+    expect(JSON.stringify(needed)).toContain('"hoursBetween":["created_at","doors_at"]');
+    expect(JSON.stringify(needed)).toContain('"eq":["channel","online"]');
+    expect(JSON.stringify(needed)).toContain("336");
+    // The box office's own moves (a phone sale on to waiting) never ask for the tick.
+    const staff = move("orders", "held", "awaiting_transfer")["requires"] as Json;
+    expect(staff["where"]).not.toContainEqual(EARLY_START_ASKED);
   });
 
   it("takes no transfer, from the buyer or the box office, in the last days before the doors", () => {
