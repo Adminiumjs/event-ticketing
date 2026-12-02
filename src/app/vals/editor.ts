@@ -98,6 +98,8 @@ export interface Draft {
   onSale: string;
   gl: string;
   waitlist: boolean;
+  /** A course or training: its buyers keep the 14-day right of withdrawal (off unless the venue marks it). */
+  training: boolean;
   /** Set on a show that has happened or is cancelled: nothing changes. */
   frozen: "past" | "cancelled" | null;
   /** As saved: the refund close and the start it was set against (kept while neither the start nor the policy moves). */
@@ -219,6 +221,7 @@ export function draftOf(box: Box, show: BoxShow, w: BoxWorld = box.world()!): Dr
     onSale: show.onSaleAt === null ? "" : localValue(show.onSaleAt),
     gl: String(show.guestPlaces),
     waitlist: show.waitlistOn,
+    training: show.training,
     frozen: show.status === "cancelled" ? "cancelled" : now > show.ends ? "past" : null,
     savedRefund: show.refundText === null && show.refundUntil !== null ? { until: show.refundUntil, start: show.start } : null,
     savedTimes: { start: show.start, doors: show.doors },
@@ -289,6 +292,7 @@ export function newDraft(box: Box): Draft {
     onSale: "",
     gl: "0",
     waitlist: false,
+    training: false,
     frozen: null,
     savedRefund: null,
     savedTimes: null,
@@ -299,6 +303,11 @@ export function newDraft(box: Box): Draft {
 }
 
 // ── what the draft saves as ──────────────────────────────────────────────────
+
+/** Whether this install's shows carry the `training` column (read back on every show row the box office reads). */
+export function trainingKnown(w: BoxWorld): boolean {
+  return w.shows.some((show) => show.trainingKnown);
+}
 
 /** The show's row and its children's, as one write sends them. */
 export function rowsOf(box: Box, d: Draft, zone: string, w: BoxWorld = box.world()!): SaveRows {
@@ -344,6 +353,8 @@ export function rowsOf(box: Box, d: Draft, zone: string, w: BoxWorld = box.world
     bags: d.bags.trim() === "" ? null : d.bags.trim(),
     guest_places: Number(d.gl || 0),
     waitlist_on: d.waitlist,
+    // Only where this install's shows carry the column: one on an older version refuses a column it does not have.
+    ...(trainingKnown(w) ? { training: d.training } : {}),
     sets_published: d.sets,
     status: d.pub,
     on_sale_at: d.onSale === "" ? null : fromLocal(d.onSale, zone),
@@ -774,6 +785,7 @@ export function editorVals(app: WaveApp, box: Box, w: BoxWorld, B: Record<string
   });
   const setsSw = sw(draft.sets);
   const wlSw = sw(draft.waitlist);
+  const trSw = sw(draft.training);
   const pvPhone = s.edPv === "phone";
   const d0 = draft.date === "" ? null : ms(fromLocal(`${draft.date}T12:00`, zone));
   const wd = d0 === null ? "" : weekday(draft.date);
@@ -880,6 +892,11 @@ export function editorVals(app: WaveApp, box: Box, w: BoxWorld, B: Record<string
       toggleWl: () => set({ waitlist: !draft.waitlist }),
       wlTrack: wlSw.track,
       wlKnob: wlSw.knob,
+      trOn: trainingKnown(w),
+      training: draft.training,
+      toggleTr: () => set({ training: !draft.training }),
+      trTrack: trSw.track,
+      trKnob: trSw.knob,
       gaugeTxt,
       gaugeNum: `${num(alloc)} / ${num(roomCap)}`,
       gaugeBar: `display:block; width:${Math.min(100, (alloc / Math.max(1, roomCap)) * 100).toFixed(1)}%; background:${alloc > roomCap ? "var(--warn)" : "var(--accent)"};`,

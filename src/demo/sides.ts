@@ -9,7 +9,7 @@
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
 import { broadcastKind } from "../data/messageKinds.ts";
-import type { AudiencePort, BankDoor, BoxOfficePort, DoorPort, EventChildren, OrderWithTickets, Person, StaffPayments, StaffPerson, Venue } from "../data/ports.ts";
+import type { AudiencePort, BankDoor, BoxOfficePort, DoorPort, EventChildren, OrderChange, OrderWithTickets, Person, StaffPayments, StaffPerson, Venue } from "../data/ports.ts";
 import { cancelShowOrders, offerPlan, recipientKey } from "../data/boxSteps.ts";
 import { ApiError, type ClaimReply, type Config, type HistoryEntry, type Id, type ListQuery, type ListReply, type OrderBody, type OrderReply, type PoolCount, type QuoteReply, type Row, type TypeLeft, type Where, ticketRows } from "../data/wire.ts";
 import { toMs } from "../lib/venueTime.ts";
@@ -517,7 +517,7 @@ export class DemoAudience implements AudiencePort {
     return this.change(ticketId, CHANGE.names, values);
   }
 
-  async updateOrder(values: { answers?: Record<string, string> | null; access_note?: string | null; opt_in?: boolean }, orderId?: Id): Promise<Row> {
+  async updateOrder(values: OrderChange, orderId?: Id): Promise<Row> {
     const order = this.target(orderId);
     return shown(this.engine.update("orders", order.id, { ...values }, this.writer), orderId === undefined ? READ.linkOrder : READ.myOrders);
   }

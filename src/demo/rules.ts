@@ -175,6 +175,15 @@ export const MANIFEST_RULES = {
             "cancelled"
           ]
         }
+      },
+      "early_start_at": {
+        "set": "now",
+        "on": {
+          "column": "early_start",
+          "values": [
+            true
+          ]
+        }
       }
     },
     "tickets": {
@@ -1041,6 +1050,10 @@ export const MANIFEST_RULES = {
                 {
                   "column": "no_door",
                   "lte": 0
+                },
+                {
+                  "column": "early_start_missing",
+                  "lte": 0
                 }
               ]
             }
@@ -1069,6 +1082,10 @@ export const MANIFEST_RULES = {
               "where": [
                 {
                   "column": "no_transfer",
+                  "lte": 0
+                },
+                {
+                  "column": "early_start_missing",
                   "lte": 0
                 }
               ]
@@ -1136,6 +1153,10 @@ export const MANIFEST_RULES = {
                 {
                   "column": "total",
                   "gt": 0
+                },
+                {
+                  "column": "early_start_missing",
+                  "lte": 0
                 }
               ]
             }
@@ -1181,6 +1202,10 @@ export const MANIFEST_RULES = {
                 {
                   "column": "no_door",
                   "lte": 0
+                },
+                {
+                  "column": "early_start_missing",
+                  "lte": 0
                 }
               ],
               "noPaymentInFlight": true
@@ -1210,6 +1235,10 @@ export const MANIFEST_RULES = {
               "where": [
                 {
                   "column": "no_transfer",
+                  "lte": 0
+                },
+                {
+                  "column": "early_start_missing",
                   "lte": 0
                 }
               ],
@@ -1250,6 +1279,10 @@ export const MANIFEST_RULES = {
               "where": [
                 {
                   "column": "no_door",
+                  "lte": 0
+                },
+                {
+                  "column": "early_start_missing",
                   "lte": 0
                 }
               ]
@@ -1295,6 +1328,10 @@ export const MANIFEST_RULES = {
                 {
                   "column": "no_door",
                   "lte": 0
+                },
+                {
+                  "column": "early_start_missing",
+                  "lte": 0
                 }
               ]
             }
@@ -1324,6 +1361,10 @@ export const MANIFEST_RULES = {
                 {
                   "column": "no_transfer",
                   "lte": 0
+                },
+                {
+                  "column": "early_start_missing",
+                  "lte": 0
                 }
               ]
             }
@@ -1346,6 +1387,10 @@ export const MANIFEST_RULES = {
                 {
                   "column": "total",
                   "gt": 0
+                },
+                {
+                  "column": "early_start_missing",
+                  "lte": 0
                 }
               ]
             }
@@ -1974,7 +2019,10 @@ export const MANIFEST_RULES = {
         "paid_method",
         "cancelled_at",
         "opt_in",
-        "kept_at"
+        "kept_at",
+        "training",
+        "early_start_needed",
+        "early_start"
       ],
       "writable": [
         "status",
@@ -1983,7 +2031,8 @@ export const MANIFEST_RULES = {
         "answers",
         "access_note",
         "language",
-        "kept_at"
+        "kept_at",
+        "early_start"
       ],
       "writableValues": {
         "status": [
@@ -2576,7 +2625,8 @@ export const MANIFEST_RULES = {
         "was_starts_at",
         "postponed_at",
         "cancelled_at",
-        "code_types"
+        "code_types",
+        "training"
       ],
       "filters": [
         {
@@ -2836,7 +2886,10 @@ export const MANIFEST_RULES = {
         "paid_method",
         "cancelled_at",
         "opt_in",
-        "kept_at"
+        "kept_at",
+        "training",
+        "early_start_needed",
+        "early_start"
       ],
       "writable": [
         "event_id",
@@ -3110,7 +3163,10 @@ export const MANIFEST_RULES = {
         "paid_method",
         "cancelled_at",
         "opt_in",
-        "kept_at"
+        "kept_at",
+        "training",
+        "early_start_needed",
+        "early_start"
       ],
       "writable": [
         "status",
@@ -3119,7 +3175,8 @@ export const MANIFEST_RULES = {
         "answers",
         "access_note",
         "language",
-        "kept_at"
+        "kept_at",
+        "early_start"
       ],
       "writableValues": {
         "status": [
@@ -3580,7 +3637,8 @@ export const MANIFEST_RULES = {
         "ticket_count",
         "held_until",
         "offer_until",
-        "pay_by"
+        "pay_by",
+        "training"
       ],
       "writable": [
         "status"

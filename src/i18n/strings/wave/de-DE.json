@@ -206,8 +206,6 @@
  "We'll show you our bank details and a reference. Pay by {date}, {time}, or the tickets go back on sale.": "Wir zeigen dir unsere Bankverbindung und einen Verwendungszweck. Zahle bis {date}, {time}, sonst gehen die Tickets wieder in den Verkauf.",
  "Get my tickets": "Meine Tickets holen",
  "Get my ticket": "Mein Ticket holen",
- "Confirm — {n}, pay by transfer": "Bestätigen — {n}, per Überweisung",
- "Confirm — {n}, pay at the door": "Bestätigen — {n}, Zahlung am Einlass",
  "Bank transfer closes {n} days before a show.": "Überweisung ist bis {n} Tage vor einer Show möglich.",
  "{name} is pay at the door only.": "{name} gibt es nur mit Zahlung am Einlass.",
  "Back to {name}": "Zurück zu {name}",
@@ -1185,7 +1183,6 @@
  "If you don't claim them, they go to the next person on the list.": "Wenn du sie nicht einlöst, gehen sie an die nächste Person auf der Liste.",
  "This offer has run out": "Dieses Angebot ist abgelaufen",
  "Back to what's on": "Zurück zum Programm",
- "Confirm my order": "Meine Bestellung bestätigen",
  "We'll only email you once.": "Wir schreiben dir nur ein einziges Mal.",
  "Coming up": "Demnächst",
  "Just announced": "Neu angekündigt",
@@ -1473,7 +1470,6 @@
  "We couldn't take you to the payment page just now. Try again.": "Wir konnten dich gerade nicht zur Zahlungsseite bringen. Versuch es noch mal.",
  "Pay now": "Jetzt bezahlen",
  "You'll pay on the Stripe or PayPal page.": "Du bezahlst auf der Seite von Stripe oder PayPal.",
- "Pay now · {amount}": "Jetzt bezahlen · {amount}",
  "Your tickets went back on sale because the payment didn't finish in time. Nothing was taken.": "Deine Tickets sind wieder im Verkauf, weil die Zahlung nicht rechtzeitig fertig wurde. Es wurde nichts abgebucht.",
  "Test mode — only you see this. No money moves. This order is sample data and goes when you remove sample data.": "Testmodus — nur du siehst das. Es fließt kein Geld. Diese Bestellung ist Beispieldatenbestand und verschwindet, wenn du die Beispieldaten entfernst.",
  "Taking you to the secure payment page…": "Wir bringen dich zur sicheren Zahlungsseite …",
@@ -1488,5 +1484,12 @@
  "Paid online": "Online bezahlt",
  "Your bank is confirming the payment": "Deine Bank bestätigt die Zahlung",
  "Some ways to pay take a few days. Please don't pay again. We'll email you when it has gone through.": "Manche Zahlungsarten dauern ein paar Tage. Bitte zahl nicht noch einmal. Wir schicken dir eine E-Mail, sobald sie durch ist.",
- "Refund sent": "Erstattung gesendet"
+ "Refund sent": "Erstattung gesendet",
+ "A course or training: you can withdraw from this order within 14 days.": "Ein Kurs oder eine Fortbildung: Du kannst diese Bestellung innerhalb von 14 Tagen widerrufen.",
+ "Confirm and pay": "Zahlungspflichtig bestellen",
+ "Order and pay": "Zahlungspflichtig bestellen",
+ "This course starts within 14 days: tick the box to ask us to start it.": "Dieser Kurs beginnt innerhalb von 14 Tagen: Setze das Häkchen, um den Beginn zu verlangen.",
+ "Withdrawal information and form": "Widerrufsbelehrung und Formular",
+ "A course or training": "Ein Kurs oder eine Fortbildung",
+ "Buyers of a course or training may keep a 14-day right of withdrawal: checkout then shows it, with its information and form, instead of “No right of withdrawal”. Leave it off for a show or a talk on a set date.": "Käufer eines Kurses oder einer Fortbildung können ein 14-tägiges Widerrufsrecht haben: Der Checkout zeigt es dann mit Belehrung und Formular statt „Kein Widerrufsrecht“. Lass es aus für eine Show oder einen Vortrag an einem festen Termin."
 }

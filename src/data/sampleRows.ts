@@ -100,6 +100,7 @@ export type Formula =
   | { round: Formula | [Formula, number] }
   | { coalesce: [Formula, Formula] }
   | { if: [Condition, Formula, Formula] }
+  | { hoursBetween: [string, string] }
   | { daysBetween: [string, string] }
   | { join: string[] };
 
@@ -176,14 +177,14 @@ export interface PerNight {
 export const COLUMNS: Record<string, Record<string, Fill>> = {
   settings: { venue_name: REQUIRED, address: REQUIRED, contact_email: REQUIRED, day_starts_at: "06:00", door_on: true, transfer_on: true, auto_refund: true, bank_account_name: null, bank_name: null, bank_account_number: null, bank_routing: null, transfer_days: 3, transfer_time: "18:00", transfer_cutoff_days: 3, release_after_hours: 24, hold_minutes: 10, offer_hours: 12, send_hours: 48, refund_days: 7, refund_payback_text: "within 5 working days", check_in_minutes: 30, remind_lead_hours: 1, tonight_email_on: true, default_age: "all", accounts_on: true, waitlist_on: true, send_on: true, codes_on: true, timetable_on: true, questions_on: true, getting_there: null, accessibility: null, policies: null, faq: null, number_start: 1001 },
   rooms: { name: REQUIRED, capacity: REQUIRED, kind: "room", note: null, access_text: null, position: 0 },
-  events: { slug: REQUIRED, name: REQUIRED, short_name: null, support: null, kind: "gig", room_id: REQUIRED, doors_at: REQUIRED, starts_at: REQUIRED, curfew_at: REQUIRED, ends_at: null, age: "all", age_note: null, eve_email: false, remind_lead_hours: null, about: null, image: null, poster_style: null, poster_hue: null, on_sale_at: null, refund_until: null, refund_text: null, bags: null, re_entry: null, waitlist_on: false, sets_published: false, guest_places: 0, guest_list_closes_at: null, room_capacity: null, types_capacity: null, types_open: null, sell_limit: null, status: "draft", published_at: null, was_starts_at: null, postponed_at: null, cancelled_at: null, code_types: null, paid_in: null, collected: null, received: null, refunded: null, owed_door: null, owed_door_n: null, owed_transfer: null, owed_overdue: null, reminder_count: null },
+  events: { slug: REQUIRED, name: REQUIRED, short_name: null, support: null, kind: "gig", room_id: REQUIRED, doors_at: REQUIRED, starts_at: REQUIRED, curfew_at: REQUIRED, ends_at: null, age: "all", age_note: null, eve_email: false, remind_lead_hours: null, about: null, image: null, poster_style: null, poster_hue: null, on_sale_at: null, refund_until: null, refund_text: null, bags: null, re_entry: null, waitlist_on: false, training: false, sets_published: false, guest_places: 0, guest_list_closes_at: null, room_capacity: null, types_capacity: null, types_open: null, sell_limit: null, status: "draft", published_at: null, was_starts_at: null, postponed_at: null, cancelled_at: null, code_types: null, paid_in: null, collected: null, received: null, refunded: null, owed_door: null, owed_door_n: null, owed_transfer: null, owed_overdue: null, reminder_count: null },
   event_days: { event_id: REQUIRED, event_status: null, day: 1, doors_at: REQUIRED, last_entry_at: null, curfew_at: REQUIRED },
   acts: { event_id: REQUIRED, event_status: null, name: REQUIRED, room_id: null, day: 1, starts_at: null, ends_at: null, sets_published: false, position: 0 },
   ticket_types: { event_id: REQUIRED, event_status: null, name: REQUIRED, kind: "standard", description: null, price: 0, capacity: null, open_one: null, min_per_order: null, max_per_order: 8, visibility: "public", pay_door: true, pay_transfer: true, sales_start: null, sales_end: null, admits_day1: true, admits_day2: false, admits_day3: false, selling: true, position: 0 },
   codes: { code: REQUIRED, kind: "percent", value: null, event_id: null, room_id: null, type_kind: null, unlocks_type_id: null, max_uses: null, valid_until: null, active: true, note: null },
   customers: { email: null, name: null, language: null, opt_in: false, forgotten_at: null, created_at: null },
   questions: { event_id: REQUIRED, event_status: null, text: REQUIRED, kind: "text", options: null, per: "ticket", required: false, position: 0 },
-  orders: { number_seq: null, number: null, status: "held", event_id: REQUIRED, room_id: null, customer_id: null, buyer_name: null, email: null, channel: "online", language: null, code_text: null, code_id: null, code_kind: null, code_value: null, code_type_kind: null, subtotal: null, discount: null, adjusted: null, total: null, ticket_count: null, collected: null, paid_in: null, online_in: null, refunded: null, back_elsewhere: null, balance: null, received: null, owed: null, refund_due: null, no_door: null, no_transfer: null, held_until: null, offer_until: null, pay_by: null, doors_at: null, eve_email: false, eve_at: null, ends_at: null, created_at: null, confirmed_at: null, door_at: null, paid_at: null, released_at: null, cancelled_at: null, cancel_cause: null, cancel_reason: null, cancel_email: null, paid_method: null, paid_email: null, waitlist_id: null, answers: null, access_note: null, opt_in: false, kept_at: null, note: null, link_token: null, link_stopped: false, confirm_token: null, client_key: null },
+  orders: { number_seq: null, number: null, status: "held", event_id: REQUIRED, room_id: null, customer_id: null, buyer_name: null, email: null, channel: "online", language: null, code_text: null, code_id: null, code_kind: null, code_value: null, code_type_kind: null, subtotal: null, discount: null, adjusted: null, total: null, ticket_count: null, collected: null, paid_in: null, online_in: null, refunded: null, back_elsewhere: null, balance: null, received: null, owed: null, refund_due: null, no_door: null, no_transfer: null, held_until: null, offer_until: null, pay_by: null, doors_at: null, eve_email: false, eve_at: null, ends_at: null, created_at: null, confirmed_at: null, door_at: null, paid_at: null, released_at: null, cancelled_at: null, cancel_cause: null, cancel_reason: null, cancel_email: null, paid_method: null, paid_email: null, waitlist_id: null, answers: null, training: false, withdrawal_right: null, no_withdrawal: null, early_start_needed: null, early_start: false, early_start_at: null, early_start_missing: null, early_start_record: null, access_note: null, opt_in: false, kept_at: null, note: null, link_token: null, link_stopped: false, confirm_token: null, client_key: null },
   tickets: { order_id: REQUIRED, ticket_type_id: REQUIRED, event_id: null, show_id: null, show_no: null, type_show_no: null, order_show_no: null, right_show: null, status: "valid", order_status: null, order_cancel_cause: null, doors_at: null, waitlist_on: false, eve_email: false, eve_at: null, holder_reminder: null, name: null, kind: null, price: null, pay_door: true, pay_transfer: true, no_door: null, no_transfer: null, admits_day1: true, admits_day2: false, admits_day3: false, position: 0, code_kind: null, code_value: null, code_type_kind: null, kind_match: null, discount: null, due: null, live_price: null, live_discount: null, live_one: null, collected: null, settled: null, sender_name: null, times_in: null, code: null, holder_name: null, holder_email: null, answers: null, pending_name: null, pending_email: null, offer_until: null, holder_customer_id: null, link_token: null, sent_at: null, accepted_at: null, lapsed: false, refund_asked_at: null, refund_declined_at: null, cancel_cause: null, cancelled_at: null },
   check_ins: { ticket_id: REQUIRED, event_day_id: REQUIRED, order_id: null, event_id: null, door_event_id: null, ticket_event_no: null, day_event_no: null, day: null, admits_day1: false, admits_day2: false, admits_day3: false, right_show: null, admitted: null, status: "in", scanned_at: null, scanned_by: null, device_id: null },
   door_collections: { ticket_id: REQUIRED, order_id: null, amount: null, method: "card", device_id: null, state: "taken", taken_at: null, taken_by: null, voided_at: null, voided_by: null },
@@ -211,6 +212,7 @@ export const RULES: Rules = {
     { table: "orders", column: "doors_at", via: "event_id", parent: "events", from: "doors_at", always: true },
     { table: "orders", column: "eve_email", via: "event_id", parent: "events", from: "eve_email", always: true },
     { table: "orders", column: "ends_at", via: "event_id", parent: "events", from: "ends_at", always: true },
+    { table: "orders", column: "training", via: "event_id", parent: "events", from: "training", always: true },
     { table: "tickets", column: "event_id", via: "ticket_type_id", parent: "ticket_types", from: "event_id", always: true },
     { table: "tickets", column: "show_id", via: "ticket_type_id", parent: "ticket_types", from: "event_id", always: true },
     { table: "tickets", column: "show_no", via: "show_id", parent: "events", from: "id", always: true },
@@ -260,6 +262,11 @@ export const RULES: Rules = {
     { table: "orders", column: "refund_due", scale: "currency", expr: {"max":[0,{"sub":[0,{"coalesce":["balance",0]}]}]} },
     { table: "orders", column: "cancel_email", scale: 2, expr: {"if":[{"eq":["cancel_cause","show"]},{"if":[{"gt":[{"coalesce":["online_in",0]},0]},3,{"if":[{"gt":[{"add":[{"coalesce":["paid_in",0]},{"coalesce":["collected",0]}]},0]},1,2]}]},0]} },
     { table: "orders", column: "paid_email", scale: 2, expr: {"if":[{"isNull":"door_at"},{"if":[{"eq":["channel","door"]},0,{"if":[{"gt":[{"coalesce":["online_in",0]},0]},3,{"if":[{"eq":["paid_method","bank_transfer"]},2,{"if":[{"or":[{"eq":["paid_method","card"]},{"eq":["paid_method","cash"]}]},1,0]}]}]}]},0]} },
+    { table: "orders", column: "withdrawal_right", scale: 2, expr: {"if":[{"and":[{"eq":["training",true]},{"gt":[{"coalesce":["total",0]},0]},{"or":[{"eq":["channel","online"]},{"neq":["waitlist_id",0]}]}]},1,{"div":[0,0]}]} },
+    { table: "orders", column: "no_withdrawal", scale: 2, expr: {"if":[{"eq":["training",true]},{"div":[0,0]},{"if":[{"gt":[{"coalesce":["total",0]},0]},1,{"div":[0,0]}]}]} },
+    { table: "orders", column: "early_start_needed", scale: 2, expr: {"if":[{"and":[{"eq":["withdrawal_right",1]},{"lt":[{"coalesce":[{"hoursBetween":["offer_until","doors_at"]},{"coalesce":[{"hoursBetween":["created_at","doors_at"]},0]}]},361]}]},1,0]} },
+    { table: "orders", column: "early_start_missing", scale: 2, expr: {"if":[{"eq":["early_start_needed",1]},{"if":[{"eq":["early_start",true]},0,1]},0]} },
+    { table: "orders", column: "early_start_record", scale: 2, expr: {"if":[{"and":[{"eq":["withdrawal_right",1]},{"eq":["early_start",true]}]},1,{"div":[0,0]}]} },
     { table: "tickets", column: "right_show", scale: 2, expr: {"if":[{"and":[{"gte":["show_no","type_show_no"]},{"lte":["show_no","type_show_no"]},{"gte":["show_no","order_show_no"]},{"lte":["show_no","order_show_no"]}]},1,0]} },
     { table: "tickets", column: "holder_reminder", scale: 2, expr: {"if":[{"isNull":"holder_customer_id"},0,{"if":[{"eq":["eve_email",true]},2,1]}]} },
     { table: "tickets", column: "no_door", scale: 2, expr: {"if":[{"eq":["pay_door",false]},1,0]} },
@@ -586,6 +593,12 @@ function evaluate(expr: Formula, row: Readonly<Record<string, unknown>>, scale: 
       const [condition, then, otherwise] = args as [Condition, Formula, Formula];
       return evaluate(holds(condition, row, scale) ? then : otherwise, row, scale);
     }
+    case "hoursBetween": {
+      // The time that passed, in hours: empty when either moment is, or the stop is before the start.
+      const [start, stop] = (args as [string, string]).map((column) => momentOf(row[column]));
+      if (start === null || stop === null || stop < start) return null;
+      return ratio(BigInt(stop - start), 3_600_000n);
+    }
     case "daysBetween": {
       const [start, end] = (args as [string, string]).map((column) => dayNumber(row[column]));
       if (start === null || end === null || end < start) return null;
@@ -594,6 +607,14 @@ function evaluate(expr: Formula, row: Readonly<Record<string, unknown>>, scale: 
     default:
       return null;
   }
+}
+
+/** A moment in milliseconds, read from its ISO text (or a number of milliseconds); null when it is none. */
+function momentOf(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.trunc(value);
+  if (typeof value !== "string" || value === "") return null;
+  const at = Date.parse(value);
+  return Number.isNaN(at) ? null : at;
 }
 
 /** A date's day count since 1970, read from its `YYYY-MM-DD` text; null when it is none. */
