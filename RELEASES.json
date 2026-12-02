@@ -66,6 +66,12 @@
       "version": "0.2.6",
       "integrity": "sha512-G92bYogM3OWWw16KLtxge0bSvGzsuTPYzJmxVOb9AkEs0NcFW8J3webeieZUMM69LMpdbueUDnCuGh79eoyI/Q==",
       "publishedAt": "2026-11-07T08:40:39.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-events",
+      "version": "0.2.7",
+      "integrity": "sha512-av0sd5pt71Wk781wYGkkVTAVUmbm3n0lfnICwSYA/D2VPL8dNASMsCyMPOeINZgc/Y2Q41rlMjETC/o/BmqgSA==",
+      "publishedAt": "2026-12-02T20:15:26.000Z"
     }
   ]
 }
