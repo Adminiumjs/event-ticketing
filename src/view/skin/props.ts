@@ -8,7 +8,7 @@
  * props below and nothing else, so a skin sees what the page chooses to show
  * and never the venue's rows behind it. The venue's own look ("Venue",
  * `venue.tsx`) is the built-in drawing of each, from the same props. The
- * contract as data says the same once it is written (C1); until then these
+ * contract as data says the same once it is written; until then these
  * types are the list.
  *
  * What is never a slot, whatever the look:
@@ -23,7 +23,7 @@
  *     ticket, a waitlist offer): only the header and the footer draw there. A
  *     show's page lists "Other nights" as the venue's own block, never a slot;
  *   - the phone's tab bar at the foot of the page (the venue's own nav on a
- *     phone, outside the header; C1 rules whether a `menu` host replaces it).
+ *     phone, outside the header; the contract as data rules whether a `menu` host replaces it).
  *
  * Not yet a slot: the announcement (the venue has none to show today; it
  * comes with the owner's setting for it) and a text page (the venue has no
