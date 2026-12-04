@@ -1,0 +1,905 @@
+/**
+ * EVENT TICKETING'S AUDIENCE SIDE, DRAWN IN A REAL BROWSER: A SCREENSHOT AND AXE PER STATE.
+ *
+ * Why this exists. `npm run e2e` walks every screen of the demo card with axe,
+ * but keeps no baselines and fails only on serious findings. The skin seam that
+ * follows maps every inline style literal of the audience side onto tokens, one
+ * for one, and moves the screens a skin restyles onto classes; this run is how
+ * that change proves it moved nothing. Every state below is screenshotted
+ * against a Linux baseline and swept by axe with `color-contrast` and
+ * `target-size` ON. A change meant to show updates the baselines in the same
+ * commit and says so in `DECLARED-DIFFS.md`.
+ *
+ * What it drives. The demo build (`npm run build:demo`), served as the website
+ * frames it (`serve.mjs`), with no Adminium anywhere: the demo venue lives in
+ * the page (`src/demo/`) and mounts the same `WaveRoot` a real audience site
+ * does. The demo reads its language, its theme and (for this run) `?training=on`
+ * from the address as it starts (`src/main.tsx`), so the look is set before the
+ * first paint, never by a card message. A state is then reached through the
+ * demo's own handles (`window.__wave`: the card's `go` and its shortcuts, the
+ * same code `src/demoBridge.ts` runs for the card's messages, but awaited and
+ * held on the page, so nothing can be lost or overtaken), through the screens'
+ * own actions (`app`, `app.buyer`: what the buttons call), or by pressing what
+ * a visitor presses.
+ *
+ * Determinism. The demo keeps its own clock (Tue 28 Jul 2026, 16:30 in New
+ * York, `src/demo/world.ts`); the browser's `Date` is pinned to the same moment
+ * and zone, and its random numbers are seeded, so the ticket codes (and their
+ * QR squares) the demo draws for a new order are the same on every run. Fonts
+ * are waited for, motion is reduced, animations and the caret are off in every
+ * screenshot, toasts are waited out, the pointer is moved off whatever it
+ * pressed, and the server answers nothing but the built files. Each test is a
+ * fresh browser context, so a fresh venue.
+ *
+ * ─── THE STATE TABLE ───────────────────────────────────────────────────────
+ *
+ * Every state at 1280 light in en-US (`BASE`), and about twenty of them again
+ * in a chosen mix of dark, Arabic (ar-EG, right to left) and 390 (`more`), the
+ * busiest screens first: What's on (list and calendar), an event page and its
+ * ticket panel, the festival, checkout with each way to pay and the button that
+ * orders, the order's own page, the transfer's confirm page, signing in, My
+ * tickets. Two German shots are the buttons that make an order at 390 (the
+ * locked "Zahlungspflichtig bestellen", V24): checkout and the transfer's
+ * confirm page.
+ *
+ * The comp check's coverage gaps (CD45) are states here: a low-stock card
+ * (Neon Circuit's "9 left" under Cinder's "Other nights"), both ways to pay (now
+ * online and at the door) and the calendar at 1280 and 390 in light and dark,
+ * a signed-in checkout, and a course's checkout (`?training=on` marks the
+ * sample's workshop "A course or training": the withdrawal lines, the
+ * early-start tick and its error).
+ *
+ * Every screen is shot as the viewport shows it from the top, but for What's
+ * on at 1280, shot whole (the page scrolls inside `[data-wv-scroll]`, so the
+ * window is made as tall as the page for that one shot); a state about a part
+ * lower down (`at`) is scrolled until that part is in the middle of the
+ * viewport first. Overlays are shot where they are.
+ *
+ * NOT IN THE APP TODAY (0.2.8), SO NOT SHOT: a legal band, legal text pages
+ * (terms, privacy, legal notice, withdrawal information as a page) and "Cancel
+ * a contract"; Events has no EU switch either (the no-withdrawal line shows on
+ * every priced order), so there is no EU-off look. A phone menu: at 390 the
+ * header keeps only the theme and Sign in, and the nav is the app's bottom tab
+ * bar, drawn on every 390 shot; V24's "Arabic phone menu open" is the Arabic
+ * 390 home page, event page and checkout instead. The tickets e-mail of a course
+ * (CD45): e-mails are Adminium's templates, sent from the outbox, and the demo
+ * draws none.
+ *
+ * ─── THE AXE ALLOW-LIST ────────────────────────────────────────────────────
+ *
+ * Event Ticketing as it is in 0.2.8 is the baseline. Each violation it already
+ * has is listed in `ALLOWED` with its rule, the element and why, so the run is
+ * green today and red the moment anything adds a new one. Nothing is fixed
+ * here; an entry is deleted when the app is fixed.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// ── the looks ───────────────────────────────────────────────────────────────
+
+type Theme = "light" | "dark";
+type Lang = "en-US" | "ar-EG" | "de-DE";
+interface Look {
+  theme: Theme;
+  width: 390 | 1280;
+  lang: Lang;
+}
+
+const HEIGHT = { 390: 844, 1280: 900 } as const;
+const look = (theme: Theme, width: 390 | 1280, lang: Lang = "en-US"): Look => ({ theme, width, lang });
+
+/** Every state, once. */
+const BASE = look("light", 1280);
+const DARK = look("dark", 1280);
+const PHONE = look("light", 390);
+const PHONE_AR = look("light", 390, "ar-EG");
+const PHONE_DARK = look("dark", 390);
+const PHONE_DE = look("light", 390, "de-DE");
+
+// ── the demo ────────────────────────────────────────────────────────────────
+
+/** The demo's own "now" (`src/demo/world.ts` `DEMO_START`): Tue 28 Jul 2026, 16:30 in New York. */
+const DEMO_START = Date.parse("2026-07-28T20:30:00Z");
+
+/** The page's handles, as `src/main.tsx` puts them on the window (the demo build only). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Wave = { app: any; demo: any; card: { go(screen: string): Promise<void>; play(id: string): Promise<void> } };
+interface Held {
+  done: boolean;
+  error: string | null;
+}
+
+/**
+ * A move run on the page with the demo's handles, awaited from here. The run is held on the window and waited for:
+ * a promise only `evaluate` held was once collected mid-shortcut in Hotel's run on the PC ("Resulting promise was
+ * garbage collected"). `move` is sent as its source, so it may use only its two arguments.
+ */
+async function run<A>(page: Page, move: (w: Wave, arg: A) => unknown, arg: A, label: string): Promise<void> {
+  await page.evaluate(
+    ({ src, arg }) => {
+      const w = window as unknown as { __wave: Wave; __visualRun?: Held };
+      // eslint-disable-next-line @typescript-eslint/no-implied-eval
+      const fn = new Function(`return (${src});`)() as (w: Wave, arg: unknown) => unknown;
+      const held: Held = { done: false, error: null };
+      w.__visualRun = held;
+      void Promise.resolve()
+        .then(() => fn(w.__wave, arg))
+        .then(
+          () => void (held.done = true),
+          (e: unknown) => void (held.error = e instanceof Error ? `${e.message}\n${e.stack ?? ""}` : String(e)),
+        );
+    },
+    { src: move.toString(), arg },
+  );
+  await page.waitForFunction(
+    () => {
+      const held = (window as unknown as { __visualRun?: Held }).__visualRun;
+      return held !== undefined && (held.done || held.error !== null);
+    },
+    undefined,
+    { timeout: 20_000 },
+  );
+  const error = await page.evaluate(() => (window as unknown as { __visualRun: Held }).__visualRun.error);
+  expect(error, label).toBeNull();
+}
+
+/** The card's `go`, awaited: the screen with what it needs to show (`src/demoShortcuts.ts` `prepareScreen`). */
+const go = (page: Page, screen: string) =>
+  run(
+    page,
+    async (w, s) => {
+      await w.card.go(s);
+      await w.app.idle();
+    },
+    screen,
+    `go ${screen}`,
+  );
+
+/** One of the card's shortcuts, awaited. */
+const play = (page: Page, id: string) =>
+  run(
+    page,
+    async (w, s) => {
+      await w.card.play(s);
+      await w.app.idle();
+    },
+    id,
+    `shortcut ${id}`,
+  );
+
+/** A show's event page, opened as its card opens it. */
+const openShow = (page: Page, name: string) =>
+  run(
+    page,
+    async (w, n) => {
+      const show = w.app.world().shows.find((s: { name: string }) => s.name.startsWith(n));
+      if (show === undefined) throw new Error(`no show ${n}`);
+      w.app.openShow(show.id);
+      await w.app.idle();
+    },
+    name,
+    `open ${name}`,
+  );
+
+interface Buy {
+  show: string;
+  type: string;
+  q: number;
+  /** The buyer's details typed (a guest's); absent leaves them empty. */
+  buyer?: { name: string; email: string };
+  /** Pressed "Hold my tickets" (signed in, the checkout holds by itself). */
+  hold?: boolean;
+  names?: string[];
+}
+
+/**
+ * A checkout started as the ticket panel's button starts it, with `q` of one type chosen; the buyer's details
+ * typed and held, as the buyer's own "Hold my tickets" does. The screens' own actions, as `src/demoShortcuts.ts`
+ * `checkout()` plays them for the card.
+ */
+const buy = (page: Page, b: Buy) =>
+  run(
+    page,
+    async (w, b) => {
+      const app = w.app;
+      const buyer = app.buyer;
+      const until = async (ok: () => boolean) => {
+        for (let i = 0; !ok(); i += 1) {
+          if (i > 300) throw new Error("the checkout never got there");
+          await app.idle();
+          await new Promise((r) => setTimeout(r, 30));
+        }
+      };
+      const show = app.world().shows.find((s: { name: string }) => s.name.startsWith(b.show));
+      const type = show?.types.find((t: { short: string; name: string }) => t.short === b.type || t.name.startsWith(b.type));
+      if (show === undefined || type === undefined) throw new Error(`no ${b.type} for ${b.show}`);
+      app.openShow(show.id);
+      await app.idle();
+      app.setState({ co: null, evId: show.id, sel: { ...app.state.sel, [`${String(show.id)}:${String(type.id)}`]: b.q } });
+      buyer.startCheckout(show);
+      if (buyer.signedIn() === null) {
+        await until(() => app.state.co?.check !== "run");
+        if (b.buyer !== undefined) buyer.setBuyer(b.buyer);
+        if (b.hold === true) await buyer.hold();
+      }
+      await until(() => app.state.co !== null && app.state.co.busy === false);
+      if (app.state.co.phase === "held") (b.names ?? []).forEach((name: string, i: number) => buyer.setTicket(i, { name }));
+      await app.idle();
+    },
+    b,
+    `buy ${b.show}`,
+  );
+
+const MIA = { name: "Mia Okada", email: "mia.okada@example.com" };
+
+/** Random numbers drawn the same on every run (the demo's ticket codes and QR squares, its order links). */
+function seedRandom(): void {
+  let s = 0x2f6e2b1;
+  const next = () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  Math.random = next;
+  crypto.getRandomValues = (<T extends ArrayBufferView | null>(array: T): T => {
+    if (array !== null) {
+      const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
+      for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(next() * 256);
+    }
+    return array;
+  }) as typeof crypto.getRandomValues;
+  let n = 0;
+  crypto.randomUUID = () => {
+    n += 1;
+    return `00000000-0000-4000-8000-${n.toString(16).padStart(12, "0")}` as `${string}-${string}-${string}-${string}-${string}`;
+  };
+}
+
+/** A fresh venue in a look, opened as the website opens it (with the sample's workshop marked as training, or not). */
+async function open(page: Page, l: Look, training: boolean): Promise<void> {
+  await page.setViewportSize({ width: l.width, height: HEIGHT[l.width] });
+  await page.emulateMedia({ colorScheme: l.theme, reducedMotion: "reduce" });
+  await page.clock.setFixedTime(DEMO_START);
+  await page.addInitScript(seedRandom);
+  const q = new URLSearchParams({ lang: l.lang, theme: l.theme });
+  if (training) q.set("training", "on");
+  await page.goto(`./?${q.toString()}`);
+  await page.waitForFunction(() => (window as unknown as { __wave?: unknown }).__wave !== undefined);
+  await expect(page.locator("[data-wv-root] main")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", l.theme);
+  await expect(page.locator("html")).toHaveAttribute("lang", l.lang);
+  await expect(page.locator("html")).toHaveAttribute("dir", l.lang === "ar-EG" ? "rtl" : "ltr");
+  const marked = await page.evaluate(() => (window as unknown as { __wave: Wave }).__wave.app.world()?.shows.some((s: { training: boolean }) => s.training) ?? null);
+  expect(marked, "a show marked as a course or training").toBe(training);
+}
+
+const SCROLL = "[data-wv-scroll]";
+const TOAST = '[data-wv-root] > div > [role="status"][aria-live="polite"]:not(#wv-said) > *';
+
+/** Everything drawn and still: no toast passing, nothing loading, fonts in, then placed and two frames painted. */
+async function still(page: Page, place: "top" | "here" | string): Promise<void> {
+  await page.mouse.move(0, 0);
+  await expect(page.locator(TOAST)).toHaveCount(0, { timeout: 10_000 });
+  // A toast said a beat after the move that caused it (an answer coming back) is waited out too.
+  await page.waitForTimeout(300);
+  await expect(page.locator(TOAST)).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator(".wv-skel")).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 10_000 });
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(
+    async ({ place, scroll }) => {
+      await document.fonts.ready;
+      if (place === "top") document.querySelector(scroll)?.scrollTo(0, 0);
+      else if (place !== "here") document.querySelector(place)?.scrollIntoView({ block: "center", inline: "nearest" });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    },
+    { place, scroll: SCROLL },
+  );
+}
+
+// ── what a visitor does ─────────────────────────────────────────────────────
+
+/**
+ * The venue's own words for a key in the page's language (`src/i18n/strings/wave/`), its `{name}`s filled, to press
+ * a button by its name.
+ */
+async function say(page: Page, key: string, vars: Record<string, string> = {}): Promise<string> {
+  const lang = (await page.locator("html").getAttribute("lang")) ?? "en-US";
+  let said: string | undefined = key;
+  if (lang !== "en-US") {
+    const words = JSON.parse(readFileSync(join(import.meta.dirname, `../../src/i18n/strings/wave/${lang}.json`), "utf8")) as Record<string, string>;
+    said = words[key];
+  }
+  if (said === undefined) throw new Error(`no ${lang} words for "${key}"`);
+  return Object.entries(vars).reduce((text, [k, v]) => text.replaceAll(`{${k}}`, v), said);
+}
+
+/** A button pressed by its name, as a visitor finds it. */
+async function press(page: Page, key: string, scope = "body", vars: Record<string, string> = {}): Promise<void> {
+  await page.locator(scope).getByRole("button", { name: await say(page, key, vars), exact: true }).first().click();
+}
+
+/**
+ * A part with no id or mark of its own, marked for `at` (`[data-visual-at]`): an attribute only this run reads,
+ * never drawn. Selectors on inline `style` would break the moment A1 moves a literal onto a token.
+ */
+async function markAt(page: Page, role: "button" | "region" | "radiogroup" | "group", key: string): Promise<void> {
+  await page.getByRole(role, { name: await say(page, key), exact: true }).first().evaluate((e) => e.setAttribute("data-visual-at", ""));
+}
+
+/** The button that makes the order (`Order and pay`, `Get my tickets`, `Confirm and pay`). */
+const contract = async (page: Page, key: string) => page.getByRole("button", { name: await say(page, key), exact: true });
+
+/** The way to pay chosen, as its radio is pressed. */
+async function payBy(page: Page, key: "Pay now" | "Pay at the door" | "Pay by bank transfer"): Promise<void> {
+  const radio = page.getByRole("radio", { name: new RegExp(`^${await say(page, key)}`) });
+  await radio.click();
+  await expect(radio).toHaveAttribute("aria-checked", "true");
+}
+
+/** Neon Circuit's checkout, held: two Standard tickets, Mia's details, the ways to pay and the button. */
+async function neonHeld(page: Page): Promise<void> {
+  await buy(page, { show: "Neon Circuit", type: "Standard", q: 2, buyer: MIA, hold: true, names: ["Mia Okada", "Kai Renner"] });
+  await expect(await contract(page, "Order and pay")).toBeVisible();
+}
+
+/** Home Studio Basics, marked as training: one place, Mia's details, held (the early-start tick asked). */
+async function workshopHeld(page: Page): Promise<void> {
+  await buy(page, { show: "Home Studio", type: "Place", q: 1, buyer: MIA, hold: true, names: ["Mia Okada"] });
+  await expect(page.locator("#f-early")).toBeVisible();
+}
+
+/** Mia signed in, as her e-mailed link does (the card's `go` to My tickets). */
+const signedIn = (page: Page) => go(page, "tickets");
+
+const shortcut = (id: string) => async (page: Page) => {
+  await play(page, id);
+};
+
+/** A transfer order waiting on its e-mail, then its confirm link opened: the confirm page, before it is pressed. */
+async function confirmPage(page: Page): Promise<void> {
+  await play(page, "transfer");
+  await run(
+    page,
+    async (w) => {
+      const id = w.app.state.co?.orderId ?? null;
+      const made = id === null ? undefined : w.demo.world.get("orders", id);
+      if (made === undefined) throw new Error("no transfer order");
+      await w.app.arrive("/confirm", `#${String(made["confirm_token"])}`);
+      await w.app.idle();
+    },
+    null,
+    "open the confirm link",
+  );
+}
+
+// ── the states ──────────────────────────────────────────────────────────────
+
+interface State {
+  id: string;
+  /** What a visitor (or the card) does after the page opens on What's on. */
+  drive: (page: Page) => Promise<void>;
+  /** The selector that proves the state was reached. */
+  proof: string | ((page: Page) => Promise<string>);
+  /** Opened with the sample's workshop marked as a course or training (`?training=on`). */
+  training?: boolean;
+  /** The looks beyond `BASE`. */
+  more?: Look[];
+  /** Instead of `[BASE, ...more]`: a state that exists only at some widths. */
+  looks?: Look[];
+  /** A part lower down, scrolled into the middle of the viewport. */
+  at?: string;
+  /** An overlay, shot where it is. */
+  overlay?: boolean;
+}
+
+const AT = "[data-visual-at]";
+const SHEET = '[data-wv-sheet][role="dialog"]';
+const H1 = "main h1";
+
+const STATES: State[] = [
+  // What's on: the list, the calendar, a filter, the reminder sheet, the venue sheet from the footer.
+  { id: "home", drive: async () => undefined, proof: "#hero-h", more: [DARK, PHONE, PHONE_AR, PHONE_DARK] },
+  {
+    id: "home-calendar",
+    drive: async (p) => {
+      await press(p, "Calendar");
+    },
+    proof: "#cal-h",
+    at: "#cal-h",
+    more: [DARK, PHONE, PHONE_DARK, PHONE_AR],
+  },
+  {
+    id: "home-calendar-august",
+    drive: async (p) => {
+      await press(p, "Calendar");
+      await press(p, "Next month");
+    },
+    proof: "[data-cal-day]",
+    at: "#cal-h",
+  },
+  {
+    id: "home-filter",
+    drive: async (p) => {
+      await press(p, "Talks & workshops");
+    },
+    proof: "#cu-h",
+    at: "#cu-h",
+    more: [PHONE],
+  },
+  {
+    id: "home-filter-none",
+    drive: async (p) => {
+      await press(p, "No charge");
+      await press(p, "Main Hall");
+    },
+    proof: H1,
+    at: '[aria-pressed="true"]',
+  },
+  {
+    id: "remind",
+    drive: async (p) => {
+      await press(p, "Remind me", "main");
+    },
+    proof: SHEET,
+    overlay: true,
+    more: [PHONE],
+  },
+  {
+    id: "venue-getting",
+    drive: async (p) => {
+      await press(p, "Getting there", "footer");
+    },
+    proof: SHEET,
+    overlay: true,
+    more: [PHONE_AR],
+  },
+  {
+    id: "venue-policies",
+    drive: async (p) => {
+      await press(p, "Policies", "footer");
+    },
+    proof: SHEET,
+    overlay: true,
+  },
+
+  // An event page: tonight's show and its ticket panel, the other nights, every kind of show the sample has.
+  // At 390 the ticket panel is a sheet opened by "Get tickets" (`event-panel`), so these prove the page by its h1.
+  { id: "event", drive: (p) => go(p, "event"), proof: H1, more: [DARK, PHONE, PHONE_AR] },
+  {
+    id: "event-chosen",
+    drive: async (p) => {
+      await go(p, "event");
+      await press(p, "One more Standard");
+      await press(p, "One more Standard");
+    },
+    proof: "#panel",
+    at: "#panel",
+  },
+  {
+    id: "event-panel",
+    drive: async (p) => {
+      await go(p, "event");
+      await press(p, "Get tickets");
+    },
+    proof: '#panel[role="dialog"]',
+    overlay: true,
+    looks: [PHONE, PHONE_AR],
+  },
+  {
+    id: "event-low-stock",
+    drive: async (p) => {
+      await openShow(p, "Cinder");
+      await markAt(p, "region", "Other nights you might like");
+    },
+    proof: AT,
+    at: AT,
+    more: [PHONE],
+  },
+  { id: "event-sold-out", drive: shortcut("sold-out"), proof: H1, more: [PHONE] },
+  {
+    id: "waitlist",
+    drive: async (p) => {
+      await play(p, "sold-out");
+      await press(p, "Join the waitlist", "#panel");
+    },
+    proof: SHEET,
+    overlay: true,
+  },
+  { id: "event-presale", drive: shortcut("presale"), proof: "#panel", at: "#panel" },
+  {
+    id: "event-code-refused",
+    drive: async (p) => {
+      await go(p, "event");
+      await press(p, "Have a code?");
+      await p.locator("#code-in").fill("NOTACODE");
+      await p.locator("#code-in").press("Enter");
+    },
+    proof: "#code-err",
+    at: "#panel",
+  },
+  { id: "event-postponed", drive: shortcut("postponed"), proof: "#panel" },
+  { id: "event-cancelled", drive: (p) => openShow(p, "Dust Parade"), proof: H1 },
+  { id: "event-free", drive: (p) => openShow(p, "First Listen"), proof: "#panel" },
+  { id: "event-workshop", training: true, drive: (p) => openShow(p, "Home Studio"), proof: "#panel" },
+  { id: "event-past", drive: (p) => openShow(p, "Paper Moons"), proof: H1 },
+  { id: "festival", drive: (p) => go(p, "festival"), proof: "#tt-h", more: [DARK, PHONE, PHONE_AR] },
+  {
+    id: "festival-timetable",
+    drive: async (p) => {
+      await go(p, "festival");
+    },
+    proof: "#tt-panel",
+    at: "#tt-h",
+  },
+
+  // Checkout: the details, refused; held, with each way to pay and the button that orders; what can go wrong.
+  { id: "checkout", drive: (p) => go(p, "checkout"), proof: "#f-name", more: [PHONE, PHONE_AR] },
+  {
+    id: "checkout-refused",
+    drive: async (p) => {
+      await buy(p, { show: "Neon Circuit", type: "Standard", q: 2 });
+      await press(p, "Hold my tickets — {what}", "main", { what: "2 × Standard" });
+    },
+    proof: "#e-name",
+    more: [PHONE_AR],
+  },
+  {
+    id: "checkout-now",
+    drive: async (p) => {
+      await neonHeld(p);
+      await markAt(p, "button", "Order and pay");
+    },
+    proof: AT,
+    at: AT,
+    more: [DARK, PHONE, PHONE_DARK, PHONE_AR, PHONE_DE],
+  },
+  {
+    id: "checkout-door",
+    drive: async (p) => {
+      await neonHeld(p);
+      await payBy(p, "Pay at the door");
+      await markAt(p, "button", "Order and pay");
+    },
+    proof: AT,
+    at: AT,
+    more: [DARK, PHONE, PHONE_DARK],
+  },
+  {
+    id: "checkout-transfer",
+    drive: async (p) => {
+      await buy(p, { show: "Cinder", type: "Standard", q: 2, buyer: MIA, hold: true, names: ["Mia Okada", "Jo Petrak"] });
+      await payBy(p, "Pay by bank transfer");
+      await markAt(p, "button", "Order and pay");
+    },
+    proof: AT,
+    at: AT,
+    more: [PHONE],
+  },
+  {
+    id: "checkout-names-refused",
+    drive: async (p) => {
+      await neonHeld(p);
+      await p.getByRole("textbox").nth(3).fill("");
+      await (await contract(p, "Order and pay")).click();
+    },
+    proof: "#e-t1",
+    at: "#e-t1",
+  },
+  { id: "checkout-mail", drive: shortcut("transfer"), proof: "#co-mail", more: [PHONE] },
+  { id: "checkout-last", drive: shortcut("last-balcony"), proof: "#co-h" },
+  { id: "checkout-hold-out", drive: shortcut("hold-out"), proof: SHEET, overlay: true },
+  { id: "checkout-code-out", drive: shortcut("code-out"), proof: "#co-h" },
+  {
+    id: "checkout-free",
+    drive: async (p) => {
+      await buy(p, { show: "First Listen", type: "Register", q: 1, buyer: MIA, hold: true, names: ["Mia Okada"] });
+      await markAt(p, "button", "Get my ticket");
+    },
+    proof: AT,
+    at: AT,
+  },
+  {
+    id: "checkout-training",
+    training: true,
+    drive: async (p) => {
+      await workshopHeld(p);
+      await markAt(p, "button", "Order and pay");
+    },
+    proof: AT,
+    at: "#f-early",
+    more: [PHONE, PHONE_AR, PHONE_DE],
+  },
+  {
+    id: "checkout-training-open",
+    training: true,
+    drive: async (p) => {
+      await workshopHeld(p);
+      await p.locator("[data-legal=withdrawal] summary").click();
+    },
+    proof: "[data-legal=withdrawal] details[open]",
+    at: "[data-legal=withdrawal] summary",
+  },
+  {
+    id: "checkout-training-refused",
+    training: true,
+    drive: async (p) => {
+      await workshopHeld(p);
+      await (await contract(p, "Order and pay")).click();
+    },
+    proof: "#e-early",
+    at: "#f-early",
+    more: [PHONE_AR],
+  },
+  {
+    id: "checkout-signed-in",
+    drive: async (p) => {
+      await signedIn(p);
+      await buy(p, { show: "Neon Circuit", type: "Standard", q: 2, names: ["Mia Okada", "Kai Renner"] });
+    },
+    proof: "#co-h",
+    more: [PHONE],
+  },
+  {
+    id: "keep-hold",
+    drive: async (p) => {
+      await neonHeld(p);
+      await press(p, "Back to Neon Circuit");
+    },
+    proof: SHEET,
+    overlay: true,
+  },
+
+  // The order's own page: paid, paid online just now, at the door, by transfer, free, let go, called off, past.
+  { id: "going", drive: (p) => go(p, "going"), proof: H1, more: [DARK, PHONE, PHONE_AR] },
+  {
+    id: "going-online",
+    drive: async (p) => {
+      await neonHeld(p);
+      await (await contract(p, "Order and pay")).click();
+      await expect(p.locator("#co-h")).toHaveCount(0, { timeout: 15_000 });
+    },
+    proof: H1,
+    more: [PHONE],
+  },
+  { id: "going-door", drive: shortcut("going-door"), proof: H1 },
+  {
+    id: "going-transfer",
+    drive: async (p) => {
+      await play(p, "going-transfer");
+      // The checkout tab asks after its e-mailed order every 3 s (`buyer.pollMail`): its next ask finds it confirmed,
+      // moves on to the same order page and says "Order confirmed". Waited for, so the shot never races it.
+      await p.waitForFunction(() => (window as unknown as { __wave: Wave }).__wave.app.state.co === null, undefined, { timeout: 10_000 });
+    },
+    proof: H1,
+    more: [PHONE],
+  },
+  { id: "going-free", drive: shortcut("going-free"), proof: H1 },
+  { id: "going-released", drive: shortcut("going-released"), proof: H1 },
+  { id: "going-cancelled", drive: shortcut("going-cancelled"), proof: H1 },
+  { id: "going-past", drive: shortcut("going-past"), proof: H1 },
+  {
+    id: "send-ticket",
+    drive: async (p) => {
+      await go(p, "going");
+      await press(p, "Send a ticket to a friend");
+    },
+    proof: SHEET,
+    overlay: true,
+    more: [PHONE],
+  },
+
+  // The transfer's confirm page: the second button that makes the order.
+  {
+    id: "confirm",
+    drive: async (p) => {
+      await confirmPage(p);
+      await markAt(p, "button", "Confirm and pay");
+    },
+    proof: AT,
+    at: AT,
+    more: [PHONE, PHONE_DE],
+  },
+
+  // Signing in.
+  { id: "signin", drive: (p) => go(p, "signin"), proof: "#si-email", more: [PHONE, PHONE_AR] },
+  {
+    id: "signin-refused",
+    drive: async (p) => {
+      await go(p, "signin");
+      await p.locator("#si-email").press("Enter");
+    },
+    proof: "#si-email-err",
+  },
+  {
+    id: "signin-sent",
+    drive: async (p) => {
+      await play(p, "mia");
+      await p.locator("#si-email").press("Enter");
+    },
+    proof: "#si-code-lbl",
+    more: [DARK],
+  },
+  { id: "signin-link", drive: shortcut("open-link"), proof: H1 },
+  { id: "signin-expired", drive: shortcut("link-expires"), proof: H1 },
+  { id: "signin-mail-down", drive: shortcut("mail-down"), proof: 'main [role="alert"]' },
+  { id: "signin-too-many", drive: shortcut("too-many"), proof: 'main [role="alert"]' },
+  { id: "signin-check-fails", drive: shortcut("check-fails"), proof: 'main [role="status"] button' },
+
+  // My tickets, its menus and the account's.
+  { id: "tickets", drive: signedIn, proof: H1, more: [DARK, PHONE, PHONE_AR] },
+  {
+    id: "tickets-menu",
+    drive: async (p) => {
+      await signedIn(p);
+      await p.getByRole("button", { name: /^More for / }).first().click();
+    },
+    proof: SHEET,
+    overlay: true,
+  },
+  {
+    id: "account-menu",
+    drive: async (p) => {
+      await signedIn(p);
+      await p.locator("header button[aria-haspopup]").first().click();
+    },
+    proof: '[role="menu"]',
+    overlay: true,
+  },
+  {
+    id: "delete-details",
+    drive: async (p) => {
+      await signedIn(p);
+      await p.locator("header button[aria-haspopup]").first().click();
+      await p.locator('[role="menu"] [role="menuitem"]').last().click();
+    },
+    proof: SHEET,
+    overlay: true,
+  },
+  { id: "tickets-signed-out", drive: shortcut("signed-out"), proof: "#si-email" },
+  // The ticket shown for the door, as "Show ticket" opens it. (The card's own "doormode" screen draws none: it opens
+  // with `dm.orderId` -1, which names no order; see the A0 hand-over.)
+  {
+    id: "doormode",
+    drive: async (p) => {
+      await signedIn(p);
+      await press(p, "Show ticket", "main");
+    },
+    proof: '[role="dialog"]',
+    overlay: true,
+    more: [PHONE, PHONE_AR],
+  },
+
+  // A friend's ticket, a waitlist offer, what no page is.
+  { id: "friend", drive: (p) => go(p, "friend"), proof: H1, more: [PHONE] },
+  { id: "offer", drive: (p) => go(p, "offer"), proof: H1, more: [PHONE] },
+  { id: "not-found", drive: (p) => go(p, "404"), proof: H1, more: [PHONE_AR] },
+];
+
+// ── axe ─────────────────────────────────────────────────────────────────────
+
+/** The usual tags, with the two rules jsdom cannot run switched ON. */
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+interface Allowed {
+  rule: string;
+  /** The node's axe target, joined with a space; a pattern matches any part of it. */
+  target: RegExp;
+  /** Only when axe's summary of the node says this. */
+  summary?: RegExp;
+  /** Only at this width; both when absent. */
+  width?: 390 | 1280;
+  /** Only in these states; every state when absent. */
+  states?: string[];
+  /** Only in this theme; both when absent. */
+  theme?: Theme;
+  why: string;
+}
+
+/**
+ * TODAY'S VIOLATIONS, EACH ONE NAMED. Event Ticketing 0.2.8 as it is; A0 fixes nothing.
+ * Delete an entry when the app is fixed; never widen one to let a new element through.
+ */
+const ALLOWED: Allowed[] = [
+  // Not a size: at 390 the app's bottom tab bar is fixed over the page's own scroller, so whichever control sits at
+  // the viewport's lower edge in a shot is partly under it ("partially obscured", 2 to 15 px left showing). Which one
+  // depends on where the shot is scrolled to. A control scrolled clear of the bar has its full size.
+  {
+    rule: "target-size",
+    target: /./,
+    summary: /partially obscured/,
+    width: 390,
+    why: "at 390 the control at the viewport's lower edge is partly under the fixed bottom tab bar; not its size",
+  },
+  // The footer's e-mail link at 390: a line of 13 px mono text, 17 px high, its own line in the footer's column.
+  { rule: "target-size", target: /^a$/, summary: /insufficient size \(358px by 17px/, width: 390, why: "the footer's e-mail link is 17 px high at 390" },
+  // Not a look: the door ticket (OverlaysView, over My tickets) is a sideways scroller of ticket cards with
+  // nothing inside it to focus; its Previous and Next buttons sit outside it.
+  { rule: "scrollable-region-focusable", target: /^\.wv-snap$/, states: ["doormode"], why: "the door ticket's sideways scroller holds nothing focusable" },
+  // Not a look: the account menu (OverlaysView) is drawn outside every landmark, beside the page's main.
+  { rule: "region", target: /^\.wv-slide$/, states: ["account-menu"], why: "the account menu sits outside the landmarks (OverlaysView)" },
+];
+
+/** The two rules this run exists for: each must have looked at something, or the run proves nothing about it. */
+const MUST_RUN = ["color-contrast", "target-size"];
+
+function allowed(f: { rule: string; target: string; summary: string }, state: string, l: Look): boolean {
+  return ALLOWED.some(
+    (a) =>
+      a.rule === f.rule &&
+      a.target.test(f.target) &&
+      (a.summary === undefined || a.summary.test(f.summary)) &&
+      (a.width === undefined || a.width === l.width) &&
+      (a.states === undefined || a.states.includes(state)) &&
+      (a.theme === undefined || a.theme === l.theme),
+  );
+}
+
+/** `VISUAL_AXE_DUMP=<dir>`: every state's violations written there too, to read the list from (never in CI). */
+const DUMP = process.env["VISUAL_AXE_DUMP"];
+
+// ── the run ─────────────────────────────────────────────────────────────────
+
+for (const state of STATES) {
+  test.describe(state.id, () => {
+    for (const l of state.looks ?? [BASE, ...(state.more ?? [])]) {
+      const name = `${state.id}--${l.theme}-${String(l.width)}-${l.lang}`;
+      test(name, async ({ page }, info) => {
+        const outside: string[] = [];
+        const errors: string[] = [];
+        page.on("pageerror", (e) => errors.push(e.message));
+        page.on("request", (r) => {
+          const url = new URL(r.url());
+          if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
+        });
+
+        await open(page, l, state.training === true);
+        await state.drive(page);
+        const proof = typeof state.proof === "string" ? state.proof : await state.proof(page);
+        await expect(page.locator(proof).first(), `never reached ${proof}`).toBeVisible({ timeout: 15_000 });
+        await still(page, state.overlay === true ? "here" : (state.at ?? "top"));
+
+        // What's on at 1280 is shot whole: the page scrolls inside the app's own scroller, so the window is made
+        // as tall as what it holds (the header stays at the top), and set back after.
+        const whole = state.id === "home" && l.width === 1280;
+        if (whole) {
+          const tall = await page.locator(SCROLL).evaluate((e) => e.scrollHeight);
+          await page.setViewportSize({ width: l.width, height: tall });
+          await still(page, "top");
+        }
+        await expect(page).toHaveScreenshot(`${name}.png`);
+        if (whole) {
+          await page.setViewportSize({ width: l.width, height: HEIGHT[l.width] });
+          await still(page, "top");
+        }
+
+        const result = await new AxeBuilder({ page })
+          .withTags(TAGS)
+          .options({ rules: { "color-contrast": { enabled: true }, "target-size": { enabled: true } } })
+          .analyze();
+        const nodes = (rules: typeof result.violations) => rules.flatMap((v) => v.nodes.map((n) => ({ rule: v.id, impact: v.impact ?? "?", target: n.target.join(" "), summary: n.failureSummary ?? "" })));
+        const found = nodes(result.violations);
+        if (DUMP !== undefined) {
+          mkdirSync(DUMP, { recursive: true });
+          writeFileSync(join(DUMP, `${name}.json`), JSON.stringify(found, null, 1));
+        }
+        // What axe could not decide (text over a picture, a gradient) is kept for a reader, not failed on.
+        await info.attach("axe.json", { body: JSON.stringify({ violations: found, incomplete: nodes(result.incomplete) }, null, 2), contentType: "application/json" });
+        expect(result.passes.length, "axe examined nothing").toBeGreaterThan(0);
+        const looked = new Set([...result.passes, ...result.violations, ...result.incomplete].map((r) => r.id));
+        for (const rule of MUST_RUN) expect(looked.has(rule), `${rule} never ran`).toBe(true);
+        expect(
+          found.filter((f) => !allowed(f, state.id, l)).map((f) => `${f.rule} (${f.impact}): ${f.target}`),
+          `${name}: axe found violations not in ALLOWED`,
+        ).toEqual([]);
+
+        expect(outside, "the page reached outside the static server").toEqual([]);
+        expect(errors, "the page threw").toEqual([]);
+      });
+    }
+  });
+}
