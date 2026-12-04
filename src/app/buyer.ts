@@ -9,6 +9,7 @@
  * answer. The one thing it works out is when to ask: a hold's end is the
  * order's `held_until`, read against the venue's clock.
  */
+import { browserKey, KEYS } from "../browser-keys.ts";
 import type { OrderWithTickets, Person } from "../data/ports.ts";
 import { isApiError, type Id, type Row } from "../data/wire.ts";
 import { tr } from "../i18n/tr.ts";
@@ -29,7 +30,8 @@ export type PayWay = "now" | "door" | "transfer";
 export type PayStep = "taking" | "checking" | "confirming" | "unfinished";
 
 /** Where a tab going to the pay page keeps which order it is paying: the pay page sends it back to `/o`, bare. */
-const PAY_MARK = "wv.paying";
+/** An order on its way through the pay page, per install (`../browser-keys.ts`). */
+const PAY_MARK = (): string => browserKey(KEYS.paying);
 /** A mark older than this is from another visit: nothing to come back to. */
 const PAY_MARK_MS = 3 * 3_600_000;
 /**
@@ -56,14 +58,14 @@ function tabStore(): Storage | null {
 }
 function keepPayMark(mark: PayMark): void {
   try {
-    tabStore()?.setItem(PAY_MARK, JSON.stringify(mark));
+    tabStore()?.setItem(PAY_MARK(), JSON.stringify(mark));
   } catch {
     // Storage refused: coming back opens the venue's front page.
   }
 }
 function readPayMark(now: number): PayMark | null {
   try {
-    const raw = tabStore()?.getItem(PAY_MARK);
+    const raw = tabStore()?.getItem(PAY_MARK());
     if (raw === null || raw === undefined) return null;
     const m = JSON.parse(raw) as Partial<PayMark>;
     if ((typeof m.orderId !== "number" && typeof m.orderId !== "string") || (m.via !== "link" && m.via !== "me") || typeof m.at !== "number" || now - m.at > PAY_MARK_MS) return null;
@@ -74,7 +76,7 @@ function readPayMark(now: number): PayMark | null {
 }
 function dropPayMark(): void {
   try {
-    tabStore()?.removeItem(PAY_MARK);
+    tabStore()?.removeItem(PAY_MARK());
   } catch {
     // Nothing kept.
   }

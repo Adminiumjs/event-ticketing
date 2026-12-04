@@ -9,6 +9,7 @@
  * Only the box office's build carries this module (the audience site's
  * leaves it out, `sides.ts`).
  */
+import { QUEUE_KEY } from "./door.ts";
 import { createElement, type ReactNode } from "react";
 
 import type { BoxOfficePort, EventChildren, StaffPayments, StaffPerson } from "../data/ports.ts";
@@ -1120,7 +1121,7 @@ export class Box {
     for (const forget of this.onSignOut) forget();
     this.app.setState({ door: null });
     try {
-      localStorage.removeItem("wv-door-queue");
+      localStorage.removeItem(QUEUE_KEY());
     } catch {
       // Nothing kept.
     }
@@ -1343,7 +1344,7 @@ export function refusalOf(error: unknown): string {
 /** The door's check-ins and payments this phone has not sent yet (kept in the browser, so counted even before the door is opened). */
 export function unsentScans(): number {
   try {
-    const v = JSON.parse(localStorage.getItem("wv-door-queue") ?? "[]") as unknown;
+    const v = JSON.parse(localStorage.getItem(QUEUE_KEY()) ?? "[]") as unknown;
     return Array.isArray(v) ? v.length : 0;
   } catch {
     return 0;

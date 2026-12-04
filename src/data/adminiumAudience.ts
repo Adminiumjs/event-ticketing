@@ -15,6 +15,7 @@
  * price from its dry run, an order's number and total from its reply. A
  * refusal reaches the screens as an `ApiError` with the public API's code.
  */
+import { browserKey, KEYS } from "../browser-keys.ts";
 import { createPublicClient, PublicApiError, type HeldSession, type PublicClient, type Row as ClientRow } from "@adminiumjs/public-client";
 
 import type { AudiencePort, BankDoor, OrderChange, OrderWithTickets, Person, Venue } from "./ports.ts";
@@ -110,9 +111,12 @@ function tabStorage(): Storage | null {
   }
 }
 
+/** A door's kept session, per install (`../browser-keys.ts`). */
+const sessionKey = (key: Key): string => browserKey(`${KEYS.session}.${key}`);
+
 function keptSession(storage: Storage | null, key: Key): HeldSession | undefined {
   try {
-    const raw = storage?.getItem(`wv.session.${key}`);
+    const raw = storage?.getItem(sessionKey(key));
     if (raw === null || raw === undefined) return undefined;
     const s = JSON.parse(raw) as Partial<HeldSession>;
     return typeof s.token === "string" && typeof s.expiresAt === "number" && s.expiresAt > Date.now() ? (s as HeldSession) : undefined;
@@ -122,8 +126,8 @@ function keptSession(storage: Storage | null, key: Key): HeldSession | undefined
 }
 function keepSession(storage: Storage | null, key: Key, session: HeldSession | null): void {
   try {
-    if (session === null) storage?.removeItem(`wv.session.${key}`);
-    else storage?.setItem(`wv.session.${key}`, JSON.stringify(session));
+    if (session === null) storage?.removeItem(sessionKey(key));
+    else storage?.setItem(sessionKey(key), JSON.stringify(session));
   } catch {
     // storage refused: the session lasts as long as the page
   }

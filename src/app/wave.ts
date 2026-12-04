@@ -8,6 +8,7 @@
  * here: the controller asks through the ports (`../data/ports.ts`) and shows
  * the answer, or the refusal's words.
  */
+import { browserKey, KEYS } from "../browser-keys.ts";
 import type { AudiencePort, BoxOfficePort, DoorPort, Venue } from "../data/ports.ts";
 import { isApiError, type Id, type OrderBody, type Row, type TypeLeft } from "../data/wire.ts";
 import { setLocale, tr } from "../i18n/tr.ts";
@@ -115,12 +116,13 @@ export interface Ports {
   door?: DoorPort;
 }
 
-const STARS_KEY = "wv-weekend";
+/** The festival acts starred for "My weekend", per install (`../browser-keys.ts`). */
+const STARS_KEY = (): string => browserKey(KEYS.weekend);
 /** How old Adminium's rows on screen may get before the clock asks for them again. */
 const ASK_AGAIN_MS = 120_000;
 const readStars = (): string[] => {
   try {
-    const v = JSON.parse(localStorage.getItem(STARS_KEY) ?? "[]") as unknown;
+    const v = JSON.parse(localStorage.getItem(STARS_KEY()) ?? "[]") as unknown;
     return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
   } catch {
     return [];
@@ -517,7 +519,7 @@ export class WaveApp {
   toggleStar(id: string): void {
     const stars = this.state.stars.includes(id) ? this.state.stars.filter((x) => x !== id) : [...this.state.stars, id];
     try {
-      localStorage.setItem(STARS_KEY, JSON.stringify(stars));
+      localStorage.setItem(STARS_KEY(), JSON.stringify(stars));
     } catch {
       // A browser that keeps nothing still stars for this visit.
     }
