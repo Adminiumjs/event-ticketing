@@ -69,7 +69,8 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
   const path = window.location.pathname;
   const hash = window.location.hash;
   // A link's code leaves the address bar at once: a reload must not spend it again.
-  if (app.persona === "audience" && hash !== "" && /\/(o|t|c|confirm)\/?$/.test(path)) window.history.replaceState(window.history.state, "", path.replace(/\/(o|t|c|confirm)\/?$/, "/"));
+  // A page of the venue's (`…/pages/<address>`) is no link, whatever its address says.
+  if (app.persona === "audience" && hash !== "" && /\/(o|t|c|confirm)\/?$/.test(path) && !/\/pages\/[^/]+\/?$/.test(path)) window.history.replaceState(window.history.state, "", path.replace(/\/(o|t|c|confirm)\/?$/, "/"));
   // The address bar's screen first, then where a link takes the reader: the link wins.
   if (HOSTED) await attachToHost(app);
   if (app.persona === "audience") {
@@ -94,7 +95,7 @@ function viewOf(app: WaveApp): View {
  * dashboard's frame — its theme, its language, its sidebar — drives the app.
  */
 async function attachToHost(app: WaveApp): Promise<void> {
-  const [{ attachUrlSync }, { connectToHost }, { SURFACE_NAV, APP_KEY }] = await Promise.all([import("../urlSync.ts"), import("../embed.ts"), import("../surface-nav.ts")]);
+  const [{ attachUrlSync }, { connectToHost }, { SURFACE_NAV, APP_KEY, PAGES_PREFIX }] = await Promise.all([import("../urlSync.ts"), import("../embed.ts"), import("../surface-nav.ts")]);
   // The box office's own screens change through its controller; only the staff build loads it.
   const staffGo = HOSTED && SURFACE_SIDE === "staff" ? (await import("./box.ts")).boxOf(app) : null;
   let bridge: { navigated: (path: string) => void } | null = null;
@@ -112,14 +113,15 @@ async function attachToHost(app: WaveApp): Promise<void> {
   });
   let last = viewOf(app);
   // A show's own page keeps its own address (`events/{slug}`), as the link to it reads: a reload, or the
-  // address copied from the bar, opens that show. The screens with a menu entry keep theirs (`sync`).
+  // address copied from the bar, opens that show; a page of the venue's keeps `pages/{address}` the same way.
+  // The screens with a menu entry keep theirs (`sync`).
   let showPath: string | null = null;
   app.subscribe(() => {
     if (app.persona === "audience") {
       const s = app.state;
       const w = app.world();
       const show = s.scr !== "event" || w === null ? undefined : s.evId !== null ? w.byId.get(s.evId) : s.pendingSlug !== null ? w.bySlug.get(s.pendingSlug) : undefined;
-      const want = show === undefined ? null : `events/${show.slug}`;
+      const want = show !== undefined ? `events/${show.slug}` : s.scr === "404" && s.page !== null ? `${PAGES_PREFIX}/${encodeURIComponent(s.page)}` : null;
       if (want !== showPath) {
         showPath = want;
         const path = want ?? sync.path();

@@ -18,6 +18,7 @@ import { setCurrency, setZone } from "./fmt.ts";
 import { Buyer, blankSi, type Co } from "./buyer.ts";
 import { worldOf, type Show, type World } from "./world.ts";
 import { focusLater } from "./focus.ts";
+import { pageAddressOf } from "../surface-nav.ts";
 import type { BoxState } from "./box.ts";
 import type { DoorState } from "./door.ts";
 
@@ -60,6 +61,8 @@ export function fresh() {
     evId: null as Id | null,
     /** A show's address opened before the venue answered: its slug, found once the shows are read. */
     pendingSlug: null as string | null,
+    /** The address of the venue's page a buyer asked for (`…/pages/<address>`), while they are on it; null elsewhere. */
+    page: null as string | null,
     loading: true,
     loadError: false,
     filter: "all",
@@ -411,7 +414,8 @@ export class WaveApp {
   /**
    * The page a link opens: an order's own link (`…/o#code`), the way back from the pay page (`…/o`), a
    * ticket sent to a friend (`…/t#code`), a
-   * transfer's confirm link (`…/confirm#code`), a sign-in link (`…/c#code`), a show (`…/events/{slug}`);
+   * transfer's confirm link (`…/confirm#code`), a sign-in link (`…/c#code`), a show (`…/events/{slug}`), a page
+   * of the venue's (`…/pages/{address}`, the page nobody found holding its address until pages are drawn);
    * anything else under the site is What's on, an unknown show the page nobody found. `path` is the
    * path under the site's own base: the base itself may say `events` (it is the app's key).
    */
@@ -420,6 +424,9 @@ export class WaveApp {
     const under = path.replace(/^\/+|\/+$/g, "");
     const tail = under.split("/").pop() ?? "";
     const show = /^events\/([^/]+)$/.exec(under)?.[1];
+    // A page of the venue's (`pages/<address>`) is no link of a buyer's, whatever its address says (`pages/o`).
+    const page = pageAddressOf(under);
+    if (page !== null) return this.go("404", { page });
     if (tail === "o" && code !== "") return this.buyer.openByLink(code);
     // Back from the pay page (it sends the buyer to `/o`, bare): the order this tab was paying.
     // Not awaited: the page draws while it asks whether the money came.
@@ -439,7 +446,7 @@ export class WaveApp {
   // ── going places ────────────────────────────────────────────────────────
 
   go(scr: Screen, extra: Partial<State> = {}): void {
-    this.setState({ scr, sheet: null, panelOpen: false, acctOpen: false, limitHit: null, ...extra });
+    this.setState({ scr, page: null, sheet: null, panelOpen: false, acctOpen: false, limitHit: null, ...extra });
     if (typeof document !== "undefined") {
       document.querySelector("[data-wv-scroll]")?.scrollTo?.({ top: 0 });
       setTimeout(() => {
