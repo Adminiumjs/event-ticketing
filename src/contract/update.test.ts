@@ -100,7 +100,8 @@ const NEW_COLUMNS: Record<string, string[]> = {
   orders: ["back_elsewhere", "early_start", "early_start_at", "early_start_missing", "early_start_needed", "early_start_record", "no_withdrawal", "online_in", "training", "withdrawal_right"],
   payments: ["currency", "payment_ref", "provider", "refunded_elsewhere"],
   refunds: ["counted", "payment_id", "provider_ref", "refund_email", "refund_state"],
-  settings: ["auto_refund"],
+  // 0.2.8's own look on the site: the logo, the line under the name and the accent pair (all empty: the site's own).
+  settings: ["accent", "accent_dark", "auto_refund", "logo", "tagline"],
 };
 
 const yesNoColumns = (ref: string): string[] => (TABLES.find((t) => t.ref === ref)?.columns ?? []).filter((c) => c.type === "bool").map((c) => c.ref);

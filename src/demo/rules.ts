@@ -2550,6 +2550,10 @@ export const MANIFEST_RULES = {
         "venue_name",
         "address",
         "contact_email",
+        "logo",
+        "tagline",
+        "accent",
+        "accent_dark",
         "day_starts_at",
         "door_on",
         "transfer_on",
@@ -2573,6 +2577,9 @@ export const MANIFEST_RULES = {
         "policies",
         "faq",
         "remind_lead_hours"
+      ],
+      "pictures": [
+        "logo"
       ]
     },
     {

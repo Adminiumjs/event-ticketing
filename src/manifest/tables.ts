@@ -538,6 +538,13 @@ export const TABLES: Table[] = [
       // A venue's own address and email, shown on its site and its emails: not a person's.
       text("address", 160, "Address", { rules: { personal: false } }),
       text("contact_email", 254, "Contact email", { semantic: "email", rules: { personal: false, validation: { format: "email" } } }),
+      // The venue's own look on its site (`src/app/brand.ts`): its logo, the line under its name, its accent in each
+      // theme. Each empty keeps the site's own (the waveform, no line, the magenta); an accent is held to AA whatever
+      // is typed, and a value that is no colour is ignored.
+      text("logo", 400, "Logo", { ...opt, semantic: "image" }),
+      text("tagline", 60, "Tagline", opt),
+      text("accent", 7, "Accent colour", opt),
+      text("accent_dark", 7, "Accent colour, dark theme", opt),
       // The venue's day starts here: a show running past midnight stays on tonight's door.
       clock("day_starts_at", "The venue day starts at", "06:00"),
       bool("door_on", "Pay at the door", true),

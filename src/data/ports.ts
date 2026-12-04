@@ -21,6 +21,8 @@ import type { ClaimReply, Config, HistoryEntry, Id, ListQuery, ListReply, OrderB
 /** The venue and its shows, as the audience site reads them. */
 export interface Venue {
   settings: Row;
+  /** The address of the venue's logo, a picture its settings row serves; null or absent while it has none. */
+  logoUrl?: string | null;
   rooms: Row[];
   events: Row[];
   days: Row[];

@@ -7,7 +7,7 @@
 import type { TypeLeft } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { poster, wave, type Poster } from "../art.ts";
-import { VENUE_ACCENT } from "../look.ts";
+import { accentFor } from "../brand.ts";
 import { aboutRoute, routeOf, showRoute } from "../../view/skin/routes.ts";
 import type { Availability, ShowItem, SlotProps } from "../../view/skin/props.ts";
 import { day0, dayKey, dayOf, dur, fD, fMonth, fT, fWd, fMon, money, sameDay } from "../fmt.ts";
@@ -455,7 +455,7 @@ export function paceOf(app: WaveApp, r: Reading, width: number): { on: boolean; 
   const counts = onTypes.map((t) => r.left?.get(t.id)?.left);
   const all = counts.length > 0 && counts.every((c) => typeof c === "number");
   const soldOut = r.states.length > 0 && r.states.every((x) => x === "soldout");
-  const accent = VENUE_ACCENT(app.light());
+  const accent = accentFor(app.world()?.settings ?? null, app.light());
   if (soldOut) return { on: true, src: wave(width, 24, () => 0.05, r.show.id, accent, 1.6), alt: tr("Sold out: the line is flat."), left: 0 };
   if (!all) return { on: false, src: "", alt: "", left: null };
   const left = (counts as number[]).reduce((a, b) => a + b, 0);
@@ -545,9 +545,12 @@ export function audienceVals(app: WaveApp, v: V): V {
   out["copyright"] = `© ${String(dayOf(app.now)?.y ?? "")} ${w?.settings.venueName ?? ""}`;
   // The chrome's slots (`../../view/skin/props.ts`), and where a slot's link goes.
   out["goRoute"] = (to: string) => followRoute(app, w, to);
-  out["slotHeader"] = { brand: { name: out["venueName"] as string, logo: null, tagline: null } } satisfies Omit<SlotProps["header"], "t">;
+  // The owner's own look (`../brand.ts`): the logo beside the name and the line under it, each where the owner set one.
+  const logo = w?.settings.logo ?? null;
+  const tagline = w?.settings.tagline ?? null;
+  out["slotHeader"] = { brand: { name: out["venueName"] as string, logo: logo === null ? null : { url: logo, alt: out["venueName"] as string }, tagline } } satisfies Omit<SlotProps["header"], "t">;
   out["slotFooter"] = {
-    brand: { name: out["venueName"] as string, tagline: null },
+    brand: { name: out["venueName"] as string, tagline },
     address: out["venueAddress"] as string,
     rooms: out["venueRooms"] as string,
     contact: { email: out["contactEmail"] as string, href: out["contactHref"] as string },

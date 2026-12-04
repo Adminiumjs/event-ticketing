@@ -106,6 +106,15 @@ export interface Show {
 
 export interface Settings {
   venueName: string;
+  /**
+   * The venue's own look (`brand.ts`), each null where the site keeps its own: its logo's address, the line under its
+   * name, its accent (#rrggbb, or anything typed: the hold ignores what is no colour) in light and dark. An install
+   * that serves none of them (one from before) reads as the site's own.
+   */
+  logo: string | null;
+  tagline: string | null;
+  accent: string | null;
+  accentDark: string | null;
   address: string;
   contactEmail: string;
   gettingThere: string[];
@@ -151,10 +160,14 @@ const n = (v: unknown, fallback: number): number => (typeof v === "number" && Nu
 /** The words of a type's name up to its dash. */
 export const shortOf = (name: string): string => name.split(/\s+[—–-]\s+/)[0] ?? name;
 
-export function settingsOf(row: Row | undefined): Settings {
+export function settingsOf(row: Row | undefined, logoUrl: string | null = null): Settings {
   const r = row ?? ({ id: 0 } as Row);
   return {
     venueName: str(r["venue_name"]) ?? "",
+    logo: str(r["logo"]) === null ? null : logoUrl,
+    tagline: str(r["tagline"])?.trim() ?? null,
+    accent: str(r["accent"])?.trim() ?? null,
+    accentDark: str(r["accent_dark"])?.trim() ?? null,
     address: str(r["address"]) ?? "",
     contactEmail: str(r["contact_email"]) ?? "",
     gettingThere: lines(r["getting_there"]),
@@ -215,7 +228,7 @@ export function typeOf(r: Row, unlocked: string | null = null): Type {
 }
 
 export function worldOf(venue: Venue, unlocked: Map<Id, { code: string; types: Row[] }>): World {
-  const settings = settingsOf(venue.settings);
+  const settings = settingsOf(venue.settings, venue.logoUrl ?? null);
   const rooms = venue.rooms.map(roomOf);
   const roomById = new Map(rooms.map((r) => [r.id, r]));
   const shows: Show[] = venue.events.map((e) => {

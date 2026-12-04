@@ -88,3 +88,12 @@ A zero-tolerance compare against section 3's baselines: 120 of 123 identical,
 three differing in 10–44 pixels by 1/255 at a field's rounded corner
 (`checkout-names-refused`, `checkout-training-open`, `checkout-signed-in`, all
 at 1280; the first two are section 1's). No baseline remade for it.
+
+## 5. Browser keys per install, the faces' licences, the venue's own look: no move
+
+The names the app keeps in the browser carry the install on a shared host
+(`src/browser-keys.ts`); every build ships the OFL texts of its faces; the
+settings row's logo, tagline and accent pair are drawn by the header slot and
+held to AA (`src/app/brand.ts`). The demo sets none of them, so the site is
+the venue's own. A zero-tolerance compare: identical but for section 4's
+1/255 raster pixels. No baseline remade for it.

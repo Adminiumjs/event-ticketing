@@ -11,6 +11,7 @@ import { OverlaysView } from "../view/OverlaysView.tsx";
 import { StaffView } from "../view/StaffView.tsx";
 import { st } from "../view/dom.tsx";
 import { boxOf } from "./box.ts";
+import { applyBrand } from "./brand.ts";
 import { AUDIENCE, STAFF } from "./sides.ts";
 import { docTitle } from "./title.ts";
 import { renderVals } from "./vals/base.ts";
@@ -149,6 +150,11 @@ export function WaveRoot({ app }: { app: WaveApp }) {
     };
   }, [app]);
   const v = renderVals(app);
+  // The owner's own accent on the audience side, held to AA (`brand.ts`); the box office and the door keep the venue's.
+  const owner = AUDIENCE && app.persona === "audience" ? (app.world()?.settings ?? null) : null;
+  const accent = owner?.accent ?? null;
+  const accentDark = owner?.accentDark ?? null;
+  useEffect(() => applyBrand(accent === null && accentDark === null ? null : { accent, accentDark }), [accent, accentDark]);
   useEffect(() => {
     document.documentElement.lang = String(v["langCode"]);
     document.documentElement.dir = String(v["dir"]);

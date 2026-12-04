@@ -16,7 +16,7 @@
  * refusal reaches the screens as an `ApiError` with the public API's code.
  */
 import { browserKey, KEYS } from "../browser-keys.ts";
-import { createPublicClient, PublicApiError, type HeldSession, type PublicClient, type Row as ClientRow } from "@adminiumjs/public-client";
+import { createPublicClient, pictureUrl, PublicApiError, type HeldSession, type PublicClient, type Row as ClientRow } from "@adminiumjs/public-client";
 
 import type { AudiencePort, BankDoor, OrderChange, OrderWithTickets, Person, Venue } from "./ports.ts";
 import { publicRefs, type Refs } from "./publicRefs.ts";
@@ -136,6 +136,8 @@ function keepSession(storage: Storage | null, key: Key, session: HeldSession | n
 export class AdminiumAudience implements AudiencePort {
   private readonly clients: Partial<Record<Key, PublicClient>> = {};
   private readonly refs: Refs;
+  /** Adminium's address, for the address of a picture a row serves (the venue's logo). */
+  private readonly baseUrl: string;
   /** The order this tab's own link (or a checkout it made) opened. */
   private openedId: Id | null = null;
   /** Each ticket's order, as last read: which door a change to it goes through. */
@@ -152,6 +154,7 @@ export class AdminiumAudience implements AudiencePort {
     this.refs = publicRefs(config.tables);
     this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
     this.receiptsOn = config.receipts === true;
+    this.baseUrl = config.baseUrl;
     const storage = options.storage === undefined ? tabStorage() : options.storage;
     const keys: Record<Key, string | undefined> = {
       customer: config.publishableKey,
@@ -222,8 +225,14 @@ export class AdminiumAudience implements AudiencePort {
       const c = this.customer;
       const [settings, rooms, events, days, acts, times, types, questions] = await Promise.all([all(c, r.settings), all(c, r.rooms), all(c, r.events), all(c, r.days), all(c, r.acts), all(c, r.actTimes), all(c, r.types), all(c, r.questions)]);
       const timed = new Map(times.map((a) => [a.id, a]));
+      const row = settings[0] ?? ({ id: 0 } as Row);
+      // The logo is a picture served with the row: its address, from the key's own config (an install that serves no
+      // logo has none, and the site draws its waveform).
+      const logo = row["logo"];
+      const logoUrl = logo === null || logo === undefined || logo === "" ? null : await c.config().then((config) => pictureUrl(this.baseUrl, config, r.settings, String(row.id), "logo", logo), () => null);
       return {
-        settings: settings[0] ?? ({ id: 0 } as Row),
+        settings: row,
+        logoUrl,
         rooms,
         events,
         days,

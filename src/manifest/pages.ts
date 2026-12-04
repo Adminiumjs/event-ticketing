@@ -267,6 +267,8 @@ const SPECS: PageSpec[] = [
     table: "settings",
     config: form(
       [title("venue_name"), f("contact_email", { control: "email" }), wide("address", "text"), f("day_starts_at"), f("number_start", { control: "number" })],
+      // The venue's own look on its site: empty keeps the site's own.
+      [f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" })],
       [toggle("door_on"), toggle("transfer_on"), f("bank_account_name"), f("bank_name"), f("bank_account_number"), f("bank_routing")],
       [f("transfer_days", { control: "stepper" }), f("transfer_time"), f("transfer_cutoff_days", { control: "stepper" }), f("release_after_hours", { control: "stepper" })],
       [f("hold_minutes", { control: "stepper" }), f("offer_hours", { control: "stepper" }), f("send_hours", { control: "stepper" }), f("refund_days", { control: "stepper" }), f("refund_payback_text"), f("check_in_minutes", { control: "stepper" }), f("remind_lead_hours", { control: "stepper" })],

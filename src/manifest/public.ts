@@ -131,6 +131,11 @@ export const SETTINGS_SELECT = [
   "venue_name",
   "address",
   "contact_email",
+  // The venue's own look: its logo (a picture served with the row), tagline and accent pair.
+  "logo",
+  "tagline",
+  "accent",
+  "accent_dark",
   "day_starts_at",
   "door_on",
   "transfer_on",
@@ -357,7 +362,7 @@ export const PUBLIC_ACCESS = [
   { table: "settings", methods: ["GET"], level: "verified", select: BANK_SELECT },
 
   // ── the venue and its shows ─────────────────────────────────────────────────
-  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT },
+  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo"] },
   { table: "rooms", methods: ["GET"], select: ["id", "name", "kind", "note", "access_text", "position"] },
   {
     table: "events",
