@@ -108,3 +108,12 @@ sideways scroller is a focusable region named "Tickets", so a keyboard can
 scroll it: the `scrollable-region-focusable` entry for `doormode` left the
 allow-list. No state shot moved (`doormode` presses "Show ticket" on Mia's
 own order, as before).
+
+## Linux baselines remade (sections 2 and 3)
+
+Made in the Playwright image on the PC with a zero-tolerance run that rewrote
+every shot differing at all (109), then only the declared ones kept: 108 Linux
+baselines remade (section 2's and section 3's states that moved on Linux).
+Not taken: `checkout-refused--light-1280-en-US` (10 pixels at 1/255, raster
+noise). Declared on the Mac but identical on Linux: `checkout-refused--light-390-ar-EG`
+and `signin-refused--light-1280-en-US`.

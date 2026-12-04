@@ -772,8 +772,8 @@ const STATES: State[] = [
     overlay: true,
   },
   { id: "tickets-signed-out", drive: shortcut("signed-out"), proof: "#si-email" },
-  // The ticket shown for the door, as "Show ticket" opens it. (The card's own "doormode" screen draws none: it opens
-  // with `dm.orderId` -1, which names no order; see the A0 hand-over.)
+  // The ticket shown for the door, as "Show ticket" opens it on Mia's own order (the card's own "doormode" screen opens
+  // her first ticket for a show still to come since A1).
   {
     id: "doormode",
     drive: async (p) => {
