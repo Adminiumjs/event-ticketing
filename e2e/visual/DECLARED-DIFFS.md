@@ -97,3 +97,14 @@ settings row's logo, tagline and accent pair are drawn by the header slot and
 held to AA (`src/app/brand.ts`). The demo sets none of them, so the site is
 the venue's own. A zero-tolerance compare: identical but for section 4's
 1/255 raster pixels. No baseline remade for it.
+
+## 6. The door ticket: a friend's ticket and the card's screen show a ticket
+
+"Show ticket" on a ticket a friend sent opened nothing (it asked for order
+-1, which no buyer has), and the demo card's "Ticket at the door" screen did
+the same. A friend's ticket is now shown from the show's held tickets; the
+card opens Mia's first ticket for a show still to come. The door ticket's
+sideways scroller is a focusable region named "Tickets", so a keyboard can
+scroll it: the `scrollable-region-focusable` entry for `doormode` left the
+allow-list. No state shot moved (`doormode` presses "Show ticket" on Mia's
+own order, as before).

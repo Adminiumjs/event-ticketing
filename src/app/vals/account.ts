@@ -832,7 +832,8 @@ function ticketsVals(app: WaveApp, w: World): V {
         st: tr("Valid"),
         stStyle: pill({ txt: "", k: "pos", icon: "" }),
         showOn: code !== "" && !isPast(show),
-        show: () => app.setState({ dm: { orderId: -1, i: 0, via: "me" } }),
+        // A friend's ticket is in no order of the buyer's: shown from the show's held tickets.
+        show: () => app.setState({ dm: { orderId: -1, i: Math.max(0, heldOf(mine.held, show.id).findIndex((x) => x.id === t.id)), via: "held", eventId: show.id } }),
         moreOn: !isPast(show) && !show.cancelled,
         more: () => app.openSheet("tMenu", { ticket: t.id, order: null, held: true }),
         moreLabel: tr("More for {name}'s ticket", { name: String(t["holder_name"] ?? "") }),
@@ -913,13 +914,23 @@ function ticketsVals(app: WaveApp, w: World): V {
 /** A ticket that gets in: shown on the phone. */
 const dmOk = (t: Row) => t["status"] === "valid" || t["status"] === "offered";
 
+/** The tickets a friend sent the buyer for a show that get in, as the door screen lists them. */
+const heldOf = (held: Row[], eventId: Id): Row[] => held.filter((t) => t["event_id"] === eventId && dmOk(t) && t["code"] !== null && t["code"] !== undefined);
+
 function dmVals(app: WaveApp, w: World): V {
   const s = app.state;
   if (s.dm === null) return { on: false, tickets: [], dots: [] };
+  const held = s.dm.via === "held";
+  // A friend's tickets belong to no order of the buyer's: drawn as valid, as their tiles on My tickets say.
+  const heldEvent = s.dm.eventId;
   const o =
-    s.dm.via === "link"
-      ? app.buyer.going()
-      : (app.buyer.mine()?.orders.find((x) => x.order.id === s.dm!.orderId) ?? app.get(`aud:me:order:${String(s.dm.orderId)}`, () => app.ports.audience!.myOrder(s.dm!.orderId)));
+    held
+      ? heldEvent === undefined
+        ? undefined
+        : { order: { id: -1, event_id: heldEvent, status: "paid" } as Row, tickets: heldOf(app.buyer.mine()?.held ?? [], heldEvent) }
+      : s.dm.via === "link"
+        ? app.buyer.going()
+        : (app.buyer.mine()?.orders.find((x) => x.order.id === s.dm!.orderId) ?? app.get(`aud:me:order:${String(s.dm.orderId)}`, () => app.ports.audience!.myOrder(s.dm!.orderId)));
   if (o === undefined) return { on: false, tickets: [], dots: [] };
   const show = w.byId.get(o.order["event_id"] as Id);
   if (show === undefined) return { on: false, tickets: [], dots: [] };
@@ -950,7 +961,7 @@ function dmVals(app: WaveApp, w: World): V {
     },
     dots: list.map((_, k) => ({ k: `d${String(k)}`, style: `width:${k === idx ? "18" : "7"}px; height:7px; border-radius:calc(var(--radius-control) - 8px); background:${k === idx ? "var(--accent)" : "var(--border-strong)"}; transition:width .2s;` })),
     tickets: list.map((t) => {
-      const st = ticketStatus(app, show, o.order, t);
+      const st: Status = held ? { txt: tr("Valid"), k: "pos", icon: "circle-check" } : ticketStatus(app, show, o.order, t);
       const code = codeFace(String(t["code"] ?? ""));
       return {
         code,

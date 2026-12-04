@@ -88,7 +88,11 @@ export function fresh() {
     si: blankSi(),
     mtTab: "up" as "up" | "past",
     /** The ticket on the phone: which order, which ticket. */
-    dm: null as null | { orderId: Id; i: number; via: "link" | "me" },
+    /**
+     * The ticket shown for the door: one of an order's (`me`: the buyer's own; `link`: the order its link opened), or a
+     * ticket a friend sent the buyer (`held`: no order of theirs; the show's held tickets, by `eventId`).
+     */
+    dm: null as null | { orderId: Id; i: number; via: "link" | "me" | "held"; eventId?: Id },
     /** A ticket from a friend, opened by its own link. */
     fr: { token: null as string | null, name: "", err: null as string | null, busy: false },
     offerQ: 1,

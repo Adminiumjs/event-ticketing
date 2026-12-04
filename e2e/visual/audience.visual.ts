@@ -828,9 +828,6 @@ const ALLOWED: Allowed[] = [
   },
   // The footer's e-mail link at 390: a line of 13 px mono text, 17 px high, its own line in the footer's column.
   { rule: "target-size", target: /^a$/, summary: /insufficient size \(358px by 17px/, width: 390, why: "the footer's e-mail link is 17 px high at 390" },
-  // Not a look: the door ticket (OverlaysView, over My tickets) is a sideways scroller of ticket cards with
-  // nothing inside it to focus; its Previous and Next buttons sit outside it.
-  { rule: "scrollable-region-focusable", target: /^\.wv-snap$/, states: ["doormode"], why: "the door ticket's sideways scroller holds nothing focusable" },
   // Not a look: the account menu (OverlaysView) is drawn outside every landmark, beside the page's main.
   { rule: "region", target: /^\.wv-slide$/, states: ["account-menu"], why: "the account menu sits outside the landmarks (OverlaysView)" },
 ];

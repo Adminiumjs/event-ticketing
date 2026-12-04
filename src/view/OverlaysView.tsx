@@ -393,7 +393,7 @@ export function OverlaysView({ v }: { v: any }) {
             </span>
           </div>
           {" "}
-          <div ref={v.dmRef} className="wv-snap wv-hide" onScroll={v.dm.onScroll} style={st("flex:1; display:flex; overflow-x:auto; overflow-y:auto;")}>
+          <div ref={v.dmRef} className="wv-snap wv-hide" onScroll={v.dm.onScroll} tabIndex={0} role="region" aria-label={tr("Tickets")} style={st("flex:1; display:flex; overflow-x:auto; overflow-y:auto;")}>
             {(v.dm.tickets ?? []).map((t: any, i_t: number) => (
               <Fragment key={t.code ?? i_t}>
                 <div style={st("flex:0 0 100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px;")}>

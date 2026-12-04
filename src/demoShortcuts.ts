@@ -390,7 +390,15 @@ export async function prepareScreen(id: string, app: WaveApp, demo: DemoAdminium
       if (s.dm === null) {
         app.goTickets();
         await app.idle();
-        app.setState({ dm: { orderId: -1, i: 0, via: "me" } });
+        // Mia's first order for a show still to come with a ticket that gets in: its first ticket, for the door.
+        // Her orders are asked for as My tickets opens: wait for them.
+        for (let i = 0; i < 6 && app.buyer.mine() === undefined; i += 1) await app.idle();
+        const w = app.world();
+        const o = (app.buyer.mine()?.orders ?? []).find((x) => {
+          const show = w?.byId.get(x.order["event_id"] as Id);
+          return show !== undefined && app.now <= show.curfew && x.tickets.some((t) => (t["status"] === "valid" || t["status"] === "offered") && typeof t["code"] === "string");
+        });
+        if (o !== undefined) app.setState({ dm: { orderId: o.order.id, i: 0, via: "me" } });
       }
       return;
     default:
