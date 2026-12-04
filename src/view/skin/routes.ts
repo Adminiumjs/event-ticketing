@@ -7,11 +7,12 @@
  * The venue routes by state (`app.go(screen)`); these are the audience
  * screens a link may open, and the parametrised kinds: a show's page
  * (`show:<id>`, the festival's too), its "About the night" (`about:<id>`),
- * and the venue sheet's three sections (`venue:getting`, `venue:access`,
- * `venue:policies`).
+ * and the venue sheet's three sections (`getting-there`, `accessibility`,
+ * `policies`). A fixed route id is the skin contract's word (lower-case words
+ * and dashes): the contract lists these, and the scoped kinds come as props.
  */
 
-export const ROUTES = ["home", "festival", "tickets", "venue:getting", "venue:access", "venue:policies"] as const;
+export const ROUTES = ["home", "festival", "tickets", "getting-there", "accessibility", "policies"] as const;
 export type Route = (typeof ROUTES)[number];
 /** A show's own page (the festival's too). */
 export const SHOW_PREFIX = "show:";
@@ -39,11 +40,11 @@ export function routeOf(to: string): RouteMove | null {
     case "festival":
     case "tickets":
       return { kind: to };
-    case "venue:getting":
+    case "getting-there":
       return { kind: "venue", sec: "getting" };
-    case "venue:access":
+    case "accessibility":
       return { kind: "venue", sec: "access" };
-    case "venue:policies":
+    case "policies":
       return { kind: "venue", sec: "policies" };
     default:
       return null;

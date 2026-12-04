@@ -14,6 +14,11 @@
  * tab bar at the foot of the page, the venue's own), the account as "Sign in"
  * while nobody is and as the avatar that opens the account menu once someone
  * is. "Remind me" reads the card it is drawn in (`ShowContext`).
+ *
+ * The nav on a phone, the account while the venue keeps no accounts and
+ * "Remind me" on a card not about to go on sale draw nothing: the contract
+ * calls those three `mayBeOff` (`MAY_BE_OFF`), so a skin that places one is
+ * not refused for it, and the kit's start-up is handed each as off there.
  */
 import { Fragment, type ReactNode } from "react";
 

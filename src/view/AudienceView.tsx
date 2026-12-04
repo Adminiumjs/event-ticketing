@@ -18,7 +18,7 @@ export function AudienceView({ v }: { v: any }) {
     <ValuesContext.Provider value={v}>
     <Slot id="header" props={v.slotHeader} />
     {" "}
-    <main style={st("flex:1 0 auto; display:flex; flex-direction:column;")}>
+    <main id="wv-main" style={st("flex:1 0 auto; display:flex; flex-direction:column;")}>
       {v.loading ? (
         <>
           <div aria-busy="true" aria-label={tr("Loading")} style={st(`max-width:1280px; width:100%; margin-inline:auto; padding:40px ${v.L.padX}; display:flex; flex-direction:column; gap:18px;`)}>

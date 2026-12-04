@@ -8,8 +8,9 @@
  * props below and nothing else, so a skin sees what the page chooses to show
  * and never the venue's rows behind it. The venue's own look ("Venue",
  * `venue.tsx`) is the built-in drawing of each, from the same props. The
- * contract as data says the same once it is written; until then these
- * types are the list.
+ * contract as data (`public/skin-contract.json`, released as
+ * `skin-contracts/<version>.json`) says the same, and `contract.test.ts`
+ * holds the two together.
  *
  * What is never a slot, whatever the look:
  *   - the contract button ("Order and pay"), the total and the lines above it
@@ -22,23 +23,37 @@
  *     the order page, the confirm page, signing in, My tickets, a friend's
  *     ticket, a waitlist offer): only the header and the footer draw there. A
  *     show's page lists "Other nights" as the venue's own block, never a slot;
- *   - the phone's tab bar at the foot of the page (the venue's own nav on a
- *     phone, outside the header; the contract as data rules whether a `menu` host replaces it).
+ *   - the phone's tab bar at the foot of the page: the venue's own nav on a
+ *     phone, after the footer and held to the foot of the page in every look,
+ *     built-in or a skin. It is no host and no slot, and there is no `menu`
+ *     host: on a phone the header's `nav` host draws as off (`mayBeOff`), so a
+ *     skin's header needs no phone menu, and the legal band (with the legal
+ *     wiring) sits between the footer and the tab bar, above it. A later minor
+ *     may add a `menu` host if a look wants the nav in its header on a phone.
  *
  * Not yet a slot: the announcement (the venue has none to show today; it
  * comes with the owner's setting for it) and a text page (the venue has no
  * legal or text pages yet; they come with the legal wiring).
  *
  * Prop kinds, as the kit names them (`@adminiumjs/skin-kit`'s `Image`,
- * `Figure`, `Link`):
+ * `Figure`, `Link`), and as the contract writes them:
  *   text    plain words, the page's or the venue's
  *   figure  words drawn in the app's mono face: a date, a time, a price, a count
- *   image   `{ url, alt } | null`, only ever drawn through `src`
+ *   image   `{ url, alt } | null`, only ever drawn through `src` (none is
+ *           given yet: the audience side draws a show's poster from its name)
  *   route   a route id of the page's (`routes.ts`: `home`, `show:<id>`)
- *   icon    one of the venue's own icons (`../icons.ts`)
- *   tone    a status's colour by name (`pos`, `warn`, `danger`, `info`,
- *           `accent`, `muted`): the token the look draws it in
+ *   target  an address the venue wrote itself (its `mailto:`)
+ *   icon    one of the venue's own icons (`../icons.ts`), never another name
+ *   enum    one of a fixed list of words: a status's colour by name (`pos`,
+ *           `warn`, `danger`, `info`, `accent`, `muted`: the token the look
+ *           draws it in), a show's state, which list a card is in
  * A slot's own words come as `t`, each already in the buyer's language.
+ *
+ * A show's card (`show.card`) is no reusable slot: it places the page's own
+ * "Remind me" (a reusable slot places no host). The venue's lists draw a card
+ * slot for each show, so a skin may dress the cards alone; a skin that draws
+ * a list itself draws its cards from `items` and offers no "Remind me" there
+ * (the show's own page still does).
  */
 import type { Figure, Image, Link as KitLink } from "@adminiumjs/skin-kit";
 
@@ -52,7 +67,8 @@ type Words<K extends string> = { readonly [k in K]: string };
 type NoWords = { readonly [k in never]: string };
 
 /** A status's colour, by the token it is drawn in. */
-export type Tone = "pos" | "warn" | "danger" | "info" | "accent" | "muted";
+export const TONES = ["pos", "warn", "danger", "info", "accent", "muted"] as const;
+export type Tone = (typeof TONES)[number];
 
 /** The venue as its chrome shows it. */
 export type Brand = {
@@ -76,7 +92,13 @@ export type DateParts = {
   line: Figure;
   /** The date as a poster prints it ("TUE 28 JUL"). */
   short: Figure;
+  /** The time on stage ("20:00"). */
+  time: Figure;
 };
+
+/** A show's state, as a word a look may compare (`when: "item.status.state=sold-out"`): what its status line says. */
+export const SHOW_STATES = ["on-sale", "few-left", "free", "soon", "sold-out", "waitlist", "at-the-door", "closed", "postponed", "cancelled", "past", "checking"] as const;
+export type ShowState = (typeof SHOW_STATES)[number];
 
 /** A show as its card shows it, in every list. */
 export type ShowItem = {
@@ -92,8 +114,8 @@ export type ShowItem = {
   age: string;
   /** Where its prices start ("from $18", "No charge"), a figure; empty for a cancelled show. */
   price: Figure;
-  /** Its state: on sale, a few left, sold out, on sale soon, postponed, cancelled. */
-  status: { tone: Tone; icon: string; label: string };
+  /** Its state: on sale, a few left, sold out, on sale soon, postponed, cancelled; in words, and as a word to compare. */
+  status: { tone: Tone; icon: string; label: string; state: ShowState };
   /** How long until it goes on sale ("in 3 d 17 h"), a figure; null when it is on sale or past. */
   countdown: Figure | null;
   /** Its picture; null while it has none (the venue draws its poster art from the name). */
@@ -130,6 +152,8 @@ export type SlotProps = {
     line: string;
     /** The legal pages' links, read-only: a skin may repeat them, never replace them (none until the legal wiring). */
     legal: Link[];
+    /** The next show ("Next up"): its name, its day and time, its page; null while none is coming. */
+    next: { name: string; date: Figure; to: RouteId } | null;
     t: NoWords;
   };
   "home.hero": {
@@ -164,9 +188,46 @@ export type SlotProps = {
 
 export type SlotId = keyof SlotProps;
 
+type PropName<K extends SlotId> = Exclude<keyof SlotProps[K], "t">;
+
+/** Each slot's props by name, as the contract lists them (`contract.test.ts` holds the two together). */
+export const SLOT_PROPS = {
+  header: ["brand"],
+  footer: ["brand", "address", "rooms", "contact", "links", "line", "legal", "next"],
+  "home.hero": ["title", "eyebrow", "doorsIn", "support", "when", "date", "room", "age", "availability", "cta", "about", "picture"],
+  "home.week": ["items", "aside"],
+  "home.soon": ["items", "aside"],
+  "home.coming": ["items", "aside"],
+  "home.announced": ["items", "aside"],
+  "show.card": ["item", "list"],
+} as const satisfies { readonly [K in SlotId]: readonly PropName<K>[] };
+
+// Every prop of each slot is in its list: a prop added to a type and not to the list fails to build.
+type Unlisted = { [K in SlotId]: Exclude<PropName<K>, (typeof SLOT_PROPS)[K][number]> }[SlotId];
+export const SLOT_PROPS_COMPLETE: [Unlisted] extends [never] ? true : never = true;
+
 /** The page's own controls a slot may place: each drawn by the page (`hosts.tsx`). */
 export const HOSTS = ["nav", "theme", "account", "remind"] as const;
 export type HostId = (typeof HOSTS)[number];
+
+/**
+ * The hosts the page may draw as off, which still count where a slot needs
+ * them: the nav on a phone (the tab bar is the nav there), the account while
+ * the venue keeps no accounts, "Remind me" on a card not about to go on sale.
+ */
+export const MAY_BE_OFF: readonly HostId[] = ["nav", "account", "remind"];
+
+/**
+ * The hosts a slot must place, each group by one of its hosts: the header the
+ * nav, the theme switch and the account (signing in, and the account's menu:
+ * signing out, deleting one's details, which nothing else on the page offers).
+ */
+export const REQUIRED_HOSTS: { readonly [K in SlotId]?: readonly (readonly HostId[])[] } = {
+  header: [["nav"], ["theme"], ["account"]],
+};
+
+/** No slot is reusable: a show's card places "Remind me", and a reusable slot places no host. */
+export const REUSABLE: readonly SlotId[] = [];
 
 /** Where each slot may place a host, and which the venue's own drawing places. */
 export const SLOT_HOSTS: { readonly [K in SlotId]: readonly HostId[] } = {
@@ -186,3 +247,9 @@ export const RULES_SLOTS: readonly SlotId[] = ["header", "footer"];
 
 /** The free audience screens, where every slot may draw; every other screen is a rules screen (the header and footer only). */
 export const FREE_VIEWS = ["home", "404"] as const;
+
+/**
+ * A view's name as the contract writes screens: the not-found screen (`404`,
+ * which is no name the contract takes) as `not-found`.
+ */
+export const screenName = (view: string): string => (view === "404" ? "not-found" : view);

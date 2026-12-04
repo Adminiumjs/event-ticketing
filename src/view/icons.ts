@@ -256,3 +256,6 @@ export const ICONS: Record<string, LucideIcon> = {
   "x": X,
   "zap": Zap,
 };
+
+/** Every icon the screens draw, by name: what the skin contract lists, and all a slot is ever given. */
+export const ICON_NAMES: readonly string[] = Object.keys(ICONS);

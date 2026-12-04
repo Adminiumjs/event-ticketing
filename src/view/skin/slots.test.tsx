@@ -123,8 +123,8 @@ describe("a slot's links", () => {
     for (const to of ROUTES) expect(routeOf(to), to).not.toBeNull();
     expect(routeOf("show:12")).toEqual({ kind: "show", id: "12", about: false });
     expect(routeOf("about:12")).toEqual({ kind: "show", id: "12", about: true });
-    expect(routeOf("venue:access")).toEqual({ kind: "venue", sec: "access" });
-    for (const to of ["show:", "about:", "https://example.com", "checkout", "confirm", "venue:", ""]) expect(routeOf(to), to).toBeNull();
+    expect(routeOf("accessibility")).toEqual({ kind: "venue", sec: "access" });
+    for (const to of ["show:", "about:", "https://example.com", "checkout", "confirm", "venue:access", "getting", ""]) expect(routeOf(to), to).toBeNull();
   });
 
   it("open a show's page, the festival, My tickets and the venue sheet with the page's own navigation", async () => {
@@ -136,7 +136,7 @@ describe("a slot's links", () => {
     expect([app.state.scr, app.state.evId]).toEqual(["event", neon.id]);
     go("home");
     expect(app.state.scr).toBe("home");
-    go("venue:policies");
+    go("policies");
     expect(app.state.sheet).toMatchObject({ kind: "venue", sec: "policies" });
     go("festival");
     expect(app.world()!.byId.get(app.state.evId!)?.festival).toBe(true);

@@ -9,7 +9,7 @@ import { tr } from "../../i18n/tr.ts";
 import { poster, wave, type Poster } from "../art.ts";
 import { accentFor } from "../brand.ts";
 import { aboutRoute, routeOf, showRoute } from "../../view/skin/routes.ts";
-import type { Availability, ShowItem, SlotProps } from "../../view/skin/props.ts";
+import type { Availability, DateParts, ShowItem, ShowState, SlotProps } from "../../view/skin/props.ts";
 import { day0, dayKey, dayOf, dur, fD, fMonth, fT, fWd, fMon, money, sameDay } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
 import { typeState, type Show, type TypeState, type World } from "../world.ts";
@@ -24,6 +24,11 @@ export interface Status {
   txt: string;
   k: "pos" | "warn" | "danger" | "info" | "accent" | "muted";
   icon: string;
+}
+
+/** A show's status, with the word a look may compare it by (`ShowItem.status.state`). */
+export interface ShowStatus extends Status {
+  state: ShowState;
 }
 
 export const stStyle = (k: Status["k"]): string => {
@@ -79,28 +84,32 @@ export function lowest(r: Reading): number | null {
   return counts.length > 0 ? Math.min(...counts) : null;
 }
 
-export function status(_app: WaveApp, w: World, r: Reading): Status {
+export function status(_app: WaveApp, w: World, r: Reading): ShowStatus {
   const ev = r.show;
-  if (ev.cancelled) return { txt: tr("Called off"), k: "danger", icon: "circle-x" };
-  if (r.past) return { txt: tr("This one's happened"), k: "muted", icon: "history" };
-  if (ev.was !== null) return { txt: tr("Postponed from {date}", { date: fD(ev.was) }), k: "warn", icon: "calendar-clock" };
+  if (ev.cancelled) return { txt: tr("Called off"), k: "danger", icon: "circle-x", state: "cancelled" };
+  if (r.past) return { txt: tr("This one's happened"), k: "muted", icon: "history", state: "past" };
+  if (ev.was !== null) return { txt: tr("Postponed from {date}", { date: fD(ev.was) }), k: "warn", icon: "calendar-clock", state: "postponed" };
   const st = r.states;
-  if (st.length > 0 && st.every((x) => x === "checking")) return { txt: tr("Checking what's left"), k: "muted", icon: "clock" };
+  if (st.length > 0 && st.every((x) => x === "checking")) return { txt: tr("Checking what's left"), k: "muted", icon: "clock", state: "checking" };
   if (st.length > 0 && st.every((x) => x === "soldout")) {
-    return { txt: w.settings.waitlistOn && ev.waitlistOn ? tr("Sold out — join the waitlist") : tr("Sold out"), k: "danger", icon: "ban" };
+    return w.settings.waitlistOn && ev.waitlistOn
+      ? { txt: tr("Sold out — join the waitlist"), k: "danger", icon: "ban", state: "waitlist" }
+      : { txt: tr("Sold out"), k: "danger", icon: "ban", state: "sold-out" };
   }
   if (st.length > 0 && st.every((x) => x === "soon" || x === "soldout")) {
     const opens = Math.min(...ev.types.filter((_, i) => st[i] === "soon").map((t) => t.salesStart ?? ev.onSaleAt ?? Infinity));
-    return { txt: tr("On sale {date} {time}", { date: fD(opens), time: fT(opens) }), k: "info", icon: "clock" };
+    return { txt: tr("On sale {date} {time}", { date: fD(opens), time: fT(opens) }), k: "info", icon: "clock", state: "soon" };
   }
   if (st.length > 0 && st.every((x) => x === "ended" || x === "stopped" || x === "soldout")) {
     // Pay at the door only when some type takes the door's money.
-    return ev.types.some((t) => t.payDoor && t.price > 0) ? { txt: tr("Pay at the door"), k: "info", icon: "door-open" } : { txt: tr("Sales closed"), k: "muted", icon: "ban" };
+    return ev.types.some((t) => t.payDoor && t.price > 0)
+      ? { txt: tr("Pay at the door"), k: "info", icon: "door-open", state: "at-the-door" }
+      : { txt: tr("Sales closed"), k: "muted", icon: "ban", state: "closed" };
   }
-  if (ev.types.length > 0 && ev.types.every((t) => t.price === 0)) return { txt: tr("Just register"), k: "accent", icon: "pen-line" };
+  if (ev.types.length > 0 && ev.types.every((t) => t.price === 0)) return { txt: tr("Just register"), k: "accent", icon: "pen-line", state: "free" };
   const low = lowest(r);
-  if (low !== null) return { txt: tr("{n} left", { n: low }), k: "warn", icon: "gauge" };
-  return { txt: tr("On sale"), k: "pos", icon: "ticket" };
+  if (low !== null) return { txt: tr("{n} left", { n: low }), k: "warn", icon: "gauge", state: "few-left" };
+  return { txt: tr("On sale"), k: "pos", icon: "ticket", state: "on-sale" };
 }
 
 export function priceFrom(show: Show): string {
@@ -116,17 +125,27 @@ export function posterOf(app: WaveApp, show: Show): Poster {
 /** The show's line of acts or words under its name. */
 export const supportTxt = (show: Show): string => (show.support === null ? "" : tr("with {support}", { support: show.support }));
 
+/** A show's date in the parts a slot is given (`DateParts`), each a figure. */
+export const dateParts = (show: Show): DateParts => ({
+  dow: fWd(show.start),
+  day: dayOf(show.start)?.d.toString().padStart(2, "0") ?? "",
+  month: fMon(show.start),
+  line: `${fD(show.start)} · ${fT(show.start)}`,
+  short: fD(show.start).toUpperCase(),
+  time: fT(show.start),
+});
+
 /** A show as a card's slot is given it (`../../view/skin/props.ts`): words, figures and its page, nothing else. */
-export function showItem(show: Show, st: Status, countdown: string | null = null): ShowItem {
+export function showItem(show: Show, st: ShowStatus, countdown: string | null = null): ShowItem {
   return {
     name: show.name,
     to: showRoute(show.id),
-    date: { dow: fWd(show.start), day: dayOf(show.start)?.d.toString().padStart(2, "0") ?? "", month: fMon(show.start), line: `${fD(show.start)} · ${fT(show.start)}`, short: fD(show.start).toUpperCase() },
+    date: dateParts(show),
     support: show.support ?? "",
     room: show.room?.name ?? "",
     age: ageWords(show.age),
     price: show.cancelled ? "" : priceFrom(show),
-    status: { tone: st.k, icon: st.icon, label: st.txt },
+    status: { tone: st.k, icon: st.icon, label: st.txt, state: st.state },
     countdown,
     picture: null,
   };
@@ -224,12 +243,19 @@ export function nextFestival(app: WaveApp, w: World): Show | null {
   return w.shows.find((e) => e.festival && !e.cancelled && app.now <= e.curfew) ?? null;
 }
 
+/** Tonight's show, or the next one not called off or moved: the home page's hero, and the footer's "Next up". */
+function nextShow(app: WaveApp, w: World): Show | null {
+  const n = app.now;
+  const live = w.shows.filter((e) => !e.festival && n <= e.curfew);
+  return live.find((e) => sameDay(e.start, n) && !e.cancelled) ?? live.filter((e) => !e.cancelled && e.was === null)[0] ?? null;
+}
+
 function homeVals(app: WaveApp, w: World): V {
   const s = app.state;
   const n = app.now;
   const nar = app.narrow();
   const live = w.shows.filter((e) => !e.festival && n <= e.curfew);
-  const tonight = live.find((e) => sameDay(e.start, n) && !e.cancelled) ?? live.filter((e) => !e.cancelled && e.was === null)[0] ?? null;
+  const tonight = nextShow(app, w);
   const out: V = {};
   if (tonight !== null) {
     const r = reading(app, tonight);
@@ -284,7 +310,7 @@ function homeVals(app: WaveApp, w: World): V {
       doorsIn: h.doorsIn,
       support: supportTxt(tonight),
       when: h.when,
-      date: showItem(tonight, { txt: "", k: "pos", icon: "" }).date,
+      date: dateParts(tonight),
       room: h.room,
       age: h.age,
       availability: h.avail.map((a) => ({ name: a.name, text: a.txt, tone: a.tone })),
@@ -549,18 +575,20 @@ export function audienceVals(app: WaveApp, v: V): V {
   const logo = w?.settings.logo ?? null;
   const tagline = w?.settings.tagline ?? null;
   out["slotHeader"] = { brand: { name: out["venueName"] as string, logo: logo === null ? null : { url: logo, alt: out["venueName"] as string }, tagline } } satisfies Omit<SlotProps["header"], "t">;
+  const next = w === null ? null : nextShow(app, w);
   out["slotFooter"] = {
     brand: { name: out["venueName"] as string, tagline },
     address: out["venueAddress"] as string,
     rooms: out["venueRooms"] as string,
     contact: { email: out["contactEmail"] as string, href: out["contactHref"] as string },
     links: [
-      { label: tr("Getting there"), to: "venue:getting" },
-      { label: tr("Accessibility"), to: "venue:access" },
-      { label: tr("Policies"), to: "venue:policies" },
+      { label: tr("Getting there"), to: "getting-there" },
+      { label: tr("Accessibility"), to: "accessibility" },
+      { label: tr("Policies"), to: "policies" },
     ],
     line: out["copyright"] as string,
     legal: [],
+    next: next === null ? null : { name: next.name, date: dateParts(next).line, to: showRoute(next.id) },
   } satisfies Omit<SlotProps["footer"], "t">;
   // The page nobody found.
   out["nf"] = {

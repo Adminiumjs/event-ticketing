@@ -79,7 +79,10 @@
         "signIn": "/sign-in",
         "myTickets": "/my-tickets"
       },
-      "instances": true
+      "instances": true,
+      "skin": {
+        "contract": "1.0"
+      }
     }
   ],
   "addOns": {

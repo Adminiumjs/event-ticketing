@@ -41,12 +41,20 @@ export const VERSION = "0.2.8";
  * app's own; and (0.3.61) where an order's payment stands, read by the buyer
  * back from the pay page; and (0.3.62) "Online" written with the move to paid,
  * no move off paying while a payment lands, more emails, and a refund's
- * stamp announced; and (0.3.89) the skin and legal kits this build bundles
+ * stamp announced; and (0.3.82) the audience side's skin contract
+ * (`frontends[].skin`); and (0.3.89) the skin and legal kits this build bundles
  * at their 0.3.89 (the contract button's icon kept whole, the owner's soft
  * fill as a fraction). Written from the version actually released, never
  * guessed.
  */
 export const MIN_ADMINIUM = "0.3.89";
+
+/**
+ * The skin contract the audience side speaks (`public/skin-contract.json`,
+ * served beside its `index.html`): a venue's own skin package written for it
+ * is served to this install's audience site. Adminium reads it from 0.3.82.
+ */
+export const SKIN_CONTRACT = "1.0";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -98,7 +106,7 @@ export function buildManifest(): Record<string, unknown> {
     frontends: [
       // Both sides can be installed once per database, each at its own mount.
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "external", routes: STAFF_ROUTES, instances: true },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true, skin: { contract: SKIN_CONTRACT } },
     ],
     addOns: ADD_ONS,
     documents: DOCUMENTS,
