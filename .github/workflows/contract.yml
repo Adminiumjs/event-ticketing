@@ -29,14 +29,12 @@
 # runs: vitest collects every `*.test.ts` under the repo root, and the
 # products' own suites are not this repo's to run.
 #
-# WHICH ADMINIUM. The contract runs against a NAMED Adminium, never whatever
-# its default branch is that day: by default the release tag this app's
-# manifest floors on (`compatibility.minAdminiumVersion` → `v<floor>`), so a
-# pull request proves the floor it ships and a core commit cannot turn this
-# check red or green on its own. A manual run may name another ref (a release
-# candidate, a branch) through the `adminium_ref` input, or the repository
-# variable `ADMINIUM_REF` may hold one for every run; the add-ons likewise
-# (`add_ons_ref` / `ADD_ONS_REF`, their default branch when unset).
+# WHICH ADMINIUM. The contract runs against NAMED releases, written in this
+# file, never whatever a default branch is that day: the Adminium release this
+# version asks for (`ADMINIUM_REF`, the manifest's floor) and the add-ons
+# release it was proved with (`ADD_ONS_REF`). A pull request proves the floor
+# it ships, and a core or add-ons commit cannot turn this check red or green
+# on its own. Moving either is a commit here, beside the floor it goes with.
 
 name: contract
 
@@ -45,18 +43,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      adminium_ref:
-        description: "Adminium ref to prove against (default: v<the manifest's minAdminiumVersion>)"
-        required: false
-        default: ""
-      add_ons_ref:
-        description: "add-ons ref (default: its default branch)"
-        required: false
-        default: ""
 
 env:
-  # The release this version updates, and the Adminium it was released for.
+  # The Adminium release this version asks for, the add-ons release it was proved with, and the release it updates.
+  ADMINIUM_REF: v0.3.89
+  ADD_ONS_REF: v1.0.37
   FROM_VERSION: 0.2.4
   FROM_REF: v0.3.9
 
@@ -97,24 +88,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # The input, else the repository variable, else the release this app floors on.
-      - name: Which Adminium
-        id: refs
-        env:
-          INPUT_ADMINIUM: ${{ github.event.inputs.adminium_ref || vars.ADMINIUM_REF || '' }}
-          INPUT_ADD_ONS: ${{ github.event.inputs.add_ons_ref || vars.ADD_ONS_REF || '' }}
+      # The pin is the floor: a pull request that raises one and not the other fails here.
+      - name: The Adminium pin is the manifest's floor
         run: |
           floor=$(node -p "require('./manifest.json').compatibility.minAdminiumVersion")
-          case "$floor" in ''|undefined) echo "manifest.json names no minAdminiumVersion" >&2; exit 1 ;; esac
-          echo "adminium=${INPUT_ADMINIUM:-v$floor}" >> "$GITHUB_OUTPUT"
-          echo "add_ons=$INPUT_ADD_ONS" >> "$GITHUB_OUTPUT"
-          echo "Adminium: ${INPUT_ADMINIUM:-v$floor} · add-ons: ${INPUT_ADD_ONS:-default branch}"
+          test "v$floor" = "$ADMINIUM_REF" || { echo "manifest.json floors on $floor, the contract pins $ADMINIUM_REF" >&2; exit 1; }
 
       - name: Check out Adminium
         uses: actions/checkout@v4
         with:
           repository: MoSofi/Adminium
-          ref: ${{ steps.refs.outputs.adminium }}
+          ref: ${{ env.ADMINIUM_REF }}
           path: .adminium-product
 
       - name: Check out the Adminium the released version was made for
@@ -128,7 +112,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Adminiumjs/add-ons
-          ref: ${{ steps.refs.outputs.add_ons }}
+          ref: ${{ env.ADD_ONS_REF }}
           path: .add-ons
 
       # The e2e boot script serves the built server and the built dashboard, on

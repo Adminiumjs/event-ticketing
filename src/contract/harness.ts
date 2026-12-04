@@ -221,6 +221,11 @@ export async function boot(engine: Engine, port: number, now: number, options: B
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     ...(options.keep === undefined ? {} : { STUDIO_ADMINIUM: checkout, STUDIO_DIR: options.keep }),
+    // An add-on packed from a checkout has no catalogue to vouch for its bytes (0.3.66), and an upload under
+    // Adminium's own name is taken only when vouched (0.3.82): a developer's server runs it by name. Read only on
+    // a test or development server (0.3.67: a server with it and no NODE_ENV refuses to start); ignored elsewhere.
+    ADMINIUM_ADD_ON_DEV_TRUST: "invoices",
+    NODE_ENV: process.env["NODE_ENV"] ?? "test",
     E2E_ENGINE: engine,
     E2E_PORT: String(port),
     E2E_SMTP_PORT: String(port + 1),

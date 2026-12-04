@@ -41,10 +41,12 @@ export const VERSION = "0.2.8";
  * app's own; and (0.3.61) where an order's payment stands, read by the buyer
  * back from the pay page; and (0.3.62) "Online" written with the move to paid,
  * no move off paying while a payment lands, more emails, and a refund's
- * stamp announced. Written from the version actually released, never
+ * stamp announced; and (0.3.89) the skin and legal kits this build bundles
+ * at their 0.3.89 (the contract button's icon kept whole, the owner's soft
+ * fill as a fraction). Written from the version actually released, never
  * guessed.
  */
-export const MIN_ADMINIUM = "0.3.62";
+export const MIN_ADMINIUM = "0.3.89";
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
