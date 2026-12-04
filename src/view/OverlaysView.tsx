@@ -441,7 +441,7 @@ export function OverlaysView({ v }: { v: any }) {
             {v.dm.multi ? (
               <>
                 <div style={st("display:flex; align-items:center; gap:14px;")}>
-                  <button className="wv-gi" onClick={v.dm.prev} disabled={v.dm.prevOff} aria-label={tr("Previous ticket")} style={st("width:44px; height:44px; border-radius:var(--radius-control); border:1px solid var(--border-strong); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
+                  <button className="wv-gi" onClick={v.dm.prev} disabled={v.dm.prevOff} aria-label={tr("Previous ticket")} style={st("width:44px; height:44px; border-radius:var(--radius-control); border:1px solid var(--border-control); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
                     <Icon name={"chevron-left"} style={st("width:18px;height:18px;")} />
                   </button>
                   <div style={st("display:flex; gap:6px;")}>
@@ -451,7 +451,7 @@ export function OverlaysView({ v }: { v: any }) {
                       </Fragment>
                     ))}
                   </div>
-                  <button className="wv-gi" onClick={v.dm.next} disabled={v.dm.nextOff} aria-label={tr("Next ticket")} style={st("width:44px; height:44px; border-radius:var(--radius-control); border:1px solid var(--border-strong); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
+                  <button className="wv-gi" onClick={v.dm.next} disabled={v.dm.nextOff} aria-label={tr("Next ticket")} style={st("width:44px; height:44px; border-radius:var(--radius-control); border:1px solid var(--border-control); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
                     <Icon name={"chevron-right"} style={st("width:18px;height:18px;")} />
                   </button>
                 </div>

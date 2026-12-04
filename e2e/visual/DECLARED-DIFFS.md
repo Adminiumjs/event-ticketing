@@ -6,3 +6,42 @@ pixels on purpose is listed here, with what moved and why; a state not listed
 as moved must still match its baseline. Linux baselines are made again in the
 Playwright image (`mcr.microsoft.com/playwright:v1.62.1-noble`) only for the
 steps below.
+
+## 1. The skin seam: no pixel moved
+
+The audience side moved onto the shared token set (`src/app/tokens.css`): the
+colours the root's style attribute was written with from script (`palette()`)
+are the same values read from the sheet, and every radius, type size, weight,
+face and colour of the audience screens' inline styles, `wave.css` and the
+values bags reads a token (`src/app/sheets.test.ts` guards it). One literal,
+one name, the same value: a size or corner off a step is the step plus an
+offset (`calc(var(--text-xs) + 0.5px)`, `calc(var(--radius-control) - 3px)`),
+so no two values were merged. Proven on the Mac with a zero-tolerance compare
+against the A0 baselines (`maxDiffPixels: 0`, `threshold: 0`): 120 of 123
+identical, three differing in 2–44 pixels by 1/255 (anti-aliasing at a
+field's rounded corner: `checkout-names-refused`, `checkout-training-open`,
+`checkout-refused--light-390-ar-EG`). No baseline was remade for it.
+
+## 2. The default look's AA fixes (ruled for the skin seam): 107 states moved
+
+| Where | Was | Now | Ratio |
+|---|---|---|---|
+| A control's edge: the text fields and the note, a sheet's fields, the outlined buttons (`btnG`, `btnS`: "About the night", "Remind me", More, a sheet's second press…), the ticket stepper, the pay choices' cards and their radio rings when off, the questions' answer choices, the opt-in and early-start ticks, the sign-in code boxes, the filter chips when off, the calendar's and the door ticket's previous/next buttons | `--border-strong` `#e2e2e8` / white 13% | `--border-control` `#84848f` / `#8b8b96` | 1.14–1.29 → 3.28–3.70 (light); 1.38–1.51 → 4.57–5.87 (dark) |
+| A danger button's words (a sheet's "Delete my details", in the dark theme) | white on `#ff6b6b`, 3.0:1 | `#0f0f14` (`--wv-on-danger`) | 6.3:1; drawn by no state shot in dark, so no pixel moved for it |
+
+The accent (magenta `#a21caf`, dark `#e08bea`) reads as words on every ground
+and on its own tint in both themes (4.79:1 at the least, light on
+`--surface-3`'s tint), so it is kept as it is; `tokens.test.ts` holds it.
+Kept on `--border-strong` (not controls, or their words name them): cards,
+the hero's room and age pills, a card's room and age chips, dashed empty
+states, the sheet's drag handle, a ticket's tear line, the carousel's dots.
+The box office borrows the same shared styles (`btnG`, `btnS`, `fld`), so
+its fields and outlined buttons gain the same edge (no baselines there).
+
+A zero-tolerance compare: 107 of 123 states moved (every state with one of
+those controls on screen); the 16 that did not: `checkout-refused` (1280:
+both fields show the error edge), the three `confirm` shots, `event-low-stock`
+(390), `going-cancelled`, `going-online` (390), `going-past`, `going-released`,
+both `not-found`, both `offer`, both `venue-getting` and `venue-policies`.
+Axe stays green on every state (no `ALLOWED` entry was for the look). The
+107 Linux baselines are remade for it (in the Playwright image).

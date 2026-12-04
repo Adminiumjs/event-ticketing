@@ -151,7 +151,7 @@ function checkoutVals(app: WaveApp, w: World): V {
     };
   });
   const segSt = (on: boolean) =>
-    `min-height:36px; padding:0 13px; border-radius:calc(var(--radius-control) - 2px); cursor:pointer; font-size:var(--text-sm); font-weight:var(--weight-bold); border:1px solid ${on ? "var(--accent)" : "var(--border-strong)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"}; color:${on ? "var(--accent)" : "var(--fg-muted)"};`;
+    `min-height:36px; padding:0 13px; border-radius:calc(var(--radius-control) - 2px); cursor:pointer; font-size:var(--text-sm); font-weight:var(--weight-bold); border:1px solid ${on ? "var(--accent)" : "var(--border-control)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"}; color:${on ? "var(--accent)" : "var(--fg-muted)"};`;
   const seg2 = (on: boolean) =>
     `min-height:32px; padding:0 14px; border-radius:calc(var(--radius-control) - 4px); border:0; cursor:pointer; font-size:var(--text-sm); font-weight:var(--weight-bold); background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "var(--wv-seg-shadow)" : "none"};`;
   const questions = w.settings.questionsOn ? w.questions.filter((q) => q["event_id"] === show.id).sort((a, c) => n(a["position"]) - n(c["position"])) : [];
@@ -215,8 +215,8 @@ function checkoutVals(app: WaveApp, w: World): V {
       id,
       on,
       go: () => b.setCoField({ pay: id }),
-      style: `display:flex; align-items:flex-start; gap:12px; width:100%; padding:14px 16px; border-radius:calc(var(--radius-control) + 2px); text-align:start; cursor:pointer; border:${on ? "2px solid var(--accent)" : "1px solid var(--border-strong)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"}; color:var(--fg);`,
-      dot: `width:18px; height:18px; flex-shrink:0; margin-block-start:1px; border-radius:50%; border:${on ? "5px solid var(--accent)" : "2px solid var(--border-strong)"}; background:var(--surface);`,
+      style: `display:flex; align-items:flex-start; gap:12px; width:100%; padding:14px 16px; border-radius:calc(var(--radius-control) + 2px); text-align:start; cursor:pointer; border:${on ? "2px solid var(--accent)" : "1px solid var(--border-control)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"}; color:var(--fg);`,
+      dot: `width:18px; height:18px; flex-shrink:0; margin-block-start:1px; border-radius:50%; border:${on ? "5px solid var(--accent)" : "2px solid var(--border-control)"}; background:var(--surface);`,
       ...PD[id],
     };
   });
@@ -351,7 +351,7 @@ function checkoutVals(app: WaveApp, w: World): V {
     optLabel: tr("Email me about new shows at {venue}", { venue: w.settings.venueName }),
     optNote: tr("Every email has a link to stop them."),
     toggleOpt: () => b.setCoField({ optIn: !co.optIn }),
-    boxStyle: `width:20px; height:20px; flex-shrink:0; border-radius:calc(var(--radius-control) - 6px); display:flex; align-items:center; justify-content:center; border:${co.optIn ? "0" : "2px solid var(--border-strong)"}; background:${co.optIn ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
+    boxStyle: `width:20px; height:20px; flex-shrink:0; border-radius:calc(var(--radius-control) - 6px); display:flex; align-items:center; justify-content:center; border:${co.optIn ? "0" : "2px solid var(--border-control)"}; background:${co.optIn ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
     payOn: opts.length > 0,
     pays,
     xferNoteOn: xNote !== "",
@@ -375,7 +375,7 @@ function checkoutVals(app: WaveApp, w: World): V {
     toggleEarly: () => b.toggleEarly(),
     earlyErrOn: earlyErr !== null,
     earlyErr: earlyErr ?? "",
-    earlyBox: `width:20px; height:20px; flex-shrink:0; margin-block-start:2px; border-radius:calc(var(--radius-control) - 6px); display:flex; align-items:center; justify-content:center; border:${co.early ? "0" : `2px solid ${earlyErr !== null ? "var(--danger)" : "var(--border-strong)"}`}; background:${co.early ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
+    earlyBox: `width:20px; height:20px; flex-shrink:0; margin-block-start:2px; border-radius:calc(var(--radius-control) - 6px); display:flex; align-items:center; justify-content:center; border:${co.early ? "0" : `2px solid ${earlyErr !== null ? "var(--danger)" : "var(--border-control)"}`}; background:${co.early ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
     masked: masked(email),
     confirmBy: co.heldUntil === null ? "" : `${fD(co.heldUntil)}, ${fT(co.heldUntil)}`,
     otherPay: () => void b.payOtherWay(),
@@ -712,7 +712,7 @@ function signinVals(app: WaveApp): V {
     masked: masked(si.email.trim()),
     boxes,
     boxOff: locked,
-    boxStyle: `width:100%; height:58px; padding:0; border-radius:var(--radius-control); border:1.5px solid ${bad ? "var(--danger)" : "var(--border-strong)"}; background:${locked ? "var(--surface-2)" : "var(--surface)"}; color:${bad ? "var(--danger)" : "var(--fg)"}; text-align:center; font-family:var(--app-font-mono); font-size:var(--text-2xl); font-weight:var(--weight-bold);`,
+    boxStyle: `width:100%; height:58px; padding:0; border-radius:var(--radius-control); border:1.5px solid ${bad ? "var(--danger)" : "var(--border-control)"}; background:${locked ? "var(--surface-2)" : "var(--surface)"}; color:${bad ? "var(--danger)" : "var(--fg)"}; text-align:center; font-family:var(--app-font-mono); font-size:var(--text-2xl); font-weight:var(--weight-bold);`,
     errOn: si.err !== null,
     err: si.err === null ? "" : errs[si.err],
     expOn: si.err === "expired",

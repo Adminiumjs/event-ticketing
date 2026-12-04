@@ -235,7 +235,7 @@ function homeVals(app: WaveApp, w: World): V {
   const fest = nextFestival(app, w);
   const festBand = fest !== null && matches(app, fest);
   const chip = (on: boolean) =>
-    `display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:var(--radius-chip); white-space:nowrap; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-bold); border:1px solid ${on ? "var(--fg)" : "var(--border-strong)"}; background:${on ? "var(--fg)" : "var(--surface)"}; color:${on ? "var(--bg)" : "var(--fg-muted)"};`;
+    `display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:var(--radius-chip); white-space:nowrap; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-bold); border:1px solid ${on ? "var(--fg)" : "var(--border-control)"}; background:${on ? "var(--fg)" : "var(--surface)"}; color:${on ? "var(--bg)" : "var(--fg-muted)"};`;
   const seg = (on: boolean) =>
     `display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 12px; border-radius:calc(var(--radius-control) - 3px); border:0; cursor:pointer; font-size:var(--text-sm); font-weight:var(--weight-bold); background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "var(--wv-seg-shadow)" : "none"};`;
   const filters = (

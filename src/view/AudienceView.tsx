@@ -504,11 +504,11 @@ export function AudienceView({ v }: { v: any }) {
                         {v.cal.title}
                       </h2>
                       {" "}
-                      <button className="wv-gi" onClick={v.cal.prev} disabled={v.cal.prevOff} aria-label={tr("Previous month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-strong); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
+                      <button className="wv-gi" onClick={v.cal.prev} disabled={v.cal.prevOff} aria-label={tr("Previous month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-control); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
                         <Icon name={"chevron-left"} style={st("width:18px;height:18px;")} />
                       </button>
                       {" "}
-                      <button className="wv-gi" onClick={v.cal.next} disabled={v.cal.nextOff} aria-label={tr("Next month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-strong); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
+                      <button className="wv-gi" onClick={v.cal.next} disabled={v.cal.nextOff} aria-label={tr("Next month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-control); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
                         <Icon name={"chevron-right"} style={st("width:18px;height:18px;")} />
                       </button>
                     </div>
@@ -1154,7 +1154,7 @@ export function AudienceView({ v }: { v: any }) {
                             {" "}
                             {r.stepOn ? (
                               <>
-                                <div role="group" aria-label={r.qtyLabel} style={st("display:flex; align-items:center; gap:2px; height:40px; border:1px solid var(--border-strong); border-radius:var(--radius-control); padding:3px; background:var(--surface);")}>
+                                <div role="group" aria-label={r.qtyLabel} style={st("display:flex; align-items:center; gap:2px; height:40px; border:1px solid var(--border-control); border-radius:var(--radius-control); padding:3px; background:var(--surface);")}>
                                   <button className="wv-gi" onClick={r.dec} disabled={r.decOff} aria-label={r.decLabel} style={st(v.s.stepBtn)}>
                                     <Icon name={"minus"} style={st("width:15px;height:15px;")} />
                                   </button>
