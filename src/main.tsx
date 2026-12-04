@@ -96,6 +96,10 @@ async function bootDemo(mount: HTMLElement): Promise<void> {
   ]);
   const demo = new DemoAdminium();
   const params = new URLSearchParams(window.location.search);
+  // `?training=on`: the sample's workshop (Home Studio Basics) is marked "A course or training", so its checkout
+  // shows the withdrawal information and the early-start tick. No show of the sample is marked, so the demo as the
+  // website opens it shows neither; the visual run (`e2e/visual/`) opens them this way.
+  if (params.get("training") === "on") for (const e of demo.world.all("events")) if (e["slug"] === "home-studio-basics") e["training"] = true;
   const persona = params.get("side") === "box" ? "box" : "audience";
   const lang = params.get("lang") ?? "en-US";
   const theme = params.get("theme") === "light" ? "light" : "dark";
