@@ -48,7 +48,7 @@
 html,body{margin:0;padding:0;height:100%;}
 body{font-family:var(--font-text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
 button,input,textarea,select{font-family:inherit;color:inherit;text-align:start;}
-a{color:var(--accent);text-decoration:none;font-weight:700;}
+a{color:var(--accent);text-decoration:none;font-weight:var(--weight-bold);}
 a:hover{text-decoration:underline;}
 [dir="rtl"] svg[data-lucide="arrow-left"],[dir="rtl"] svg[data-lucide="arrow-right"],[dir="rtl"] svg[data-lucide="chevron-left"],[dir="rtl"] svg[data-lucide="chevron-right"],[dir="rtl"] svg[data-lucide="send"],[dir="rtl"] svg[data-lucide="forward"],[dir="rtl"] svg[data-lucide="undo-2"],[dir="rtl"] svg[data-lucide="log-in"],[dir="rtl"] svg[data-lucide="log-out"],[dir="rtl"] svg[data-lucide="arrow-up-right"]{transform:scaleX(-1);}
 .wv-btn{transition:filter .13s ease,transform .1s ease,box-shadow .2s ease;cursor:pointer;}

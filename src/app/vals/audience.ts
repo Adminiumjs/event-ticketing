@@ -33,7 +33,7 @@ export const stStyle = (k: Status["k"]): string => {
     accent: ["var(--accent)", "var(--accent-soft)"],
     muted: ["var(--fg-muted)", "var(--surface-3)"],
   }[k];
-  return `display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:0 11px; border-radius:999px; background:${m[1]}; color:${m[0]}; font-size:12.5px; font-weight:800; white-space:nowrap; justify-self:start;`;
+  return `display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:0 11px; border-radius:var(--radius-chip); background:${m[1]}; color:${m[0]}; font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-heavy); white-space:nowrap; justify-self:start;`;
 };
 
 /** The age as the chip says it; `long` adds what the door will ask. */
@@ -186,7 +186,7 @@ function homeVals(app: WaveApp, w: World): V {
         const txt =
           st === "soldout" ? tr("sold out") : st === "soon" ? tr("on sale {date}", { date: fD(t.salesStart ?? tonight.onSaleAt) }) : st === "ended" ? tr("at the door") : low ? tr("{n} left", { n: l }) : tr("available");
         const col = st === "soldout" ? "var(--danger)" : low ? "var(--warn)" : "var(--fg)";
-        return { id: t.id, name: t.short, txt, style: `color:${col}; font-weight:800; font-family:var(--mono);`, sold: st === "soldout" };
+        return { id: t.id, name: t.short, txt, style: `color:${col}; font-weight:var(--weight-heavy); font-family:var(--font-mono);`, sold: st === "soldout" };
       })
       .sort((a, b) => Number(a.sold) - Number(b.sold));
     const pace = paceOf(app, r, 520);
@@ -235,9 +235,9 @@ function homeVals(app: WaveApp, w: World): V {
   const fest = nextFestival(app, w);
   const festBand = fest !== null && matches(app, fest);
   const chip = (on: boolean) =>
-    `display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:999px; white-space:nowrap; font-size:13.5px; font-weight:700; border:1px solid ${on ? "var(--fg)" : "var(--border-strong)"}; background:${on ? "var(--fg)" : "var(--surface)"}; color:${on ? "var(--bg)" : "var(--fg-muted)"};`;
+    `display:inline-flex; align-items:center; min-height:36px; padding:0 14px; border-radius:var(--radius-chip); white-space:nowrap; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-bold); border:1px solid ${on ? "var(--fg)" : "var(--border-strong)"}; background:${on ? "var(--fg)" : "var(--surface)"}; color:${on ? "var(--bg)" : "var(--fg-muted)"};`;
   const seg = (on: boolean) =>
-    `display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 12px; border-radius:9px; border:0; cursor:pointer; font-size:13px; font-weight:700; background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "0 1px 3px rgba(0,0,0,.12)" : "none"};`;
+    `display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 12px; border-radius:calc(var(--radius-control) - 3px); border:0; cursor:pointer; font-size:var(--text-sm); font-weight:var(--weight-bold); background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "var(--wv-seg-shadow)" : "none"};`;
   const filters = (
     [
       ["all", tr("All")],
@@ -301,7 +301,7 @@ function homeVals(app: WaveApp, w: World): V {
       label: `${fD(at)}${evs.length > 0 ? `: ${evs.map((e) => e.name).join(", ")}` : ""}`,
       evs: evs.map((e) => ({ id: e.id, name: e.short, dot: posterOf(app, e).dot })),
       open: evs.length > 1 ? () => app.openSheet("dayPick", { day: at, evs: evs.map((e) => e.id) }) : evs.length === 1 ? () => app.openShow(evs[0]!.id) : null,
-      style: `display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-height:${nar ? "54px" : "92px"}; padding:8px; border-radius:12px; text-align:start; cursor:${evs.length > 0 ? "pointer" : "default"}; color:${past ? "var(--fg-subtle)" : "var(--fg)"}; border:${isToday ? "2px solid var(--accent)" : "1px solid var(--border)"}; background:${evs.length > 0 ? "var(--surface)" : "transparent"};`,
+      style: `display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-height:${nar ? "54px" : "92px"}; padding:8px; border-radius:var(--radius-control); text-align:start; cursor:${evs.length > 0 ? "pointer" : "default"}; color:${past ? "var(--fg-subtle)" : "var(--fg)"}; border:${isToday ? "2px solid var(--accent)" : "1px solid var(--border)"}; background:${evs.length > 0 ? "var(--surface)" : "transparent"};`,
     });
   }
   const heads = [1, 2, 3, 4, 5, 6, 0].map((wd) => fWd(Date.UTC(2026, 5, 7 + wd, 12)));
@@ -434,8 +434,8 @@ export function audienceVals(app: WaveApp, v: V): V {
     icon,
     cur: cur === id ? "page" : undefined,
     go,
-    style: `height:38px; padding:0 12px; border:0; border-radius:10px; font-size:14px; font-weight:700; background:${cur === id ? "var(--surface-2)" : "transparent"}; color:${cur === id ? "var(--fg)" : "var(--fg-muted)"};`,
-    tabStyle: `display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; background:transparent; cursor:pointer; font-size:11px; font-weight:800; color:${cur === id ? "var(--accent)" : "var(--fg-subtle)"};`,
+    style: `height:38px; padding:0 12px; border:0; border-radius:calc(var(--radius-control) - 2px); font-size:var(--text-md); font-weight:var(--weight-bold); background:${cur === id ? "var(--surface-2)" : "transparent"}; color:${cur === id ? "var(--fg)" : "var(--fg-muted)"};`,
+    tabStyle: `display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; background:transparent; cursor:pointer; font-size:var(--text-2xs); font-weight:var(--weight-heavy); color:${cur === id ? "var(--accent)" : "var(--fg-subtle)"};`,
   }));
   out["navCols"] = `repeat(${String(navDef.length)},1fr)`;
   out["goHome"] = () => app.go("home");
@@ -446,7 +446,7 @@ export function audienceVals(app: WaveApp, v: V): V {
   out["goSignIn"] = () => app.goSignIn();
   out["acctOpen"] = s.acctOpen;
   out["initials"] = signed === null ? "" : (v["initialsOf"] as (x: string) => string)(signed.name ?? signed.email);
-  out["avatarStyle"] = `width:36px; height:36px; border-radius:50%; border:0; background:${signed === null ? "var(--surface-3)" : (v["avatarOf"] as (x: string) => string)(signed.email)}; color:var(--fg); font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:center;`;
+  out["avatarStyle"] = `width:36px; height:36px; border-radius:50%; border:0; background:${signed === null ? "var(--surface-3)" : (v["avatarOf"] as (x: string) => string)(signed.email)}; color:var(--fg); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-heavy); display:flex; align-items:center; justify-content:center;`;
   out["toggleAcct"] = () => {
     app.remember();
     app.setState({ acctOpen: !s.acctOpen });

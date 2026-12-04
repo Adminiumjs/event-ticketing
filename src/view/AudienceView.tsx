@@ -12,8 +12,8 @@ export function AudienceView({ v }: { v: any }) {
     <>
     <header style={st("position:sticky; inset-block-start:0; z-index:40; flex-shrink:0; background:var(--hdr); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-block-end:1px solid var(--border);")}>
       <div style={st(`max-width:1280px; margin-inline:auto; height:60px; padding-inline:${v.L.padX}; display:flex; align-items:center; gap:6px;`)}>
-        <button className="wv-gi" onClick={v.goHome} aria-label={v.brandLabel} style={st("display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:6px 8px; margin-inline-start:-8px; border:0; border-radius:10px; background:transparent; color:var(--fg);")}>
-          <span style={st("font-size:20px; font-weight:800; letter-spacing:-.055em; line-height:1;")}>
+        <button className="wv-gi" onClick={v.goHome} aria-label={v.brandLabel} style={st("display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:6px 8px; margin-inline-start:-8px; border:0; border-radius:calc(var(--radius-control) - 2px); background:transparent; color:var(--fg);")}>
+          <span style={st("font-size:var(--text-xl); font-weight:var(--weight-heavy); letter-spacing:-.055em; line-height:1;")}>
             {v.brand}
           </span>
           {" "}
@@ -36,13 +36,13 @@ export function AudienceView({ v }: { v: any }) {
         {" "}
         <span style={st("flex:1;")}></span>
         {" "}
-        <button className="wv-gi" onClick={v.toggleTheme} aria-label={v.themeLabel} title={v.themeLabel} style={st("width:38px; height:38px; border:0; border-radius:10px; background:transparent; color:var(--fg-muted); display:flex; align-items:center; justify-content:center;")}>
+        <button className="wv-gi" onClick={v.toggleTheme} aria-label={v.themeLabel} title={v.themeLabel} style={st("width:38px; height:38px; border:0; border-radius:calc(var(--radius-control) - 2px); background:transparent; color:var(--fg-muted); display:flex; align-items:center; justify-content:center;")}>
           <Icon name={v.themeIcon} style={st("width:17px;height:17px;")} />
         </button>
         {" "}
         {v.showSignIn ? (
           <>
-            <button className="wv-gi" onClick={v.goSignIn} style={st("height:38px; padding-inline:12px; border:0; border-radius:10px; background:transparent; color:var(--fg); font-size:14px; font-weight:700;")}>
+            <button className="wv-gi" onClick={v.goSignIn} style={st("height:38px; padding-inline:12px; border:0; border-radius:calc(var(--radius-control) - 2px); background:transparent; color:var(--fg); font-size:var(--text-md); font-weight:var(--weight-bold);")}>
               {v.signInLabel}
             </button>
           </>
@@ -64,11 +64,11 @@ export function AudienceView({ v }: { v: any }) {
           <div aria-busy="true" aria-label={tr("Loading")} style={st(`max-width:1280px; width:100%; margin-inline:auto; padding:40px ${v.L.padX}; display:flex; flex-direction:column; gap:18px;`)}>
             <div className="wv-skel" style={st(`height:48px; background-image:${v.skelBg}; background-size:240px 48px; background-repeat:repeat-x;`)}></div>
             {" "}
-            <div className="wv-pulse" style={st("height:180px; border-radius:18px; background:var(--surface-2);")}></div>
+            <div className="wv-pulse" style={st("height:180px; border-radius:var(--radius-card); background:var(--surface-2);")}></div>
             {" "}
-            <div className="wv-pulse" style={st("height:22px; width:40%; border-radius:8px; background:var(--surface-2);")}></div>
+            <div className="wv-pulse" style={st("height:22px; width:40%; border-radius:calc(var(--radius-control) - 4px); background:var(--surface-2);")}></div>
             {" "}
-            <div className="wv-pulse" style={st("height:22px; width:65%; border-radius:8px; background:var(--surface-2);")}></div>
+            <div className="wv-pulse" style={st("height:22px; width:65%; border-radius:calc(var(--radius-control) - 4px); background:var(--surface-2);")}></div>
           </div>
         </>
       ) : null}
@@ -90,12 +90,12 @@ export function AudienceView({ v }: { v: any }) {
           <div className="wv-screen" style={st(`display:flex; flex-direction:column; gap:${v.L.gapBig}; padding-block-end:48px;`)}>
             <section aria-labelledby="hero-h" style={st(`position:relative; border-block-end:1px solid var(--border); background:${v.hero.wash};`)}>
               <div style={st(`max-width:1280px; margin-inline:auto; padding:${v.L.heroPad}; display:grid; grid-template-columns:${v.L.heroCols}; gap:${v.L.heroGap}; align-items:center;`)}>
-                <button className="wv-card" onClick={v.hero.open} aria-label={v.hero.posterLabel} style={st(`position:relative; display:block; width:100%; max-width:${v.L.heroPosterMax}; aspect-ratio:4/5; padding:0; border:0; border-radius:20px; overflow:hidden; container-type:inline-size; ${v.hero.p.bg}`)}>
+                <button className="wv-card" onClick={v.hero.open} aria-label={v.hero.posterLabel} style={st(`position:relative; display:block; width:100%; max-width:${v.L.heroPosterMax}; aspect-ratio:4/5; padding:0; border:0; border-radius:calc(var(--radius-card) + 2px); overflow:hidden; container-type:inline-size; ${v.hero.p.bg}`)}>
                   <span style={st(v.hero.p.glyph)}>
                     {v.hero.p.letter}
                   </span>
                   {" "}
-                  <span style={st("position:absolute; inset-block-start:6cqw; inset-inline-end:6cqw; display:inline-flex; align-items:center; min-height:28px; padding:0 11px; border-radius:999px; background:rgba(10,10,15,.72); color:#ffffff; font-family:var(--mono); font-size:max(12px, 3.4cqw); font-weight:700; letter-spacing:.06em;")}>
+                  <span style={st("position:absolute; inset-block-start:6cqw; inset-inline-end:6cqw; display:inline-flex; align-items:center; min-height:28px; padding:0 11px; border-radius:var(--radius-chip); background:var(--scrim-photo); color:var(--scrim-fg); font-family:var(--font-mono); font-size:max(var(--text-xs), 3.4cqw); font-weight:var(--weight-bold); letter-spacing:.06em;")}>
                     {v.hero.dateShort}
                   </span>
                   {" "}
@@ -106,41 +106,41 @@ export function AudienceView({ v }: { v: any }) {
                 {" "}
                 <div style={st("display:flex; flex-direction:column; gap:16px; min-width:0;")}>
                   <div style={st("display:flex; align-items:center; gap:10px; flex-wrap:wrap;")}>
-                    <span style={st("font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--accent);")}>
+                    <span style={st("font-size:var(--text-xs); font-weight:var(--weight-heavy); letter-spacing:.12em; text-transform:uppercase; color:var(--accent);")}>
                       {v.hero.eyebrow}
                     </span>
                     {" "}
-                    <span style={st("display:inline-flex; align-items:center; gap:6px; height:26px; padding-inline:10px; border-radius:999px; background:var(--surface); border:1px solid var(--border-strong); font-family:var(--mono); font-size:12px; font-weight:600;")}>
+                    <span style={st("display:inline-flex; align-items:center; gap:6px; height:26px; padding-inline:10px; border-radius:var(--radius-pill); background:var(--surface); border:1px solid var(--border-strong); font-family:var(--font-mono); font-size:var(--text-xs); font-weight:var(--weight-semibold);")}>
                       <span className="wv-pulse" style={st("width:6px; height:6px; border-radius:50%; background:var(--pos);")}></span>
                       {v.hero.doorsIn}
                     </span>
                   </div>
                   {" "}
-                  <h1 id="hero-h" style={st(`margin:0; font-size:${v.L.h1}; font-weight:800; letter-spacing:-.055em; line-height:.95; text-wrap:balance;`)}>
+                  <h1 id="hero-h" style={st(`margin:0; font-size:${v.L.h1}; font-weight:var(--weight-heavy); letter-spacing:-.055em; line-height:.95; text-wrap:balance;`)}>
                     {v.hero.name}
                   </h1>
                   {" "}
-                  <p style={st("margin:0; font-size:17px; font-weight:600; color:var(--fg-muted);")}>
+                  <p style={st("margin:0; font-size:var(--text-lg); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                     {v.hero.supportTxt}
                   </p>
                   {" "}
-                  <div style={st("font-family:var(--mono); font-size:14px; font-weight:600; color:var(--fg);")}>
+                  <div style={st("font-family:var(--font-mono); font-size:var(--text-md); font-weight:var(--weight-semibold); color:var(--fg);")}>
                     {v.hero.when}
                   </div>
                   {" "}
                   <div style={st("display:flex; gap:6px; flex-wrap:wrap;")}>
-                    <span style={st("display:inline-flex; align-items:center; gap:5px; min-height:26px; padding:0 10px; border-radius:999px; border:1px solid var(--border-strong); font-size:12px; font-weight:700; color:var(--fg-muted);")}>
+                    <span style={st("display:inline-flex; align-items:center; gap:5px; min-height:26px; padding:0 10px; border-radius:var(--radius-pill); border:1px solid var(--border-strong); font-size:var(--text-xs); font-weight:var(--weight-bold); color:var(--fg-muted);")}>
                       <Icon name={"map-pin"} style={st("width:12px;height:12px;")} />
                       {v.hero.room}
                     </span>
                     {" "}
-                    <span style={st("display:inline-flex; align-items:center; min-height:26px; padding:0 10px; border-radius:999px; border:1px solid var(--border-strong); font-size:12px; font-weight:700; color:var(--fg-muted);")}>
+                    <span style={st("display:inline-flex; align-items:center; min-height:26px; padding:0 10px; border-radius:var(--radius-pill); border:1px solid var(--border-strong); font-size:var(--text-xs); font-weight:var(--weight-bold); color:var(--fg-muted);")}>
                       {v.hero.age}
                     </span>
                   </div>
                   {" "}
-                  <div style={st("display:flex; flex-direction:column; gap:8px; padding:14px 16px; border-radius:16px; background:var(--surface); border:1px solid var(--border);")}>
-                    <div style={st("display:flex; flex-wrap:wrap; gap:4px 16px; font-size:14px; font-weight:600; color:var(--fg-muted);")}>
+                  <div style={st("display:flex; flex-direction:column; gap:8px; padding:14px 16px; border-radius:calc(var(--radius-card) - 2px); background:var(--surface); border:1px solid var(--border);")}>
+                    <div style={st("display:flex; flex-wrap:wrap; gap:4px 16px; font-size:var(--text-md); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                       {(v.hero.avail ?? []).map((a: any, i_a: number) => (
                         <Fragment key={a.id ?? i_a}>
                           <span>
@@ -183,7 +183,7 @@ export function AudienceView({ v }: { v: any }) {
                 </div>
                 {" "}
                 <div style={st("display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center;")}>
-                  <div role="group" aria-label={tr("Room")} style={st("display:flex; gap:3px; padding:3px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);")}>
+                  <div role="group" aria-label={tr("Room")} style={st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
                     {(v.rooms ?? []).map((r: any, i_r: number) => (
                       <Fragment key={r.id ?? i_r}>
                         <button onClick={r.go} aria-pressed={r.on} style={st(r.style)}>
@@ -193,7 +193,7 @@ export function AudienceView({ v }: { v: any }) {
                     ))}
                   </div>
                   {" "}
-                  <div role="group" aria-label={tr("View")} style={st("display:flex; gap:3px; padding:3px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);")}>
+                  <div role="group" aria-label={tr("View")} style={st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
                     {(v.views ?? []).map((r: any, i_r: number) => (
                       <Fragment key={r.id ?? i_r}>
                         <button onClick={r.go} aria-pressed={r.on} style={st(r.style)}>
@@ -212,11 +212,11 @@ export function AudienceView({ v }: { v: any }) {
                     <>
                       <section aria-labelledby="wk-h" style={st("display:flex; flex-direction:column;")}>
                         <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-block-end:12px; border-block-end:2px solid var(--fg);")}>
-                          <h2 id="wk-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:800; letter-spacing:-.045em;`)}>
+                          <h2 id="wk-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
                             {tr("This week")}
                           </h2>
                           {" "}
-                          <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--fg-subtle);")}>
+                          <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
                             {v.weekRange}
                           </span>
                         </div>
@@ -224,30 +224,30 @@ export function AudienceView({ v }: { v: any }) {
                         {(v.week ?? []).map((e: any, i_e: number) => (
                           <Fragment key={e.id ?? i_e}>
                             <button className="wv-row" onClick={e.open} style={st(v.L.runRow)}>
-                              <span style={st("display:flex; flex-direction:column; line-height:1; gap:3px; font-family:var(--mono);")}>
-                                <span style={st("font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent);")}>
+                              <span style={st("display:flex; flex-direction:column; line-height:1; gap:3px; font-family:var(--font-mono);")}>
+                                <span style={st("font-size:var(--text-xs); font-weight:var(--weight-bold); letter-spacing:.08em; text-transform:uppercase; color:var(--accent);")}>
                                   {e.dow}
                                 </span>
-                                <span style={st(`font-size:${v.L.runNum}; font-weight:700; letter-spacing:-.05em;`)}>
+                                <span style={st(`font-size:${v.L.runNum}; font-weight:var(--weight-bold); letter-spacing:-.05em;`)}>
                                   {e.dnum}
                                 </span>
-                                <span style={st("font-size:12px; font-weight:600; color:var(--fg-subtle);")}>
+                                <span style={st("font-size:var(--text-xs); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
                                   {e.mon}
                                 </span>
                               </span>
                               {" "}
-                              <span style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; border-radius:10px; overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
+                              <span style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; border-radius:calc(var(--radius-control) - 2px); overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
                                 <span style={st(e.p.glyph)}>
                                   {e.p.letter}
                                 </span>
                               </span>
                               {" "}
                               <span style={st("min-width:0; display:flex; flex-direction:column; gap:6px;")}>
-                                <span style={st(`font-size:${v.L.runName}; font-weight:800; letter-spacing:-.04em; line-height:1.02; text-wrap:balance;`)}>
+                                <span style={st(`font-size:${v.L.runName}; font-weight:var(--weight-heavy); letter-spacing:-.04em; line-height:1.02; text-wrap:balance;`)}>
                                   {e.name}
                                 </span>
                                 {" "}
-                                <span style={st("font-size:13.5px; font-weight:600; color:var(--fg-muted); line-height:1.4;")}>
+                                <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted); line-height:1.4;")}>
                                   {e.supportTxt}
                                 </span>
                                 {" "}
@@ -259,7 +259,7 @@ export function AudienceView({ v }: { v: any }) {
                                     {e.age}
                                   </span>
                                   {" "}
-                                  <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--fg); padding-inline-start:4px;")}>
+                                  <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg); padding-inline-start:4px;")}>
                                     {e.price}
                                   </span>
                                 </span>
@@ -278,25 +278,25 @@ export function AudienceView({ v }: { v: any }) {
                   {" "}
                   {v.festBand ? (
                     <>
-                      <button className="wv-card" onClick={v.goFest} style={st(`position:relative; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; min-height:${v.L.bandH}; padding:${v.L.bandPad}; border:0; border-radius:24px; overflow:hidden; text-align:start; container-type:inline-size; ${v.fest.p.bg}`)}>
+                      <button className="wv-card" onClick={v.goFest} style={st(`position:relative; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; min-height:${v.L.bandH}; padding:${v.L.bandPad}; border:0; border-radius:calc(var(--radius-card) + 6px); overflow:hidden; text-align:start; container-type:inline-size; ${v.fest.p.bg}`)}>
                         <span style={st(v.fest.p.glyph)}>
                           {v.fest.p.letter}
                         </span>
                         {" "}
-                        <span style={st(`position:relative; font-family:var(--mono); font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:${v.fest.p.ink};`)}>
+                        <span style={st(`position:relative; font-family:var(--font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold); letter-spacing:.08em; text-transform:uppercase; color:${v.fest.p.ink};`)}>
                           {v.fest.eyebrow}
                         </span>
                         {" "}
-                        <span style={st(`position:relative; font-size:${v.L.bandTitle}; font-weight:800; letter-spacing:-.06em; line-height:.88; text-transform:uppercase; color:${v.fest.p.ink}; text-wrap:balance;`)}>
+                        <span style={st(`position:relative; font-size:${v.L.bandTitle}; font-weight:var(--weight-heavy); letter-spacing:-.06em; line-height:.88; text-transform:uppercase; color:${v.fest.p.ink}; text-wrap:balance;`)}>
                           {v.fest.name}
                         </span>
                         {" "}
                         <span style={st("position:relative; display:flex; flex-wrap:wrap; gap:10px; align-items:center;")}>
-                          <span style={st(`font-size:15px; font-weight:700; color:${v.fest.p.ink};`)}>
+                          <span style={st(`font-size:var(--text-base); font-weight:var(--weight-bold); color:${v.fest.p.ink};`)}>
                             {v.fest.line}
                           </span>
                           {" "}
-                          <span style={st(`display:inline-flex; align-items:center; gap:6px; height:36px; padding-inline:14px; border-radius:999px; background:${v.fest.p.ink}; color:${v.fest.p.base}; font-size:13.5px; font-weight:800;`)}>
+                          <span style={st(`display:inline-flex; align-items:center; gap:6px; height:36px; padding-inline:14px; border-radius:var(--radius-pill); background:${v.fest.p.ink}; color:${v.fest.p.base}; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-heavy);`)}>
                             {v.festCta}
                             <Icon name={"arrow-right"} style={st("width:15px;height:15px;")} />
                           </span>
@@ -309,10 +309,10 @@ export function AudienceView({ v }: { v: any }) {
                     <>
                       <section aria-labelledby="soon-h" style={st("display:flex; flex-direction:column; gap:14px;")}>
                         <div style={st("display:flex; align-items:baseline; gap:12px;")}>
-                          <h2 id="soon-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:800; letter-spacing:-.045em;`)}>
+                          <h2 id="soon-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
                             {tr("On sale soon")}
                           </h2>
-                          <span style={st("font-size:13.5px; font-weight:600; color:var(--fg-subtle);")}>
+                          <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
                             {tr("We'll only email you once.")}
                           </span>
                         </div>
@@ -321,12 +321,12 @@ export function AudienceView({ v }: { v: any }) {
                           {(v.soon ?? []).map((e: any, i_e: number) => (
                             <Fragment key={e.id ?? i_e}>
                               <div style={st("display:flex; flex-direction:column; gap:10px;")}>
-                                <button className="wv-card" onClick={e.open} aria-label={e.name} style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; padding:0; border:0; border-radius:16px; overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
+                                <button className="wv-card" onClick={e.open} aria-label={e.name} style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; padding:0; border:0; border-radius:calc(var(--radius-card) - 2px); overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
                                   <span style={st(e.p.glyph)}>
                                     {e.p.letter}
                                   </span>
                                   {" "}
-                                  <span style={st("position:absolute; inset-block-start:10px; inset-inline-end:10px; display:inline-flex; align-items:center; gap:5px; height:26px; padding-inline:9px; border-radius:999px; background:rgba(10,10,15,.72); color:#fff; font-family:var(--mono); font-size:11.5px; font-weight:700;")}>
+                                  <span style={st("position:absolute; inset-block-start:10px; inset-inline-end:10px; display:inline-flex; align-items:center; gap:5px; height:26px; padding-inline:9px; border-radius:var(--radius-chip); background:var(--scrim-photo); color:var(--scrim-fg); font-family:var(--font-mono); font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold);")}>
                                     <Icon name={"clock"} style={st("width:12px;height:12px;")} />
                                     {e.countdown}
                                   </span>
@@ -337,10 +337,10 @@ export function AudienceView({ v }: { v: any }) {
                                 </button>
                                 {" "}
                                 <div style={st("display:flex; flex-direction:column; gap:3px;")}>
-                                  <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--fg-muted);")}>
+                                  <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                                     {e.date}{" · "}{e.room}
                                   </span>
-                                  <span style={st("font-size:13px; font-weight:700; color:var(--info);")}>
+                                  <span style={st("font-size:var(--text-sm); font-weight:var(--weight-bold); color:var(--info);")}>
                                     {e.status}
                                   </span>
                                 </div>
@@ -361,11 +361,11 @@ export function AudienceView({ v }: { v: any }) {
                     <>
                       <section aria-labelledby="cu-h" style={st("display:flex; flex-direction:column;")}>
                         <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-block-end:12px; border-block-end:2px solid var(--fg);")}>
-                          <h2 id="cu-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:800; letter-spacing:-.045em;`)}>
+                          <h2 id="cu-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
                             {tr("Coming up")}
                           </h2>
                           {" "}
-                          <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--fg-subtle);")}>
+                          <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
                             {v.localTime}
                           </span>
                         </div>
@@ -373,30 +373,30 @@ export function AudienceView({ v }: { v: any }) {
                         {(v.coming ?? []).map((e: any, i_e: number) => (
                           <Fragment key={e.id ?? i_e}>
                             <button className="wv-row" onClick={e.open} style={st(v.L.runRow)}>
-                              <span style={st("display:flex; flex-direction:column; line-height:1; gap:3px; font-family:var(--mono);")}>
-                                <span style={st("font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent);")}>
+                              <span style={st("display:flex; flex-direction:column; line-height:1; gap:3px; font-family:var(--font-mono);")}>
+                                <span style={st("font-size:var(--text-xs); font-weight:var(--weight-bold); letter-spacing:.08em; text-transform:uppercase; color:var(--accent);")}>
                                   {e.dow}
                                 </span>
-                                <span style={st(`font-size:${v.L.runNum}; font-weight:700; letter-spacing:-.05em;`)}>
+                                <span style={st(`font-size:${v.L.runNum}; font-weight:var(--weight-bold); letter-spacing:-.05em;`)}>
                                   {e.dnum}
                                 </span>
-                                <span style={st("font-size:12px; font-weight:600; color:var(--fg-subtle);")}>
+                                <span style={st("font-size:var(--text-xs); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
                                   {e.mon}
                                 </span>
                               </span>
                               {" "}
-                              <span style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; border-radius:10px; overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
+                              <span style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; border-radius:calc(var(--radius-control) - 2px); overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
                                 <span style={st(e.p.glyph)}>
                                   {e.p.letter}
                                 </span>
                               </span>
                               {" "}
                               <span style={st("min-width:0; display:flex; flex-direction:column; gap:6px;")}>
-                                <span style={st(`font-size:${v.L.runName}; font-weight:800; letter-spacing:-.04em; line-height:1.02; text-wrap:balance;`)}>
+                                <span style={st(`font-size:${v.L.runName}; font-weight:var(--weight-heavy); letter-spacing:-.04em; line-height:1.02; text-wrap:balance;`)}>
                                   {e.name}
                                 </span>
                                 {" "}
-                                <span style={st("font-size:13.5px; font-weight:600; color:var(--fg-muted); line-height:1.4;")}>
+                                <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted); line-height:1.4;")}>
                                   {e.supportTxt}
                                 </span>
                                 {" "}
@@ -408,7 +408,7 @@ export function AudienceView({ v }: { v: any }) {
                                     {e.age}
                                   </span>
                                   {" "}
-                                  <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--fg); padding-inline-start:4px;")}>
+                                  <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg); padding-inline-start:4px;")}>
                                     {e.price}
                                   </span>
                                 </span>
@@ -428,15 +428,15 @@ export function AudienceView({ v }: { v: any }) {
                   {v.announced.length ? (
                     <>
                       <section aria-labelledby="ja-h" style={st("display:flex; flex-direction:column; gap:14px;")}>
-                        <h2 id="ja-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:800; letter-spacing:-.045em;`)}>
+                        <h2 id="ja-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
                           {tr("Just announced")}
                         </h2>
                         {" "}
                         <div style={st("display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:16px;")}>
                           {(v.announced ?? []).map((e: any, i_e: number) => (
                             <Fragment key={e.id ?? i_e}>
-                              <button className="wv-card" onClick={e.open} style={st("display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr); gap:18px; align-items:center; padding:12px; border-radius:20px; border:1px solid var(--border); background:var(--surface); color:var(--fg); text-align:start;")}>
-                                <span style={st(`position:relative; display:block; aspect-ratio:4/5; border-radius:12px; overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
+                              <button className="wv-card" onClick={e.open} style={st("display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr); gap:18px; align-items:center; padding:12px; border-radius:calc(var(--radius-card) + 2px); border:1px solid var(--border); background:var(--surface); color:var(--fg); text-align:start;")}>
+                                <span style={st(`position:relative; display:block; aspect-ratio:4/5; border-radius:var(--radius-control); overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
                                   <span style={st(e.p.glyph)}>
                                     {e.p.letter}
                                   </span>
@@ -446,15 +446,15 @@ export function AudienceView({ v }: { v: any }) {
                                 </span>
                                 {" "}
                                 <span style={st("display:flex; flex-direction:column; gap:8px; min-width:0;")}>
-                                  <span style={st("font-family:var(--mono); font-size:13px; font-weight:700; color:var(--accent);")}>
+                                  <span style={st("font-family:var(--font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold); color:var(--accent);")}>
                                     {e.date}
                                   </span>
                                   {" "}
-                                  <span style={st("font-size:24px; font-weight:800; letter-spacing:-.045em; line-height:1;")}>
+                                  <span style={st("font-size:var(--text-2xl); font-weight:var(--weight-heavy); letter-spacing:-.045em; line-height:1;")}>
                                     {e.name}
                                   </span>
                                   {" "}
-                                  <span style={st("font-size:13.5px; font-weight:600; color:var(--fg-muted);")}>
+                                  <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                                     {e.supportTxt}
                                   </span>
                                   {" "}
@@ -478,12 +478,12 @@ export function AudienceView({ v }: { v: any }) {
                   {" "}
                   {v.emptyList ? (
                     <>
-                      <div style={st("display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:64px 20px; border-radius:24px; border:1px dashed var(--border-strong);")}>
-                        <h2 style={st("margin:0; font-size:24px; font-weight:800; letter-spacing:-.04em;")}>
+                      <div style={st("display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:64px 20px; border-radius:calc(var(--radius-card) + 6px); border:1px dashed var(--border-strong);")}>
+                        <h2 style={st("margin:0; font-size:var(--text-2xl); font-weight:var(--weight-heavy); letter-spacing:-.04em;")}>
                           {tr("Nothing like that coming up")}
                         </h2>
                         {" "}
-                        <p style={st("margin:0; font-size:15px; font-weight:500; color:var(--fg-muted);")}>
+                        <p style={st("margin:0; font-size:var(--text-base); font-weight:var(--weight-medium); color:var(--fg-muted);")}>
                           {tr("Try another kind of night, or the other room.")}
                         </p>
                         {" "}
@@ -500,15 +500,15 @@ export function AudienceView({ v }: { v: any }) {
                 <>
                   <section aria-labelledby="cal-h" style={st("display:flex; flex-direction:column; gap:14px;")}>
                     <div style={st("display:flex; align-items:center; gap:10px;")}>
-                      <h2 id="cal-h" style={st(`margin:0; flex:1; font-size:${v.L.h2}; font-weight:800; letter-spacing:-.045em;`)}>
+                      <h2 id="cal-h" style={st(`margin:0; flex:1; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
                         {v.cal.title}
                       </h2>
                       {" "}
-                      <button className="wv-gi" onClick={v.cal.prev} disabled={v.cal.prevOff} aria-label={tr("Previous month")} style={st("width:40px; height:40px; border-radius:12px; border:1px solid var(--border-strong); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
+                      <button className="wv-gi" onClick={v.cal.prev} disabled={v.cal.prevOff} aria-label={tr("Previous month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-strong); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
                         <Icon name={"chevron-left"} style={st("width:18px;height:18px;")} />
                       </button>
                       {" "}
-                      <button className="wv-gi" onClick={v.cal.next} disabled={v.cal.nextOff} aria-label={tr("Next month")} style={st("width:40px; height:40px; border-radius:12px; border:1px solid var(--border-strong); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
+                      <button className="wv-gi" onClick={v.cal.next} disabled={v.cal.nextOff} aria-label={tr("Next month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-strong); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
                         <Icon name={"chevron-right"} style={st("width:18px;height:18px;")} />
                       </button>
                     </div>
@@ -516,7 +516,7 @@ export function AudienceView({ v }: { v: any }) {
                     <div role="grid" aria-labelledby="cal-h" onKeyDown={(e) => roving(e, "[data-cal-day]", { row: 7 })} style={st("display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px;")}>
                       <div role="row" style={st("display:contents;")}>
                         {(v.cal.heads ?? []).map((h: any, i_h: number) => (
-                          <span key={i_h} role="columnheader" style={st("padding:6px 4px; font-family:var(--mono); font-size:11.5px; font-weight:700; color:var(--fg-subtle); text-transform:uppercase; text-align:center;")}>
+                          <span key={i_h} role="columnheader" style={st("padding:6px 4px; font-family:var(--font-mono); font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-subtle); text-transform:uppercase; text-align:center;")}>
                             {h}
                           </span>
                         ))}
@@ -529,7 +529,7 @@ export function AudienceView({ v }: { v: any }) {
                                 <span style={st(c.style)}></span>
                               ) : (
                                 <button data-cal-day="1" tabIndex={c.tab} onClick={c.open ?? undefined} aria-disabled={c.off ? true : undefined} aria-label={c.label} style={st(c.style)}>
-                                  <span style={st("font-family:var(--mono); font-size:13px; font-weight:700;")}>
+                                  <span style={st("font-family:var(--font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold);")}>
                                     {c.num}
                                   </span>
                                   {" "}
@@ -539,7 +539,7 @@ export function AudienceView({ v }: { v: any }) {
                                         <span style={st("display:flex; align-items:center; gap:5px; min-width:0;")}>
                                           <span style={st(`width:8px; height:8px; flex-shrink:0; border-radius:50%; background:${d.dot};`)}></span>
                                           {v.wide ? (
-                                            <span style={st("font-size:11.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;")}>
+                                            <span style={st("font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;")}>
                                               {d.name}
                                             </span>
                                           ) : null}
@@ -572,16 +572,16 @@ export function AudienceView({ v }: { v: any }) {
                   {tr("What's on")}
                 </button>
                 {" "}
-                <div style={st(`position:relative; width:100%; aspect-ratio:${v.L.cropRatio}; border-radius:22px; overflow:hidden; container-type:inline-size; ${v.pl.p.bg}`)}>
+                <div style={st(`position:relative; width:100%; aspect-ratio:${v.L.cropRatio}; border-radius:calc(var(--radius-card) + 4px); overflow:hidden; container-type:inline-size; ${v.pl.p.bg}`)}>
                   <span style={st(v.pl.p.glyph)}>
                     {v.pl.p.letter}
                   </span>
                   {" "}
-                  <span style={st(`position:absolute; inset-inline-start:4cqw; inset-block-end:3.4cqw; max-width:80%; font-size:${v.L.cropTitle}; font-weight:800; letter-spacing:-.06em; line-height:.86; text-transform:uppercase; color:${v.pl.p.ink}; text-wrap:balance;`)}>
+                  <span style={st(`position:absolute; inset-inline-start:4cqw; inset-block-end:3.4cqw; max-width:80%; font-size:${v.L.cropTitle}; font-weight:var(--weight-heavy); letter-spacing:-.06em; line-height:.86; text-transform:uppercase; color:${v.pl.p.ink}; text-wrap:balance;`)}>
                     {v.pl.name}
                   </span>
                   {" "}
-                  <span style={st("position:absolute; inset-block-start:3cqw; inset-inline-end:3cqw; display:inline-flex; align-items:center; gap:6px; height:28px; padding-inline:11px; border-radius:999px; background:rgba(10,10,15,.72); color:#fff; font-family:var(--mono); font-size:12px; font-weight:700;")}>
+                  <span style={st("position:absolute; inset-block-start:3cqw; inset-inline-end:3cqw; display:inline-flex; align-items:center; gap:6px; height:28px; padding-inline:11px; border-radius:var(--radius-chip); background:var(--scrim-photo); color:var(--scrim-fg); font-family:var(--app-font-mono); font-size:var(--text-xs); font-weight:var(--weight-bold);")}>
                     {v.pl.badge}
                   </span>
                 </div>
@@ -591,7 +591,7 @@ export function AudienceView({ v }: { v: any }) {
                     <div role="status" style={st(v.pl.bannerStyle)}>
                       <Icon name={v.pl.bannerIcon} style={st(`width:18px;height:18px;flex-shrink:0;margin-block-start:2px;color:${v.pl.bannerColor};`)} />
                       <span>
-                        <strong style={st("font-weight:800;")}>
+                        <strong style={st("font-weight:var(--weight-heavy);")}>
                           {v.pl.bannerHead}
                         </strong>
                         {" "}{v.pl.bannerTxt}
@@ -601,23 +601,23 @@ export function AudienceView({ v }: { v: any }) {
                 ) : null}
                 {" "}
                 <div style={st("display:flex; flex-direction:column; gap:12px;")}>
-                  <h1 style={st(`margin:0; font-size:${v.L.h1}; font-weight:800; letter-spacing:-.055em; line-height:.95; text-wrap:balance;`)}>
+                  <h1 style={st(`margin:0; font-size:${v.L.h1}; font-weight:var(--weight-heavy); letter-spacing:-.055em; line-height:.95; text-wrap:balance;`)}>
                     {v.pl.name}
                   </h1>
                   {" "}
-                  <p style={st("margin:0; font-size:17px; font-weight:600; color:var(--fg-muted);")}>
+                  <p style={st("margin:0; font-size:var(--text-lg); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                     {v.pl.supportTxt}
                   </p>
                 </div>
                 {" "}
-                <dl style={st("margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:1px; border-radius:16px; overflow:hidden; border:1px solid var(--border); background:var(--border);")}>
+                <dl style={st("margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:1px; border-radius:calc(var(--radius-card) - 2px); overflow:hidden; border:1px solid var(--border); background:var(--border);")}>
                   {(v.pl.facts ?? []).map((f: any, i_f: number) => (
                     <Fragment key={f.k ?? i_f}>
                       <div style={st("display:flex; flex-direction:column; gap:4px; padding:12px 14px; background:var(--surface);")}>
                         <dt style={st(v.s.eyebrow)}>
                           {f.k}
                         </dt>
-                        <dd style={st("margin:0; font-family:var(--mono); font-size:15px; font-weight:700;")}>
+                        <dd style={st("margin:0; font-family:var(--app-font-mono); font-size:var(--text-base); font-weight:var(--weight-bold);")}>
                           {f.v}
                         </dd>
                       </div>
@@ -626,17 +626,17 @@ export function AudienceView({ v }: { v: any }) {
                 </dl>
                 {" "}
                 <div style={st("display:flex; gap:8px; flex-wrap:wrap; align-items:center;")}>
-                  <span style={st(`${v.s.chip}min-height:30px; font-size:12.5px;`)}>
+                  <span style={st(`${v.s.chip}min-height:30px; font-size:calc(var(--text-xs) + 0.5px);`)}>
                     <Icon name={"map-pin"} style={st("width:13px;height:13px;")} />
                     {v.pl.room}
                   </span>
                   {" "}
-                  <span style={st(`${v.s.chip}min-height:30px; font-size:12.5px;`)}>
+                  <span style={st(`${v.s.chip}min-height:30px; font-size:calc(var(--text-xs) + 0.5px);`)}>
                     <Icon name={"id-card"} style={st("width:13px;height:13px;")} />
                     {v.pl.ageLong}
                   </span>
                   {" "}
-                  <span style={st(`${v.s.chip}min-height:30px; font-size:12.5px;`)}>
+                  <span style={st(`${v.s.chip}min-height:30px; font-size:calc(var(--text-xs) + 0.5px);`)}>
                     <Icon name={"users"} style={st("width:13px;height:13px;")} />
                     {v.pl.ga}
                   </span>
@@ -672,7 +672,7 @@ export function AudienceView({ v }: { v: any }) {
                               {tr("Timetable")}
                             </h2>
                             {" "}
-                            <div role="tablist" aria-label={tr("Day")} onKeyDown={(e) => roving(e, "[role=tab]", { pick: (el) => el.click() })} style={st("display:flex; gap:3px; padding:3px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);")}>
+                            <div role="tablist" aria-label={tr("Day")} onKeyDown={(e) => roving(e, "[role=tab]", { pick: (el) => el.click() })} style={st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
                               {(v.tt.days ?? []).map((d: any, i_d: number) => (
                                 <Fragment key={d.id ?? i_d}>
                                   <button role="tab" id={`tt-day-${String(d.id)}`} aria-selected={d.on} aria-controls="tt-panel" tabIndex={d.on ? 0 : -1} onClick={d.go} style={st(d.style)}>
@@ -710,16 +710,16 @@ export function AudienceView({ v }: { v: any }) {
                               {" "}
                               <div aria-hidden="true"></div>
                               {" "}
-                              <div role="list" aria-labelledby="tt-r1" style={st(`position:relative; height:${v.tt.h}; border-radius:12px; background:${v.tt.grid};`)}>
+                              <div role="list" aria-labelledby="tt-r1" style={st(`position:relative; height:${v.tt.h}; border-radius:var(--radius-control); background:${v.tt.grid};`)}>
                                 {(v.tt.main ?? []).map((b: any, i_b: number) => (
                                   <Fragment key={b.id ?? i_b}>
                                     <div role="listitem" style={st(b.style)}>
                                       <div style={st("display:flex; align-items:flex-start; gap:6px;")}>
                                         <span style={st("flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;")}>
-                                          <span style={st("font-size:13.5px; font-weight:800; letter-spacing:-.02em; line-height:1.15;")}>
+                                          <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-heavy); letter-spacing:-.02em; line-height:1.15;")}>
                                             {b.name}
                                           </span>
-                                          <span style={st("font-family:var(--mono); font-size:11px; font-weight:600; color:var(--fg-muted);")}>
+                                          <span style={st("font-family:var(--app-font-mono); font-size:var(--text-2xs); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                                             {b.time}
                                           </span>
                                         </span>
@@ -729,7 +729,7 @@ export function AudienceView({ v }: { v: any }) {
                                       </div>
                                       {b.clash ? (
                                         <>
-                                          <span style={st("display:flex; gap:4px; font-size:11px; font-weight:800; color:var(--warn); line-height:1.3;")}>
+                                          <span style={st("display:flex; gap:4px; font-size:var(--text-2xs); font-weight:var(--weight-heavy); color:var(--warn); line-height:1.3;")}>
                                             <Icon name={"triangle-alert"} style={st("width:12px;height:12px;flex-shrink:0;")} />
                                             {b.clashTxt}
                                           </span>
@@ -740,16 +740,16 @@ export function AudienceView({ v }: { v: any }) {
                                 ))}
                               </div>
                               {" "}
-                              <div role="list" aria-labelledby="tt-r2" style={st(`position:relative; height:${v.tt.h}; border-radius:12px; background:${v.tt.grid};`)}>
+                              <div role="list" aria-labelledby="tt-r2" style={st(`position:relative; height:${v.tt.h}; border-radius:var(--radius-control); background:${v.tt.grid};`)}>
                                 {(v.tt.annex ?? []).map((b: any, i_b: number) => (
                                   <Fragment key={b.id ?? i_b}>
                                     <div role="listitem" style={st(b.style)}>
                                       <div style={st("display:flex; align-items:flex-start; gap:6px;")}>
                                         <span style={st("flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;")}>
-                                          <span style={st("font-size:13.5px; font-weight:800; letter-spacing:-.02em; line-height:1.15;")}>
+                                          <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-heavy); letter-spacing:-.02em; line-height:1.15;")}>
                                             {b.name}
                                           </span>
-                                          <span style={st("font-family:var(--mono); font-size:11px; font-weight:600; color:var(--fg-muted);")}>
+                                          <span style={st("font-family:var(--app-font-mono); font-size:var(--text-2xs); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                                             {b.time}
                                           </span>
                                         </span>
@@ -759,7 +759,7 @@ export function AudienceView({ v }: { v: any }) {
                                       </div>
                                       {b.clash ? (
                                         <>
-                                          <span style={st("display:flex; gap:4px; font-size:11px; font-weight:800; color:var(--warn); line-height:1.3;")}>
+                                          <span style={st("display:flex; gap:4px; font-size:var(--text-2xs); font-weight:var(--weight-heavy); color:var(--warn); line-height:1.3;")}>
                                             <Icon name={"triangle-alert"} style={st("width:12px;height:12px;flex-shrink:0;")} />
                                             {b.clashTxt}
                                           </span>
@@ -774,7 +774,7 @@ export function AudienceView({ v }: { v: any }) {
                             {v.tt.nowOn ? (
                               <>
                                 <div aria-hidden="true" style={st(`position:absolute; inset-inline-start:60px; inset-inline-end:0; inset-block-start:${v.tt.nowTop}; display:flex; align-items:center; gap:0; pointer-events:none;`)}>
-                                  <span style={st("width:48px; font-family:var(--mono); font-size:10.5px; font-weight:800; color:var(--danger);")}>
+                                  <span style={st("width:48px; font-family:var(--app-font-mono); font-size:calc(var(--text-2xs) - 0.5px); font-weight:var(--weight-heavy); color:var(--danger);")}>
                                     {v.tt.nowTxt}
                                   </span>
                                   <span style={st("flex:1; height:2px; background:var(--danger);")}></span>
@@ -784,9 +784,9 @@ export function AudienceView({ v }: { v: any }) {
                           </div>
                         </section>
                         {" "}
-                        <section aria-labelledby="mw-h" style={st("display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:18px; border:1px solid var(--border); background:var(--surface);")}>
+                        <section aria-labelledby="mw-h" style={st("display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:var(--radius-card); border:1px solid var(--border); background:var(--surface);")}>
                           <div style={st("display:flex; align-items:baseline; gap:10px;")}>
-                            <h2 id="mw-h" style={st(`${v.s.h2}font-size:19px; flex:1;`)}>
+                            <h2 id="mw-h" style={st(`${v.s.h2}font-size:calc(var(--text-xl) - 1px); flex:1;`)}>
                               {tr("My weekend")}
                             </h2>
                             <span style={st(v.s.hint)}>
@@ -796,7 +796,7 @@ export function AudienceView({ v }: { v: any }) {
                           {" "}
                           {v.tt.mineEmpty ? (
                             <>
-                              <p style={st(`${v.s.p}font-size:14px;`)}>
+                              <p style={st(`${v.s.p}font-size:var(--text-md);`)}>
                                 {tr("Nothing starred yet. Tap a star in the timetable.")}
                               </p>
                             </>
@@ -805,22 +805,22 @@ export function AudienceView({ v }: { v: any }) {
                           {(v.tt.mine ?? []).map((m: any, i_m: number) => (
                             <Fragment key={m.id ?? i_m}>
                               <div style={st("display:grid; grid-template-columns:86px minmax(0,1fr) auto; gap:12px; align-items:center; padding-block:10px; border-block-start:1px solid var(--border);")}>
-                                <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:700; line-height:1.4;")}>
+                                <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); line-height:1.4;")}>
                                   {m.day}
                                   <br />
                                   {m.time}
                                 </span>
                                 {" "}
                                 <span style={st("display:flex; flex-direction:column; gap:2px; min-width:0;")}>
-                                  <span style={st("font-size:14.5px; font-weight:800;")}>
+                                  <span style={st("font-size:calc(var(--text-md) + 0.5px); font-weight:var(--weight-heavy);")}>
                                     {m.name}
                                   </span>
-                                  <span style={st("font-size:12.5px; font-weight:600; color:var(--fg-muted);")}>
+                                  <span style={st("font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                                     {m.room}
                                   </span>
                                   {m.clash ? (
                                     <>
-                                      <span style={st("display:flex; gap:5px; font-size:12px; font-weight:800; color:var(--warn);")}>
+                                      <span style={st("display:flex; gap:5px; font-size:var(--text-xs); font-weight:var(--weight-heavy); color:var(--warn);")}>
                                         <Icon name={"triangle-alert"} style={st("width:13px;height:13px;")} />
                                         {m.clashTxt}
                                       </span>
@@ -828,7 +828,7 @@ export function AudienceView({ v }: { v: any }) {
                                   ) : null}
                                 </span>
                                 {" "}
-                                <button className="wv-gi" onClick={m.star} aria-label={m.unLabel} style={st("width:36px; height:36px; border-radius:10px; border:0; background:transparent; color:var(--fg-subtle); display:flex; align-items:center; justify-content:center;")}>
+                                <button className="wv-gi" onClick={m.star} aria-label={m.unLabel} style={st("width:36px; height:36px; border-radius:calc(var(--radius-control) - 2px); border:0; background:transparent; color:var(--fg-subtle); display:flex; align-items:center; justify-content:center;")}>
                                   <Icon name={"x"} style={st("width:15px;height:15px;")} />
                                 </button>
                               </div>
@@ -844,7 +844,7 @@ export function AudienceView({ v }: { v: any }) {
                   <h2 id="ab-h" style={st(v.s.h2)}>
                     {tr("About")}
                   </h2>
-                  <p style={st(`${v.s.p}font-size:16.5px; max-width:64ch;`)}>
+                  <p style={st(`${v.s.p}font-size:calc(var(--text-lg) - 0.5px); max-width:64ch;`)}>
                     {v.pl.about}
                   </p>
                 </section>
@@ -859,7 +859,7 @@ export function AudienceView({ v }: { v: any }) {
                       {v.pl.setsOn ? (
                         <>
                           <div style={st("display:flex; flex-direction:column; gap:10px;")}>
-                            <div style={st("position:relative; height:46px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden;")}>
+                            <div style={st("position:relative; height:46px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border); overflow:hidden;")}>
                               {(v.pl.setBars ?? []).map((b: any, i_b: number) => (
                                 <Fragment key={b.name ?? i_b}>
                                   <span style={st(b.style)}>
@@ -872,10 +872,10 @@ export function AudienceView({ v }: { v: any }) {
                             {(v.pl.setBars ?? []).map((b: any, i_b: number) => (
                               <Fragment key={b.name ?? i_b}>
                                 <div style={st("display:flex; justify-content:space-between; gap:12px; padding-block:8px; border-block-end:1px solid var(--border);")}>
-                                  <span style={st("font-size:15px; font-weight:800;")}>
+                                  <span style={st("font-size:var(--text-base); font-weight:var(--weight-heavy);")}>
                                     {b.name}
                                   </span>
-                                  <span style={st("font-family:var(--mono); font-size:13.5px; font-weight:600; color:var(--fg-muted);")}>
+                                  <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                                     {b.time}
                                   </span>
                                 </div>
@@ -890,7 +890,7 @@ export function AudienceView({ v }: { v: any }) {
                           <div style={st("display:flex; flex-direction:column; gap:0;")}>
                             {(v.pl.acts ?? []).map((a: any, i_a: number) => (
                               <Fragment key={a ?? i_a}>
-                                <div style={st("padding-block:10px; border-block-end:1px solid var(--border); font-size:15px; font-weight:800;")}>
+                                <div style={st("padding-block:10px; border-block-end:1px solid var(--border); font-size:var(--text-base); font-weight:var(--weight-heavy);")}>
                                   {a}
                                 </div>
                               </Fragment>
@@ -914,13 +914,13 @@ export function AudienceView({ v }: { v: any }) {
                   {" "}
                   <div style={st("display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:18px; align-items:start;")}>
                     <div style={st("display:flex; flex-direction:column; gap:12px;")}>
-                      <div style={st("font-size:15px; font-weight:800;")}>
+                      <div style={st("font-size:var(--text-base); font-weight:var(--weight-heavy);")}>
                         {v.venueAddress}
                       </div>
                       {" "}
                       {(v.venueFacts ?? []).map((f: any, i_f: number) => (
                         <Fragment key={i_f}>
-                          <div style={st("display:flex; gap:10px; align-items:flex-start; font-size:14px; font-weight:500; line-height:1.55; color:var(--fg-muted);")}>
+                          <div style={st("display:flex; gap:10px; align-items:flex-start; font-size:var(--text-md); font-weight:var(--weight-medium); line-height:1.55; color:var(--fg-muted);")}>
                             <Icon name={f.icon} style={st("width:16px;height:16px;flex-shrink:0;margin-block-start:2px;color:var(--fg);")} />
                             <span>
                               {f.txt}
@@ -945,10 +945,10 @@ export function AudienceView({ v }: { v: any }) {
                     {(v.pl.good ?? []).map((g: any, i_g: number) => (
                       <Fragment key={g.k ?? i_g}>
                         <div style={st(`display:grid; grid-template-columns:${v.L.goodCols}; gap:4px 18px; padding-block:12px; border-block-end:1px solid var(--border);`)}>
-                          <dt style={st("font-size:14px; font-weight:800;")}>
+                          <dt style={st("font-size:var(--text-md); font-weight:var(--weight-heavy);")}>
                             {g.k}
                           </dt>
-                          <dd style={st("margin:0; font-size:14px; font-weight:500; line-height:1.6; color:var(--fg-muted);")}>
+                          <dd style={st("margin:0; font-size:var(--text-md); font-weight:var(--weight-medium); line-height:1.6; color:var(--fg-muted);")}>
                             {g.v}
                           </dd>
                         </div>
@@ -965,13 +965,13 @@ export function AudienceView({ v }: { v: any }) {
                   {(v.pl.faq ?? []).map((q: any, i_q: number) => (
                     <Fragment key={q.q ?? i_q}>
                       <details style={st("border-block-end:1px solid var(--border);")}>
-                        <summary style={st("display:flex; align-items:center; gap:10px; padding-block:14px; font-size:15px; font-weight:800;")}>
+                        <summary style={st("display:flex; align-items:center; gap:10px; padding-block:14px; font-size:var(--text-base); font-weight:var(--weight-heavy);")}>
                           <span style={st("flex:1;")}>
                             {q.q}
                           </span>
                           <Icon name={"chevron-down"} className="wv-chev" style={st("width:17px;height:17px;transition:transform .2s;")} />
                         </summary>
-                        <p style={st(`${v.s.p}font-size:14px; padding-block-end:14px;`)}>
+                        <p style={st(`${v.s.p}font-size:var(--text-md); padding-block-end:14px;`)}>
                           {q.a}
                         </p>
                       </details>
@@ -988,7 +988,7 @@ export function AudienceView({ v }: { v: any }) {
                     {(v.pl.others ?? []).map((e: any, i_e: number) => (
                       <Fragment key={e.id ?? i_e}>
                         <button className="wv-card" onClick={e.open} style={st("display:flex; flex-direction:column; gap:10px; padding:0; border:0; background:transparent; color:var(--fg); text-align:start;")}>
-                          <span style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; border-radius:14px; overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
+                          <span style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; border-radius:calc(var(--radius-control) + 2px); overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
                             <span style={st(e.p.glyph)}>
                               {e.p.letter}
                             </span>
@@ -997,7 +997,7 @@ export function AudienceView({ v }: { v: any }) {
                             </span>
                           </span>
                           {" "}
-                          <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--fg-muted);")}>
+                          <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                             {e.date}
                           </span>
                           {" "}
@@ -1017,19 +1017,19 @@ export function AudienceView({ v }: { v: any }) {
                   {v.narrow ? (
                     <>
                       <div style={st("display:flex; justify-content:center; padding-block-end:4px;")}>
-                        <span style={st("width:40px; height:4px; border-radius:2px; background:var(--border-strong);")}></span>
+                        <span style={st("width:40px; height:4px; border-radius:calc(var(--radius-control) - 10px); background:var(--border-strong);")}></span>
                       </div>
                     </>
                   ) : null}
                   {" "}
                   <div style={st("display:flex; align-items:center; gap:10px;")}>
-                    <h2 style={st(`${v.s.h2}font-size:20px; flex:1;`)}>
+                    <h2 style={st(`${v.s.h2}font-size:var(--text-xl); flex:1;`)}>
                       {v.pn.title}
                     </h2>
                     {" "}
                     {v.narrow ? (
                       <>
-                        <button className="wv-gi" onClick={v.pn.close} aria-label={tr("Close")} style={st("width:36px; height:36px; border-radius:10px; border:0; background:var(--surface-2); display:flex; align-items:center; justify-content:center;")}>
+                        <button className="wv-gi" onClick={v.pn.close} aria-label={tr("Close")} style={st("width:36px; height:36px; border-radius:calc(var(--radius-control) - 2px); border:0; background:var(--surface-2); display:flex; align-items:center; justify-content:center;")}>
                           <Icon name={"x"} style={st("width:16px;height:16px;")} />
                         </button>
                       </>
@@ -1038,12 +1038,12 @@ export function AudienceView({ v }: { v: any }) {
                   {" "}
                   <div style={st("display:flex; flex-direction:column; gap:4px;")}>
                     {v.pn.paceOn ? <img src={v.pn.pace} alt={v.pn.paceAlt} style={st("display:block; width:100%; height:24px;")} /> : null}
-                    <span style={st("font-size:12px; font-weight:700; color:var(--fg-subtle);")}>
+                    <span style={st("font-size:var(--text-xs); font-weight:var(--weight-bold); color:var(--fg-subtle);")}>
                       {v.pn.gaLabel}
                       {v.pn.leftOn ? (
                         <>
                           {" · "}
-                          <span style={st("font-family:var(--mono);")}>
+                          <span style={st("font-family:var(--app-font-mono);")}>
                             {v.pn.leftTxt}
                           </span>
                         </>
@@ -1073,12 +1073,12 @@ export function AudienceView({ v }: { v: any }) {
                   {" "}
                   {v.pn.offerOn ? (
                     <>
-                      <div role="status" style={st("display:flex; flex-direction:column; gap:12px; padding:16px; border-radius:16px; background:var(--accent-soft); border:1px solid var(--border);")}>
-                        <span style={st("display:flex; gap:10px; align-items:flex-start; font-size:14.5px; font-weight:800; line-height:1.45;")}>
+                      <div role="status" style={st("display:flex; flex-direction:column; gap:12px; padding:16px; border-radius:calc(var(--radius-card) - 2px); background:var(--accent-soft); border:1px solid var(--border);")}>
+                        <span style={st("display:flex; gap:10px; align-items:flex-start; font-size:calc(var(--text-md) + 0.5px); font-weight:var(--weight-heavy); line-height:1.45;")}>
                           <Icon name={"hourglass"} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--accent);")} />
                           <span>
                             {v.pn.offerTxt}{" "}
-                            <span style={st("font-family:var(--mono);")}>
+                            <span style={st("font-family:var(--app-font-mono);")}>
                               {v.pn.offerUntil}
                             </span>
                           </span>
@@ -1108,12 +1108,12 @@ export function AudienceView({ v }: { v: any }) {
                         <div role="listitem" style={st("display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 14px; padding-block:14px; border-block-start:1px solid var(--border);")}>
                           <div style={st("display:flex; flex-direction:column; gap:4px; min-width:0;")}>
                             <div style={st("display:flex; align-items:center; gap:8px; flex-wrap:wrap;")}>
-                              <span style={st("font-size:15px; font-weight:800; letter-spacing:-.02em;")}>
+                              <span style={st("font-size:var(--text-base); font-weight:var(--weight-heavy); letter-spacing:-.02em;")}>
                                 {r.name}
                               </span>
                               {r.unlocked ? (
                                 <>
-                                  <span style={st("display:inline-flex; align-items:center; gap:4px; min-height:22px; padding:0 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:11px; font-weight:800;")}>
+                                  <span style={st("display:inline-flex; align-items:center; gap:4px; min-height:22px; padding:0 8px; border-radius:var(--radius-pill); background:var(--accent-soft); color:var(--accent); font-size:var(--text-2xs); font-weight:var(--weight-heavy);")}>
                                     <Icon name={"key-round"} style={st("width:11px;height:11px;")} />
                                     {tr("Unlocked with")}{" "}{r.code}
                                   </span>
@@ -1121,18 +1121,18 @@ export function AudienceView({ v }: { v: any }) {
                               ) : null}
                             </div>
                             {" "}
-                            <span style={st("font-size:13px; font-weight:500; color:var(--fg-muted); line-height:1.45;")}>
+                            <span style={st("font-size:var(--text-sm); font-weight:var(--weight-medium); color:var(--fg-muted); line-height:1.45;")}>
                               {r.desc}
                             </span>
                             {" "}
-                            <span style={st("display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:var(--fg-subtle);")}>
+                            <span style={st("display:flex; align-items:center; gap:5px; font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-subtle);")}>
                               <Icon name={r.payIcon} style={st("width:13px;height:13px;")} />
                               {r.pay}
                             </span>
                             {" "}
                             {r.lowOn ? (
                               <>
-                                <span style={st("font-size:12.5px; font-weight:800; color:var(--warn);")}>
+                                <span style={st("font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-heavy); color:var(--warn);")}>
                                   {r.low}
                                 </span>
                               </>
@@ -1148,18 +1148,18 @@ export function AudienceView({ v }: { v: any }) {
                           </div>
                           {" "}
                           <div style={st("display:flex; flex-direction:column; align-items:flex-end; gap:8px;")}>
-                            <span style={st("font-family:var(--mono); font-size:15px; font-weight:700;")}>
+                            <span style={st("font-family:var(--app-font-mono); font-size:var(--text-base); font-weight:var(--weight-bold);")}>
                               {r.price}
                             </span>
                             {" "}
                             {r.stepOn ? (
                               <>
-                                <div role="group" aria-label={r.qtyLabel} style={st("display:flex; align-items:center; gap:2px; height:40px; border:1px solid var(--border-strong); border-radius:12px; padding:3px; background:var(--surface);")}>
+                                <div role="group" aria-label={r.qtyLabel} style={st("display:flex; align-items:center; gap:2px; height:40px; border:1px solid var(--border-strong); border-radius:var(--radius-control); padding:3px; background:var(--surface);")}>
                                   <button className="wv-gi" onClick={r.dec} disabled={r.decOff} aria-label={r.decLabel} style={st(v.s.stepBtn)}>
                                     <Icon name={"minus"} style={st("width:15px;height:15px;")} />
                                   </button>
                                   {" "}
-                                  <span aria-live="polite" style={st("min-width:26px; height:24px; overflow:hidden; text-align:center; font-family:var(--mono); font-size:15px; font-weight:700;")}>
+                                  <span aria-live="polite" style={st("min-width:26px; height:24px; overflow:hidden; text-align:center; font-family:var(--app-font-mono); font-size:var(--text-base); font-weight:var(--weight-bold);")}>
                                     {(r.roll ?? []).map((q: any, i_q: number) => (
                                       <Fragment key={q.k ?? i_q}>
                                         <span className="wv-roll">
@@ -1174,7 +1174,7 @@ export function AudienceView({ v }: { v: any }) {
                                   </button>
                                 </div>
                                 {" "}
-                                <span style={st("font-size:11.5px; font-weight:700; color:var(--fg-subtle);")}>
+                                <span style={st("font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-subtle);")}>
                                   {r.maxTxt}
                                 </span>
                               </>
@@ -1200,7 +1200,7 @@ export function AudienceView({ v }: { v: any }) {
                           {" "}
                           {r.limitOn ? (
                             <>
-                              <div role="alert" style={st("grid-column:1 / -1; display:flex; gap:6px; font-size:12.5px; font-weight:700; color:var(--danger);")}>
+                              <div role="alert" style={st("grid-column:1 / -1; display:flex; gap:6px; font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--danger);")}>
                                 <Icon name={"circle-alert"} style={st("width:14px;height:14px;flex-shrink:0;")} />
                                 {r.limitTxt}
                               </div>
@@ -1231,7 +1231,7 @@ export function AudienceView({ v }: { v: any }) {
                               </label>
                               {" "}
                               <div style={st("display:flex; gap:8px;")}>
-                                <input id="code-in" className="wv-fld" value={v.pn.codeIn ?? ""} onChange={v.pn.onCode} aria-invalid={v.pn.codeErr} aria-describedby="code-err" autoComplete="off" spellCheck="false" style={st(`${v.pn.codeFld}font-family:var(--mono); text-transform:uppercase; letter-spacing:.06em;`)} />
+                                <input id="code-in" className="wv-fld" value={v.pn.codeIn ?? ""} onChange={v.pn.onCode} aria-invalid={v.pn.codeErr} aria-describedby="code-err" autoComplete="off" spellCheck="false" style={st(`${v.pn.codeFld}font-family:var(--app-font-mono); text-transform:uppercase; letter-spacing:.06em;`)} />
                                 <button className="wv-btn" type="submit" style={st(v.s.btnG)}>
                                   {tr("Apply")}
                                 </button>
@@ -1251,7 +1251,7 @@ export function AudienceView({ v }: { v: any }) {
                         {" "}
                         {v.pn.discOn ? (
                           <>
-                            <span style={st("display:inline-flex; align-self:flex-start; align-items:center; gap:5px; min-height:26px; padding:0 10px; border-radius:999px; background:var(--pos-soft); color:var(--pos); font-size:12px; font-weight:800;")}>
+                            <span style={st("display:inline-flex; align-self:flex-start; align-items:center; gap:5px; min-height:26px; padding:0 10px; border-radius:var(--radius-pill); background:var(--pos-soft); color:var(--pos); font-size:var(--text-xs); font-weight:var(--weight-heavy);")}>
                               <Icon name={"badge-percent"} style={st("width:13px;height:13px;")} />
                               {v.pn.discTxt}
                             </span>
@@ -1265,10 +1265,10 @@ export function AudienceView({ v }: { v: any }) {
                     <>
                       <div style={st("display:flex; flex-direction:column; gap:10px; padding-block-start:14px; border-block-start:1px solid var(--border);")}>
                         <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:10px;")}>
-                          <span style={st("font-size:14px; font-weight:800;")}>
+                          <span style={st("font-size:var(--text-md); font-weight:var(--weight-heavy);")}>
                             {tr("Total")}
                           </span>
-                          <span aria-live="polite" style={st("font-family:var(--mono); font-size:22px; font-weight:700; letter-spacing:-.02em;")}>
+                          <span aria-live="polite" style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-xl) + 2px); font-weight:var(--weight-bold); letter-spacing:-.02em;")}>
                             {v.pn.total}
                           </span>
                         </div>
@@ -1278,14 +1278,14 @@ export function AudienceView({ v }: { v: any }) {
                           <Icon name={"arrow-right"} style={st("width:16px;height:16px;")} />
                         </button>
                         {" "}
-                        <p style={st("margin:0; font-size:12.5px; font-weight:700; color:var(--fg-muted); text-align:center;")}>
+                        <p style={st("margin:0; font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-muted); text-align:center;")}>
                           {v.pn.noFees}
                         </p>
                       </div>
                     </>
                   ) : null}
                   {" "}
-                  <p style={st("margin:0; font-size:11.5px; font-weight:600; color:var(--fg-subtle); text-align:center;")}>
+                  <p style={st("margin:0; font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle); text-align:center;")}>
                     {v.pn.localTime}
                   </p>
                 </div>
@@ -1296,10 +1296,10 @@ export function AudienceView({ v }: { v: any }) {
               <>
                 <div style={st("position:sticky; inset-block-end:64px; z-index:20; margin-block-start:24px; padding:10px 16px; background:var(--hdr); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-block-start:1px solid var(--border); display:flex; align-items:center; gap:12px;")}>
                   <span style={st("flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;")}>
-                    <span style={st("font-family:var(--mono); font-size:15px; font-weight:700;")}>
+                    <span style={st("font-family:var(--app-font-mono); font-size:var(--text-base); font-weight:var(--weight-bold);")}>
                       {v.pn.fromTxt}
                     </span>
-                    <span style={st("font-size:12px; font-weight:700; color:var(--fg-muted);")}>
+                    <span style={st("font-size:var(--text-xs); font-weight:var(--weight-bold); color:var(--fg-muted);")}>
                       {v.pn.barSub}
                     </span>
                   </span>
@@ -1323,11 +1323,11 @@ export function AudienceView({ v }: { v: any }) {
               {tr("Back to")}{" "}{v.co.evShort}
             </button>
             {" "}
-            <h1 id="co-h" tabIndex={-1} style={st(`margin:0; font-size:${v.L.h2}; font-weight:800; letter-spacing:-.045em; outline:none;`)}>
+            <h1 id="co-h" tabIndex={-1} style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em; outline:none;`)}>
               {tr("Checkout")}
             </h1>
             {v.co.testOn ? (
-              <div role="note" style={st(`${v.s.aWarn}font-weight:700;`)}>
+              <div role="note" style={st(`${v.s.aWarn}font-weight:var(--weight-bold);`)}>
                 <Icon name={"flask-conical"} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--warn);")} />
                 <span>{v.co.testTxt}</span>
               </div>
@@ -1349,14 +1349,14 @@ export function AudienceView({ v }: { v: any }) {
             {v.co.checkingOn ? (
               <div id="co-pay-say" role="status" tabIndex={-1} style={st(`${v.s.aInfo}outline:none;`)}>
                 <Icon name={"loader-circle"} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--info);animation:wv-turn 1s linear infinite;")} />
-                <span style={st("font-weight:700;")}>{v.co.checkingTxt}</span>
+                <span style={st("font-weight:var(--weight-bold);")}>{v.co.checkingTxt}</span>
               </div>
             ) : null}
             {v.co.confirmingOn ? (
               <div id="co-pay-say" role="status" tabIndex={-1} style={st(`${v.s.aInfo}outline:none;`)}>
                 <Icon name={"hourglass"} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--info);")} />
                 <span>
-                  <strong style={st("font-weight:800;")}>{v.co.confirmingTxt}</strong>
+                  <strong style={st("font-weight:var(--weight-heavy);")}>{v.co.confirmingTxt}</strong>
                   {" "}{v.co.confirmingSub}
                 </span>
               </div>
@@ -1366,7 +1366,7 @@ export function AudienceView({ v }: { v: any }) {
                 <span style={st("display:flex; gap:10px; align-items:flex-start;")}>
                   <Icon name={"circle-alert"} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--warn);")} />
                   <span>
-                    <strong style={st("font-weight:800;")}>{v.co.unfinishedTxt}</strong>
+                    <strong style={st("font-weight:var(--weight-heavy);")}>{v.co.unfinishedTxt}</strong>
                     {" "}{v.co.unfinishedSub}
                   </span>
                 </span>
@@ -1378,21 +1378,21 @@ export function AudienceView({ v }: { v: any }) {
             ) : null}
             <div style={st(`display:grid; grid-template-columns:${v.co.cols}; gap:28px; align-items:start;`)}>
               <form onSubmit={v.co.submit} noValidate={true} style={st("min-width:0; display:flex; flex-direction:column; gap:22px;")}>
-                <fieldset style={st("margin:0; padding:20px; border-radius:18px; border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:14px;")}>
-                  <legend style={st(`${v.s.h2}font-size:19px; padding:0; float:inline-start; width:100%;`)}>
+                <fieldset style={st("margin:0; padding:20px; border-radius:var(--radius-card); border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:14px;")}>
+                  <legend style={st(`${v.s.h2}font-size:calc(var(--text-xl) - 1px); padding:0; float:inline-start; width:100%;`)}>
                     {tr("Your details")}
                   </legend>
                   {" "}
                   {v.co.locked ? (
                     <>
-                      <div style={st("display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; background:var(--surface-2);")}>
+                      <div style={st("display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:calc(var(--radius-control) + 2px); background:var(--surface-2);")}>
                         <Icon name={"lock"} style={st("width:16px;height:16px;color:var(--fg-subtle);")} />
                         {" "}
                         <span style={st("flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;")}>
-                          <span style={st("font-size:15px; font-weight:800;")}>
+                          <span style={st("font-size:var(--text-base); font-weight:var(--weight-heavy);")}>
                             {v.co.meName}
                           </span>
-                          <span style={st("font-family:var(--mono); font-size:13px; color:var(--fg-muted);")}>
+                          <span style={st("font-family:var(--app-font-mono); font-size:var(--text-sm); color:var(--fg-muted);")}>
                             {v.co.meEmail}
                           </span>
                         </span>
@@ -1446,7 +1446,7 @@ export function AudienceView({ v }: { v: any }) {
                           <span style={st(v.s.lbl)}>
                             {tr("Email")}
                           </span>
-                          <input id="f-email" className="wv-fld" type="email" autoComplete="email" value={v.co.bEmail ?? ""} onChange={v.co.onBEmail} readOnly={v.co.detailsOff} aria-invalid={v.co.eEmailOn} aria-describedby="e-email-hint e-email" style={st(`${v.co.fEmail}font-family:var(--mono); font-size:14px;`)} />
+                          <input id="f-email" className="wv-fld" type="email" autoComplete="email" value={v.co.bEmail ?? ""} onChange={v.co.onBEmail} readOnly={v.co.detailsOff} aria-invalid={v.co.eEmailOn} aria-describedby="e-email-hint e-email" style={st(`${v.co.fEmail}font-family:var(--app-font-mono); font-size:var(--text-md);`)} />
                           {v.co.eEmailOn ? (
                             <>
                               <span id="e-email" style={st(v.s.err)}>
@@ -1468,7 +1468,7 @@ export function AudienceView({ v }: { v: any }) {
                     <>
                       {v.co.checkOn ? (
                         <>
-                          <div role="status" style={st("display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--fg-subtle);")}>
+                          <div role="status" style={st("display:flex; align-items:center; gap:8px; font-size:var(--text-sm); font-weight:var(--weight-bold); color:var(--fg-subtle);")}>
                             {v.co.checkRun ? (
                               <>
                                 <span className="wv-pulse" style={st("width:8px; height:8px; border-radius:50%; background:var(--fg-subtle);")}></span>
@@ -1489,7 +1489,7 @@ export function AudienceView({ v }: { v: any }) {
                           <div role="alert" style={st(`${v.s.aWarn}flex-direction:column; gap:12px;`)}>
                             <span style={st("display:flex; gap:10px; align-items:flex-start;")}>
                               <Icon name={"zap"} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--warn);")} />
-                              <span style={st("font-weight:800;")}>
+                              <span style={st("font-weight:var(--weight-heavy);")}>
                                 {v.co.qLastTxt}
                               </span>
                             </span>
@@ -1515,7 +1515,7 @@ export function AudienceView({ v }: { v: any }) {
                           <div role="alert" style={st(`${v.s.aWarn}flex-direction:column; gap:12px;`)}>
                             <span style={st("display:flex; gap:10px; align-items:flex-start;")}>
                               <Icon name={"ticket-x"} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--warn);")} />
-                              <span style={st("font-weight:800;")}>
+                              <span style={st("font-weight:var(--weight-heavy);")}>
                                 {v.co.qCodeTxt}
                               </span>
                             </span>
@@ -1538,7 +1538,7 @@ export function AudienceView({ v }: { v: any }) {
                           <span>{v.co.failTxt}</span>
                         </div>
                       ) : null}
-                      <button type="button" className="wv-btn" onClick={v.co.hold} disabled={v.co.holdOff} aria-busy={v.co.busy} style={st(`${v.s.btnP}width:100%; min-height:52px; font-size:15.5px;`)}>
+                      <button type="button" className="wv-btn" onClick={v.co.hold} disabled={v.co.holdOff} aria-busy={v.co.busy} style={st(`${v.s.btnP}width:100%; min-height:52px; font-size:calc(var(--text-base) + 0.5px);`)}>
                         <Icon name={"timer"} style={st("width:17px;height:17px;")} />
                         {v.co.holdLabelTxt}
                       </button>
@@ -1549,8 +1549,8 @@ export function AudienceView({ v }: { v: any }) {
                 {v.co.heldOn ? (
                   <>
                     <fieldset disabled={v.co.goneOn} aria-hidden={v.co.goneOn} className="wv-slide" style={st(`margin:0; padding:0; border:0; min-width:0; display:flex; flex-direction:column; gap:22px; ${v.co.dim}`)}>
-                      <fieldset style={st("margin:0; padding:20px; border-radius:18px; border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:14px;")}>
-                        <legend style={st(`${v.s.h2}font-size:19px; padding:0; float:inline-start; width:100%;`)}>
+                      <fieldset style={st("margin:0; padding:20px; border-radius:var(--radius-card); border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:14px;")}>
+                        <legend style={st(`${v.s.h2}font-size:calc(var(--text-xl) - 1px); padding:0; float:inline-start; width:100%;`)}>
                           {tr("Names on tickets")}
                         </legend>
                         {" "}
@@ -1599,7 +1599,7 @@ export function AudienceView({ v }: { v: any }) {
                                       <span id={q.gid} style={st(v.s.lbl)}>
                                         {q.text}
                                       </span>
-                                      <div style={st(q.kind === "yes_no" ? "display:flex; gap:3px; padding:3px; border-radius:11px; background:var(--surface-2); border:1px solid var(--border);" : "display:flex; flex-wrap:wrap; gap:6px;")}>
+                                      <div style={st(q.kind === "yes_no" ? "display:flex; gap:3px; padding:3px; border-radius:calc(var(--radius-control) - 1px); background:var(--surface-2); border:1px solid var(--border);" : "display:flex; flex-wrap:wrap; gap:6px;")}>
                                         {(q.options ?? []).map((o: any, i_o: number) => (
                                           <Fragment key={o.id ?? i_o}>
                                             <button type="button" role="radio" aria-checked={o.on} onClick={o.go} style={st(o.style)}>
@@ -1623,8 +1623,8 @@ export function AudienceView({ v }: { v: any }) {
                         ))}
                       </fieldset>
                       {" "}
-                      <fieldset style={st("margin:0; padding:20px; border-radius:18px; border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:14px;")}>
-                        <legend style={st(`${v.s.h2}font-size:19px; padding:0; float:inline-start; width:100%;`)}>
+                      <fieldset style={st("margin:0; padding:20px; border-radius:var(--radius-card); border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:14px;")}>
+                        <legend style={st(`${v.s.h2}font-size:calc(var(--text-xl) - 1px); padding:0; float:inline-start; width:100%;`)}>
                           {tr("Anything else")}
                         </legend>
                         {" "}
@@ -1638,7 +1638,7 @@ export function AudienceView({ v }: { v: any }) {
                               {tr("Only the box office sees this")}
                             </span>
                           </span>
-                          <textarea className="wv-fld" rows={2} value={v.co.access} onChange={v.co.onAccess} placeholder={tr("Optional")} style={st(`${v.s.fld}padding-block:12px; min-height:72px; resize:vertical; font-weight:500;`)}></textarea>
+                          <textarea className="wv-fld" rows={2} value={v.co.access} onChange={v.co.onAccess} placeholder={tr("Optional")} style={st(`${v.s.fld}padding-block:12px; min-height:72px; resize:vertical; font-weight:var(--weight-medium);`)}></textarea>
                         </label>
                         {" "}
                         {(v.co.orderQs ?? []).map((q: any) => (
@@ -1651,7 +1651,7 @@ export function AudienceView({ v }: { v: any }) {
                             ) : (
                               <div role="radiogroup" aria-labelledby={q.gid} style={st("display:flex; flex-direction:column; gap:6px;")}>
                                 <span id={q.gid} style={st(v.s.lbl)}>{q.text}</span>
-                                <div style={st(q.kind === "yes_no" ? "display:flex; gap:3px; padding:3px; border-radius:11px; background:var(--surface-2); border:1px solid var(--border); align-self:flex-start;" : "display:flex; flex-wrap:wrap; gap:6px;")}>
+                                <div style={st(q.kind === "yes_no" ? "display:flex; gap:3px; padding:3px; border-radius:calc(var(--radius-control) - 1px); background:var(--surface-2); border:1px solid var(--border); align-self:flex-start;" : "display:flex; flex-wrap:wrap; gap:6px;")}>
                                   {(q.options ?? []).map((o: any, i_o: number) => (
                                     <Fragment key={o.id ?? i_o}>
                                       <button type="button" role="radio" aria-checked={o.on} onClick={o.go} style={st(o.style)}>
@@ -1670,7 +1670,7 @@ export function AudienceView({ v }: { v: any }) {
                             ) : null}
                           </Fragment>
                         ))}
-                        <button type="button" role="checkbox" aria-checked={v.co.optIn} aria-describedby="co-opt-note" onClick={v.co.toggleOpt} className="wv-gi" style={st("display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:transparent; font-size:14px; font-weight:700; text-align:start;")}>
+                        <button type="button" role="checkbox" aria-checked={v.co.optIn} aria-describedby="co-opt-note" onClick={v.co.toggleOpt} className="wv-gi" style={st("display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius-control); border:1px solid var(--border); background:transparent; font-size:var(--text-md); font-weight:var(--weight-bold); text-align:start;")}>
                           <span style={st(v.co.boxStyle)}>
                             {v.co.optIn ? (
                               <>
@@ -1687,8 +1687,8 @@ export function AudienceView({ v }: { v: any }) {
                       {" "}
                       {v.co.payOn ? (
                         <>
-                          <fieldset style={st("margin:0; padding:20px; border-radius:18px; border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:12px;")}>
-                            <legend style={st(`${v.s.h2}font-size:19px; padding:0; float:inline-start; width:100%;`)}>
+                          <fieldset style={st("margin:0; padding:20px; border-radius:var(--radius-card); border:1px solid var(--border); background:var(--surface); display:flex; flex-direction:column; gap:12px;")}>
+                            <legend style={st(`${v.s.h2}font-size:calc(var(--text-xl) - 1px); padding:0; float:inline-start; width:100%;`)}>
                               {tr("How you'll pay")}
                             </legend>
                             {" "}
@@ -1701,10 +1701,10 @@ export function AudienceView({ v }: { v: any }) {
                                     <Icon name={p.icon} style={st("width:18px;height:18px;flex-shrink:0;margin-block-start:1px;")} />
                                     {" "}
                                     <span style={st("display:flex; flex-direction:column; gap:3px; min-width:0;")}>
-                                      <span style={st("font-size:15px; font-weight:800;")}>
+                                      <span style={st("font-size:var(--text-base); font-weight:var(--weight-heavy);")}>
                                         {p.title}
                                       </span>
-                                      <span style={st("font-size:13.5px; font-weight:500; color:var(--fg-muted); line-height:1.5;")}>
+                                      <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-medium); color:var(--fg-muted); line-height:1.5;")}>
                                         {p.desc}
                                       </span>
                                     </span>
@@ -1729,7 +1729,7 @@ export function AudienceView({ v }: { v: any }) {
                           <LegalLines l={v.co.legal} />
                           {v.co.earlyOn ? (
                             <div style={st("display:flex; flex-direction:column; gap:6px;")}>
-                              <button id="f-early" type="button" role="checkbox" aria-checked={v.co.early} aria-invalid={v.co.earlyErrOn} aria-describedby={v.co.earlyErrOn ? "e-early" : undefined} onClick={v.co.toggleEarly} className="wv-gi" style={st(`display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:12px; border:1px solid ${v.co.earlyErrOn ? "var(--danger)" : "var(--border)"}; background:transparent; font-size:13.5px; font-weight:600; line-height:1.55; text-align:start; color:var(--fg);`)}>
+                              <button id="f-early" type="button" role="checkbox" aria-checked={v.co.early} aria-invalid={v.co.earlyErrOn} aria-describedby={v.co.earlyErrOn ? "e-early" : undefined} onClick={v.co.toggleEarly} className="wv-gi" style={st(`display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:var(--radius-control); border:1px solid ${v.co.earlyErrOn ? "var(--danger)" : "var(--border)"}; background:transparent; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); line-height:1.55; text-align:start; color:var(--fg);`)}>
                                 <span style={st(v.co.earlyBox)}>
                                   {v.co.early ? <Icon name={"check"} style={st("width:13px;height:13px;")} /> : null}
                                 </span>
@@ -1767,16 +1767,16 @@ export function AudienceView({ v }: { v: any }) {
                         {v.co.totalOn ? (
                           <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:10px;")}>
                             <span style={st(v.s.lbl)}>{tr("Total")}</span>
-                            <span style={st("font-family:var(--mono); font-size:18px; font-weight:600; color:var(--fg);")}>{v.co.totalTxt}</span>
+                            <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-lg) + 1px); font-weight:var(--weight-semibold); color:var(--fg);")}>{v.co.totalTxt}</span>
                           </div>
                         ) : null}
                         {v.co.takingOn ? (
-                          <div role="status" aria-disabled="true" style={st(`${v.s.btnP}width:100%; min-height:54px; font-size:16px; opacity:.85; cursor:default;`)}>
+                          <div role="status" aria-disabled="true" style={st(`${v.s.btnP}width:100%; min-height:54px; font-size:calc(var(--text-base) + 1px); opacity:.85; cursor:default;`)}>
                             <Icon name={"loader-circle"} style={st("width:17px;height:17px;animation:wv-turn 1s linear infinite;")} />
                             {v.co.takingTxt}
                           </div>
                         ) : (
-                          <button type="submit" className="wv-btn" disabled={v.co.busy || v.co.checkingOn || v.co.confirmingOn} aria-busy={v.co.busy} style={st(`${v.s.btnP}width:100%; min-height:54px; font-size:16px;`)}>
+                          <button type="submit" className="wv-btn" disabled={v.co.busy || v.co.checkingOn || v.co.confirmingOn} aria-busy={v.co.busy} style={st(`${v.s.btnP}width:100%; min-height:54px; font-size:calc(var(--text-base) + 1px);`)}>
                             {v.co.ctaNow ? <Icon name={"lock"} style={st("width:16px;height:16px;")} /> : null}
                             {v.co.cta}
                           </button>
@@ -1808,7 +1808,7 @@ export function AudienceView({ v }: { v: any }) {
                       <span style={st("display:flex; gap:10px; align-items:flex-start;")}>
                         <Icon name={"timer-off"} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--warn);")} />
                         <span>
-                          <strong style={st("font-weight:800;")}>
+                          <strong style={st("font-weight:var(--weight-heavy);")}>
                             {tr("We let those tickets go.")}
                           </strong>
                           {" "}{v.co.goneTxt}
@@ -1825,19 +1825,19 @@ export function AudienceView({ v }: { v: any }) {
                 {" "}
                 {v.co.mailOn ? (
                   <>
-                    <section aria-labelledby="co-mail" className="wv-slide" style={st("display:flex; flex-direction:column; gap:14px; padding:22px; border-radius:18px; border:1px solid var(--border); background:var(--accent-soft);")}>
+                    <section aria-labelledby="co-mail" className="wv-slide" style={st("display:flex; flex-direction:column; gap:14px; padding:22px; border-radius:var(--radius-card); border:1px solid var(--border); background:var(--accent-soft);")}>
                       <div style={st("display:flex; align-items:center; gap:10px;")}>
                         <Icon name={"mail"} style={st("width:19px;height:19px;color:var(--accent);")} />
-                        <h2 id="co-mail" tabIndex={-1} style={st(`${v.s.h2}font-size:20px; outline:none;`)}>
+                        <h2 id="co-mail" tabIndex={-1} style={st(`${v.s.h2}font-size:var(--text-xl); outline:none;`)}>
                           {tr("One more step")}
                         </h2>
                       </div>
                       {" "}
-                      <p style={st(`${v.s.p}font-size:15px; color:var(--fg);`)}>
-                        {trx("We've sent a link to {email}. Open it to confirm your order and see our bank details.", { email: <span style={st("font-family:var(--mono);")}>{v.co.masked}</span> })}
+                      <p style={st(`${v.s.p}font-size:var(--text-base); color:var(--fg);`)}>
+                        {trx("We've sent a link to {email}. Open it to confirm your order and see our bank details.", { email: <span style={st("font-family:var(--app-font-mono);")}>{v.co.masked}</span> })}
                       </p>
                       <p style={st(`${v.s.hint}margin:0;`)}>
-                        {trx("Press the button in that email by {time} — until then your tickets are held for you.", { time: <span style={st("font-family:var(--mono);")}>{v.co.confirmBy}</span> })}
+                        {trx("Press the button in that email by {time} — until then your tickets are held for you.", { time: <span style={st("font-family:var(--app-font-mono);")}>{v.co.confirmBy}</span> })}
                       </p>
                       {" "}
                       {v.co.againSayOn ? (
@@ -1876,7 +1876,7 @@ export function AudienceView({ v }: { v: any }) {
               <aside aria-label={tr("Order summary")} style={st(v.co.asideStyle)}>
                 {v.narrow ? (
                   <>
-                    <button className="wv-gi" onClick={v.co.toggleSum} aria-expanded={v.co.sumOpen} aria-controls="co-sum" style={st("display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:0 14px; border:0; background:transparent; font-size:14px; font-weight:800;")}>
+                    <button className="wv-gi" onClick={v.co.toggleSum} aria-expanded={v.co.sumOpen} aria-controls="co-sum" style={st("display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:0 14px; border:0; background:transparent; font-size:var(--text-md); font-weight:var(--weight-heavy);")}>
                       <Icon name={"shopping-bag"} style={st("width:16px;height:16px;")} />
                       <span style={st("flex:1;")}>
                         {v.co.stripTxt}
@@ -1897,20 +1897,20 @@ export function AudienceView({ v }: { v: any }) {
                   <>
                     <div id="co-sum" className="wv-slide" style={st(`display:flex; flex-direction:column; gap:14px; padding:${v.co.sumPad};`)}>
                       <div style={st("display:flex; gap:14px; align-items:center;")}>
-                        <span style={st(`position:relative; display:block; width:64px; flex-shrink:0; aspect-ratio:4/5; border-radius:10px; overflow:hidden; container-type:inline-size; ${v.co.p.bg}`)}>
+                        <span style={st(`position:relative; display:block; width:64px; flex-shrink:0; aspect-ratio:4/5; border-radius:calc(var(--radius-control) - 2px); overflow:hidden; container-type:inline-size; ${v.co.p.bg}`)}>
                           <span style={st(v.co.p.glyph)}>
                             {v.co.p.letter}
                           </span>
                         </span>
                         {" "}
                         <span style={st("display:flex; flex-direction:column; gap:4px; min-width:0;")}>
-                          <span style={st("font-size:17px; font-weight:800; letter-spacing:-.03em; line-height:1.1;")}>
+                          <span style={st("font-size:var(--text-lg); font-weight:var(--weight-heavy); letter-spacing:-.03em; line-height:1.1;")}>
                             {v.co.evName}
                           </span>
-                          <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--fg-muted);")}>
+                          <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                             {v.co.when}
                           </span>
-                          <span style={st("font-size:12.5px; font-weight:600; color:var(--fg-subtle);")}>
+                          <span style={st("font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
                             {v.co.room}
                           </span>
                         </span>
@@ -1919,11 +1919,11 @@ export function AudienceView({ v }: { v: any }) {
                       <div style={st("display:flex; flex-direction:column; gap:8px; padding-block:12px; border-block:1px solid var(--border);")}>
                         {(v.co.lines ?? []).map((l: any, i_l: number) => (
                           <Fragment key={l.k ?? i_l}>
-                            <div style={st("display:flex; justify-content:space-between; gap:10px; font-size:14px; font-weight:600;")}>
+                            <div style={st("display:flex; justify-content:space-between; gap:10px; font-size:var(--text-md); font-weight:var(--weight-semibold);")}>
                               <span>
                                 {l.label}
                               </span>
-                              <span style={st("font-family:var(--mono);")}>
+                              <span style={st("font-family:var(--app-font-mono);")}>
                                 {l.amt}
                               </span>
                             </div>
@@ -1932,11 +1932,11 @@ export function AudienceView({ v }: { v: any }) {
                         {" "}
                         {v.co.discOn ? (
                           <>
-                            <div style={st("display:flex; justify-content:space-between; gap:10px; font-size:14px; font-weight:700; color:var(--pos);")}>
+                            <div style={st("display:flex; justify-content:space-between; gap:10px; font-size:var(--text-md); font-weight:var(--weight-bold); color:var(--pos);")}>
                               <span>
                                 {v.co.discLabel}
                               </span>
-                              <span style={st("font-family:var(--mono);")}>
+                              <span style={st("font-family:var(--app-font-mono);")}>
                                 {v.co.discAmt}
                               </span>
                             </div>
@@ -1945,17 +1945,17 @@ export function AudienceView({ v }: { v: any }) {
                       </div>
                       {" "}
                       <div style={st("display:flex; justify-content:space-between; align-items:baseline; gap:10px;")}>
-                        <span style={st("font-size:15px; font-weight:800;")}>
+                        <span style={st("font-size:var(--text-base); font-weight:var(--weight-heavy);")}>
                           {tr("Total")}
                         </span>
-                        <span style={st("font-family:var(--mono); font-size:22px; font-weight:700;")}>
+                        <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-xl) + 2px); font-weight:var(--weight-bold);")}>
                           {v.co.total}
                         </span>
                       </div>
                       {" "}
                       {v.co.preHold ? (
                         <>
-                          <span style={st("display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--fg-muted);")}>
+                          <span style={st("display:flex; align-items:center; gap:6px; font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-muted);")}>
                             <Icon name={"timer"} style={st("width:14px;height:14px;flex-shrink:0;")} />
                             {tr("We hold them for 10 minutes once you press Hold.")}
                           </span>
@@ -1965,7 +1965,7 @@ export function AudienceView({ v }: { v: any }) {
                       {v.co.timerOn ? (
                         <>
                           <div style={st("display:flex; align-items:center; gap:8px; flex-wrap:wrap;")}>
-                            <span role="timer" aria-label={v.co.holdLabel} style={st("display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--fg-muted);")}>
+                            <span role="timer" aria-label={v.co.holdLabel} style={st("display:inline-flex; align-items:center; gap:6px; font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-muted);")}>
                               <Icon name={"timer"} style={st("width:14px;height:14px;")} />
                               {tr("Held for you")}{" "}
                               <span style={st(v.co.holdStyle)}>
@@ -1984,10 +1984,10 @@ export function AudienceView({ v }: { v: any }) {
                       {" "}
                       {v.co.claimOn ? (
                         <>
-                          <span style={st("display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:var(--fg-muted);")}>
+                          <span style={st("display:flex; align-items:center; gap:6px; font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-muted);")}>
                             <Icon name={"hourglass"} style={st("width:14px;height:14px;flex-shrink:0;")} />
                             {tr("Yours until")}{" "}
-                            <span style={st("font-family:var(--mono); color:var(--fg);")}>
+                            <span style={st("font-family:var(--app-font-mono); color:var(--fg);")}>
                               {v.co.claimTxt}
                             </span>
                           </span>
@@ -2006,17 +2006,17 @@ export function AudienceView({ v }: { v: any }) {
         <>
           <div className="wv-screen" style={st(`max-width:880px; width:100%; margin-inline:auto; padding:${v.gw.pad}; display:flex; flex-direction:column; gap:24px;`)}>
             <div style={st("display:flex; flex-direction:column; gap:10px;")}>
-              <span style={st("font-family:var(--mono); font-size:13px; font-weight:700; color:var(--accent);")}>
+              <span style={st("font-family:var(--app-font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold); color:var(--accent);")}>
                 {v.gw.eyebrow}
               </span>
               {" "}
-              <h1 style={st(`margin:0; font-size:${v.L.h1}; font-weight:800; letter-spacing:-.055em; line-height:.95; text-wrap:balance;`)}>
+              <h1 style={st(`margin:0; font-size:${v.L.h1}; font-weight:var(--weight-heavy); letter-spacing:-.055em; line-height:.95; text-wrap:balance;`)}>
                 {v.gw.heading}
               </h1>
               {" "}
               {v.gw.subOn ? (
                 <>
-                  <p style={st(`${v.s.p}font-size:16.5px;`)}>
+                  <p style={st(`${v.s.p}font-size:calc(var(--text-lg) - 0.5px);`)}>
                     {v.gw.sub}
                   </p>
                 </>
@@ -2025,9 +2025,9 @@ export function AudienceView({ v }: { v: any }) {
               {v.gw.paidOn ? (
                 <>
                   <div style={st("display:flex; align-items:center; gap:10px; flex-wrap:wrap;")}>
-                    <span style={st("display:inline-flex; align-items:center; gap:6px; min-height:28px; padding:0 11px; border-radius:999px; background:var(--pos-soft); color:var(--pos); font-size:12.5px; font-weight:800;")}>
+                    <span style={st("display:inline-flex; align-items:center; gap:6px; min-height:28px; padding:0 11px; border-radius:var(--radius-pill); background:var(--pos-soft); color:var(--pos); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-heavy);")}>
                       <Icon name={"badge-check"} style={st("width:14px;height:14px;")} />
-                      {trx("{paid} · {date}", { paid: v.gw.paidHow, date: <span style={st("font-family:var(--mono);")}>{v.gw.paidDate}</span> })}
+                      {trx("{paid} · {date}", { paid: v.gw.paidHow, date: <span style={st("font-family:var(--app-font-mono);")}>{v.gw.paidDate}</span> })}
                     </span>
                     {v.gw.receiptOn ? (
                       <button className="wv-gi" onClick={v.gw.receipt} style={st(`${v.s.btnT}min-height:28px;`)}>
@@ -2042,7 +2042,7 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.gw.noteOn ? (
               <>
-                <div role="status" style={st(`${v.gw.noteStyle}font-size:15px; flex-direction:column; gap:12px;`)}>
+                <div role="status" style={st(`${v.gw.noteStyle}font-size:var(--text-base); flex-direction:column; gap:12px;`)}>
                   <span style={st("display:flex; gap:10px; align-items:flex-start;")}>
                     <Icon name={v.gw.noteIcon} style={st(`width:18px;height:18px;flex-shrink:0;margin-block-start:2px;color:${v.gw.noteColor};`)} />
                     <span>
@@ -2062,11 +2062,11 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.gw.doorOn ? (
               <>
-                <div role="status" style={st(`${v.s.aInfo}font-size:15px;`)}>
+                <div role="status" style={st(`${v.s.aInfo}font-size:var(--text-base);`)}>
                   <Icon name={"banknote"} style={st("width:18px;height:18px;flex-shrink:0;margin-block-start:2px;color:var(--info);")} />
                   <span>
                     {trx("{pay} — your tickets work now. Card or cash.", {
-                      pay: <strong style={st("font-weight:800;")}>{trx("Pay {amount} at the door", { amount: <span style={st("font-family:var(--mono);")}>{v.gw.total}</span> })}</strong>,
+                      pay: <strong style={st("font-weight:var(--weight-heavy);")}>{trx("Pay {amount} at the door", { amount: <span style={st("font-family:var(--app-font-mono);")}>{v.gw.total}</span> })}</strong>,
                     })}
                   </span>
                 </div>
@@ -2075,7 +2075,7 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.gw.noneOn ? (
               <>
-                <div role="status" style={st(`${v.s.aPos}font-size:15px;`)}>
+                <div role="status" style={st(`${v.s.aPos}font-size:var(--text-base);`)}>
                   <Icon name={"circle-check"} style={st("width:18px;height:18px;flex-shrink:0;margin-block-start:2px;color:var(--pos);")} />
                   <span>
                     {tr("No charge. Just bring your ticket.")}
@@ -2086,10 +2086,10 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.gw.xferOn ? (
               <>
-                <section aria-labelledby="bt-h" style={st("display:flex; flex-direction:column; gap:14px; padding:20px; border-radius:18px; border:1px solid var(--warn); background:var(--surface);")}>
+                <section aria-labelledby="bt-h" style={st("display:flex; flex-direction:column; gap:14px; padding:20px; border-radius:var(--radius-card); border:1px solid var(--warn); background:var(--surface);")}>
                   <div style={st("display:flex; align-items:center; gap:10px; flex-wrap:wrap;")}>
                     <Icon name={"landmark"} style={st("width:18px;height:18px;color:var(--warn);")} />
-                    <h2 id="bt-h" style={st(`${v.s.h2}font-size:19px; flex:1;`)}>
+                    <h2 id="bt-h" style={st(`${v.s.h2}font-size:calc(var(--text-xl) - 1px); flex:1;`)}>
                       {tr("Pay by bank transfer")}
                     </h2>
                     <span style={st(v.gw.dueChip)}>
@@ -2097,18 +2097,18 @@ export function AudienceView({ v }: { v: any }) {
                     </span>
                   </div>
                   {" "}
-                  <p style={st(`${v.s.p}font-size:14px;`)}>
+                  <p style={st(`${v.s.p}font-size:var(--text-md);`)}>
                     {v.gw.xferTxt}
                   </p>
                   {" "}
-                  <dl style={st(`margin:0; display:grid; grid-template-columns:${v.gw.dlCols}; gap:1px; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:var(--border);`)}>
+                  <dl style={st(`margin:0; display:grid; grid-template-columns:${v.gw.dlCols}; gap:1px; border-radius:calc(var(--radius-control) + 2px); overflow:hidden; border:1px solid var(--border); background:var(--border);`)}>
                     {(v.gw.bank ?? []).map((b: any, i_b: number) => (
                       <Fragment key={b.k ?? i_b}>
                         <div style={st("display:flex; flex-direction:column; gap:3px; padding:11px 13px; background:var(--surface-2);")}>
                           <dt style={st(v.s.eyebrow)}>
                             {b.k}
                           </dt>
-                          <dd style={st("margin:0; font-family:var(--mono); font-size:14.5px; font-weight:700;")}>
+                          <dd style={st("margin:0; font-family:var(--app-font-mono); font-size:calc(var(--text-md) + 0.5px); font-weight:var(--weight-bold);")}>
                             {b.v}
                           </dd>
                         </div>
@@ -2127,55 +2127,55 @@ export function AudienceView({ v }: { v: any }) {
             {v.gw.tixOn ? (
               <>
                 <div style={st("display:flex; flex-direction:column;")}>
-                  <div aria-hidden="true" style={st("height:14px; border-radius:999px; background:var(--surface-3); box-shadow:inset 0 3px 6px rgba(0,0,0,.35); position:relative; z-index:2;")}></div>
+                  <div aria-hidden="true" style={st("height:14px; border-radius:var(--radius-pill); background:var(--surface-3); box-shadow:var(--wv-slot-shadow); position:relative; z-index:2;")}></div>
                   {" "}
                   <div style={st("display:flex; flex-direction:column; gap:14px; padding-inline:12px; margin-block-start:-7px;")}>
                     {(v.gw.tickets ?? []).map((t: any, i_t: number) => (
                       <Fragment key={i_t}>
-                        <div style={st("overflow:hidden; border-radius:0 0 20px 20px; padding-block-start:7px;")}>
-                          <article className="wv-print" aria-label={t.aria} style={st(`animation-delay:${t.delay}; display:grid; grid-template-columns:${v.gw.tkCols}; border-radius:20px; overflow:hidden; background:var(--surface); border:1px solid var(--border-strong); box-shadow:0 20px 40px -26px rgba(0,0,0,.6); ${t.dim}`)}>
+                        <div style={st("overflow:hidden; border-radius:0 0 calc(var(--radius-card) + 2px) calc(var(--radius-card) + 2px); padding-block-start:7px;")}>
+                          <article className="wv-print" aria-label={t.aria} style={st(`animation-delay:${t.delay}; display:grid; grid-template-columns:${v.gw.tkCols}; border-radius:calc(var(--radius-card) + 2px); overflow:hidden; background:var(--surface); border:1px solid var(--border-strong); box-shadow:var(--wv-ticket-shadow); ${t.dim}`)}>
                             <div style={st(`position:relative; min-height:${v.gw.edgeMin}; container-type:inline-size; ${t.p.bg}`)}>
                               <span style={st(t.p.glyph)}>
                                 {t.p.letter}
                               </span>
-                              <span style={st(`position:absolute; inset-inline-start:12px; inset-block-end:10px; font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.08em; color:${t.p.ink};`)}>
+                              <span style={st(`position:absolute; inset-inline-start:12px; inset-block-end:10px; font-family:var(--app-font-mono); font-size:calc(var(--text-2xs) - 0.5px); font-weight:var(--weight-bold); letter-spacing:.08em; color:${t.p.ink};`)}>
                                 {t.venue}
                               </span>
                             </div>
                             {" "}
                             <div style={st("padding:18px 20px; display:flex; flex-direction:column; gap:12px; min-width:0;")}>
-                              <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:700; color:var(--accent);")}>
+                              <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--accent);")}>
                                 {t.when}
                               </span>
                               {" "}
-                              <span style={st("font-size:24px; font-weight:800; letter-spacing:-.045em; line-height:1;")}>
+                              <span style={st("font-size:var(--text-2xl); font-weight:var(--weight-heavy); letter-spacing:-.045em; line-height:1;")}>
                                 {t.show}
                               </span>
                               {" "}
                               <dl style={st("margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px;")}>
                                 <div style={st("display:flex; flex-direction:column; gap:2px;")}>
-                                  <dt style={st(`${v.s.eyebrow}font-size:10.5px;`)}>
+                                  <dt style={st(`${v.s.eyebrow}font-size:calc(var(--text-2xs) - 0.5px);`)}>
                                     {tr("Holder")}
                                   </dt>
-                                  <dd style={st("margin:0; font-size:14.5px; font-weight:800;")}>
+                                  <dd style={st("margin:0; font-size:calc(var(--text-md) + 0.5px); font-weight:var(--weight-heavy);")}>
                                     {t.holder}
                                   </dd>
                                 </div>
                                 {" "}
                                 <div style={st("display:flex; flex-direction:column; gap:2px;")}>
-                                  <dt style={st(`${v.s.eyebrow}font-size:10.5px;`)}>
+                                  <dt style={st(`${v.s.eyebrow}font-size:calc(var(--text-2xs) - 0.5px);`)}>
                                     {tr("Ticket type")}
                                   </dt>
-                                  <dd style={st("margin:0; font-size:14.5px; font-weight:800;")}>
+                                  <dd style={st("margin:0; font-size:calc(var(--text-md) + 0.5px); font-weight:var(--weight-heavy);")}>
                                     {t.type}
                                   </dd>
                                 </div>
                                 {" "}
                                 <div style={st("display:flex; flex-direction:column; gap:2px;")}>
-                                  <dt style={st(`${v.s.eyebrow}font-size:10.5px;`)}>
+                                  <dt style={st(`${v.s.eyebrow}font-size:calc(var(--text-2xs) - 0.5px);`)}>
                                     {tr("Room")}
                                   </dt>
-                                  <dd style={st("margin:0; font-size:14.5px; font-weight:800;")}>
+                                  <dd style={st("margin:0; font-size:calc(var(--text-md) + 0.5px); font-weight:var(--weight-heavy);")}>
                                     {t.room}
                                   </dd>
                                 </div>
@@ -2196,13 +2196,13 @@ export function AudienceView({ v }: { v: any }) {
                             <div style={st("display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:18px; background:var(--surface-2);")}>
                               {t.qrOn ? (
                                 <>
-                                  <img src={t.qr} alt={t.qrAlt} style={st("width:136px; height:136px; border-radius:10px; background:#fff;")} />
+                                  <img src={t.qr} alt={t.qrAlt} style={st("width:136px; height:136px; border-radius:calc(var(--radius-control) - 2px); background:var(--wv-qr-paper);")} />
                                 </>
                               ) : null}
                               {" "}
                               {t.waitOn ? (
                                 <>
-                                  <span style={st("width:136px; min-height:136px; border-radius:10px; border:1.5px dashed var(--border-strong); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; padding:10px; font-size:12px; font-weight:800; line-height:1.4; color:var(--fg-muted);")}>
+                                  <span style={st("width:136px; min-height:136px; border-radius:calc(var(--radius-control) - 2px); border:1.5px dashed var(--border-strong); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; text-align:center; padding:10px; font-size:var(--text-xs); font-weight:var(--weight-heavy); line-height:1.4; color:var(--fg-muted);")}>
                                     <Icon name={t.waitIcon} style={st("width:18px;height:18px;")} />
                                     {t.waitTxt}
                                   </span>
@@ -2211,7 +2211,7 @@ export function AudienceView({ v }: { v: any }) {
                               {" "}
                               {t.codeOn ? (
                                 <>
-                                  <span style={st("font-family:var(--mono); font-size:15px; font-weight:700; letter-spacing:.08em;")}>
+                                  <span style={st("font-family:var(--app-font-mono); font-size:var(--text-base); font-weight:var(--weight-bold); letter-spacing:.08em;")}>
                                     {t.code}
                                   </span>
                                 </>
@@ -2253,12 +2253,12 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.gw.guestOn ? (
               <>
-                <section aria-labelledby="gs-h" style={st("display:flex; flex-direction:column; gap:12px; padding:22px; border-radius:20px; background:var(--accent-soft); border:1px solid var(--border);")}>
-                  <h2 id="gs-h" style={st(`${v.s.h2}font-size:20px;`)}>
+                <section aria-labelledby="gs-h" style={st("display:flex; flex-direction:column; gap:12px; padding:22px; border-radius:calc(var(--radius-card) + 2px); background:var(--accent-soft); border:1px solid var(--border);")}>
+                  <h2 id="gs-h" style={st(`${v.s.h2}font-size:var(--text-xl);`)}>
                     {tr("Keep your tickets in one place")}
                   </h2>
                   {" "}
-                  <p style={st(`${v.s.p}font-size:14.5px; color:var(--fg);`)}>
+                  <p style={st(`${v.s.p}font-size:calc(var(--text-md) + 0.5px); color:var(--fg);`)}>
                     {tr("Get a sign-in link and every order you place with this address shows up together. No password.")}
                   </p>
                   {" "}
@@ -2281,7 +2281,7 @@ export function AudienceView({ v }: { v: any }) {
                 <div role="status" style={st(v.s.aInfo)}>
                   <Icon name={v.si.noticeIcon} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--info);")} />
                   <span>
-                    <strong style={st("font-weight:800;")}>
+                    <strong style={st("font-weight:var(--weight-heavy);")}>
                       {v.si.noticeHead}
                     </strong>
                     {" · "}{v.si.notice}
@@ -2290,14 +2290,14 @@ export function AudienceView({ v }: { v: any }) {
               </>
             ) : null}
             {" "}
-            <div style={st("display:flex; flex-direction:column; gap:18px; padding:26px; border-radius:22px; border:1px solid var(--border); background:var(--surface);")}>
+            <div style={st("display:flex; flex-direction:column; gap:18px; padding:26px; border-radius:calc(var(--radius-card) + 4px); border:1px solid var(--border); background:var(--surface);")}>
               {v.si.emailStep ? (
                 <>
                   <div style={st("display:flex; flex-direction:column; gap:8px;")}>
-                    <h1 style={st("margin:0; font-size:30px; font-weight:800; letter-spacing:-.045em;")}>
+                    <h1 style={st("margin:0; font-size:calc(var(--text-3xl) - 2px); font-weight:var(--weight-heavy); letter-spacing:-.045em;")}>
                       {tr("Sign in")}
                     </h1>
-                    <p style={st(`${v.s.p}font-size:14.5px;`)}>
+                    <p style={st(`${v.s.p}font-size:calc(var(--text-md) + 0.5px);`)}>
                       {tr("We'll email you a link and a 6-digit code. No password.")}
                     </p>
                   </div>
@@ -2307,7 +2307,7 @@ export function AudienceView({ v }: { v: any }) {
                       <span style={st(v.s.lbl)}>
                         {tr("Email")}
                       </span>
-                      <input id="si-email" className="wv-fld" type="email" autoComplete="email" value={v.si.email ?? ""} onChange={v.si.onEmail} aria-invalid={v.si.fieldErrOn} aria-describedby="si-email-err" style={st(`${v.si.fld}font-family:var(--mono); font-size:14.5px;`)} />
+                      <input id="si-email" className="wv-fld" type="email" autoComplete="email" value={v.si.email ?? ""} onChange={v.si.onEmail} aria-invalid={v.si.fieldErrOn} aria-describedby="si-email-err" style={st(`${v.si.fld}font-family:var(--app-font-mono); font-size:calc(var(--text-md) + 0.5px);`)} />
                       {v.si.fieldErrOn ? (
                         <>
                           <span id="si-email-err" style={st(v.s.err)}>
@@ -2331,7 +2331,7 @@ export function AudienceView({ v }: { v: any }) {
                     {" "}
                     {v.si.checkOn ? (
                       <>
-                        <div role="status" style={st(`display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; font-weight:700; color:${v.si.checkColor};`)}>
+                        <div role="status" style={st(`display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:var(--text-sm); font-weight:var(--weight-bold); color:${v.si.checkColor};`)}>
                           {v.si.checkRun ? (
                             <>
                               <span className="wv-pulse" style={st("width:8px; height:8px; border-radius:50%; background:var(--fg-subtle);")}></span>
@@ -2369,12 +2369,12 @@ export function AudienceView({ v }: { v: any }) {
               {v.si.codeStep ? (
                 <>
                   <div style={st("display:flex; flex-direction:column; gap:8px;")}>
-                    <h1 style={st("margin:0; font-size:30px; font-weight:800; letter-spacing:-.045em;")}>
+                    <h1 style={st("margin:0; font-size:calc(var(--text-3xl) - 2px); font-weight:var(--weight-heavy); letter-spacing:-.045em;")}>
                       {tr("Check your email")}
                     </h1>
-                    <p style={st(`${v.s.p}font-size:14.5px;`)}>
+                    <p style={st(`${v.s.p}font-size:calc(var(--text-md) + 0.5px);`)}>
                       {tr("We sent a sign-in link and a 6-digit code to")}{" "}
-                      <span style={st("font-family:var(--mono); color:var(--fg);")}>
+                      <span style={st("font-family:var(--app-font-mono); color:var(--fg);")}>
                         {v.si.masked}
                       </span>
                       {tr(". Both work for 20 minutes.")}
@@ -2396,12 +2396,12 @@ export function AudienceView({ v }: { v: any }) {
                     {" "}
                     {v.si.errOn ? (
                       <>
-                        <span id="si-err" role="alert" style={st(`${v.s.err}font-size:13px; flex-wrap:wrap;`)}>
+                        <span id="si-err" role="alert" style={st(`${v.s.err}font-size:var(--text-sm); flex-wrap:wrap;`)}>
                           <Icon name={"circle-alert"} style={st("width:15px;height:15px;flex-shrink:0;")} />
                           {v.si.err}
                           {v.si.expOn ? (
                             <>
-                              <button type="button" className="wv-gi" onClick={v.si.resend} style={st(`${v.s.btnT}min-height:24px; font-size:13px;`)}>
+                              <button type="button" className="wv-gi" onClick={v.si.resend} style={st(`${v.s.btnT}min-height:24px; font-size:var(--text-sm);`)}>
                                 {tr("Send a new link")}
                               </button>
                             </>
@@ -2439,8 +2439,8 @@ export function AudienceView({ v }: { v: any }) {
           <div className="wv-screen" style={st(`max-width:1080px; width:100%; margin-inline:auto; padding:${v.mt.pad}; display:flex; flex-direction:column; gap:22px;`)}>
             {v.mt.out ? (
               <>
-                <div style={st("display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:32px; border-radius:22px; border:1px solid var(--border); background:var(--surface);")}>
-                  <h1 style={st("margin:0; font-size:30px; font-weight:800; letter-spacing:-.045em;")}>
+                <div style={st("display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:32px; border-radius:calc(var(--radius-card) + 4px); border:1px solid var(--border); background:var(--surface);")}>
+                  <h1 style={st("margin:0; font-size:calc(var(--text-3xl) - 2px); font-weight:var(--weight-heavy); letter-spacing:-.045em;")}>
                     {tr("Your tickets live here")}
                   </h1>
                   {" "}
@@ -2460,11 +2460,11 @@ export function AudienceView({ v }: { v: any }) {
             {v.mt.in ? (
               <>
                 <div style={st("display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;")}>
-                  <h1 style={st(`margin:0; flex:1; font-size:${v.L.h2}; font-weight:800; letter-spacing:-.045em;`)}>
+                  <h1 style={st(`margin:0; flex:1; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
                     {tr("My tickets")}
                   </h1>
                   {" "}
-                  <div role="tablist" aria-label={tr("When")} onKeyDown={(e) => roving(e, "[role=tab]", { pick: (el) => el.click() })} style={st("display:flex; gap:3px; padding:3px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);")}>
+                  <div role="tablist" aria-label={tr("When")} onKeyDown={(e) => roving(e, "[role=tab]", { pick: (el) => el.click() })} style={st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
                     {(v.mt.tabs ?? []).map((t: any, i_t: number) => (
                       <Fragment key={t.id ?? i_t}>
                         <button role="tab" aria-selected={t.on} tabIndex={t.on ? 0 : -1} onClick={t.go} style={st(t.style)}>
@@ -2477,11 +2477,11 @@ export function AudienceView({ v }: { v: any }) {
                 {" "}
                 {(v.mt.notices ?? []).map((nn: any, i_nn: number) => (
                   <Fragment key={nn.id ?? i_nn}>
-                    <div role="status" style={st("display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:18px; background:var(--warn-soft); border:1px solid var(--border);")}>
+                    <div role="status" style={st("display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:var(--radius-card); background:var(--warn-soft); border:1px solid var(--border);")}>
                       <div style={st("display:flex; gap:10px; align-items:flex-start;")}>
                         <Icon name={"calendar-clock"} style={st("width:18px;height:18px;flex-shrink:0;margin-block-start:2px;color:var(--warn);")} />
-                        <span style={st("font-size:14.5px; font-weight:600; line-height:1.55;")}>
-                          <strong style={st("font-weight:800;")}>
+                        <span style={st("font-size:calc(var(--text-md) + 0.5px); font-weight:var(--weight-semibold); line-height:1.55;")}>
+                          <strong style={st("font-weight:var(--weight-heavy);")}>
                             {nn.head}
                           </strong>
                           {" "}{nn.txt}
@@ -2502,10 +2502,10 @@ export function AudienceView({ v }: { v: any }) {
                 {" "}
                 {(v.mt.waits ?? []).map((w: any, i_w: number) => (
                   <Fragment key={w.id ?? i_w}>
-                    <div style={st("display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 16px; border-radius:16px; border:1px dashed var(--border-strong);")}>
+                    <div style={st("display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 16px; border-radius:calc(var(--radius-card) - 2px); border:1px dashed var(--border-strong);")}>
                       <Icon name={"list-ordered"} style={st("width:17px;height:17px;color:var(--fg-muted);")} />
                       {" "}
-                      <span style={st("flex:1; min-width:200px; font-size:14.5px; font-weight:700;")}>
+                      <span style={st("flex:1; min-width:200px; font-size:calc(var(--text-md) + 0.5px); font-weight:var(--weight-bold);")}>
                         {w.txt}
                       </span>
                       {" "}
@@ -2522,7 +2522,7 @@ export function AudienceView({ v }: { v: any }) {
                 {" "}
                 {v.mt.empty ? (
                   <>
-                    <div style={st("display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:56px 20px; border-radius:22px; border:1px dashed var(--border-strong);")}>
+                    <div style={st("display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:56px 20px; border-radius:calc(var(--radius-card) + 4px); border:1px dashed var(--border-strong);")}>
                       <h2 style={st(v.s.h2)}>
                         {v.mt.emptyHead}
                       </h2>
@@ -2542,7 +2542,7 @@ export function AudienceView({ v }: { v: any }) {
                   <Fragment key={g.id ?? i_g}>
                     {g.isOffer ? (
                       <>
-                        <section aria-label={g.name} style={st(`display:grid; grid-template-columns:${v.mt.grpCols}; border-radius:20px; overflow:hidden; border:1px solid var(--border); background:var(--accent-soft);`)}>
+                        <section aria-label={g.name} style={st(`display:grid; grid-template-columns:${v.mt.grpCols}; border-radius:calc(var(--radius-card) + 2px); overflow:hidden; border:1px solid var(--border); background:var(--accent-soft);`)}>
                           <div aria-hidden="true" style={st(`min-height:${v.mt.edgeMin}; ${g.p.bg}`)}></div>
                           {" "}
                           <div style={st("display:flex; flex-direction:column; gap:12px; padding:18px; min-width:0;")}>
@@ -2550,11 +2550,11 @@ export function AudienceView({ v }: { v: any }) {
                               {tr("From the waitlist")}
                             </span>
                             {" "}
-                            <span style={st("font-size:19px; font-weight:800; letter-spacing:-.03em; line-height:1.25;")}>
+                            <span style={st("font-size:calc(var(--text-xl) - 1px); font-weight:var(--weight-heavy); letter-spacing:-.03em; line-height:1.25;")}>
                               {g.offerTxt}
                             </span>
                             {" "}
-                            <span style={st("display:inline-flex; align-self:flex-start; align-items:center; gap:6px; min-height:28px; padding:0 11px; border-radius:999px; background:var(--warn-soft); color:var(--warn); font-family:var(--mono); font-size:12.5px; font-weight:700;")}>
+                            <span style={st("display:inline-flex; align-self:flex-start; align-items:center; gap:6px; min-height:28px; padding:0 11px; border-radius:var(--radius-pill); background:var(--warn-soft); color:var(--warn); font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold);")}>
                               <Icon name={"hourglass"} style={st("width:13px;height:13px;")} />
                               {g.offerLeft}
                             </span>
@@ -2574,17 +2574,17 @@ export function AudienceView({ v }: { v: any }) {
                     {" "}
                     {g.isEv ? (
                       <>
-                        <section aria-label={g.name} style={st(`display:grid; grid-template-columns:${v.mt.grpCols}; border-radius:20px; overflow:hidden; border:1px solid var(--border); background:var(--surface);`)}>
+                        <section aria-label={g.name} style={st(`display:grid; grid-template-columns:${v.mt.grpCols}; border-radius:calc(var(--radius-card) + 2px); overflow:hidden; border:1px solid var(--border); background:var(--surface);`)}>
                           <div aria-hidden="true" style={st(`min-height:${v.mt.edgeMin}; ${g.p.bg}`)}></div>
                           {" "}
                           <div style={st("display:flex; flex-direction:column; gap:14px; padding:18px; min-width:0;")}>
                             <div style={st("display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;")}>
                               <div style={st("flex:1; min-width:200px; display:flex; flex-direction:column; gap:4px;")}>
-                                <button className="wv-gi" onClick={g.open} style={st("align-self:flex-start; padding:0; border:0; background:transparent; font-size:21px; font-weight:800; letter-spacing:-.04em; text-align:start;")}>
+                                <button className="wv-gi" onClick={g.open} style={st("align-self:flex-start; padding:0; border:0; background:transparent; font-size:calc(var(--text-xl) + 1px); font-weight:var(--weight-heavy); letter-spacing:-.04em; text-align:start;")}>
                                   {g.name}
                                 </button>
                                 {" "}
-                                <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--fg-muted);")}>
+                                <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                                   {g.meta}
                                 </span>
                               </div>
@@ -2592,7 +2592,7 @@ export function AudienceView({ v }: { v: any }) {
                               <div style={st("display:flex; gap:6px; flex-wrap:wrap;")}>
                                 {(g.acts ?? []).map((a: any, i_a: number) => (
                                   <Fragment key={a.id ?? i_a}>
-                                    <button className="wv-gi" onClick={a.go} style={st(`${v.s.btnS}min-height:32px; font-size:12.5px;`)}>
+                                    <button className="wv-gi" onClick={a.go} style={st(`${v.s.btnS}min-height:32px; font-size:calc(var(--text-xs) + 0.5px);`)}>
                                       <Icon name={a.icon} style={st("width:13px;height:13px;")} />
                                       {a.label}
                                     </button>
@@ -2604,17 +2604,17 @@ export function AudienceView({ v }: { v: any }) {
                             <div style={st("display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); gap:10px;")}>
                               {(g.tickets ?? []).map((t: any, i_t: number) => (
                                 <Fragment key={t.code ?? i_t}>
-                                  <div style={st("display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:14px; background:var(--surface-2); border:1px solid var(--border);")}>
+                                  <div style={st("display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:calc(var(--radius-control) + 2px); background:var(--surface-2); border:1px solid var(--border);")}>
                                     <div style={st("display:flex; flex-direction:column; gap:3px;")}>
-                                      <span style={st("font-size:15px; font-weight:800;")}>
+                                      <span style={st("font-size:var(--text-base); font-weight:var(--weight-heavy);")}>
                                         {t.holder}
                                       </span>
-                                      <span style={st("font-size:12.5px; font-weight:600; color:var(--fg-muted);")}>
+                                      <span style={st("font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                                         {t.type}
                                         {t.codeOn ? (
                                           <>
                                             {" · "}
-                                            <span style={st("font-family:var(--mono);")}>
+                                            <span style={st("font-family:var(--app-font-mono);")}>
                                               {t.code}
                                             </span>
                                           </>
@@ -2629,7 +2629,7 @@ export function AudienceView({ v }: { v: any }) {
                                     <div style={st("display:flex; flex-wrap:wrap; gap:6px;")}>
                                       {t.showOn ? (
                                         <>
-                                          <button className="wv-btn" onClick={t.show} style={st(`${v.s.btnP}min-height:36px; padding:0 12px; font-size:13px; flex:1; white-space:nowrap;`)}>
+                                          <button className="wv-btn" onClick={t.show} style={st(`${v.s.btnP}min-height:36px; padding:0 12px; font-size:var(--text-sm); flex:1; white-space:nowrap;`)}>
                                             <Icon name={"qr-code"} style={st("width:14px;height:14px;")} />
                                             {tr("Show ticket")}
                                           </button>
@@ -2688,7 +2688,7 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.fr.gone ? (
               <>
-                <h1 style={st("margin:0; font-size:36px; font-weight:800; letter-spacing:-.05em; line-height:1;")}>
+                <h1 style={st("margin:0; font-size:calc(var(--text-3xl) + 4px); font-weight:var(--weight-heavy); letter-spacing:-.05em; line-height:1;")}>
                   {v.fr.goneHead}
                 </h1>
                 {" "}
@@ -2704,21 +2704,21 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.fr.offer ? (
               <>
-                <h1 style={st("margin:0; font-size:36px; font-weight:800; letter-spacing:-.05em; line-height:1;")}>
+                <h1 style={st("margin:0; font-size:calc(var(--text-3xl) + 4px); font-weight:var(--weight-heavy); letter-spacing:-.05em; line-height:1;")}>
                   {v.fr.head}
                 </h1>
                 {" "}
-                <div style={st("display:grid; grid-template-columns:84px minmax(0,1fr); border-radius:18px; overflow:hidden; border:1px solid var(--border-strong); background:var(--surface);")}>
+                <div style={st("display:grid; grid-template-columns:84px minmax(0,1fr); border-radius:var(--radius-card); overflow:hidden; border:1px solid var(--border-strong); background:var(--surface);")}>
                   <div style={st(v.fr.p.bg)}></div>
                   {" "}
                   <div style={st("padding:16px; display:flex; flex-direction:column; gap:6px;")}>
-                    <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:700; color:var(--accent);")}>
+                    <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--accent);")}>
                       {v.fr.card.when}
                     </span>
-                    <span style={st("font-size:20px; font-weight:800; letter-spacing:-.04em;")}>
+                    <span style={st("font-size:var(--text-xl); font-weight:var(--weight-heavy); letter-spacing:-.04em;")}>
                       {v.fr.card.show}
                     </span>
-                    <span style={st("font-size:13px; font-weight:600; color:var(--fg-muted);")}>
+                    <span style={st("font-size:var(--text-sm); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                       {v.fr.card.line}
                     </span>
                     {v.fr.card.payOn ? (
@@ -2755,26 +2755,26 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.fr.done ? (
               <>
-                <h1 style={st("margin:0; font-size:36px; font-weight:800; letter-spacing:-.05em; line-height:1;")}>
+                <h1 style={st("margin:0; font-size:calc(var(--text-3xl) + 4px); font-weight:var(--weight-heavy); letter-spacing:-.05em; line-height:1;")}>
                   {v.fr.head}
                 </h1>
                 {" "}
-                <div style={st("display:flex; flex-direction:column; align-items:center; gap:10px; padding:22px; border-radius:20px; background:#ffffff; color:#191920;")}>
+                <div style={st("display:flex; flex-direction:column; align-items:center; gap:10px; padding:22px; border-radius:calc(var(--radius-card) + 2px); background:var(--wv-paper); color:var(--wv-paper-fg);")}>
                   <img src={v.fr.qr} alt={v.fr.qrAlt} style={st("width:200px; height:200px;")} />
-                  <span style={st("font-family:var(--mono); font-size:18px; font-weight:700; letter-spacing:.08em;")}>
+                  <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-lg) + 1px); font-weight:var(--weight-bold); letter-spacing:.08em;")}>
                     {v.fr.newCode}
                   </span>
-                  <span style={st("font-size:13px; font-weight:700; color:#4a4a54;")}>
+                  <span style={st("font-size:var(--text-sm); font-weight:var(--weight-bold); color:var(--wv-paper-muted);")}>
                     {v.fr.holder}
                   </span>
                   {v.fr.payOn ? (
-                    <span style={st("display:inline-flex; align-items:center; gap:6px; min-height:26px; padding:0 10px; border-radius:999px; background:#e7edfd; color:#1c59e0; font-size:12.5px; font-weight:800;")}>
+                    <span style={st("display:inline-flex; align-items:center; gap:6px; min-height:26px; padding:0 10px; border-radius:var(--radius-chip); background:var(--wv-paper-info-soft); color:var(--wv-paper-info); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-heavy);")}>
                       {v.fr.payTxt}
                     </span>
                   ) : null}
                 </div>
                 {" "}
-                <p style={st(`${v.s.p}font-size:14.5px;`)}>
+                <p style={st(`${v.s.p}font-size:calc(var(--text-md) + 0.5px);`)}>
                   {tr("Keep this page, or download the PDF. The link in your email opens it again.")}
                 </p>
                 {" "}
@@ -2797,28 +2797,28 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.of.live ? (
               <>
-                <h1 style={st("margin:0; font-size:36px; font-weight:800; letter-spacing:-.05em; line-height:1;")}>
+                <h1 style={st("margin:0; font-size:calc(var(--text-3xl) + 4px); font-weight:var(--weight-heavy); letter-spacing:-.05em; line-height:1;")}>
                   {v.of.headTxt}
                 </h1>
                 {" "}
-                <span style={st("display:inline-flex; align-self:flex-start; align-items:center; gap:7px; min-height:34px; padding:0 13px; border-radius:999px; background:var(--warn-soft); color:var(--warn); font-family:var(--mono); font-size:13.5px; font-weight:700;")}>
+                <span style={st("display:inline-flex; align-self:flex-start; align-items:center; gap:7px; min-height:34px; padding:0 13px; border-radius:var(--radius-pill); background:var(--warn-soft); color:var(--warn); font-family:var(--app-font-mono); font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-bold);")}>
                   <Icon name={"hourglass"} style={st("width:15px;height:15px;")} />
                   {v.of.left}
                 </span>
                 {" "}
-                <div style={st("display:grid; grid-template-columns:84px minmax(0,1fr); border-radius:18px; overflow:hidden; border:1px solid var(--border-strong); background:var(--surface);")}>
+                <div style={st("display:grid; grid-template-columns:84px minmax(0,1fr); border-radius:var(--radius-card); overflow:hidden; border:1px solid var(--border-strong); background:var(--surface);")}>
                   <div style={st(v.of.p.bg)}></div>
                   {" "}
                   <div style={st("padding:16px; display:flex; flex-direction:column; gap:6px;")}>
-                    <span style={st("font-family:var(--mono); font-size:12.5px; font-weight:700; color:var(--accent);")}>
+                    <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--accent);")}>
                       {v.of.card.when}
                     </span>
-                    <span style={st("font-size:20px; font-weight:800; letter-spacing:-.04em;")}>
+                    <span style={st("font-size:var(--text-xl); font-weight:var(--weight-heavy); letter-spacing:-.04em;")}>
                       {v.of.card.show}
                     </span>
-                    <span style={st("font-size:13px; font-weight:600; color:var(--fg-muted);")}>
+                    <span style={st("font-size:var(--text-sm); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
                       {v.of.card.line}{" "}
-                      <span style={st("font-family:var(--mono);")}>
+                      <span style={st("font-family:var(--app-font-mono);")}>
                         {v.of.card.price}
                       </span>
                     </span>
@@ -2829,7 +2829,7 @@ export function AudienceView({ v }: { v: any }) {
                   <span id="of-q" style={st(v.s.lbl)}>
                     {tr("How many?")}
                   </span>
-                  <div role="radiogroup" aria-labelledby="of-q" style={st("display:flex; gap:3px; padding:3px; border-radius:11px; background:var(--surface-2); border:1px solid var(--border);")}>
+                  <div role="radiogroup" aria-labelledby="of-q" style={st("display:flex; gap:3px; padding:3px; border-radius:calc(var(--radius-control) - 1px); background:var(--surface-2); border:1px solid var(--border);")}>
                     {(v.of.qs ?? []).map((q: any, i_q: number) => (
                       <Fragment key={q.id ?? i_q}>
                         <button role="radio" aria-checked={q.checked} onClick={q.go} style={st(q.style)}>
@@ -2853,12 +2853,12 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             {v.of.gone ? (
               <>
-                <h1 style={st("margin:0; font-size:36px; font-weight:800; letter-spacing:-.05em; line-height:1;")}>
+                <h1 style={st("margin:0; font-size:calc(var(--text-3xl) + 4px); font-weight:var(--weight-heavy); letter-spacing:-.05em; line-height:1;")}>
                   {tr("This offer has run out")}
                 </h1>
                 {" "}
                 <p style={st(v.s.p)}>
-                  {trx("The {n} hours ended at {time}, so they went to the next person on the list. You're still on the waitlist if more come back.", { time: <span style={st("font-family:var(--mono); color:var(--fg);")}>{v.of.endTxt}</span> }, v.of.hours)}
+                  {trx("The {n} hours ended at {time}, so they went to the next person on the list. You're still on the waitlist if more come back.", { time: <span style={st("font-family:var(--app-font-mono); color:var(--fg);")}>{v.of.endTxt}</span> }, v.of.hours)}
                 </p>
                 {" "}
                 <button className="wv-btn" onClick={v.goHome} style={st(`${v.s.btnP}align-self:flex-start;`)}>
@@ -2873,11 +2873,11 @@ export function AudienceView({ v }: { v: any }) {
       {v.nf.on ? (
         <>
           <div className="wv-screen" style={st("width:100%; max-width:640px; margin-inline:auto; padding:72px 20px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px;")}>
-            <span style={st("font-family:var(--mono); font-size:14px; font-weight:700; color:var(--fg-subtle);")}>
+            <span style={st("font-family:var(--font-mono); font-size:var(--text-md); font-weight:var(--weight-bold); color:var(--fg-subtle);")}>
               {v.nf.code}
             </span>
             {" "}
-            <h1 style={st("margin:0; font-size:40px; font-weight:800; letter-spacing:-.05em; line-height:1;")}>
+            <h1 style={st("margin:0; font-size:var(--wv-title-narrow); font-weight:var(--weight-heavy); letter-spacing:-.05em; line-height:1;")}>
               {v.nf.head}
             </h1>
             {" "}
@@ -2894,17 +2894,17 @@ export function AudienceView({ v }: { v: any }) {
       {v.scr.confirm ? (
         <div className="wv-screen" style={st(`max-width:880px; width:100%; margin-inline:auto; padding:${v.gw.pad || "40px 32px 72px"}; display:flex; flex-direction:column; gap:24px;`)}>
           <div style={st("display:flex; flex-direction:column; gap:10px;")}>
-            <span style={st("font-family:var(--mono); font-size:13px; font-weight:700; color:var(--accent);")}>{v.cf.eyebrow}</span>
-            <h1 style={st(`margin:0; font-size:${v.L.h2}; font-weight:800; letter-spacing:-.05em; line-height:1; text-wrap:balance;`)}>{v.cf.head}</h1>
+            <span style={st("font-family:var(--app-font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold); color:var(--accent);")}>{v.cf.eyebrow}</span>
+            <h1 style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.05em; line-height:1; text-wrap:balance;`)}>{v.cf.head}</h1>
           </div>
           {v.cf.askOn ? (
             <>
-              <p style={st(`${v.s.p}font-size:16px;`)}>{v.cf.askTxt}</p>
+              <p style={st(`${v.s.p}font-size:calc(var(--text-base) + 1px);`)}>{v.cf.askTxt}</p>
               <LegalLines l={v.cf.legal} />
               {v.cf.totalOn ? (
                 <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:10px; max-width:420px;")}>
                   <span style={st(v.s.lbl)}>{tr("Total")}</span>
-                  <span style={st("font-family:var(--mono); font-size:18px; font-weight:600; color:var(--fg);")}>{v.cf.totalTxt}</span>
+                  <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-lg) + 1px); font-weight:var(--weight-semibold); color:var(--fg);")}>{v.cf.totalTxt}</span>
                 </div>
               ) : null}
               <button className="wv-btn" onClick={v.cf.press} disabled={v.cf.busy} aria-busy={v.cf.busy} style={st(`${v.s.btnP}align-self:flex-start;`)}>
@@ -2914,7 +2914,7 @@ export function AudienceView({ v }: { v: any }) {
             </>
           ) : null}
           {v.cf.ranOutOn ? (
-            <div role="status" style={st(`${v.s.aDanger}font-size:15px; flex-direction:column; gap:12px;`)}>
+            <div role="status" style={st(`${v.s.aDanger}font-size:var(--text-base); flex-direction:column; gap:12px;`)}>
               <span style={st("display:flex; gap:10px; align-items:flex-start;")}>
                 <Icon name={"timer-off"} style={st("width:18px;height:18px;flex-shrink:0;margin-block-start:2px;color:var(--danger);")} />
                 <span>{v.cf.ranOutTxt}</span>
@@ -2923,18 +2923,18 @@ export function AudienceView({ v }: { v: any }) {
             </div>
           ) : null}
           {v.cf.doneOn ? (
-            <section aria-labelledby="cf-bt" style={st("display:flex; flex-direction:column; gap:14px; padding:20px; border-radius:18px; border:1px solid var(--warn); background:var(--surface);")}>
+            <section aria-labelledby="cf-bt" style={st("display:flex; flex-direction:column; gap:14px; padding:20px; border-radius:var(--radius-card); border:1px solid var(--warn); background:var(--surface);")}>
               <div style={st("display:flex; align-items:center; gap:10px; flex-wrap:wrap;")}>
                 <Icon name={"landmark"} style={st("width:18px;height:18px;color:var(--warn);")} />
-                <h2 id="cf-bt" style={st(`${v.s.h2}font-size:19px; flex:1;`)}>{tr("Pay by bank transfer")}</h2>
-                {v.cf.dueTxt ? <span style={st("display:inline-flex; align-items:center; min-height:26px; padding:0 10px; border-radius:999px; background:var(--warn-soft); color:var(--warn); font-family:var(--mono); font-size:12px; font-weight:700;")}>{v.cf.dueTxt}</span> : null}
+                <h2 id="cf-bt" style={st(`${v.s.h2}font-size:calc(var(--text-xl) - 1px); flex:1;`)}>{tr("Pay by bank transfer")}</h2>
+                {v.cf.dueTxt ? <span style={st("display:inline-flex; align-items:center; min-height:26px; padding:0 10px; border-radius:var(--radius-pill); background:var(--warn-soft); color:var(--warn); font-family:var(--app-font-mono); font-size:var(--text-xs); font-weight:var(--weight-bold);")}>{v.cf.dueTxt}</span> : null}
               </div>
-              <p style={st(`${v.s.p}font-size:14px;`)}>{v.cf.doneTxt}</p>
-              <dl style={st("margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1px; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:var(--border);")}>
+              <p style={st(`${v.s.p}font-size:var(--text-md);`)}>{v.cf.doneTxt}</p>
+              <dl style={st("margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1px; border-radius:calc(var(--radius-control) + 2px); overflow:hidden; border:1px solid var(--border); background:var(--border);")}>
                 {(v.cf.bank ?? []).map((b: any, i_b: number) => (
                   <div key={i_b} style={st("display:flex; flex-direction:column; gap:3px; padding:11px 13px; background:var(--surface-2);")}>
                     <dt style={st(v.s.eyebrow)}>{b.k}</dt>
-                    <dd style={st("margin:0; font-family:var(--mono); font-size:14px; font-weight:700;")}>{b.v}</dd>
+                    <dd style={st("margin:0; font-family:var(--app-font-mono); font-size:var(--text-md); font-weight:var(--weight-bold);")}>{b.v}</dd>
                   </div>
                 ))}
               </dl>
@@ -2947,11 +2947,11 @@ export function AudienceView({ v }: { v: any }) {
     <footer style={st("flex-shrink:0; border-block-start:1px solid var(--border); background:var(--surface-2);")}>
       <div style={st(`max-width:1280px; margin-inline:auto; padding:32px ${v.L.padX} 36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:24px;`)}>
         <div style={st("display:flex; flex-direction:column; gap:8px;")}>
-          <span style={st("font-size:18px; font-weight:800; letter-spacing:-.05em;")}>
+          <span style={st("font-size:calc(var(--text-lg) + 1px); font-weight:var(--weight-heavy); letter-spacing:-.05em;")}>
             {v.venueName}
           </span>
           {" "}
-          <span style={st("font-size:13.5px; font-weight:600; color:var(--fg-muted); line-height:1.6;")}>
+          <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted); line-height:1.6;")}>
             {v.venueAddress}
             <br />
             {v.venueRooms}
@@ -2973,11 +2973,11 @@ export function AudienceView({ v }: { v: any }) {
         </div>
         {" "}
         <div style={st("display:flex; flex-direction:column; gap:8px;")}>
-          <a href={v.contactHref} style={st("font-family:var(--mono); font-size:13px;")}>
+          <a href={v.contactHref} style={st("font-family:var(--font-mono); font-size:var(--text-sm);")}>
             {v.contactEmail}
           </a>
           {" "}
-          <span style={st("font-size:12.5px; font-weight:600; color:var(--fg-subtle);")}>
+          <span style={st("font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
             {v.copyright}
           </span>
         </div>
