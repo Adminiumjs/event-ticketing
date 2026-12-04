@@ -45,3 +45,30 @@ both fields show the error edge), the three `confirm` shots, `event-low-stock`
 both `not-found`, both `offer`, both `venue-getting` and `venue-policies`.
 Axe stays green on every state (no `ALLOWED` entry was for the look). The
 107 Linux baselines are remade for it (in the Playwright image).
+
+## 3. The contract button is the skin kit's locked one: 22 states moved
+
+Both presses that make an order with a duty to pay (checkout's "Order and
+pay" for a priced order, every way to pay, and the press again after a price,
+a code or the last tickets moved; the confirm page's press that makes a
+bank-transfer order) are the kit's `ContractButton` (`kit-contract`,
+`data-kit-contract`), laid out by `src/view/audience.css` (`wv-contract--full`,
+`--start`), its words the legal kit's (`buttonWords("order", …)`), never the
+amount. A free order's "Get my tickets" makes no duty to pay and keeps the
+venue's own button. What moved, against section 2's baselines:
+
+- the words' letter-spacing: the venue's main press drew them at `-.01em`; the
+  kit's lock sets `letter-spacing: normal`, so "Order and pay" is a little
+  wider (every state that shows the button);
+- the confirm page's English words: "Confirm and pay" is now the legal kit's
+  "Order and pay" (German was already "Zahlungspflichtig bestellen");
+- the Arabic words: the legal kit's "اطلب مع الالتزام بالدفع" in place of the
+  venue's own translation;
+- the press's focus ring is the kit's (an outline in the button's colour), not
+  the page's two-tone shadow (no state is shot with it focused).
+
+A zero-tolerance compare: 22 of 123 states moved: `checkout-now` ×6,
+`checkout-door` ×4, `checkout-training` ×4, `checkout-training-refused` ×2,
+`checkout-transfer` ×2, `confirm` ×3, and `signin-refused` (1280, a raster
+flake: nothing of the button is on it). The 22 Linux baselines are remade for
+it (with section 2's, in the Playwright image).

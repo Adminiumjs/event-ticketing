@@ -21,7 +21,7 @@ import { readable, savePdf, ticketPdf, type PdfLine } from "../pdf.ts";
 import { S, type V } from "./base.ts";
 import { isWorkshop, refundSentence } from "./event.ts";
 import { keepsRight, legalVals } from "./legal.ts";
-import { EARLY_START } from "../../legal/texts.ts";
+import { EARLY_START, orderAndPay } from "../../legal/texts.ts";
 import { locale } from "../../i18n/tr.ts";
 import type { SheetKit } from "./sheets.ts";
 
@@ -226,7 +226,7 @@ function checkoutVals(app: WaveApp, w: World): V {
   // A priced order is a contract to pay, online now, at the door or by transfer: its button says so in the law's
   // words, the same for every way to pay, and never carries the amount (the total stands just above it). Free keeps
   // its words.
-  const cta = free ? (count > 1 ? tr("Get my tickets") : tr("Get my ticket")) : tr("Order and pay");
+  const cta = free ? (count > 1 ? tr("Get my tickets") : tr("Get my ticket")) : orderAndPay();
   const online = b.paysOnline();
   const step = co.payStep;
   const training = keepsRight(co.order, show.training);
@@ -365,6 +365,8 @@ function checkoutVals(app: WaveApp, w: World): V {
     checkOk: co.check === "ok",
     checkTxt: co.check === "ok" ? tr("You're a person. Thanks.") : co.check === "fail" ? tr("We couldn't check that this browser is a person.") : tr("Checking you're a person…"),
     cta,
+    // A priced order's press is the contract button (`../../view/ContractButton.tsx`, the law's locked words); a free one keeps the app's own.
+    contractOn: !free,
     legal: legalVals(w, training, !free),
     // The total, in mono, directly above the contract button (the button never carries it).
     totalOn: !free && total !== null,
@@ -1099,8 +1101,7 @@ function confirmVals(app: WaveApp, w: World): V {
     doneTxt: tr("Send {amount} by bank transfer with the reference below. Your tickets appear once we've seen the payment.", { amount: money(n(o["total"])) }),
     dueTxt: o["pay_by"] ? tr("Pay by {date}", { date: `${fD(o["pay_by"])}, ${fT(o["pay_by"])}` }) : "",
     busy: c.busy,
-    // The press that makes the transfer order: the law's words, as at checkout, never the amount.
-    btn: tr("Confirm and pay"),
+    // The press that makes the transfer order is the contract button: the law's words, as at checkout, never the amount.
     totalOn: n(o["total"]) > 0,
     totalTxt: money(n(o["total"])),
     legal: legalVals(w, keepsRight(o, show?.training ?? false), n(o["total"]) > 0),

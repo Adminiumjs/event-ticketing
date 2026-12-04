@@ -4,7 +4,11 @@ import { Fragment } from "react";
 
 import { tr } from "../i18n/tr.ts";
 import { Icon, roving, st, trx } from "./dom.tsx";
+import { ContractButton } from "./ContractButton.tsx";
 import { LegalLines } from "./LegalLines.tsx";
+
+import "@adminiumjs/skin-kit/contract.css";
+import "./audience.css";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function AudienceView({ v }: { v: any }) {
@@ -1776,10 +1780,13 @@ export function AudienceView({ v }: { v: any }) {
                             {v.co.takingTxt}
                           </div>
                         ) : (
-                          <button type="submit" className="wv-btn" disabled={v.co.busy || v.co.checkingOn || v.co.confirmingOn} aria-busy={v.co.busy} style={st(`${v.s.btnP}width:100%; min-height:54px; font-size:calc(var(--text-base) + 1px);`)}>
-                            {v.co.ctaNow ? <Icon name={"lock"} style={st("width:16px;height:16px;")} /> : null}
-                            {v.co.cta}
-                          </button>
+                          v.co.contractOn ? (
+                            <ContractButton type="submit" size="full" busy={v.co.busy} unavailable={v.co.checkingOn || v.co.confirmingOn} {...(v.co.ctaNow ? { icon: <Icon name={"lock"} style={st("width:16px;height:16px;")} /> } : {})} />
+                          ) : (
+                            <button type="submit" className="wv-btn" disabled={v.co.busy || v.co.checkingOn || v.co.confirmingOn} aria-busy={v.co.busy} style={st(`${v.s.btnP}width:100%; min-height:54px; font-size:calc(var(--text-base) + 1px);`)}>
+                              {v.co.cta}
+                            </button>
+                          )
                         )}
                         {" "}
                         <span style={st(`${v.s.hint}text-align:center;`)}>
@@ -2907,10 +2914,7 @@ export function AudienceView({ v }: { v: any }) {
                   <span style={st("font-family:var(--app-font-mono); font-size:calc(var(--text-lg) + 1px); font-weight:var(--weight-semibold); color:var(--fg);")}>{v.cf.totalTxt}</span>
                 </div>
               ) : null}
-              <button className="wv-btn" onClick={v.cf.press} disabled={v.cf.busy} aria-busy={v.cf.busy} style={st(`${v.s.btnP}align-self:flex-start;`)}>
-                <Icon name={"badge-check"} style={st("width:16px;height:16px;")} />
-                {v.cf.btn}
-              </button>
+              <ContractButton size="start" onClick={v.cf.press} busy={v.cf.busy} icon={<Icon name={"badge-check"} style={st("width:16px;height:16px;")} />} />
             </>
           ) : null}
           {v.cf.ranOutOn ? (

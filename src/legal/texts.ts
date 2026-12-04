@@ -26,10 +26,20 @@
  *     Adminium (the order's `early_start_needed`), when the course starts
  *     within 14 days of the order.
  *
- * The order button's own words are the screens' (`Order and pay`), never
- * here: they go through the screens' translations with every other word.
+ * The order button's words are the legal kit's own (`orderAndPay()`:
+ * "Order and pay", "Zahlungspflichtig bestellen", in each language), never a
+ * translation file's, so no copy, skin or translator can soften them.
  */
+import { buttonWords, isLocale } from "@adminiumjs/legal-kit";
+
+import { locale } from "../i18n/tr.ts";
 import type { Tag } from "../manifest/labels.ts";
+
+/** The law's words for the press that makes an order with a duty to pay, in the page's language (the legal kit's `order`). */
+export function orderAndPay(): string {
+  const at = locale();
+  return buttonWords("order", isLocale(at) ? at : "en-US");
+}
 
 /** The line that says there is no right of withdrawal: a ticket for an event on a set date. */
 export const NO_WITHDRAWAL: Record<Tag, string> = {

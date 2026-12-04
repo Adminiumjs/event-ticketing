@@ -75,6 +75,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { contractLabelProblem } from "@adminiumjs/skin-kit";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -331,8 +332,18 @@ async function markAt(page: Page, role: "button" | "region" | "radiogroup" | "gr
   await page.getByRole(role, { name: await say(page, key), exact: true }).first().evaluate((e) => e.setAttribute("data-visual-at", ""));
 }
 
-/** The button that makes the order (`Order and pay`, `Get my tickets`, `Confirm and pay`). */
-const contract = async (page: Page, key: string) => page.getByRole("button", { name: await say(page, key), exact: true });
+/**
+ * The button that makes an order with a duty to pay: the skin kit's locked one (`kit-contract`, `data-kit-contract`),
+ * whose words are the legal kit's in each language ("Order and pay", "Zahlungspflichtig bestellen"), never the venue's
+ * own translations, so it is found by its mark.
+ */
+const CONTRACT = "[data-kit-contract]";
+const contract = async (page: Page) => page.locator(CONTRACT).first();
+
+/** The contract button, marked for `at`. */
+async function markContract(page: Page): Promise<void> {
+  await (await contract(page)).evaluate((e) => e.setAttribute("data-visual-at", ""));
+}
 
 /** The way to pay chosen, as its radio is pressed. */
 async function payBy(page: Page, key: "Pay now" | "Pay at the door" | "Pay by bank transfer"): Promise<void> {
@@ -344,7 +355,7 @@ async function payBy(page: Page, key: "Pay now" | "Pay at the door" | "Pay by ba
 /** Neon Circuit's checkout, held: two Standard tickets, Mia's details, the ways to pay and the button. */
 async function neonHeld(page: Page): Promise<void> {
   await buy(page, { show: "Neon Circuit", type: "Standard", q: 2, buyer: MIA, hold: true, names: ["Mia Okada", "Kai Renner"] });
-  await expect(await contract(page, "Order and pay")).toBeVisible();
+  await expect(await contract(page)).toBeVisible();
 }
 
 /** Home Studio Basics, marked as training: one place, Mia's details, held (the early-start tick asked). */
@@ -552,7 +563,7 @@ const STATES: State[] = [
     id: "checkout-now",
     drive: async (p) => {
       await neonHeld(p);
-      await markAt(p, "button", "Order and pay");
+      await markContract(p);
     },
     proof: AT,
     at: AT,
@@ -563,7 +574,7 @@ const STATES: State[] = [
     drive: async (p) => {
       await neonHeld(p);
       await payBy(p, "Pay at the door");
-      await markAt(p, "button", "Order and pay");
+      await markContract(p);
     },
     proof: AT,
     at: AT,
@@ -574,7 +585,7 @@ const STATES: State[] = [
     drive: async (p) => {
       await buy(p, { show: "Cinder", type: "Standard", q: 2, buyer: MIA, hold: true, names: ["Mia Okada", "Jo Petrak"] });
       await payBy(p, "Pay by bank transfer");
-      await markAt(p, "button", "Order and pay");
+      await markContract(p);
     },
     proof: AT,
     at: AT,
@@ -585,7 +596,7 @@ const STATES: State[] = [
     drive: async (p) => {
       await neonHeld(p);
       await p.getByRole("textbox").nth(3).fill("");
-      await (await contract(p, "Order and pay")).click();
+      await (await contract(p)).click();
     },
     proof: "#e-t1",
     at: "#e-t1",
@@ -608,7 +619,7 @@ const STATES: State[] = [
     training: true,
     drive: async (p) => {
       await workshopHeld(p);
-      await markAt(p, "button", "Order and pay");
+      await markContract(p);
     },
     proof: AT,
     at: "#f-early",
@@ -629,7 +640,7 @@ const STATES: State[] = [
     training: true,
     drive: async (p) => {
       await workshopHeld(p);
-      await (await contract(p, "Order and pay")).click();
+      await (await contract(p)).click();
     },
     proof: "#e-early",
     at: "#f-early",
@@ -660,7 +671,7 @@ const STATES: State[] = [
     id: "going-online",
     drive: async (p) => {
       await neonHeld(p);
-      await (await contract(p, "Order and pay")).click();
+      await (await contract(p)).click();
       await expect(p.locator("#co-h")).toHaveCount(0, { timeout: 15_000 });
     },
     proof: H1,
@@ -698,7 +709,7 @@ const STATES: State[] = [
     id: "confirm",
     drive: async (p) => {
       await confirmPage(p);
-      await markAt(p, "button", "Confirm and pay");
+      await markContract(p);
     },
     proof: AT,
     at: AT,
@@ -824,6 +835,9 @@ const ALLOWED: Allowed[] = [
   { rule: "region", target: /^\.wv-slide$/, states: ["account-menu"], why: "the account menu sits outside the landmarks (OverlaysView)" },
 ];
 
+/** The states on a free screen (What's on, and the sheets over it; the page nobody found): only these may draw slots in their main. */
+const FREE_STATES = new Set(["home", "home-calendar", "home-calendar-august", "home-filter", "home-filter-none", "remind", "venue-getting", "venue-policies", "not-found"]);
+
 /** The two rules this run exists for: each must have looked at something, or the run proves nothing about it. */
 const MUST_RUN = ["color-contrast", "target-size"];
 
@@ -875,6 +889,17 @@ for (const state of STATES) {
         if (whole) {
           await page.setViewportSize({ width: l.width, height: HEIGHT[l.width] });
           await still(page, "top");
+        }
+
+        // A rules screen carries no slot in its main: only the header and the footer are a look's there.
+        if (!FREE_STATES.has(state.id)) expect(await page.locator("main [data-slot]").count(), "a slot inside a rules screen's main").toBe(0);
+
+        // Every contract button on the screen is the kit's locked one: its class and mark, outside every slot, never the amount.
+        const contracts = await page.locator(CONTRACT).evaluateAll((els) => els.map((e) => ({ kit: e.classList.contains("kit-contract"), inSlot: e.closest("[data-slot], [data-kit-slot]") !== null, words: (e.textContent ?? "").trim() })));
+        for (const c of contracts) {
+          expect(c.kit, `${c.words}: the kit's class`).toBe(true);
+          expect(c.inSlot, `${c.words}: inside a slot`).toBe(false);
+          expect(contractLabelProblem(c.words), c.words).toBeNull();
         }
 
         const result = await new AxeBuilder({ page })

@@ -1,0 +1,20 @@
+/*
+ * The audience side's own classes, on the venue's tokens (`../app/tokens.css`):
+ * the slots' wrapper and the contract button's layout and states. The
+ * contract button's face, colours and corners are the skin kit's
+ * (`@adminiumjs/skin-kit/contract.css`, imported before this), read through
+ * the venue's own `--app-contract-*`; these lay it out as the venue's main
+ * press was drawn (`btnP`), without its letter-spacing, which the kit's lock
+ * sets to normal.
+ */
+.wv-slot { display: contents; }
+
+.wv-contract { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 0; font-size: calc(var(--text-md) + 0.5px); font-weight: var(--weight-heavy); cursor: pointer; transition: filter .13s ease; }
+.wv-contract--full { width: 100%; min-height: 54px; font-size: calc(var(--text-base) + 1px); }
+.wv-contract--start { align-self: flex-start; }
+.wv-contract .kit-contract-icon { display: inline-flex; }
+.wv-contract:hover:not([aria-disabled="true"]) { filter: brightness(1.1); }
+/* Pressed, checked or confirming: dimmed as the venue dimmed a pressed button, and still in the tab order. */
+.wv-contract[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
+/* The kit's own ring (an outline in the button's colour) is the contract button's focus, not the page's. */
+.wv-contract:focus-visible { box-shadow: none !important; }
