@@ -16,6 +16,7 @@ import { docTitle } from "./title.ts";
 import { renderVals } from "./vals/base.ts";
 import type { WaveApp } from "./wave.ts";
 
+import "./tokens.css";
 import "./wave.css";
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -158,7 +159,7 @@ export function WaveRoot({ app }: { app: WaveApp }) {
     if (title !== "" && document.title !== title) document.title = title;
   });
   return (
-    <div data-wv-root="1" dir={String(v["dir"])} lang={String(v["langCode"])} style={st(String(v["rootStyle"]))}>
+    <div data-wv-root="1" data-theme={String(v["themeAttr"])} dir={String(v["dir"])} lang={String(v["langCode"])} style={st(String(v["rootStyle"]))}>
       <div style={st(String(v["frameWrap"]))}>
         {AUDIENCE && app.persona === "audience" ? (
           <div data-wv-scroll="1" style={st(String(v["scrollStyle"]))}>

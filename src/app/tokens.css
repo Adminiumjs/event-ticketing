@@ -1,0 +1,109 @@
+/*
+ * THE VENUE'S TOKENS: every value the audience side is drawn with, named once.
+ *
+ * The shared names are the skin kit's (`SKIN_TOKENS`, `APP_TOKENS`, the locked
+ * faces and the contract button's own), with the default look's values
+ * ("Venue", as it shipped) for their values: a skin, a built-in look and later
+ * the owner's theme move the audience side by setting tokens, never by
+ * touching a screen. The audience screens' inline styles, their values bags
+ * and `wave.css` read only these (`sheets.test.ts` fails on a literal);
+ * `tokens.test.ts` measures every pair a skin is held to, here, in both
+ * themes. The colours were written from script onto the venue's root before
+ * (`palette()`); they are the same values, read from here.
+ *
+ * Kinds of name:
+ *  - the kit's colour, shadow, radius and face tokens (a skin may set them);
+ *  - the venue's type steps, weights and its own faces (`--app-font-*`, the
+ *    locked faces no skin reaches: the rules screens' figures and the
+ *    contract button are drawn in them);
+ *  - the contract button's own colours (`--app-contract-*`), read through
+ *    the venue's own accent (`--wv-accent`), never a skin's;
+ *  - the venue's own (`--wv-*` and `--hdr`, no skin reaches them): its brand
+ *    accent, the bars' glass, the dialog scrim, the sheets' and panels'
+ *    shadows, and the paper a ticket is shown on at the door (always light,
+ *    for the scanner). Their values are the ones the screens had typed in, one
+ *    name per value (no two values merged).
+ *
+ * Sizes and corners off a step are written on the step with an offset
+ * (`calc(var(--text-xs) + 0.5px)`), so the venue keeps every half pixel it
+ * drew while following the steps a look sets. The box office and the door
+ * (staff) read the same names: no look reaches them.
+ */
+:root {
+  --bg: #f6f6f8; --surface: #ffffff; --surface-2: #fafafa; --surface-3: #f1f1f4;
+  --border: #ececef; --border-strong: #e2e2e8;
+  /* A control's own edge (a field, a select, a stepper, a radio ring, an icon button): 3:1 on every ground. */
+  --border-control: #84848f;
+  --fg: #191920; --fg-muted: #4a4a54; --fg-subtle: #5a5a65;
+  --wv-accent: #a21caf; --wv-accent-fg: #ffffff;
+  --accent: var(--wv-accent); --accent-fg: var(--wv-accent-fg); --accent-soft: color-mix(in srgb, var(--wv-accent) 10%, transparent);
+  /* The second accent: the venue draws nothing in it; a look may. */
+  --accent-2: #191920; --accent-2-fg: #ffffff;
+  --pos: #0b7d59; --pos-soft: #e6f5ee; --warn: #a95800; --warn-soft: #fbf0e2;
+  --danger: #cf273c; --danger-soft: #fdecec; --info: #1c59e0; --info-soft: #e7edfd;
+  --focus-ring: var(--accent);
+  --shadow-color: rgba(10, 10, 25, 0.5);
+  --shadow: none;
+  --shadow-md: 0 18px 36px -18px var(--shadow-color);
+  --shadow-lg: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  --scrim-photo: rgba(10, 10, 15, 0.72); --scrim-fg: #ffffff;
+
+  --radius-card: 18px; --radius-control: 12px; --radius-chip: 999px; --radius-pill: 999px;
+
+  --text-2xs: 11px; --text-xs: 12px; --text-sm: 13px; --text-md: 14px; --text-base: 15px;
+  --text-lg: 17px; --text-xl: 20px; --text-2xl: 24px; --text-3xl: 32px; --text-4xl: 64px;
+  --weight-normal: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700; --weight-heavy: 800;
+
+  /* The venue's own faces: literal family lists, locked (no skin token reaches them). */
+  --app-font-text: "Manrope", system-ui, "Segoe UI", "Noto Sans", "Noto Sans Arabic", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--app-font-text); --font-heading: var(--app-font-text); --font-text: var(--app-font-text); --font-mono: var(--app-font-mono);
+  /* The box office's name for the figures' face; it is staff, so it keeps the venue's own. */
+  --mono: var(--app-font-mono);
+
+  /* The contract button ("Order and pay", "Confirm and pay"): the venue's own accent, out of every skin's reach. */
+  --app-contract-bg: var(--wv-accent); --app-contract-fg: var(--wv-accent-fg); --app-contract-edge: transparent;
+  --app-contract-ring: var(--wv-accent); --app-contract-radius: calc(var(--radius-control) + 1px);
+
+  /* The venue's own: the bars' glass and what is drawn over the page. */
+  --hdr: rgba(246, 246, 248, 0.86);
+  --wv-title-narrow: 40px;
+  --wv-scrim: rgba(10, 10, 15, 0.55);
+  --wv-on-danger: #fff;
+  --wv-seg-shadow: 0 1px 3px rgba(0,0,0,.12);
+  --wv-menu-shadow: 0 20px 50px -18px rgba(0,0,0,.5);
+  --wv-strip-shadow: 0 12px 30px -20px rgba(0,0,0,.5);
+  --wv-panel-shadow: 0 24px 50px -30px rgba(10,10,25,.45);
+  --wv-panel-sheet-shadow: 0 -20px 50px -20px rgba(0,0,0,.5);
+  --wv-sheet-shadow: 0 40px 90px -30px rgba(0,0,0,.6);
+  --wv-toast-shadow: 0 14px 34px -12px rgba(0,0,0,.45);
+  --wv-slot-shadow: inset 0 3px 6px rgba(0,0,0,.35);
+  --wv-ticket-shadow: 0 20px 40px -26px rgba(0,0,0,.6);
+  /* A ticket shown for the door or a friend: on white paper in both themes, so a scanner reads it. */
+  --wv-paper: #ffffff; --wv-paper-fg: #191920; --wv-paper-muted: #4a4a54; --wv-paper-subtle: #5a5a65;
+  --wv-paper-edge: #e2e2e8; --wv-paper-info: #1c59e0; --wv-paper-info-soft: #e7edfd;
+  --wv-qr-paper: #fff;
+  --wv-door-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
+  /* The demo's phone frame and the desk around it. */
+  --wv-desk: #dcdce2;
+  --wv-frame-radius: 34px;
+  --wv-frame-shadow: 0 30px 80px -30px rgba(0,0,0,.55);
+}
+[data-theme="dark"] {
+  --bg: #0a0a0d; --surface: #141419; --surface-2: #1a1a20; --surface-3: #24242c;
+  --border: rgba(255, 255, 255, 0.07); --border-strong: rgba(255, 255, 255, 0.13);
+  --border-control: #8b8b96;
+  --fg: #f4f4f6; --fg-muted: #b7b7c3; --fg-subtle: #a1a1ad;
+  --wv-accent: #e08bea; --wv-accent-fg: #0f0f14;
+  /* Read again here: the venue's root carries the theme too, and a name read through another resolves where it is declared. */
+  --accent: var(--wv-accent); --accent-fg: var(--wv-accent-fg); --accent-soft: color-mix(in srgb, var(--wv-accent) 20%, transparent);
+  --focus-ring: var(--accent);
+  --app-contract-bg: var(--wv-accent); --app-contract-fg: var(--wv-accent-fg); --app-contract-ring: var(--wv-accent);
+  --accent-2: #f4f4f6; --accent-2-fg: #0f0f14;
+  --pos: #3ecf8e; --pos-soft: rgba(62, 207, 142, 0.14); --warn: #e0a458; --warn-soft: rgba(224, 164, 88, 0.14);
+  --danger: #ff6b6b; --danger-soft: rgba(255, 107, 107, 0.14); --info: #6ea8ff; --info-soft: rgba(110, 168, 255, 0.14);
+  --hdr: rgba(10, 10, 13, 0.84);
+  /* A danger button's words: near-black on the dark theme's light red (white read 3.0:1 there). */
+  --wv-on-danger: #0f0f14;
+  --wv-desk: #050507;
+}

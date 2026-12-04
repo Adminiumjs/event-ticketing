@@ -11,6 +11,7 @@ import type { OrderWithTickets } from "../../data/ports.ts";
 import type { Id, Row } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { cssUrl, poster, svgData, wave } from "../art.ts";
+import { WAVE_INK } from "../look.ts";
 import { earlyNeeded, masked, refusalWords, transferDeadline } from "../buyer.ts";
 import { codeFace, dur, fD, fT, money, ms, places, sameDay, strip, tickets as ticketsW } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
@@ -441,8 +442,8 @@ function goingVals(app: WaveApp, w: World): V {
   const p = poster(show.name, show.short, show.posterStyle, light, show.posterHue);
   const os = String(order["status"]);
   const tear = nar
-    ? `height:14px; background:${cssUrl(wave(160, 12, () => 0.9, 3, light ? "#c9c9d2" : "#3a3a44", 1.3))} repeat-x center / 160px 12px;`
-    : `width:14px; background:${cssUrl(wave(12, 160, () => 0.9, 3, light ? "#c9c9d2" : "#3a3a44", 1.3, true))} repeat-y center / 12px 160px;`;
+    ? `height:14px; background:${cssUrl(wave(160, 12, () => 0.9, 3, WAVE_INK(light), 1.3))} repeat-x center / 160px 12px;`
+    : `width:14px; background:${cssUrl(wave(12, 160, () => 0.9, 3, WAVE_INK(light), 1.3, true))} repeat-y center / 12px 160px;`;
   const waiting = os === "awaiting_transfer" || os === "overdue";
   const rel = os === "released";
   const gone = os === "let_go" || os === "expired" || os === "held" || os === "confirming";

@@ -7,6 +7,7 @@
 import type { TypeLeft } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { poster, wave, type Poster } from "../art.ts";
+import { VENUE_ACCENT } from "../look.ts";
 import { day0, dayKey, dayOf, dur, fD, fMonth, fT, fWd, fMon, money, sameDay } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
 import { typeState, type Show, type TypeState, type World } from "../world.ts";
@@ -372,7 +373,7 @@ export function paceOf(app: WaveApp, r: Reading, width: number): { on: boolean; 
   const counts = onTypes.map((t) => r.left?.get(t.id)?.left);
   const all = counts.length > 0 && counts.every((c) => typeof c === "number");
   const soldOut = r.states.length > 0 && r.states.every((x) => x === "soldout");
-  const accent = app.light() ? "#a21caf" : "#e08bea";
+  const accent = VENUE_ACCENT(app.light());
   if (soldOut) return { on: true, src: wave(width, 24, () => 0.05, r.show.id, accent, 1.6), alt: tr("Sold out: the line is flat."), left: 0 };
   if (!all) return { on: false, src: "", alt: "", left: null };
   const left = (counts as number[]).reduce((a, b) => a + b, 0);

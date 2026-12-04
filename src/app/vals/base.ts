@@ -1,12 +1,13 @@
 /**
- * The values every screen shares — the palette and the design's shared
- * styles, the layout sizes, the header, the footer, the toast — and the
+ * The values every screen shares — the design's shared styles (its colours
+ * are the tokens of `../tokens.css`), the layout sizes, the header, the footer, the toast — and the
  * whole bag the screens draw from: these, the audience's, the box office's
  * and the sheets'.
  */
 import { dirFor, isLocaleTag } from "../../i18n/locales.ts";
 import { tr } from "../../i18n/tr.ts";
-import { cssUrl, hexA, hsh, wave } from "../art.ts";
+import { cssUrl, hsh, wave } from "../art.ts";
+import { avatarTint, VENUE_ACCENT, WAVE_INK } from "../look.ts";
 import { AUDIENCE, STAFF } from "../sides.ts";
 import type { WaveApp } from "../wave.ts";
 import { audienceVals } from "./audience.ts";
@@ -14,60 +15,6 @@ import { boxVals } from "./box.ts";
 import { sheetVals } from "./sheets.ts";
 
 export type V = Record<string, unknown>;
-
-/** The accent the venue draws with; lighter on the dark theme so text on it keeps its contrast. */
-const ACCENT = "#a21caf";
-const ACCENT_DARK = "#e08bea";
-
-export function palette(light: boolean): Record<string, string> {
-  const acc = light ? ACCENT : ACCENT_DARK;
-  const base: Record<string, string> = light
-    ? {
-        bg: "#f6f6f8",
-        surface: "#ffffff",
-        "surface-2": "#fafafa",
-        "surface-3": "#f1f1f4",
-        border: "#ececef",
-        "border-strong": "#e2e2e8",
-        fg: "#191920",
-        "fg-muted": "#4a4a54",
-        "fg-subtle": "#5a5a65",
-        "accent-fg": "#ffffff",
-        pos: "#0b7d59",
-        "pos-soft": "#e6f5ee",
-        warn: "#a95800",
-        "warn-soft": "#fbf0e2",
-        danger: "#cf273c",
-        "danger-soft": "#fdecec",
-        info: "#1c59e0",
-        "info-soft": "#e7edfd",
-        hdr: "rgba(246,246,248,.86)",
-      }
-    : {
-        bg: "#0a0a0d",
-        surface: "#141419",
-        "surface-2": "#1a1a20",
-        "surface-3": "#24242c",
-        border: "rgba(255,255,255,.07)",
-        "border-strong": "rgba(255,255,255,.13)",
-        fg: "#f4f4f6",
-        "fg-muted": "#b7b7c3",
-        "fg-subtle": "#a1a1ad",
-        "accent-fg": "#0f0f14",
-        pos: "#3ecf8e",
-        "pos-soft": "rgba(62,207,142,.14)",
-        warn: "#e0a458",
-        "warn-soft": "rgba(224,164,88,.14)",
-        danger: "#ff6b6b",
-        "danger-soft": "rgba(255,107,107,.14)",
-        info: "#6ea8ff",
-        "info-soft": "rgba(110,168,255,.14)",
-        hdr: "rgba(10,10,13,.84)",
-      };
-  base["accent"] = acc;
-  base["accent-soft"] = hexA(acc, light ? 0.1 : 0.2);
-  return base;
-}
 
 /** The design's shared styles. */
 export const S = {
@@ -126,10 +73,6 @@ export function renderVals(app: WaveApp): V {
   const light = app.light();
   const nar = app.narrow();
   const lang = isLocaleTag(s.lang) ? s.lang : "en-US";
-  const pal = palette(light);
-  let vars = "";
-  for (const [k, value] of Object.entries(pal)) vars += `--${k}:${value};`;
-  vars += "--mono:'JetBrains Mono',ui-monospace,monospace;";
   const phone = s.frame === "phone";
   const w = app.persona === "audience" ? app.world() : null;
   const venue = w?.settings.venueName ?? "";
@@ -137,9 +80,9 @@ export function renderVals(app: WaveApp): V {
     dir: dirFor(lang),
     langCode: lang,
     themeAttr: s.theme,
-    rootStyle: `${vars}height:100vh; overflow:hidden; color:var(--fg); background:${phone ? (light ? "#dcdce2" : "#050507") : "var(--bg)"};`,
+    rootStyle: `height:100vh; overflow:hidden; color:var(--fg); background:${phone ? "var(--wv-desk)" : "var(--bg)"};`,
     frameWrap: phone
-      ? "position:relative; width:390px; max-width:100%; height:min(844px, calc(100vh - 32px)); margin:16px auto 0; border-radius:34px; overflow:hidden; background:var(--bg); border:1px solid var(--border-strong); box-shadow:0 30px 80px -30px rgba(0,0,0,.55);"
+      ? "position:relative; width:390px; max-width:100%; height:min(844px, calc(100vh - 32px)); margin:16px auto 0; border-radius:var(--wv-frame-radius); overflow:hidden; background:var(--bg); border:1px solid var(--border-strong); box-shadow:var(--wv-frame-shadow);"
       : "position:relative; height:100vh; overflow:hidden; background:var(--bg);",
     scrollStyle: "height:100%; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column;",
     L: layout(nar),
@@ -149,8 +92,8 @@ export function renderVals(app: WaveApp): V {
     loading: s.loading || (app.persona === "audience" && w === null && !app.venueFailed()),
     loadFailed: s.loadError || (app.persona === "audience" && app.venueFailed()),
     retry: () => app.retryVenue(),
-    waveMark: wave(88, 7, () => 1, 7, pal["accent"]!, 1.4),
-    skelBg: cssUrl(wave(240, 48, () => 0.9, 11, light ? "#c9c9d2" : "#3a3a44", 2)),
+    waveMark: wave(88, 7, () => 1, 7, VENUE_ACCENT(light), 1.4),
+    skelBg: cssUrl(wave(240, 48, () => 0.9, 11, WAVE_INK(light), 2)),
     brand: venue,
     brandLabel: tr("{venue} — what's on", { venue }),
     toggleTheme: () => app.setState({ theme: light ? "dark" : "light" }),
@@ -162,7 +105,7 @@ export function renderVals(app: WaveApp): V {
     toastBottom: `${String(nar ? 96 : 28)}px`,
     stop: (e: { stopPropagation: () => void }) => e.stopPropagation(),
     initialsOf: (who: string) => initials(who),
-    avatarOf: (email: string) => `oklch(${light ? "0.86 0.08" : "0.42 0.1"} ${String(hsh(email) % 360)})`,
+    avatarOf: (email: string) => avatarTint(light, hsh(email) % 360),
   };
   if (AUDIENCE && app.persona === "audience") Object.assign(v, audienceVals(app, v));
   if (STAFF && app.persona === "box") Object.assign(v, boxVals(app, v));

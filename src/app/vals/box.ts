@@ -15,7 +15,8 @@ import type { BoxWorld } from "../boxWorld.ts";
 import { dur, fD, fT, fsi, iso, money, ms, num, sameDay } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
 import { posterOf, stStyle } from "./audience.ts";
-import { palette, S, type V } from "./base.ts";
+import { VENUE_ACCENT } from "../look.ts";
+import { S, type V } from "./base.ts";
 import { boxMoreVals } from "./boxMore.ts";
 import { boxOrderVals } from "./boxOrders.ts";
 import { doorVals } from "./door.ts";
@@ -345,7 +346,7 @@ function todayVals(app: WaveApp, box: Box, w: BoxWorld): V {
     const opens = (day?.doors ?? e.doors) - checkMin * 60_000;
     const inN = day === undefined ? 0 : (box.count("check_ins", [{ column: "event_day_id", eq: day.id }]) ?? 0);
     const closes = e.guestCloses;
-    const pace = wave(260, 18, () => Math.max(0.05, sold === null || sold.size === 0 ? 0.5 : ((sold.size - sold.taken) / sold.size) * 2.2), hsh(e.slug), palette(light)["accent"]!, 1.5);
+    const pace = wave(260, 18, () => Math.max(0.05, sold === null || sold.size === 0 ? 0.5 : ((sold.size - sold.taken) / sold.size) * 2.2), hsh(e.slug), VENUE_ACCENT(light), 1.5);
     const soldSub = [
       plural(sold?.left ?? 0, "{n} left", "{n} left"),
       plural(sold?.held ?? 0, "{n} held", "{n} held"),
@@ -753,7 +754,7 @@ function salesVals(app: WaveApp, box: Box, w: BoxWorld): V {
     }
   }
   const line = (p: [number, number][]) => p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const accent = palette(light)["accent"]!;
+  const accent = VENUE_ACCENT(light);
   const chart = svgData(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M 0 ${(200 - 0.5 * 190).toFixed(0)} H 600 M 0 10 H 600" stroke="${light ? "#e2e2e8" : "#2a2a33"}" stroke-width="1" vector-effect="non-scaling-stroke"/>${
       peersOn ? `<polyline points="${line(peerPts)}" fill="none" stroke="${light ? "#8a8a95" : "#7a7a86"}" stroke-width="1.6" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>` : ""

@@ -12,7 +12,8 @@ import type { BoxShow, BoxWorld } from "../boxWorld.ts";
 import { fD, fT, money, ms, num } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
 import { posterOf } from "./audience.ts";
-import { palette, S, type V } from "./base.ts";
+import { VENUE_ACCENT } from "../look.ts";
+import { S, type V } from "./base.ts";
 import { orderState, pill, when } from "./box.ts";
 import { fromLocal, onlinePayments, payHow } from "./boxOrders.ts";
 import { focusLater } from "../focus.ts";
@@ -160,7 +161,7 @@ function msgVals(app: WaveApp, box: Box, w: BoxWorld, B: Record<string, unknown>
         }),
       p: posterOf(app, show),
       // The email's own button: its colour is the email's, whatever the screen's theme (white on it reads in both).
-      btnBg: palette(true)["accent"],
+      btnBg: VENUE_ACCENT(true),
       cta: CTA()[tpl],
       from: f.from,
       foot: f.foot,
@@ -345,7 +346,7 @@ function pcVals(app: WaveApp, box: Box, w: BoxWorld, B: Record<string, unknown>)
     paras: msg.split(/\n\n+/).map((t, i) => ({ k: `p${String(i)}`, t })),
     p: posterOf(app, show),
     // The email's own button, in the email's colour whatever the screen's theme.
-    btnBg: palette(true)["accent"],
+    btnBg: VENUE_ACCENT(true),
     people: peopleTxt,
     cta: p.mode === "post" ? tr("Postpone and send") : tr("Cancel {name} and send", { name: show.name }),
     laterOn: p.mode === "post",
