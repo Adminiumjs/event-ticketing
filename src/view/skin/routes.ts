@@ -1,0 +1,55 @@
+/**
+ * THE AUDIENCE SIDE'S ROUTE IDS: where a slot's link may go.
+ *
+ * A skin's link names a route id, never an address: the page follows it with
+ * its own navigation (`followRoute`), so a skin can send a buyer to What's on,
+ * a show's page or the venue's own pages but nowhere the venue does not go.
+ * The venue routes by state (`app.go(screen)`); these are the audience
+ * screens a link may open, and the parametrised kinds: a show's page
+ * (`show:<id>`, the festival's too), its "About the night" (`about:<id>`),
+ * and the venue sheet's three sections (`venue:getting`, `venue:access`,
+ * `venue:policies`).
+ */
+
+export const ROUTES = ["home", "festival", "tickets", "venue:getting", "venue:access", "venue:policies"] as const;
+export type Route = (typeof ROUTES)[number];
+/** A show's own page (the festival's too). */
+export const SHOW_PREFIX = "show:";
+/** A show's page, at its "About the night". */
+export const ABOUT_PREFIX = "about:";
+export type RouteId = Route | `show:${string}` | `about:${string}`;
+
+export type RouteMove =
+  | { kind: "home" }
+  | { kind: "festival" }
+  | { kind: "tickets" }
+  | { kind: "show"; id: string; about: boolean }
+  | { kind: "venue"; sec: "getting" | "access" | "policies" };
+
+/** Where a route id goes; null for no route of the page's. */
+export function routeOf(to: string): RouteMove | null {
+  for (const [prefix, about] of [[SHOW_PREFIX, false], [ABOUT_PREFIX, true]] as const) {
+    if (to.startsWith(prefix)) {
+      const id = to.slice(prefix.length);
+      return id === "" ? null : { kind: "show", id, about };
+    }
+  }
+  switch (to) {
+    case "home":
+    case "festival":
+    case "tickets":
+      return { kind: to };
+    case "venue:getting":
+      return { kind: "venue", sec: "getting" };
+    case "venue:access":
+      return { kind: "venue", sec: "access" };
+    case "venue:policies":
+      return { kind: "venue", sec: "policies" };
+    default:
+      return null;
+  }
+}
+
+/** A show's id as its route carries it: the venue's ids are numbers or strings, a route's are words. */
+export const showRoute = (id: string | number): RouteId => `${SHOW_PREFIX}${String(id)}`;
+export const aboutRoute = (id: string | number): RouteId => `${ABOUT_PREFIX}${String(id)}`;

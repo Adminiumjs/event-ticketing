@@ -6,6 +6,8 @@ import { tr } from "../i18n/tr.ts";
 import { Icon, roving, st, trx } from "./dom.tsx";
 import { ContractButton } from "./ContractButton.tsx";
 import { LegalLines } from "./LegalLines.tsx";
+import { ValuesContext } from "./skin/context.ts";
+import { Slot } from "./skin/slot.tsx";
 
 import "@adminiumjs/skin-kit/contract.css";
 import "./audience.css";
@@ -13,54 +15,8 @@ import "./audience.css";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function AudienceView({ v }: { v: any }) {
   return (
-    <>
-    <header style={st("position:sticky; inset-block-start:0; z-index:40; flex-shrink:0; background:var(--hdr); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-block-end:1px solid var(--border);")}>
-      <div style={st(`max-width:1280px; margin-inline:auto; height:60px; padding-inline:${v.L.padX}; display:flex; align-items:center; gap:6px;`)}>
-        <button className="wv-gi" onClick={v.goHome} aria-label={v.brandLabel} style={st("display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:6px 8px; margin-inline-start:-8px; border:0; border-radius:calc(var(--radius-control) - 2px); background:transparent; color:var(--fg);")}>
-          <span style={st("font-size:var(--text-xl); font-weight:var(--weight-heavy); letter-spacing:-.055em; line-height:1;")}>
-            {v.brand}
-          </span>
-          {" "}
-          <img src={v.waveMark} alt="" style={st("display:block; width:88px; height:7px;")} />
-        </button>
-        {" "}
-        {v.wide ? (
-          <>
-            <nav aria-label={tr("Main")} style={st("display:flex; gap:2px; margin-inline-start:18px;")}>
-              {(v.nav ?? []).map((n: any, i_n: number) => (
-                <Fragment key={n.id ?? i_n}>
-                  <button className="wv-gi" onClick={n.go} aria-current={n.cur} style={st(n.style)}>
-                    {n.label}
-                  </button>
-                </Fragment>
-              ))}
-            </nav>
-          </>
-        ) : null}
-        {" "}
-        <span style={st("flex:1;")}></span>
-        {" "}
-        <button className="wv-gi" onClick={v.toggleTheme} aria-label={v.themeLabel} title={v.themeLabel} style={st("width:38px; height:38px; border:0; border-radius:calc(var(--radius-control) - 2px); background:transparent; color:var(--fg-muted); display:flex; align-items:center; justify-content:center;")}>
-          <Icon name={v.themeIcon} style={st("width:17px;height:17px;")} />
-        </button>
-        {" "}
-        {v.showSignIn ? (
-          <>
-            <button className="wv-gi" onClick={v.goSignIn} style={st("height:38px; padding-inline:12px; border:0; border-radius:calc(var(--radius-control) - 2px); background:transparent; color:var(--fg); font-size:var(--text-md); font-weight:var(--weight-bold);")}>
-              {v.signInLabel}
-            </button>
-          </>
-        ) : null}
-        {" "}
-        {v.signedIn ? (
-          <>
-            <button className="wv-btn" onClick={v.toggleAcct} aria-haspopup="menu" aria-expanded={v.acctOpen} aria-label={tr("Your account")} style={st(v.avatarStyle)}>
-              {v.initials}
-            </button>
-          </>
-        ) : null}
-      </div>
-    </header>
+    <ValuesContext.Provider value={v}>
+    <Slot id="header" props={v.slotHeader} />
     {" "}
     <main style={st("flex:1 0 auto; display:flex; flex-direction:column;")}>
       {v.loading ? (
@@ -92,87 +48,7 @@ export function AudienceView({ v }: { v: any }) {
       {v.scr.home ? (
         <>
           <div className="wv-screen" style={st(`display:flex; flex-direction:column; gap:${v.L.gapBig}; padding-block-end:48px;`)}>
-            <section aria-labelledby="hero-h" style={st(`position:relative; border-block-end:1px solid var(--border); background:${v.hero.wash};`)}>
-              <div style={st(`max-width:1280px; margin-inline:auto; padding:${v.L.heroPad}; display:grid; grid-template-columns:${v.L.heroCols}; gap:${v.L.heroGap}; align-items:center;`)}>
-                <button className="wv-card" onClick={v.hero.open} aria-label={v.hero.posterLabel} style={st(`position:relative; display:block; width:100%; max-width:${v.L.heroPosterMax}; aspect-ratio:4/5; padding:0; border:0; border-radius:calc(var(--radius-card) + 2px); overflow:hidden; container-type:inline-size; ${v.hero.p.bg}`)}>
-                  <span style={st(v.hero.p.glyph)}>
-                    {v.hero.p.letter}
-                  </span>
-                  {" "}
-                  <span style={st("position:absolute; inset-block-start:6cqw; inset-inline-end:6cqw; display:inline-flex; align-items:center; min-height:28px; padding:0 11px; border-radius:var(--radius-chip); background:var(--scrim-photo); color:var(--scrim-fg); font-family:var(--font-mono); font-size:max(var(--text-xs), 3.4cqw); font-weight:var(--weight-bold); letter-spacing:.06em;")}>
-                    {v.hero.dateShort}
-                  </span>
-                  {" "}
-                  <span style={st(v.hero.p.title)}>
-                    {v.hero.name}
-                  </span>
-                </button>
-                {" "}
-                <div style={st("display:flex; flex-direction:column; gap:16px; min-width:0;")}>
-                  <div style={st("display:flex; align-items:center; gap:10px; flex-wrap:wrap;")}>
-                    <span style={st("font-size:var(--text-xs); font-weight:var(--weight-heavy); letter-spacing:.12em; text-transform:uppercase; color:var(--accent);")}>
-                      {v.hero.eyebrow}
-                    </span>
-                    {" "}
-                    <span style={st("display:inline-flex; align-items:center; gap:6px; height:26px; padding-inline:10px; border-radius:var(--radius-pill); background:var(--surface); border:1px solid var(--border-strong); font-family:var(--font-mono); font-size:var(--text-xs); font-weight:var(--weight-semibold);")}>
-                      <span className="wv-pulse" style={st("width:6px; height:6px; border-radius:50%; background:var(--pos);")}></span>
-                      {v.hero.doorsIn}
-                    </span>
-                  </div>
-                  {" "}
-                  <h1 id="hero-h" style={st(`margin:0; font-size:${v.L.h1}; font-weight:var(--weight-heavy); letter-spacing:-.055em; line-height:.95; text-wrap:balance;`)}>
-                    {v.hero.name}
-                  </h1>
-                  {" "}
-                  <p style={st("margin:0; font-size:var(--text-lg); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
-                    {v.hero.supportTxt}
-                  </p>
-                  {" "}
-                  <div style={st("font-family:var(--font-mono); font-size:var(--text-md); font-weight:var(--weight-semibold); color:var(--fg);")}>
-                    {v.hero.when}
-                  </div>
-                  {" "}
-                  <div style={st("display:flex; gap:6px; flex-wrap:wrap;")}>
-                    <span style={st("display:inline-flex; align-items:center; gap:5px; min-height:26px; padding:0 10px; border-radius:var(--radius-pill); border:1px solid var(--border-strong); font-size:var(--text-xs); font-weight:var(--weight-bold); color:var(--fg-muted);")}>
-                      <Icon name={"map-pin"} style={st("width:12px;height:12px;")} />
-                      {v.hero.room}
-                    </span>
-                    {" "}
-                    <span style={st("display:inline-flex; align-items:center; min-height:26px; padding:0 10px; border-radius:var(--radius-pill); border:1px solid var(--border-strong); font-size:var(--text-xs); font-weight:var(--weight-bold); color:var(--fg-muted);")}>
-                      {v.hero.age}
-                    </span>
-                  </div>
-                  {" "}
-                  <div style={st("display:flex; flex-direction:column; gap:8px; padding:14px 16px; border-radius:calc(var(--radius-card) - 2px); background:var(--surface); border:1px solid var(--border);")}>
-                    <div style={st("display:flex; flex-wrap:wrap; gap:4px 16px; font-size:var(--text-md); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
-                      {(v.hero.avail ?? []).map((a: any, i_a: number) => (
-                        <Fragment key={a.id ?? i_a}>
-                          <span>
-                            {a.name}{": "}
-                            <strong style={st(a.style)}>
-                              {a.txt}
-                            </strong>
-                          </span>
-                        </Fragment>
-                      ))}
-                    </div>
-                    {" "}
-                    {v.hero.paceOn ? <img src={v.hero.pace} alt={v.hero.paceAlt} style={st("display:block; width:100%; height:22px;")} /> : null}
-                  </div>
-                  {" "}
-                  <div style={st("display:flex; gap:10px; flex-wrap:wrap;")}>
-                    <button className="wv-btn" onClick={v.hero.open} style={st(v.s.btnP)}>
-                      <Icon name={"ticket"} style={st("width:17px;height:17px;")} />
-                      {tr("Get tickets")}
-                    </button>
-                    {" "}
-                    <button className="wv-gi" onClick={v.hero.about} style={st(v.s.btnG)}>
-                      {tr("About the night")}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </section>
+            {v.slotHero ? <Slot id="home.hero" props={v.slotHero} /> : null}
             {" "}
             <div style={st(`max-width:1280px; width:100%; margin-inline:auto; padding-inline:${v.L.padX}; display:flex; flex-direction:column; gap:${v.L.gapBig};`)}>
               <div style={st("display:flex; flex-direction:column; gap:12px;")}>
@@ -214,69 +90,7 @@ export function AudienceView({ v }: { v: any }) {
                 <>
                   {v.week.length ? (
                     <>
-                      <section aria-labelledby="wk-h" style={st("display:flex; flex-direction:column;")}>
-                        <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-block-end:12px; border-block-end:2px solid var(--fg);")}>
-                          <h2 id="wk-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
-                            {tr("This week")}
-                          </h2>
-                          {" "}
-                          <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
-                            {v.weekRange}
-                          </span>
-                        </div>
-                        {" "}
-                        {(v.week ?? []).map((e: any, i_e: number) => (
-                          <Fragment key={e.id ?? i_e}>
-                            <button className="wv-row" onClick={e.open} style={st(v.L.runRow)}>
-                              <span style={st("display:flex; flex-direction:column; line-height:1; gap:3px; font-family:var(--font-mono);")}>
-                                <span style={st("font-size:var(--text-xs); font-weight:var(--weight-bold); letter-spacing:.08em; text-transform:uppercase; color:var(--accent);")}>
-                                  {e.dow}
-                                </span>
-                                <span style={st(`font-size:${v.L.runNum}; font-weight:var(--weight-bold); letter-spacing:-.05em;`)}>
-                                  {e.dnum}
-                                </span>
-                                <span style={st("font-size:var(--text-xs); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
-                                  {e.mon}
-                                </span>
-                              </span>
-                              {" "}
-                              <span style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; border-radius:calc(var(--radius-control) - 2px); overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
-                                <span style={st(e.p.glyph)}>
-                                  {e.p.letter}
-                                </span>
-                              </span>
-                              {" "}
-                              <span style={st("min-width:0; display:flex; flex-direction:column; gap:6px;")}>
-                                <span style={st(`font-size:${v.L.runName}; font-weight:var(--weight-heavy); letter-spacing:-.04em; line-height:1.02; text-wrap:balance;`)}>
-                                  {e.name}
-                                </span>
-                                {" "}
-                                <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted); line-height:1.4;")}>
-                                  {e.supportTxt}
-                                </span>
-                                {" "}
-                                <span style={st("display:flex; gap:5px; flex-wrap:wrap; align-items:center;")}>
-                                  <span style={st(v.s.chip)}>
-                                    {e.room}
-                                  </span>
-                                  <span style={st(v.s.chip)}>
-                                    {e.age}
-                                  </span>
-                                  {" "}
-                                  <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg); padding-inline-start:4px;")}>
-                                    {e.price}
-                                  </span>
-                                </span>
-                              </span>
-                              {" "}
-                              <span style={st(e.statusStyle)}>
-                                <Icon name={e.statusIcon} style={st("width:13px;height:13px;")} />
-                                {e.status}
-                              </span>
-                            </button>
-                          </Fragment>
-                        ))}
-                      </section>
+                      <Slot id="home.week" props={v.slotWeek} />
                     </>
                   ) : null}
                   {" "}
@@ -311,172 +125,19 @@ export function AudienceView({ v }: { v: any }) {
                   {" "}
                   {v.soon.length ? (
                     <>
-                      <section aria-labelledby="soon-h" style={st("display:flex; flex-direction:column; gap:14px;")}>
-                        <div style={st("display:flex; align-items:baseline; gap:12px;")}>
-                          <h2 id="soon-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
-                            {tr("On sale soon")}
-                          </h2>
-                          <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
-                            {tr("We'll only email you once.")}
-                          </span>
-                        </div>
-                        {" "}
-                        <div style={st(`display:grid; grid-template-columns:repeat(auto-fill,minmax(${v.L.soonMin},1fr)); gap:16px;`)}>
-                          {(v.soon ?? []).map((e: any, i_e: number) => (
-                            <Fragment key={e.id ?? i_e}>
-                              <div style={st("display:flex; flex-direction:column; gap:10px;")}>
-                                <button className="wv-card" onClick={e.open} aria-label={e.name} style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; padding:0; border:0; border-radius:calc(var(--radius-card) - 2px); overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
-                                  <span style={st(e.p.glyph)}>
-                                    {e.p.letter}
-                                  </span>
-                                  {" "}
-                                  <span style={st("position:absolute; inset-block-start:10px; inset-inline-end:10px; display:inline-flex; align-items:center; gap:5px; height:26px; padding-inline:9px; border-radius:var(--radius-chip); background:var(--scrim-photo); color:var(--scrim-fg); font-family:var(--font-mono); font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold);")}>
-                                    <Icon name={"clock"} style={st("width:12px;height:12px;")} />
-                                    {e.countdown}
-                                  </span>
-                                  {" "}
-                                  <span style={st(e.p.title)}>
-                                    {e.name}
-                                  </span>
-                                </button>
-                                {" "}
-                                <div style={st("display:flex; flex-direction:column; gap:3px;")}>
-                                  <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
-                                    {e.date}{" · "}{e.room}
-                                  </span>
-                                  <span style={st("font-size:var(--text-sm); font-weight:var(--weight-bold); color:var(--info);")}>
-                                    {e.status}
-                                  </span>
-                                </div>
-                                {" "}
-                                <button className="wv-gi" onClick={e.remind} style={st(`${v.s.btnS}align-self:flex-start;`)}>
-                                  <Icon name={"bell"} style={st("width:14px;height:14px;")} />
-                                  {tr("Remind me")}
-                                </button>
-                              </div>
-                            </Fragment>
-                          ))}
-                        </div>
-                      </section>
+                      <Slot id="home.soon" props={v.slotSoon} />
                     </>
                   ) : null}
                   {" "}
                   {v.coming.length ? (
                     <>
-                      <section aria-labelledby="cu-h" style={st("display:flex; flex-direction:column;")}>
-                        <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-block-end:12px; border-block-end:2px solid var(--fg);")}>
-                          <h2 id="cu-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
-                            {tr("Coming up")}
-                          </h2>
-                          {" "}
-                          <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
-                            {v.localTime}
-                          </span>
-                        </div>
-                        {" "}
-                        {(v.coming ?? []).map((e: any, i_e: number) => (
-                          <Fragment key={e.id ?? i_e}>
-                            <button className="wv-row" onClick={e.open} style={st(v.L.runRow)}>
-                              <span style={st("display:flex; flex-direction:column; line-height:1; gap:3px; font-family:var(--font-mono);")}>
-                                <span style={st("font-size:var(--text-xs); font-weight:var(--weight-bold); letter-spacing:.08em; text-transform:uppercase; color:var(--accent);")}>
-                                  {e.dow}
-                                </span>
-                                <span style={st(`font-size:${v.L.runNum}; font-weight:var(--weight-bold); letter-spacing:-.05em;`)}>
-                                  {e.dnum}
-                                </span>
-                                <span style={st("font-size:var(--text-xs); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
-                                  {e.mon}
-                                </span>
-                              </span>
-                              {" "}
-                              <span style={st(`position:relative; display:block; width:100%; aspect-ratio:4/5; border-radius:calc(var(--radius-control) - 2px); overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
-                                <span style={st(e.p.glyph)}>
-                                  {e.p.letter}
-                                </span>
-                              </span>
-                              {" "}
-                              <span style={st("min-width:0; display:flex; flex-direction:column; gap:6px;")}>
-                                <span style={st(`font-size:${v.L.runName}; font-weight:var(--weight-heavy); letter-spacing:-.04em; line-height:1.02; text-wrap:balance;`)}>
-                                  {e.name}
-                                </span>
-                                {" "}
-                                <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted); line-height:1.4;")}>
-                                  {e.supportTxt}
-                                </span>
-                                {" "}
-                                <span style={st("display:flex; gap:5px; flex-wrap:wrap; align-items:center;")}>
-                                  <span style={st(v.s.chip)}>
-                                    {e.room}
-                                  </span>
-                                  <span style={st(v.s.chip)}>
-                                    {e.age}
-                                  </span>
-                                  {" "}
-                                  <span style={st("font-family:var(--font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg); padding-inline-start:4px;")}>
-                                    {e.price}
-                                  </span>
-                                </span>
-                              </span>
-                              {" "}
-                              <span style={st(e.statusStyle)}>
-                                <Icon name={e.statusIcon} style={st("width:13px;height:13px;")} />
-                                {e.status}
-                              </span>
-                            </button>
-                          </Fragment>
-                        ))}
-                      </section>
+                      <Slot id="home.coming" props={v.slotComing} />
                     </>
                   ) : null}
                   {" "}
                   {v.announced.length ? (
                     <>
-                      <section aria-labelledby="ja-h" style={st("display:flex; flex-direction:column; gap:14px;")}>
-                        <h2 id="ja-h" style={st(`margin:0; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
-                          {tr("Just announced")}
-                        </h2>
-                        {" "}
-                        <div style={st("display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:16px;")}>
-                          {(v.announced ?? []).map((e: any, i_e: number) => (
-                            <Fragment key={e.id ?? i_e}>
-                              <button className="wv-card" onClick={e.open} style={st("display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr); gap:18px; align-items:center; padding:12px; border-radius:calc(var(--radius-card) + 2px); border:1px solid var(--border); background:var(--surface); color:var(--fg); text-align:start;")}>
-                                <span style={st(`position:relative; display:block; aspect-ratio:4/5; border-radius:var(--radius-control); overflow:hidden; container-type:inline-size; ${e.p.bg}`)}>
-                                  <span style={st(e.p.glyph)}>
-                                    {e.p.letter}
-                                  </span>
-                                  <span style={st(e.p.title)}>
-                                    {e.name}
-                                  </span>
-                                </span>
-                                {" "}
-                                <span style={st("display:flex; flex-direction:column; gap:8px; min-width:0;")}>
-                                  <span style={st("font-family:var(--font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold); color:var(--accent);")}>
-                                    {e.date}
-                                  </span>
-                                  {" "}
-                                  <span style={st("font-size:var(--text-2xl); font-weight:var(--weight-heavy); letter-spacing:-.045em; line-height:1;")}>
-                                    {e.name}
-                                  </span>
-                                  {" "}
-                                  <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted);")}>
-                                    {e.supportTxt}
-                                  </span>
-                                  {" "}
-                                  <span style={st("display:flex; gap:6px; flex-wrap:wrap; align-items:center;")}>
-                                    <span style={st(v.s.chip)}>
-                                      {e.room}
-                                    </span>
-                                    <span style={st(e.statusStyle)}>
-                                      <Icon name={e.statusIcon} style={st("width:13px;height:13px;")} />
-                                      {e.status}
-                                    </span>
-                                  </span>
-                                </span>
-                              </button>
-                            </Fragment>
-                          ))}
-                        </div>
-                      </section>
+                      <Slot id="home.announced" props={v.slotAnnounced} />
                     </>
                   ) : null}
                   {" "}
@@ -2948,45 +2609,7 @@ export function AudienceView({ v }: { v: any }) {
       ) : null}
     </main>
     {" "}
-    <footer style={st("flex-shrink:0; border-block-start:1px solid var(--border); background:var(--surface-2);")}>
-      <div style={st(`max-width:1280px; margin-inline:auto; padding:32px ${v.L.padX} 36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:24px;`)}>
-        <div style={st("display:flex; flex-direction:column; gap:8px;")}>
-          <span style={st("font-size:calc(var(--text-lg) + 1px); font-weight:var(--weight-heavy); letter-spacing:-.05em;")}>
-            {v.venueName}
-          </span>
-          {" "}
-          <span style={st("font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-muted); line-height:1.6;")}>
-            {v.venueAddress}
-            <br />
-            {v.venueRooms}
-          </span>
-        </div>
-        {" "}
-        <div style={st("display:flex; flex-direction:column; gap:4px; align-items:flex-start;")}>
-          <button className="wv-gi" onClick={v.venueGetting} style={st(`${v.s.btnT}color:var(--fg);`)}>
-            {tr("Getting there")}
-          </button>
-          {" "}
-          <button className="wv-gi" onClick={v.venueAccess} style={st(`${v.s.btnT}color:var(--fg);`)}>
-            {tr("Accessibility")}
-          </button>
-          {" "}
-          <button className="wv-gi" onClick={v.venuePolicies} style={st(`${v.s.btnT}color:var(--fg);`)}>
-            {tr("Policies")}
-          </button>
-        </div>
-        {" "}
-        <div style={st("display:flex; flex-direction:column; gap:8px;")}>
-          <a href={v.contactHref} style={st("font-family:var(--font-mono); font-size:var(--text-sm);")}>
-            {v.contactEmail}
-          </a>
-          {" "}
-          <span style={st("font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
-            {v.copyright}
-          </span>
-        </div>
-      </div>
-    </footer>
+    <Slot id="footer" props={v.slotFooter} />
     {" "}
     {v.narrow ? (
       <>
@@ -3004,6 +2627,6 @@ export function AudienceView({ v }: { v: any }) {
         </nav>
       </>
     ) : null}
-    </>
+    </ValuesContext.Provider>
   );
 }

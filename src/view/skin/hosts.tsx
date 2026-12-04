@@ -1,0 +1,91 @@
+/**
+ * THE PAGE'S OWN CONTROLS A SLOT MAY PLACE, IN ONE PLACE.
+ *
+ * A skin draws the header, the footer and a show's card from data, but it
+ * never draws the nav, the theme switch, signing in (or the account's
+ * avatar and its menu) or "Remind me": those are the page's, with their
+ * behaviour, their words and their accessibility, and a slot only says where
+ * each one goes. The venue's own look places the nav, the theme switch and
+ * the account in its header and "Remind me" under an on-sale-soon card, where
+ * they always were.
+ *
+ * Each host is drawn exactly as the page drew it before it had slots (inline
+ * styles on the venue's tokens): the nav only on a wide page (a phone has the
+ * tab bar at the foot of the page, the venue's own), the account as "Sign in"
+ * while nobody is and as the avatar that opens the account menu once someone
+ * is. "Remind me" reads the card it is drawn in (`ShowContext`).
+ */
+import { Fragment, type ReactNode } from "react";
+
+import { tr } from "../../i18n/tr.ts";
+import { Icon, st } from "../dom.tsx";
+import { useShow, useValues } from "./context.ts";
+import type { HostId } from "./props.ts";
+
+function NavHost() {
+  const v = useValues();
+  if (!v.wide) return null;
+  return (
+    <nav aria-label={tr("Main")} style={st("display:flex; gap:2px; margin-inline-start:18px;")}>
+      {(v.nav ?? []).map((n: { id?: string; go: () => void; cur?: "page"; style: string; label: string }, i_n: number) => (
+        <Fragment key={n.id ?? i_n}>
+          <button className="wv-gi" onClick={n.go} aria-current={n.cur} style={st(n.style)}>
+            {n.label}
+          </button>
+        </Fragment>
+      ))}
+    </nav>
+  );
+}
+
+function ThemeHost() {
+  const v = useValues();
+  return (
+    <button className="wv-gi" onClick={v.toggleTheme} aria-label={v.themeLabel} title={v.themeLabel} style={st("width:38px; height:38px; border:0; border-radius:calc(var(--radius-control) - 2px); background:transparent; color:var(--fg-muted); display:flex; align-items:center; justify-content:center;")}>
+      <Icon name={v.themeIcon} style={st("width:17px;height:17px;")} />
+    </button>
+  );
+}
+
+function AccountHost() {
+  const v = useValues();
+  return (
+    <>
+      {v.showSignIn ? (
+        <button className="wv-gi" onClick={v.goSignIn} style={st("height:38px; padding-inline:12px; border:0; border-radius:calc(var(--radius-control) - 2px); background:transparent; color:var(--fg); font-size:var(--text-md); font-weight:var(--weight-bold);")}>
+          {v.signInLabel}
+        </button>
+      ) : null}
+      {v.signedIn ? (
+        <button className="wv-btn" onClick={v.toggleAcct} aria-haspopup="menu" aria-expanded={v.acctOpen} aria-label={tr("Your account")} style={st(v.avatarStyle)}>
+          {v.initials}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+function RemindHost() {
+  const v = useValues();
+  const e = useShow();
+  if (e === null || typeof e.remind !== "function") return null;
+  return (
+    <button className="wv-gi" onClick={e.remind} style={st(`${v.s.btnS}align-self:flex-start;`)}>
+      <Icon name={"bell"} style={st("width:14px;height:14px;")} />
+      {tr("Remind me")}
+    </button>
+  );
+}
+
+/** What each host draws: the page's own control (C3 hands these to the kit's runtime). */
+export const HOST_DRAWERS: { readonly [K in HostId]: () => ReactNode } = {
+  nav: () => <NavHost />,
+  theme: () => <ThemeHost />,
+  account: () => <AccountHost />,
+  remind: () => <RemindHost />,
+};
+
+/** A host placed by the venue's own drawing. */
+export function Host({ id }: { id: HostId }): ReactNode {
+  return HOST_DRAWERS[id]();
+}

@@ -8,6 +8,8 @@ import type { TypeLeft } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { poster, wave, type Poster } from "../art.ts";
 import { VENUE_ACCENT } from "../look.ts";
+import { aboutRoute, routeOf, showRoute } from "../../view/skin/routes.ts";
+import type { Availability, ShowItem, SlotProps } from "../../view/skin/props.ts";
 import { day0, dayKey, dayOf, dur, fD, fMonth, fT, fWd, fMon, money, sameDay } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
 import { typeState, type Show, type TypeState, type World } from "../world.ts";
@@ -114,10 +116,72 @@ export function posterOf(app: WaveApp, show: Show): Poster {
 /** The show's line of acts or words under its name. */
 export const supportTxt = (show: Show): string => (show.support === null ? "" : tr("with {support}", { support: show.support }));
 
+/** A show as a card's slot is given it (`../../view/skin/props.ts`): words, figures and its page, nothing else. */
+export function showItem(show: Show, st: Status, countdown: string | null = null): ShowItem {
+  return {
+    name: show.name,
+    to: showRoute(show.id),
+    date: { dow: fWd(show.start), day: dayOf(show.start)?.d.toString().padStart(2, "0") ?? "", month: fMon(show.start), line: `${fD(show.start)} · ${fT(show.start)}`, short: fD(show.start).toUpperCase() },
+    support: show.support ?? "",
+    room: show.room?.name ?? "",
+    age: ageWords(show.age),
+    price: show.cancelled ? "" : priceFrom(show),
+    status: { tone: st.k, icon: st.icon, label: st.txt },
+    countdown,
+    picture: null,
+  };
+}
+
+/** A show's page at its "About the night": the page opens, then the section is scrolled to and takes focus. */
+function openAbout(app: WaveApp, id: Show["id"]): void {
+  app.openShow(id);
+  setTimeout(() => {
+    const h = document.querySelector<HTMLElement>("#about h2");
+    if (h !== null) {
+      h.setAttribute("tabindex", "-1");
+      h.scrollIntoView({ block: "start" });
+      h.focus({ preventScroll: true });
+    }
+  }, 80);
+}
+
+/**
+ * Follow a slot's route id (`../../view/skin/routes.ts`) with the page's own navigation: What's on, the festival,
+ * My tickets, a show's page (at "About the night" too) or the venue sheet's sections. Anything else goes nowhere.
+ */
+export function followRoute(app: WaveApp, w: World | null, to: string): void {
+  const move = routeOf(to);
+  if (move === null) return;
+  switch (move.kind) {
+    case "home":
+      app.go("home");
+      return;
+    case "festival": {
+      const fest = w === null ? null : nextFestival(app, w);
+      if (fest !== null) app.openShow(fest.id);
+      return;
+    }
+    case "tickets":
+      if (w?.settings.accountsOn === true) app.goTickets();
+      return;
+    case "show": {
+      const show = w?.shows.find((e) => String(e.id) === move.id);
+      if (show === undefined) return;
+      if (move.about) openAbout(app, show.id);
+      else app.openShow(show.id);
+      return;
+    }
+    case "venue":
+      app.openSheet("venue", { sec: move.sec });
+      return;
+  }
+}
+
 export function evCard(app: WaveApp, w: World, show: Show): V {
   const r = reading(app, show);
   const st = status(app, w, r);
   return {
+    item: showItem(show, st),
     id: show.id,
     name: show.name,
     supportTxt: show.support ?? "",
@@ -186,7 +250,8 @@ function homeVals(app: WaveApp, w: World): V {
         const txt =
           st === "soldout" ? tr("sold out") : st === "soon" ? tr("on sale {date}", { date: fD(t.salesStart ?? tonight.onSaleAt) }) : st === "ended" ? tr("at the door") : low ? tr("{n} left", { n: l }) : tr("available");
         const col = st === "soldout" ? "var(--danger)" : low ? "var(--warn)" : "var(--fg)";
-        return { id: t.id, name: t.short, txt, style: `color:${col}; font-weight:var(--weight-heavy); font-family:var(--font-mono);`, sold: st === "soldout" };
+        const tone: Availability["tone"] = st === "soldout" ? "danger" : low ? "warn" : "fg";
+        return { id: t.id, name: t.short, txt, tone, style: `color:${col}; font-weight:var(--weight-heavy); font-family:var(--font-mono);`, sold: st === "soldout" };
       })
       .sort((a, b) => Number(a.sold) - Number(b.sold));
     const pace = paceOf(app, r, 520);
@@ -207,20 +272,27 @@ function homeVals(app: WaveApp, w: World): V {
       dateShort: fD(tonight.start).toUpperCase(),
       posterLabel: tr("Poster for {name}", { name: tonight.name }),
       open: () => app.openShow(tonight.id),
-      about: () => {
-        app.openShow(tonight.id);
-        setTimeout(() => {
-          const h = document.querySelector<HTMLElement>("#about h2");
-          if (h !== null) {
-            h.setAttribute("tabindex", "-1");
-            h.scrollIntoView({ block: "start" });
-            h.focus({ preventScroll: true });
-          }
-        }, 80);
-      },
+      about: () => openAbout(app, tonight.id),
     };
   }
   out["heroOn"] = tonight !== null;
+  if (tonight !== null) {
+    const h = out["hero"] as { eyebrow: string; doorsIn: string; when: string; room: string; age: string; avail: { name: string; txt: string; tone: Availability["tone"] }[] };
+    out["slotHero"] = {
+      title: tonight.name,
+      eyebrow: h.eyebrow,
+      doorsIn: h.doorsIn,
+      support: supportTxt(tonight),
+      when: h.when,
+      date: showItem(tonight, { txt: "", k: "pos", icon: "" }).date,
+      room: h.room,
+      age: h.age,
+      availability: h.avail.map((a) => ({ name: a.name, text: a.txt, tone: a.tone })),
+      cta: { label: tr("Get tickets"), to: showRoute(tonight.id) },
+      about: { label: tr("About the night"), to: aboutRoute(tonight.id) },
+      picture: null,
+    } satisfies Omit<SlotProps["home.hero"], "t">;
+  }
   const pool = live.filter((e) => e.id !== tonight?.id && matches(app, e));
   const soonL = pool.filter((e) => {
     const r = reading(app, e);
@@ -325,15 +397,25 @@ function homeVals(app: WaveApp, w: World): V {
     const c = evCard(app, w, e);
     const opens = Math.min(...e.types.map((t) => t.salesStart ?? e.onSaleAt ?? Infinity));
     c["countdown"] = tr("in {span}", { span: dur(opens - n) });
+    c["item"] = { ...(c["item"] as ShowItem), countdown: c["countdown"] as string };
     return c;
   });
   const fp = fest === null ? null : posterOf(app, fest);
   out["fest"] = fest === null ? { p: fp } : festBandVals(fest, fp!);
+  const announced = annL.map((e) => evCard(app, w, e));
+  const itemsOf = (cards: V[]) => cards.map((c) => c["item"] as ShowItem);
+  const weekRange = `${fD(n)} – ${fD(cut - DAY)}`;
+  const localTime = tr("All times are {venue}'s local time", { venue: w.settings.venueName });
+  // The lists' slots (`../../view/skin/props.ts`): each list's cards and the line beside its title.
+  out["slotWeek"] = { items: itemsOf(week), aside: weekRange } satisfies Omit<SlotProps["home.week"], "t">;
+  out["slotSoon"] = { items: itemsOf(soon), aside: "" } satisfies Omit<SlotProps["home.soon"], "t">;
+  out["slotComing"] = { items: itemsOf(coming), aside: localTime } satisfies Omit<SlotProps["home.coming"], "t">;
+  out["slotAnnounced"] = { items: itemsOf(announced), aside: "" } satisfies Omit<SlotProps["home.announced"], "t">;
   return Object.assign(out, {
     week,
     coming,
     soon,
-    announced: annL.map((e) => evCard(app, w, e)),
+    announced,
     festBand,
     filters,
     rooms,
@@ -342,8 +424,8 @@ function homeVals(app: WaveApp, w: World): V {
     calView: s.view === "cal",
     cal,
     emptyList: week.length === 0 && coming.length === 0 && soonL.length === 0 && annL.length === 0 && !festBand,
-    weekRange: `${fD(n)} – ${fD(cut - DAY)}`,
-    localTime: tr("All times are {venue}'s local time", { venue: w.settings.venueName }),
+    weekRange,
+    localTime,
     clearFilters: () => app.setState({ filter: "all", room: "all" }),
     goFest: () => (fest === null ? undefined : app.openShow(fest.id)),
     festCta: w.settings.timetableOn && fest?.setsPublished === true ? tr("See the timetable") : tr("See the passes"),
@@ -461,6 +543,22 @@ export function audienceVals(app: WaveApp, v: V): V {
   out["contactEmail"] = w?.settings.contactEmail ?? "";
   out["contactHref"] = `mailto:${w?.settings.contactEmail ?? ""}`;
   out["copyright"] = `© ${String(dayOf(app.now)?.y ?? "")} ${w?.settings.venueName ?? ""}`;
+  // The chrome's slots (`../../view/skin/props.ts`), and where a slot's link goes.
+  out["goRoute"] = (to: string) => followRoute(app, w, to);
+  out["slotHeader"] = { brand: { name: out["venueName"] as string, logo: null, tagline: null } } satisfies Omit<SlotProps["header"], "t">;
+  out["slotFooter"] = {
+    brand: { name: out["venueName"] as string, tagline: null },
+    address: out["venueAddress"] as string,
+    rooms: out["venueRooms"] as string,
+    contact: { email: out["contactEmail"] as string, href: out["contactHref"] as string },
+    links: [
+      { label: tr("Getting there"), to: "venue:getting" },
+      { label: tr("Accessibility"), to: "venue:access" },
+      { label: tr("Policies"), to: "venue:policies" },
+    ],
+    line: out["copyright"] as string,
+    legal: [],
+  } satisfies Omit<SlotProps["footer"], "t">;
   // The page nobody found.
   out["nf"] = {
     on: scr["404"],

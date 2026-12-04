@@ -72,3 +72,19 @@ A zero-tolerance compare: 22 of 123 states moved: `checkout-now` ×6,
 `checkout-transfer` ×2, `confirm` ×3, and `signin-refused` (1280, a raster
 flake: nothing of the button is on it). The 22 Linux baselines are remade for
 it (with section 2's, in the Playwright image).
+
+## 4. The slots and their hosts: no move
+
+The header, the footer, What's on's hero and its four lists (this week, on
+sale soon, coming up, just announced) and a show's card in each are slots
+(`src/view/skin/`), each drawn by the venue's own look ("Venue",
+`venue.tsx`) from its props, element for element and style for style (the
+same inline declarations on the same tokens); the nav, the theme switch, the
+account and "Remind me" are hosts (`hosts.tsx`). The filters, the calendar
+and the festival band stay the venue's own blocks; rules screens draw only the
+header and the footer, and every state now checks that no slot sits in a rules
+screen's main and that every contract button is the kit's, outside every slot.
+A zero-tolerance compare against section 3's baselines: 120 of 123 identical,
+three differing in 10–44 pixels by 1/255 at a field's rounded corner
+(`checkout-names-refused`, `checkout-training-open`, `checkout-signed-in`, all
+at 1280; the first two are section 1's). No baseline remade for it.
