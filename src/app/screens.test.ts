@@ -84,7 +84,7 @@ describe("arriving at an address", () => {
     app.go("home");
     expect(app.state.page).toBeNull();
     // An address the Landing pages' rule refuses is no page: the site's What's on, as any unknown path.
-    for (const bad of ["pages/Our-Story", "pages/a/b", "pages/..", "pages/%2e%2e", "pages/%E0%A4%A", "pages/", "pages/-x"]) {
+    for (const bad of ["pages/Our-Story", "pages/a/b", "pages/..", "pages/%2e%2e", "pages/%zz", "pages/", "pages/-x"]) {
       app.go("home");
       await app.arrive(bad, "");
       expect([bad, app.state.scr, app.state.page]).toEqual([bad, "home", null]);
