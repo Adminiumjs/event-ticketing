@@ -472,14 +472,18 @@ export class WaveApp {
    */
   landingList(): PageEntry[] | undefined {
     const port = this.ports.audience;
-    // Behind a customer surface's gate the site names none of its pages, and reads none (`./gate.ts`).
+    // Behind a customer surface's gate the site names none of its pages, and reads none (`./gate.ts`); nor before the
+    // venue has answered, which is when a gate is heard.
     if (port?.landingPages === undefined || gateNow() !== null) return [];
+    if (this.venue() === undefined) return undefined;
     return this.get("aud:pages", () => port.landingPages!());
   }
   /** One live Landing page's document by its address: undefined while it is read, null for none (a draft, an address nobody made). */
   landingPage(address: string): ServedPage | null | undefined {
     const port = this.ports.audience;
     if (port?.landingPage === undefined) return null;
+    // Asked only once the venue has answered (a gate is heard then), and never behind one.
+    if (gateNow() !== null || this.venue() === undefined) return undefined;
     const key = `aud:page:${address}`;
     const a = this.ask(key, () => port.landingPage!(address));
     // Read again (the clock, the tab shown again): the answer before stays on screen until the new one comes.
