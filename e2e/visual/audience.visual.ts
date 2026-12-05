@@ -55,10 +55,14 @@
  * lower down (`at`) is scrolled until that part is in the middle of the
  * viewport first. Overlays are shot where they are.
  *
- * NOT IN THE APP TODAY (0.2.8), SO NOT SHOT: a legal band, legal text pages
- * (terms, privacy, legal notice, withdrawal information as a page) and "Cancel
- * a contract"; Events has no EU switch either (the no-withdrawal line shows on
- * every priced order), so there is no EU-off look. A phone menu: at 390 the
+ * The venue's legal parts (from the legal wiring): the band at the foot of the
+ * page (above the phone's tab bar), the terms page with how the contract is
+ * made, the law's withdrawal information for a course with the model form after
+ * it, "How your contract is made" opened above checkout's total, a moved legal
+ * version said above the hold, and "Cancel a contract" at each of its steps.
+ * The demo's texts are its sample's (version 1, all written), so every screen
+ * draws the band. NOT SHOT: an EU-off look (the switch is the owner's, unsaid in
+ * the sample: the parts show; unit-tested). A phone menu: at 390 the
  * header keeps only the theme and Sign in, and the nav is the app's bottom tab
  * bar, drawn on every 390 shot; V24's "Arabic phone menu open" is the Arabic
  * 390 home page, event page and checkout instead. The tickets e-mail of a course
@@ -370,6 +374,17 @@ const signedIn = (page: Page) => go(page, "tickets");
 const shortcut = (id: string) => async (page: Page) => {
   await play(page, id);
 };
+
+/** "Cancel a contract" filled in as a buyer of the workshop would, and its first step pressed: the declaration shown back. */
+async function cancelFilled(page: Page): Promise<void> {
+  await go(page, "cancel");
+  await page.locator("#wd-name").fill("Mia Okada");
+  await page.locator("#wd-order_ref").fill("WV-S8790");
+  await page.locator("input[name=wd-scope][value=some]").check();
+  await page.locator("#wd-which").fill("The second place");
+  await page.locator("#wd-email").fill("mia.okada@example.com");
+  await page.locator("form.wv-cx button[type=submit]").click();
+}
 
 /** A transfer order waiting on its e-mail, then its confirm link opened: the confirm page, before it is pressed. */
 async function confirmPage(page: Page): Promise<void> {
@@ -785,6 +800,64 @@ const STATES: State[] = [
     more: [PHONE, PHONE_AR],
   },
 
+  // The venue's legal parts: the band at the foot (above the phone's tab bar), the terms with how the contract is made,
+  // the law's withdrawal information for a course and the model form after it, the steps opened above checkout's
+  // total, a moved version said above the hold, and "Cancel a contract" at each step.
+  { id: "band", drive: async () => undefined, proof: "[data-kit-band]", at: "[data-kit-band]", looks: [PHONE, PHONE_AR] },
+  { id: "legal-terms", drive: (p) => go(p, "legal"), proof: H1, more: [DARK, PHONE, PHONE_AR, PHONE_DE] },
+  { id: "legal-terms-steps", drive: (p) => go(p, "legal"), proof: "section[data-legal=contract-steps]", at: "section[data-legal=contract-steps]", more: [PHONE] },
+  {
+    id: "legal-withdrawal",
+    training: true,
+    drive: async (p) => {
+      await go(p, "legal");
+      await p.locator("[data-kit-band] a").last().scrollIntoViewIfNeeded();
+      await p.locator("[data-kit-band] a").nth(3).click();
+    },
+    proof: "[data-legal=model-form]",
+    more: [PHONE_DE],
+  },
+  {
+    id: "checkout-steps-open",
+    drive: async (p) => {
+      await neonHeld(p);
+      await p.locator("details[data-legal=contract-steps] summary").click();
+    },
+    proof: "details[data-legal=contract-steps][open]",
+    at: "details[data-legal=contract-steps]",
+    more: [PHONE],
+  },
+  { id: "checkout-terms-moved", drive: shortcut("terms-moved"), proof: "#co-moved", at: "#co-moved", more: [PHONE_AR] },
+  { id: "cancel", training: true, drive: (p) => go(p, "cancel"), proof: "#wd-name", more: [PHONE, PHONE_AR, PHONE_DE] },
+  {
+    id: "cancel-refused",
+    training: true,
+    drive: async (p) => {
+      await go(p, "cancel");
+      await p.locator("form.wv-cx button[type=submit]").click();
+    },
+    proof: "#wd-name-err",
+    more: [PHONE_AR],
+  },
+  {
+    id: "cancel-check",
+    training: true,
+    drive: async (p) => {
+      await cancelFilled(p);
+    },
+    proof: "#wd-check",
+    more: [PHONE],
+  },
+  {
+    id: "cancel-done",
+    training: true,
+    drive: async (p) => {
+      await cancelFilled(p);
+      await p.locator("[data-legal=withdraw-confirm]").click();
+    },
+    proof: "#wd-done",
+  },
+
   // A friend's ticket, a waitlist offer, what no page is.
   { id: "friend", drive: (p) => go(p, "friend"), proof: H1, more: [PHONE] },
   { id: "offer", drive: (p) => go(p, "offer"), proof: H1, more: [PHONE] },
@@ -826,14 +899,15 @@ const ALLOWED: Allowed[] = [
     width: 390,
     why: "at 390 the control at the viewport's lower edge is partly under the fixed bottom tab bar; not its size",
   },
-  // The footer's e-mail link at 390: a line of 13 px mono text, 17 px high, its own line in the footer's column.
-  { rule: "target-size", target: /^a$/, summary: /insufficient size \(358px by 17px/, width: 390, why: "the footer's e-mail link is 17 px high at 390" },
+  // The footer's e-mail link at 390: a line of 13 px mono text, 17 px high, its own line in the footer's column (axe
+  // names it by its address now the legal band's links are on the page too).
+  { rule: "target-size", target: /^a$|^a\[href="mailto:/, summary: /insufficient size \(358px by 17px/, width: 390, why: "the footer's e-mail link is 17 px high at 390" },
   // Not a look: the account menu (OverlaysView) is drawn outside every landmark, beside the page's main.
   { rule: "region", target: /^\.wv-slide$/, states: ["account-menu"], why: "the account menu sits outside the landmarks (OverlaysView)" },
 ];
 
 /** The states on a free screen (What's on, and the sheets over it; the page nobody found): only these may draw slots in their main. */
-const FREE_STATES = new Set(["home", "home-calendar", "home-calendar-august", "home-filter", "home-filter-none", "remind", "venue-getting", "venue-policies", "not-found"]);
+const FREE_STATES = new Set(["home", "home-calendar", "home-calendar-august", "home-filter", "home-filter-none", "remind", "venue-getting", "venue-policies", "not-found", "band"]);
 
 /** The two rules this run exists for: each must have looked at something, or the run proves nothing about it. */
 const MUST_RUN = ["color-contrast", "target-size"];

@@ -155,3 +155,30 @@ cards, shot whole) and `event-low-stock` (1280 and 390: Cinder's Other
 nights). The other home and event shots draw the same posters lower down,
 outside the viewport, or move under the tolerance. The box office's posters
 (the day's shows, the editor's) wear the same shade: no staff baselines.
+
+## 9. The venue's legal texts (the legal wiring): 48 states moved, 24 added
+
+The demo now keeps Waveform's sample legal texts (version 1, all three written, English samples saying so), so every
+screen draws the **legal band** after the footer ("Legal notice · Terms and conditions · Privacy", outside every slot,
+above the phone's tab bar); before every contract button stand **"How your contract is made"** (folded, the kit's
+title) and **"Before you order, read: Terms and conditions · Privacy"**, just above the total; the English early-start
+request is the legal kit's ("I ask you to start…", no longer "I expressly ask…").
+
+| Moved | Why |
+|---|---|
+| `home` (light and dark 1280, shot whole) | the band at the foot: 59 px taller |
+| `home-filter`, `venue-getting` (1280, 390 ar), `venue-policies`, `event-low-stock`, `checkout`, `checkout-refused`, `checkout-last`, `checkout-code-out`, `going-released`, `signin` (1280, 390), `signin-refused`, `signin-sent` (light, dark), `signin-expired`, `signin-mail-down`, `signin-too-many`, `signin-check-fails`, `tickets-signed-out`, `friend`, `offer`, `not-found` (1280, 390 ar) | a short page: the band comes into the viewport under the footer |
+| `checkout-now` (×6), `checkout-door` (×4), `checkout-transfer` (×2), `checkout-mail`, `checkout-free`, `confirm` (×3) | the steps fold and the read line above the total (the button lower); the free checkout and the mail phase: the band under the footer |
+| `checkout-training` (×4), `checkout-training-refused` (×2) | the above, and the early-start request's English words (390 ar/de: the fold only) |
+
+Added (new states, baselines made): `band` (390, 390 ar), `legal-terms` (1280 light/dark, 390, 390 ar, 390 de),
+`legal-terms-steps` (1280, 390), `legal-withdrawal` (1280, 390 de; `?training=on`), `checkout-steps-open` (1280,
+390), `checkout-terms-moved` (1280, 390 ar: the demo card's "New terms are published", said above the hold),
+`cancel` (1280, 390, 390 ar, 390 de), `cancel-refused` (1280, 390 ar), `cancel-check` (1280, 390), `cancel-done`.
+
+`ALLOWED` 2 (the footer's 17 px e-mail link at 390) now also matches the selector axe gives it once the band's links
+are on the page (`a[href="mailto:…"]`); no new violation.
+
+Moved at the run's tolerance: 48 on Linux (remade in the Playwright image on the PC with `--update-snapshots=changed`,
+then a compare: 155 of 155), the same 48 and `signin--light-390-en-US` on the Mac (its band edge under the tolerance
+on Linux); the Mac's set remade and compared: 155 of 155. Axe: no new violation.
