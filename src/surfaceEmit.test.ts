@@ -20,6 +20,7 @@ const NAV: (SurfaceNavEntry<V> & { labelKey: string })[] = [
     view: 'orders',
     side: 'staff',
     persona: 'floor',
+    requires: 'table:@settings:update',
     labelKey: 'nav.orders',
   },
   { id: 'entry', path: '', view: 'entry', side: 'customer', labelKey: 'nav.entry' },
@@ -63,6 +64,28 @@ describe('buildSurfaceJson', () => {
     expect(home).not.toHaveProperty('persona');
     expect(orders).not.toHaveProperty('icon');
     expect(orders?.persona).toBe('floor');
+  });
+
+  it('carries a row\'s `requires` as it is, and none on a row that names none', () => {
+    const [home, orders] = buildSurfaceJson('staff', OPTS).nav;
+    expect(orders?.requires).toBe('table:@settings:update');
+    expect(home).not.toHaveProperty('requires');
+  });
+
+  it("offers the venue's Skin row only to who may write the settings, and the box office writes no look", async () => {
+    const { SURFACE_NAV } = await import('./surface-nav.ts');
+    const rows = SURFACE_NAV.filter((entry) => entry.side === 'staff' && 'requires' in entry);
+    expect(rows.map((entry) => [entry.id, (entry as { requires?: string }).requires])).toEqual([['skin', 'table:@settings:update']]);
+    const { ROLES } = await import('./manifest/roles.ts');
+    const { LOOK_COLUMNS } = await import('./manifest/tables.ts');
+    const grants = Object.fromEntries(ROLES.map((role) => [role.key, role.permissions.includes('table:@settings:update')]));
+    // Adminium's `requires` names a table right: the box office holds it for the venue's other settings (Adminium 0.3.89
+    // can name no column), so its row shows; its write of the look is refused by its limit, and the pane says whose it is.
+    expect(grants).toEqual({ 'box-office': true, 'box-office-manager': true, door: false });
+    const limited = (ROLES.find((role) => role.key === 'box-office') as { limits?: { settings?: { writable: string[] } } }).limits?.settings?.writable ?? [];
+    expect(limited.length).toBeGreaterThan(20);
+    for (const column of LOOK_COLUMNS) expect(limited, column).not.toContain(column);
+    expect((ROLES.find((role) => role.key === 'box-office-manager') as { limits?: unknown }).limits).toBeUndefined();
   });
 
   it('THROWS on a missing translation instead of falling back to English', () => {

@@ -37,7 +37,7 @@ function discountLabel(show: Show, code: string, data: Record<string, unknown>):
 export type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "404";
 
 /** The box office's screens. */
-export type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "door";
+export type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "door";
 
 export interface Toast {
   id: number;
@@ -170,6 +170,8 @@ export class WaveApp {
     nextScan?: (eventDayId: Id) => string | null;
     /** The demo's pay step done: it says no money moved. */
     paidOnline?: (orderNumber: string) => void;
+    /** The Skin pane's Preview in the demo: its own audience side shows the unsaved skin, "Make it live" saving it. */
+    previewHere?: (values: { settings: Record<string, string | boolean | null> }, makeLive: () => Promise<boolean>) => void;
   } | null = null;
   /** The buyer's side: checkout, their orders, signing in. */
   readonly buyer: Buyer = new Buyer(this);

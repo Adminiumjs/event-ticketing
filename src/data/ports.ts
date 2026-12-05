@@ -288,6 +288,10 @@ export interface BoxOfficePort {
   uploadPoster?(file: File, eventId: Id | null): Promise<string>;
   /** Ends the box office's session (Adminium's own sign-out); the demo has none. */
   signOut?(): Promise<void>;
+  /** The audience site beside the box office, where the Skin pane's Preview opens; absent or null where it can't be told. */
+  customerAddress?(): string | null;
+  /** The install's own skin package the audience site wears, by its name; null for none. Absent from a port that cannot ask. */
+  skinPackage?(): Promise<string | null>;
   /** A box-office order priced by Adminium, written nowhere. */
   quote(body: OrderBody): Promise<QuoteReply>;
   /** A phone order or comps: made held; `clientKey` makes a retry land on the same order. */

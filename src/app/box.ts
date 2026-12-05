@@ -243,6 +243,22 @@ export class Box {
   mayRefund(): boolean {
     return this.payments()?.refund === true && this.port.refundOnline !== undefined;
   }
+  /**
+   * Whether this person may set the site's look (the Skin pane): a box office manager, or someone with no role of the
+   * app's (Adminium's own admin), where Adminium lets them write the settings. The box office writes the venue's other
+   * settings, never its look: Adminium refuses that write whatever a screen shows (`../manifest/roles.ts`).
+   */
+  mayStyle(): boolean {
+    const me = this.me();
+    if (me === undefined || !this.can("settings", "update")) return false;
+    return me.roles.includes("box-office-manager") || !me.roles.some((r) => r === "box-office" || r === "door");
+  }
+  /** The Skin pane's "Make it live": only the look's columns that changed, on the venue's settings row. */
+  async saveLook(values: Record<string, string | boolean | null>): Promise<boolean> {
+    const w = this.world();
+    if (w === null || w.settingsRow.id === 0) return false;
+    return this.write(() => this.port.update("settings", w.settingsRow.id, values), tr("Live. Buyers see it now."), "check", { tables: ["settings"] });
+  }
   /** Someone who works the door and not the box office: the door is all they see. */
   doorOnly(): boolean {
     const me = this.me();

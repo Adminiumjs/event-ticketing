@@ -16,7 +16,7 @@ export const APP_LABEL_KEY = "Waveform";
 
 /** The controller's screens (`app/wave.ts`), by name. */
 export type AudienceView = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "404";
-export type BoxView = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "door";
+export type BoxView = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "door";
 export type View = AudienceView | BoxView;
 
 type Entry = SurfaceNavEntry<View> & { labelKey: string };
@@ -32,6 +32,10 @@ export const SURFACE_NAV = [
   { id: "msgs", path: "messages", view: "msgs", side: "staff", icon: "send", labelKey: "Messages" },
   { id: "door", path: "door", view: "door", side: "staff", icon: "scan-line", labelKey: "Door" },
   { id: "settings", path: "settings", view: "settings", side: "staff", icon: "settings", labelKey: "Settings" },
+  // The site's look, a box office manager's to set: Adminium (0.3.89) offers the row only to who may write the
+  // settings; the box office holds that right for its other settings, so the pane also says whose it is, and
+  // Adminium refuses the box office's write of the look (`manifest/roles.ts`).
+  { id: "skin", path: "skin", view: "skin", side: "staff", icon: "palette", labelKey: "Skin", requires: "table:@settings:update" },
   { id: "whats-on", path: "", view: "home", side: "customer", icon: "calendar-days", labelKey: "What's on" },
   { id: "my-tickets", path: "my-tickets", view: "tickets", side: "customer", icon: "wallet", labelKey: "My tickets" },
 ] as const satisfies readonly Entry[];
@@ -83,6 +87,8 @@ export const SURFACE_STAFF_ONLY = [
   "src/app/vals/boxSheets.ts",
   "src/data/adminiumStaff.ts",
   "src/data/sessionSource.ts",
+  "src/view/SkinPane.tsx",
+  "src/app/skinPaneVals.ts",
 ];
 
 /** The standalone build (a browser key, no side) is the audience's: the surface gate builds it and holds it to the customer side's rules. */
