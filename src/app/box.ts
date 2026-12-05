@@ -9,6 +9,8 @@
  * Only the box office's build carries this module (the audience site's
  * leaves it out, `sides.ts`).
  */
+import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
+
 import { QUEUE_KEY } from "./door.ts";
 import { createElement, type ReactNode } from "react";
 
@@ -161,7 +163,7 @@ const TOUCHES: Record<string, readonly string[]> = {
 export function readsOf(key: string): string[] {
   const m = /^box:(rows|list|count|history):([^:]+)/.exec(key);
   if (m !== null) return [m[2]!];
-  if (key === "box:me" || key === "box:payments") return [];
+  if (key === "box:me" || key === "box:payments" || key === "box:legal") return [];
   if (key.startsWith("box:pools:")) return [POOLS];
   if (key.startsWith("box:quote:") || key.startsWith("box:dquote:")) return [QUOTES];
   return ["*"];
@@ -224,6 +226,13 @@ export class Box {
    */
   payments(): StaffPayments | null {
     return this.app.get("box:payments", async () => (await this.port.payments?.()) ?? null) ?? null;
+  }
+  /**
+   * What the venue's legal texts still need, as Adminium tells a person who may write them (Studio › Legal texts):
+   * null while it has not said, says nothing to this person, reads none of this install, or cannot be asked.
+   */
+  legalNeeds(): LegalNeedsFacts | null {
+    return this.app.get("box:legal", async () => (await this.port.legalNeeds?.()) ?? null) ?? null;
   }
   /** Buyers can pay online now (or this person rehearses): a pay link may be copied. */
   payOnline(): boolean {

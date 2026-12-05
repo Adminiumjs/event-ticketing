@@ -13,6 +13,8 @@
  * balance from the row after the write, a show's pools from its counts. A write
  * that Adminium refuses reaches the screens with its code and what it said.
  */
+import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
+
 import { broadcastKind } from "./messageKinds.ts";
 import type { BoxOfficePort, DoorPort, EventChildren, StaffPayments, StaffPerson } from "./ports.ts";
 import { cancelShowOrders, offerPlan, recipientKey } from "./boxSteps.ts";
@@ -488,6 +490,27 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
 
   recordRefund(orderId: Id, amount: number, method: "bank_transfer" | "card" | "cash", kind: "cancelled_tickets" | "goodwill", key?: string): Promise<Row> {
     return answer(() => this.keyed("refunds", { order_id: orderId, amount: amount.toFixed(2), method, kind }, key));
+  }
+
+  // ── the legal texts ───────────────────────────────────────────────────────
+
+  /**
+   * What this install's legal texts still need, as Adminium tells whoever may write them (`GET /legal/apps/events`,
+   * 0.3.86+, Studio › Legal texts): the needed texts with none published, whether a business is named. Null where
+   * Adminium says this install reads no texts of it (one still on 0.2.7, served this build), tells this person
+   * nothing, or does not answer: Today then warns of nothing.
+   */
+  async legalNeeds(): Promise<LegalNeedsFacts | null> {
+    try {
+      type Needs = { missing?: string[]; identityMissing?: boolean; importFailed?: boolean };
+      const conn = this.cfg.connectionId ?? (await this.t.connection());
+      const reply = await this.t.get<{ data?: { reads?: boolean; needs?: Needs | null } }>(`/api/v1/legal/apps/${APP_KEY}?connectionId=${encodeURIComponent(conn)}`);
+      const needs = reply.data?.needs;
+      if (reply.data?.reads !== true || needs === undefined || needs === null) return null;
+      return { missing: needs.missing ?? [], identityMissing: needs.identityMissing === true, importFailed: needs.importFailed === true };
+    } catch {
+      return null;
+    }
   }
 
   // ── payments online ───────────────────────────────────────────────────────

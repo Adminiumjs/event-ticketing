@@ -5,6 +5,9 @@
  * show's pools, its own money totals, exact counts of the orders and tickets
  * a line is about — and every date and time is the venue's.
  */
+import { legalNeedLines } from "@adminiumjs/legal-kit";
+
+import { kitLocale } from "../legal.ts";
 import { yes, type Id, type Row, type Where } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { svgData, wave, hsh } from "../art.ts";
@@ -517,6 +520,21 @@ function todayVals(app: WaveApp, box: Box, w: BoxWorld): V {
       sub: tr("Check the page before it goes live."),
       items: [],
       acts: [act("ck", tr("Check the page"), () => box.openPublic(e))],
+    });
+  }
+  // The legal texts the site still needs, as Adminium tells a person who may write them (the box office manager), in
+  // the legal kit's words (Studio's own card's, every language), then where they are written. Never a pause: tickets
+  // sell all the same. Nothing for anyone else, or an install Adminium reads no texts of.
+  const legal = legalNeedLines(box.legalNeeds(), kitLocale());
+  if (legal !== null) {
+    needs.push({
+      id: "legal",
+      icon: "shield-alert",
+      tone: "warn",
+      title: legal.title,
+      sub: legal.where,
+      items: legal.lines.map((line) => ({ no: "", txt: line.text, remindedOn: false, reminded: "", acts: [] })),
+      acts: [],
     });
   }
   const tones: Record<string, [string, string]> = { danger: ["var(--danger-soft)", "var(--danger)"], warn: ["var(--warn-soft)", "var(--warn)"], accent: ["var(--accent-soft)", "var(--accent)"] };
