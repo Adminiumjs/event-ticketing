@@ -80,6 +80,20 @@ function showStartupFailure(mount: HTMLElement, detail: string, code: string | n
   mount.append(box);
 }
 
+/** The owner's theme `?owner=on` sets on the sample venue's settings row (what the Skin pane would write). */
+const OWNER_THEME: Record<string, string | boolean | null> = {
+  accent: "#0f766e",
+  page_bg: "#f3efe6",
+  heading_face: "serif",
+  shape: "round",
+  home_sections: "hero,soon,week,coming,announced,-festival",
+  announcement_text: "Summer season passes are on sale now.",
+  announcement_link: "tickets",
+  announcement_link_label: "See my tickets",
+  footer_contact: "Box office open Tue to Sat, 12:00 to 18:00\nCall us on 555 0142",
+  footer_links: "Instagram https://instagram.com/waveform.venue",
+};
+
 /**
  * The demo build: the venue's screens on the demo's own Adminium, in this
  * browser, driven by the website's demo card (`demoBridge.ts`). `?side=box`
@@ -100,6 +114,11 @@ async function bootDemo(mount: HTMLElement): Promise<void> {
   // shows the withdrawal information and the early-start tick. No show of the sample is marked, so the demo as the
   // website opens it shows neither; the visual run (`e2e/visual/`) opens them this way.
   if (params.get("training") === "on") for (const e of demo.world.all("events")) if (e["slug"] === "home-studio-basics") e["training"] = true;
+  // `?owner=on`: the sample venue's owner has set a theme over its skin (the box office's Skin pane): an accent and a
+  // page ground, a heading face, round corners, What's on's sections in another order with the festival hidden, an
+  // announcement linking to My tickets, footer lines in the © line's place and an Instagram link. The website opens
+  // the demo without it; the visual run opens it this way.
+  if (params.get("owner") === "on") Object.assign(demo.world.all("settings")[0] ?? {}, OWNER_THEME);
   const persona = params.get("side") === "box" ? "box" : "audience";
   const lang = params.get("lang") ?? "en-US";
   const theme = params.get("theme") === "light" ? "light" : "dark";
@@ -119,6 +138,21 @@ async function bootDemo(mount: HTMLElement): Promise<void> {
     },
     play: (shortcut: string) => runShortcut(shortcut, app, demo),
     send: (message: Parameters<typeof applyDemoMessage>[0]) => applyDemoMessage(message, app, demo),
+  };
+  // The Skin pane's Preview: the demo's own audience side shows the unsaved skin, marked "Preview: not live"; "Make
+  // it live" saves it in the box office, "Close preview" goes back to the pane.
+  app.demo.previewHere = (values, makeLive) => {
+    void import("./app/skinPreview.ts").then(({ showPreview, stopPreview }) => {
+      showPreview(values.settings, {
+        makeLive,
+        close: () => {
+          stopPreview();
+          app.setPersona("box");
+          app.setState({ bx: "skin" });
+        },
+      });
+      app.setPersona("audience");
+    });
   };
   (window as unknown as { __wave?: unknown }).__wave = { app, demo, card };
   await app.start();
