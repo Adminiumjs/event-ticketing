@@ -148,10 +148,14 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         // Postgres and MySQL take several minutes over the 4,500 rows and their rules.
         await until(async () => (ok(await staff.get<{ loaded: boolean }>("/api/v1/apps/events/sample-data")).loaded ? true : undefined), "the sample to be added", 900_000);
         // WV-S8815's hold ends 4 minutes after the add; whether its timed move had run by now was a race with the
-        // engine's speed. Move the clock a minute past it (never back) and read on once the move has run.
-        const shortHold = async () => (await rows("orders")).find((o) => o["number"] === RUN_OUT["number"])!;
-        await server.moveClock(Date.parse(String((await shortHold())["held_until"])) + 60_000);
-        await until(async () => ((await shortHold())["status"] === "expired" ? true : undefined), "WV-S8815's hold to run out", 180_000);
+        // engine's speed. Move the clock a minute past it (never back) and read on once the move has run (Adminium
+        // makes the moves come due once a minute). Asked by its number alone, as the box office asks, and a dropped
+        // connection is asked again.
+        const end = (await rows("orders")).find((o) => o["number"] === RUN_OUT["number"])!["held_until"];
+        await moveClock(Date.parse(String(end).replace(" ", "T").replace(/(?<!Z|[+-]\d\d:?\d\d)$/, "Z")) + 60_000);
+        const box = await staffPort(ADMIN);
+        const shortHold = async () => (await box.list("orders", { where: [{ column: "number", eq: RUN_OUT["number"] }] })).rows[0]?.["status"];
+        await until(async () => ((await shortHold().catch(() => undefined)) === "expired" ? true : undefined), "WV-S8815's hold to run out", 240_000);
         const events = await rows("events");
         for (const expected of SAMPLE["events"]!) {
           const event = events.find((e) => e["name"] === expected["name"])!;
