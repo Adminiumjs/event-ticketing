@@ -17,23 +17,25 @@
  *     shipped, the trader's own name, address and e-mail in `{trader}`.
  *     Arabic and Chinese have no official version: theirs are translations,
  *     and say so.
- *   - The model withdrawal form (Annex I(B); Anlage 2), the same data as
- *     Maker Shop and the Online Shop carry, except that Traditional Chinese
- *     says 範本 ("model") where they say 示範, a word this app's release
- *     sweep keeps out because it also means "demo".
+ *   - The model withdrawal form (Annex I(B); Anlage 2): the app's own, not
+ *     the legal kit's `MODEL_FORM`, which titles the French form
+ *     "Formulaire de rétractation" (the Annex: "Modèle de formulaire de
+ *     rétractation") and says 示範 in Traditional Chinese, a word this app's
+ *     release sweep keeps out because it also means "demo" (範本, "model").
  *   - The express request to start such a course inside the 14 days, and the
  *     buyer's acknowledgement of what it costs them: required, and decided by
  *     Adminium (the order's `early_start_needed`), when the course starts
  *     within 14 days of the order.
  *
- * The order button's words are the legal kit's own (`orderAndPay()`:
- * "Order and pay", "Zahlungspflichtig bestellen", in each language), never a
- * translation file's, so no copy, skin or translator can soften them.
+ * The order button's words, the "no right of withdrawal" line and the early-start
+ * request are the legal kit's own (`orderAndPay()`: "Order and pay",
+ * "Zahlungspflichtig bestellen", in each language), never a translation
+ * file's, so no copy, skin or translator can soften them.
  */
-import { buttonWords, isLocale } from "@adminiumjs/legal-kit";
+import { buttonWords, EARLY_START_REQUEST, isLocale, NO_WITHDRAWAL as KIT_NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 
 import { locale } from "../i18n/tr.ts";
-import type { Tag } from "../manifest/labels.ts";
+import { LOCALES, type Tag } from "../manifest/labels.ts";
 
 /** The law's words for the press that makes an order with a duty to pay, in the page's language (the legal kit's `order`). */
 export function orderAndPay(): string {
@@ -41,17 +43,14 @@ export function orderAndPay(): string {
   return buttonWords("order", isLocale(at) ? at : "en-US");
 }
 
-/** The line that says there is no right of withdrawal: a ticket for an event on a set date. */
-export const NO_WITHDRAWAL: Record<Tag, string> = {
-  "en-US": "No right of withdrawal: an event on a set date.",
-  "de-DE": "Kein Widerrufsrecht: eine Veranstaltung an einem festen Termin.",
-  "fr-FR": "Pas de droit de rétractation : un événement à une date fixée.",
-  "da-DK": "Ingen fortrydelsesret: et arrangement på en fast dato.",
-  "cs-CZ": "Od smlouvy nelze odstoupit: akce v pevně daném termínu.",
-  "ar-EG": "لا يوجد حق في الانسحاب: فعالية في موعد محدد.",
-  "zh-CN": "不享有撤销权：指定日期的活动。",
-  "zh-TW": "不享有撤銷權：指定日期的活動。",
-};
+/** A sentence's full stop in each language: the kit's locked lines carry none, the page and the e-mails end them. */
+const STOP: Record<Tag, string> = { "en-US": ".", "de-DE": ".", "fr-FR": ".", "da-DK": ".", "cs-CZ": ".", "ar-EG": ".", "zh-CN": "。", "zh-TW": "。" };
+
+/**
+ * The line that says there is no right of withdrawal: a ticket for an event on a set date, the legal kit's locked
+ * line (`eventSetDate`, section 312g(2) no. 9 BGB) with the language's full stop, the words 0.2.7 showed.
+ */
+export const NO_WITHDRAWAL: Record<Tag, string> = Object.fromEntries(LOCALES.map((tag) => [tag, `${KIT_NO_WITHDRAWAL[tag].eventSetDate}${STOP[tag]}`])) as Record<Tag, string>;
 
 /** The statutory withdrawal information for a service, headed sections of paragraphs. `{trader}` is the venue's name, address and e-mail. */
 export interface WithdrawalInfo {
@@ -243,24 +242,10 @@ export const WITHDRAWAL_INFO: Record<Tag, WithdrawalInfo> = {
 /**
  * The buyer's express request to start a course within the 14 days, and their
  * acknowledgement of what it costs them: a tick box, unticked, required where
- * Adminium says the order needs it.
+ * Adminium says the order needs it. The legal kit's locked words
+ * (`EARLY_START_REQUEST`, section 356(4) and (5) BGB), the same as every app's.
  */
-export const EARLY_START: Record<Tag, string> = {
-  "en-US":
-    "I expressly ask you to start before my 14-day withdrawal period ends. I know that my right of withdrawal ends once the service is fully done, and that if I withdraw earlier I pay for what was already done.",
-  "de-DE":
-    "Ich verlange ausdrücklich, dass Sie vor Ablauf der 14-tägigen Widerrufsfrist mit der Leistung beginnen. Mir ist bekannt, dass mein Widerrufsrecht mit der vollständigen Erbringung der Leistung erlischt und dass ich bei einem früheren Widerruf für das bereits Geleistete Wertersatz zahle.",
-  "fr-FR":
-    "Je demande expressément que vous commenciez avant la fin de mon délai de rétractation de 14 jours. Je sais que mon droit de rétractation prend fin une fois le service entièrement exécuté et que, si je me rétracte avant, je paie ce qui a déjà été fourni.",
-  "da-DK":
-    "Jeg anmoder udtrykkeligt om, at I begynder, før min fortrydelsesfrist på 14 dage udløber. Jeg ved, at min fortrydelsesret ophører, når ydelsen er fuldt leveret, og at jeg betaler for det, der allerede er leveret, hvis jeg fortryder før.",
-  "cs-CZ":
-    "Výslovně žádám, abyste začali před uplynutím mé čtrnáctidenní lhůty pro odstoupení od smlouvy. Vím, že mé právo odstoupit zaniká úplným poskytnutím služby a že při dřívějším odstoupení zaplatím za to, co již bylo poskytnuto.",
-  "ar-EG":
-    "أطلب صراحةً أن تبدأوا قبل انتهاء مهلة الانسحاب البالغة 14 يومًا. وأعلم أن حقي في الانسحاب ينتهي بعد تقديم الخدمة كاملةً، وأنني إذا انسحبت قبل ذلك أدفع مقابل ما قُدِّم بالفعل.",
-  "zh-CN": "我明确要求在14天撤销期结束前开始提供服务。我知道服务全部完成后我的撤销权即告终止；若我在此之前撤销，需为已提供的部分付费。",
-  "zh-TW": "我明確要求在14天撤銷期結束前開始提供服務。我知道服務全部完成後我的撤銷權即告終止；若我在此之前撤銷，需為已提供的部分付費。",
-};
+export const EARLY_START: Record<Tag, string> = Object.fromEntries(LOCALES.map((tag) => [tag, EARLY_START_REQUEST[tag]])) as Record<Tag, string>;
 
 /** The withdrawal information with the trader's own line filled: name, then address and e-mail where the venue gave them. */
 export function withTrader(info: WithdrawalInfo, trader: string): WithdrawalInfo {
