@@ -343,7 +343,7 @@ function useShowEntry(): { p?: Record<string, string>; statusStyle?: string } | 
 }
 
 /** Each list's cards, each one the show card slot, with the card's own entry for the hosts below it. */
-function Cards({ items, list, entries }: { items: ShowItem[]; list: SlotProps["show.card"]["list"]; entries: { id: unknown }[] }) {
+export function Cards({ items, list, entries }: { items: ShowItem[]; list: SlotProps["show.card"]["list"]; entries: { id: unknown }[] }) {
   return (
     <>
       {items.map((item, i) => (

@@ -16,7 +16,9 @@
  * every one as it was while following the step a look sets; a size that
  * grows with its box (`min(9cqw, var(--text-4xl))`); the venue's own title
  * size on a phone (`--wv-title-narrow`) and the demo's phone frame
- * (`--wv-frame-radius`). `tokens.css` is where the values live, so it is not
+ * (`--wv-frame-radius`); a built-in skin's own size for its largest words
+ * (`--sk-*`, named and given its value in that skin's `tokens.css`). The
+ * built-in skins' sheets and drawings are scanned with the venue's. `tokens.css` is where the values live, so it is not
  * scanned; nor are the box office and the door (staff: no look reaches
  * them), though the sheets and the shared styles they borrow are. A colour
  * a drawing is made in script (`look.ts`), a show's poster art (`art.ts`) and
@@ -29,7 +31,17 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
-const SHEETS = ["src/app/wave.css", ...readdirSync(join(ROOT, "src/view")).filter((f) => f.endsWith(".css")).map((f) => `src/view/${f}`)];
+/** The built-in skins (`src/view/skins/`): each one's sheet, and the base they share; their `tokens.css` holds the values. */
+const SKINS_DIR = join(ROOT, "src/view/skins");
+const SKIN_IDS = readdirSync(SKINS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+const SHEETS = [
+  "src/app/wave.css",
+  ...readdirSync(join(ROOT, "src/view")).filter((f) => f.endsWith(".css")).map((f) => `src/view/${f}`),
+  "src/view/skins/base.css",
+  ...SKIN_IDS.map((id) => `src/view/skins/${id}/${id}.css`),
+];
+/** A skin's own sizes for its largest words (a hero's headline, a date block), each named and given its value in its `tokens.css`. */
+const SKIN_SIZES = new Set(SKIN_IDS.flatMap((id) => [...readFileSync(join(SKINS_DIR, id, "tokens.css"), "utf8").matchAll(/(--sk-[\w-]+)\s*:\s*\d+px;/g)].map((m) => m[1]!)));
 const SKIN_DIR = join(ROOT, "src/view/skin");
 const SCREENS = [
   "src/view/AudienceView.tsx",
@@ -40,6 +52,7 @@ const SCREENS = [
   "src/app/WaveRoot.tsx",
   ...readdirSync(join(ROOT, "src/view")).filter((f) => /^(ContractButton)\.tsx$/.test(f)).map((f) => `src/view/${f}`),
   ...(exists(SKIN_DIR) ? readdirSync(SKIN_DIR).filter((f) => f.endsWith(".tsx")).map((f) => `src/view/skin/${f}`) : []),
+  ...readdirSync(SKINS_DIR).filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx")).map((f) => `src/view/skins/${f}`),
 ];
 const VALUES = ["src/app/vals/audience.ts", "src/app/vals/event.ts", "src/app/vals/account.ts", "src/app/vals/legal.ts", "src/app/vals/legalPages.ts", "src/app/vals/sheets.ts", "src/app/vals/base.ts"];
 
@@ -81,7 +94,8 @@ const TOKEN = {
 const FREE = new Set(["0", "50%", "inherit"]);
 
 function sizeToken(v: string): boolean {
-  return exact(STEP.size).test(v) || offset(STEP.size, 6)(v) || v === "var(--wv-title-narrow)";
+  const own = /^var\((--sk-[\w-]+)\)$/.exec(v);
+  return exact(STEP.size).test(v) || offset(STEP.size, 6)(v) || v === "var(--wv-title-narrow)" || (own !== null && SKIN_SIZES.has(own[1]!));
 }
 
 /** A size that grows with its box, held by a token: `min(9cqw, var(--text-4xl))`, `max(var(--text-xs), 3.4cqw)`. */

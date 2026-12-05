@@ -1,0 +1,146 @@
+/*
+ * AFTERHOURS' TOKENS: Event Ticketing's own skin, near-black rooms and a
+ * paper ticket in the hand. A pale grey page and a near-black one, violet as
+ * the accent, lime as the second accent (its words near-black), 8 px stubs
+ * and controls, pill chips, no shadows. The values are the comp's
+ * (`Waveform Looks`, its `[data-skin=afterhours]` block and Tokens screen),
+ * unchanged but for what the comp leaves unset or a test refuses:
+ *
+ *   - the accent is set as the venue names it (`--wv-accent`, `--wv-accent-fg`,
+ *     so `--accent`, its tint and the contract button follow it, and an
+ *     owner's held accent still wins);
+ *   - `--shadow-color` is the accent at .6 (the comp's is the accent itself;
+ *     a skin's shadow colour is held to .6 or under, and Afterhours draws no
+ *     shadow with it: every shadow is `none`);
+ *   - the status chips' grounds at the comp's shared 12% over the surface.
+ *
+ * Scoped to the skin, loaded only while it is worn (`afterhours.css` imports
+ * this): light on `:root[data-skin="afterhours"]`, dark twice (the device's
+ * preference and the buyer's own choice), each dark block one step more
+ * specific than the light one. The figures stay in the venue's mono face:
+ * nothing here touches `--app-font-mono` or `--app-font-text`. `tokens.test.ts`
+ * beside this file measures every pair a skin is held to, in both themes.
+ */
+:root[data-skin="afterhours"] {
+  color-scheme: light;
+  /* The accent, as the venue names it (`--wv-accent`): an owner's held accent (`src/app/brand.ts`) still wins. */
+  --wv-accent: #5b21d9;
+  --wv-accent-fg: #ffffff;
+
+  --bg: #e9e8ee;
+  --surface: #f7f7fa;
+  --surface-2: #f0eff4;
+  --surface-3: #dddbe4;
+  --border: #d3d1db;
+  --border-strong: #b4b0c2;
+  --border-control: #6e6a80;
+  --fg: #0d0c12;
+  --fg-muted: #3f3c4a;
+  --fg-subtle: #4c4958;
+  /* The comp's share for every skin but the venue's own: 12% in both themes. */
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  /* Lime: the kind chips, the festival band's edge, the hero's press; near-black words on it. */
+  --accent-2: #c3f53c;
+  --accent-2-fg: #0d0c12;
+
+  --pos: #0a6640;
+  --warn: #874700;
+  --danger: #ad1d38;
+  --info: #1d4fbd;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+
+  /* No shadows: a stub lies flat. */
+  --shadow-color: rgba(91, 33, 217, 0.6);
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+
+  /* Words over a picture: white on this scrim, over a white picture, is 5.2:1. */
+  --scrim-photo: rgba(11, 10, 16, 0.6);
+  --scrim-fg: #ffffff;
+
+  --radius-card: 8px;
+  --radius-control: 8px;
+  --radius-chip: 999px;
+  --radius-pill: 999px;
+
+  /* Latin in the skin's own faces; an Arabic letter falls through to Alexandria, served for Arabic only. */
+  --font-display: "Unbounded", "Alexandria", system-ui, sans-serif;
+  --font-heading: "Unbounded", "Alexandria", system-ui, sans-serif;
+  --font-text: "Inter Tight", "Alexandria", system-ui, sans-serif;
+  /* The venue's own sizes for Afterhours' largest words, as the comp draws them: the hero's date and headline, a
+     stub's date (each wide, then a phone's). */
+  --sk-hero-date: 96px;
+  --sk-hero-date-narrow: 56px;
+  --sk-hero-t: 72px;
+  --sk-hero-t-narrow: 38px;
+  --sk-stub-date: 44px;
+  --sk-stub-date-narrow: 34px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="afterhours"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --wv-accent: #b8a1ff;
+    --wv-accent-fg: #0b0a10;
+    --bg: #0b0a10;
+    --surface: #14121b;
+    --surface-2: #1b1924;
+    --surface-3: #25222f;
+    --border: #2b2836;
+    --border-strong: #423e52;
+    --border-control: #8a85a0;
+    --fg: #f3f2f7;
+    --fg-muted: #c6c2d3;
+    --fg-subtle: #aaa5bb;
+    --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+    --accent-2: #c3f53c;
+    --accent-2-fg: #0b0a10;
+    --pos: #47d39a;
+    --warn: #f0b25e;
+    --danger: #ff7d88;
+    --info: #80b1ff;
+    --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+    --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+    --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+    --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+    --shadow-color: rgba(184, 161, 255, 0.6);
+    --shadow: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+  }
+}
+
+:root[data-skin="afterhours"][data-theme="dark"] {
+  color-scheme: dark;
+  --wv-accent: #b8a1ff;
+  --wv-accent-fg: #0b0a10;
+  --bg: #0b0a10;
+  --surface: #14121b;
+  --surface-2: #1b1924;
+  --surface-3: #25222f;
+  --border: #2b2836;
+  --border-strong: #423e52;
+  --border-control: #8a85a0;
+  --fg: #f3f2f7;
+  --fg-muted: #c6c2d3;
+  --fg-subtle: #aaa5bb;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-2: #c3f53c;
+  --accent-2-fg: #0b0a10;
+  --pos: #47d39a;
+  --warn: #f0b25e;
+  --danger: #ff7d88;
+  --info: #80b1ff;
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+  --shadow-color: rgba(184, 161, 255, 0.6);
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
