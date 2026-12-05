@@ -117,6 +117,8 @@ export interface Settings {
   tagline: string | null;
   accent: string | null;
   accentDark: string | null;
+  /** The built-in skin it chose (`../view/skins/`): its id as stored, null for none (the venue's own). */
+  skin: string | null;
   address: string;
   contactEmail: string;
   gettingThere: string[];
@@ -178,6 +180,7 @@ export function settingsOf(row: Row | undefined, logoUrl: string | null = null):
     tagline: str(r["tagline"])?.trim() ?? null,
     accent: str(r["accent"])?.trim() ?? null,
     accentDark: str(r["accent_dark"])?.trim() ?? null,
+    skin: str(r["skin"]),
     address: str(r["address"]) ?? "",
     contactEmail: str(r["contact_email"]) ?? "",
     gettingThere: lines(r["getting_there"]),

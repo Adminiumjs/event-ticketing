@@ -138,6 +138,8 @@ export const SETTINGS_SELECT = [
   "tagline",
   "accent",
   "accent_dark",
+  // The built-in skin it wears.
+  "skin",
   "day_starts_at",
   "door_on",
   "transfer_on",

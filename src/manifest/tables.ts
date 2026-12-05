@@ -548,6 +548,9 @@ export const TABLES: Table[] = [
       text("tagline", 60, "Tagline", opt),
       text("accent", 7, "Accent colour", opt),
       text("accent_dark", 7, "Accent colour, dark theme", opt),
+      // The built-in skin the site wears (`src/view/skins/`): empty is the venue's own ("Venue"). A skin package the
+      // venue attaches in Adminium is worn over any of them.
+      choice("skin", "Skin", { venue: "Venue", poster: "Poster", editorial: "Editorial", afterhours: "Afterhours" }, opt),
       // Whether the venue sells to consumers in the EU (the owner's yes or no, left unsaid by default), and `eu_on`,
       // worked out by Adminium on every write of the row: 1 while the EU's consumer parts show, empty while they do
       // not. The venue keeps no country, so an unsaid switch shows them (the legal kit's rule: a venue that has said

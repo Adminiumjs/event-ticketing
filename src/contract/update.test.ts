@@ -109,7 +109,7 @@ const NEW_COLUMNS: Record<string, string[]> = {
   refunds: ["counted", "payment_id", "provider_ref", "refund_email", "refund_state"],
   // 0.2.8's own look on the site: the logo, the line under the name and the accent pair (all empty: the site's own).
   // And the EU switch, the owner's yes or no and what Adminium works out of it (both empty: unsaid).
-  settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "sells_eu", "tagline"],
+  settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "sells_eu", "skin", "tagline"],
 };
 
 const yesNoColumns = (ref: string): string[] => (TABLES.find((t) => t.ref === ref)?.columns ?? []).filter((c) => c.type === "bool").map((c) => c.ref);

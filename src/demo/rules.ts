@@ -499,6 +499,12 @@ export const MANIFEST_RULES = {
   },
   "enums": {
     "settings": {
+      "skin": [
+        "venue",
+        "poster",
+        "editorial",
+        "afterhours"
+      ],
       "default_age": [
         "16",
         "18",
@@ -2594,6 +2600,7 @@ export const MANIFEST_RULES = {
         "tagline",
         "accent",
         "accent_dark",
+        "skin",
         "day_starts_at",
         "door_on",
         "transfer_on",

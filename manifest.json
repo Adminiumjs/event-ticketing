@@ -340,6 +340,73 @@
             "nullable": true
           },
           {
+            "ref": "skin",
+            "type": "enum",
+            "enum": [
+              "venue",
+              "poster",
+              "editorial",
+              "afterhours"
+            ],
+            "label": {
+              "en-US": "Skin",
+              "de-DE": "Skin",
+              "fr-FR": "Habillage",
+              "da-DK": "Skin",
+              "cs-CZ": "Vzhled",
+              "ar-EG": "المظهر",
+              "zh-CN": "外观",
+              "zh-TW": "外觀"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "venue": {
+                    "en-US": "Venue",
+                    "de-DE": "Location",
+                    "fr-FR": "Salle",
+                    "da-DK": "Spillested",
+                    "cs-CZ": "Klub",
+                    "ar-EG": "المكان",
+                    "zh-CN": "场馆",
+                    "zh-TW": "場館"
+                  },
+                  "poster": {
+                    "en-US": "Poster",
+                    "de-DE": "Plakat",
+                    "fr-FR": "Affiche",
+                    "da-DK": "Plakat",
+                    "cs-CZ": "Plakát",
+                    "ar-EG": "الملصق",
+                    "zh-CN": "海报",
+                    "zh-TW": "海報"
+                  },
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Editorial",
+                    "fr-FR": "Éditorial",
+                    "da-DK": "Redaktionel",
+                    "cs-CZ": "Redakční",
+                    "ar-EG": "تحريري",
+                    "zh-CN": "编辑风",
+                    "zh-TW": "編輯風"
+                  },
+                  "afterhours": {
+                    "en-US": "Afterhours",
+                    "de-DE": "Afterhour",
+                    "fr-FR": "After",
+                    "da-DK": "Efterfest",
+                    "cs-CZ": "Afterparty",
+                    "ar-EG": "ما بعد السهرة",
+                    "zh-CN": "午夜场",
+                    "zh-TW": "午夜場"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "sells_eu",
             "type": "bool",
             "nullable": true,
@@ -17121,6 +17188,10 @@
                 {
                   "column": "accent_dark",
                   "control": "mono"
+                },
+                {
+                  "column": "skin",
+                  "control": "select"
                 }
               ]
             },
@@ -18464,6 +18535,7 @@
         "tagline",
         "accent",
         "accent_dark",
+        "skin",
         "day_starts_at",
         "door_on",
         "transfer_on",

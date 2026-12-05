@@ -286,7 +286,7 @@ const SPECS: PageSpec[] = [
     config: form(
       [title("venue_name"), f("contact_email", { control: "email" }), wide("address", "text"), f("day_starts_at"), f("number_start", { control: "number" })],
       // The venue's own look on its site: empty keeps the site's own.
-      [f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" })],
+      [f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("skin", { control: "select" })],
       // The EU's consumer parts: the owner's yes or no; unsaid, they show.
       [toggle("sells_eu")],
       [toggle("door_on"), toggle("transfer_on"), f("bank_account_name"), f("bank_name"), f("bank_account_number"), f("bank_routing")],
