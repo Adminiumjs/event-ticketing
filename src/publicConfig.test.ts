@@ -48,6 +48,16 @@ describe("resolveSurfaceConfig", () => {
     });
   });
 
+  it("hands the install's skin entry on as it came, and none when the config names none", async () => {
+    const entry = { key: "local-fernlight-skin", base: "/apps/events/customer/_skin/abc/", integrity: "sha512-x" };
+    const read = async (doc: unknown) =>
+      resolveSurfaceConfig({ baked: {}, hostedCustomer: true, base: "/apps/events/customer/", origin: "https://v.example", fetchImpl: vi.fn().mockResolvedValue(jsonRes(200, doc)) as unknown as typeof fetch });
+    expect((await read({ ...CONFIG, skin: entry }))?.skin).toEqual(entry);
+    // An older Adminium, or an install wearing none: no entry, so nothing is booted.
+    expect(await read(CONFIG)).not.toHaveProperty("skin");
+    expect(await read({ ...CONFIG, skin: null })).not.toHaveProperty("skin");
+  });
+
   it("carries the tables' real names when Adminium sends them, and nothing that is not a name", async () => {
     const fetchImpl = vi
       .fn()

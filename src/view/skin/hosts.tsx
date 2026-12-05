@@ -18,8 +18,10 @@
  * The nav on a phone, the account while the venue keeps no accounts and
  * "Remind me" on a card not about to go on sale draw nothing: the contract
  * calls those three `mayBeOff` (`MAY_BE_OFF`), so a skin that places one is
- * not refused for it, and the kit's start-up is handed each as off there.
+ * not refused for it, and the kit's start-up is handed each as off there
+ * (`KIT_HOSTS`).
  */
+import { HOST_OFF } from "@adminiumjs/skin-kit/react";
 import { Fragment, type ReactNode } from "react";
 
 import { tr } from "../../i18n/tr.ts";
@@ -82,12 +84,44 @@ function RemindHost() {
   );
 }
 
-/** What each host draws: the page's own control (C3 hands these to the kit's runtime). */
+/** What each host draws: the page's own control (the venue's own drawing places these; the kit takes `KIT_HOSTS`). */
 export const HOST_DRAWERS: { readonly [K in HostId]: () => ReactNode } = {
   nav: () => <NavHost />,
   theme: () => <ThemeHost />,
   account: () => <AccountHost />,
   remind: () => <RemindHost />,
+};
+
+/**
+ * Whether the page draws a host as nothing here: the nav on a phone (the tab bar
+ * is the nav there), the account while the venue keeps no accounts (neither
+ * "Sign in" nor the avatar shows), "Remind me" on a card that is not about to go
+ * on sale (only an on-sale-soon card's entry carries `remind`) or outside a card.
+ */
+export function hostOff(id: HostId, v: { wide?: unknown; showSignIn?: unknown; signedIn?: unknown }, show: { remind?: unknown } | null): boolean {
+  switch (id) {
+    case "nav":
+      return v.wide !== true;
+    case "account":
+      return v.showSignIn !== true && v.signedIn !== true;
+    case "remind":
+      return show === null || typeof show.remind !== "function";
+    case "theme":
+      return false;
+  }
+}
+
+/**
+ * Each host as the skin kit's start-up takes them: where the page draws nothing
+ * the kit is told so (`HOST_OFF`), and a slot that places it keeps its look (an
+ * empty box would read as a host hidden, and the slot would fall back). Called
+ * as the kit draws a skin's slot, so the values and the card are this render's.
+ */
+export const KIT_HOSTS: { readonly [K in HostId]: () => ReactNode | typeof HOST_OFF } = {
+  nav: () => (hostOff("nav", useValues(), null) ? HOST_OFF : HOST_DRAWERS.nav()),
+  theme: () => HOST_DRAWERS.theme(),
+  account: () => (hostOff("account", useValues(), null) ? HOST_OFF : HOST_DRAWERS.account()),
+  remind: () => (hostOff("remind", {}, useShow()) ? HOST_OFF : HOST_DRAWERS.remind()),
 };
 
 /** A host placed by the venue's own drawing. */

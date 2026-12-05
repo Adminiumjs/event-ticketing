@@ -196,6 +196,30 @@ export function followRoute(app: WaveApp, w: World | null, to: string): void {
   }
 }
 
+/**
+ * The address under the site's mount a slot's route id opens, for a skin's link opened in a new tab or copied: What's
+ * on at the mount itself, My tickets at its own (while the venue keeps accounts), a show's page and its "About the
+ * night" at the show's own (`events/<slug>`), the festival at the next festival's; the venue sheet's sections have no
+ * address of their own, so What's on's (the sheet opens over it). Null for a route the page cannot open now.
+ */
+export function routePath(w: World | null, fest: Show | null, to: string): string | null {
+  const move = routeOf(to);
+  if (move === null) return null;
+  switch (move.kind) {
+    case "home":
+    case "venue":
+      return "";
+    case "tickets":
+      return w?.settings.accountsOn === true ? "my-tickets" : null;
+    case "festival":
+      return fest === null ? null : `events/${fest.slug}`;
+    case "show": {
+      const show = w?.shows.find((e) => String(e.id) === move.id);
+      return show === undefined ? null : `events/${show.slug}`;
+    }
+  }
+}
+
 export function evCard(app: WaveApp, w: World, show: Show): V {
   const r = reading(app, show);
   const st = status(app, w, r);
@@ -217,7 +241,6 @@ export function evCard(app: WaveApp, w: World, show: Show): V {
     statusIcon: st.icon,
     statusStyle: stStyle(st.k) + (app.narrow() ? "grid-column:3;" : ""),
     open: () => app.openShow(show.id),
-    remind: () => app.openSheet("remind", { ev: show.id, email: "", done: false, err: null }),
   };
 }
 
@@ -424,6 +447,8 @@ function homeVals(app: WaveApp, w: World): V {
     const opens = Math.min(...e.types.map((t) => t.salesStart ?? e.onSaleAt ?? Infinity));
     c["countdown"] = tr("in {span}", { span: dur(opens - n) });
     c["item"] = { ...(c["item"] as ShowItem), countdown: c["countdown"] as string };
+    // "Remind me" (the card's `remind` host): only a show about to go on sale offers it.
+    c["remind"] = () => app.openSheet("remind", { ev: e.id, email: "", done: false, err: null });
     return c;
   });
   const fp = fest === null ? null : posterOf(app, fest);
@@ -531,6 +556,9 @@ export function audienceVals(app: WaveApp, v: V): V {
     else scr[s.scr] = true;
   }
   out["scr"] = scr;
+  // The screen drawn, by the router's name (the festival is a show's page, `event`), for a skin's provider: free or a
+  // rules screen (`../../view/skin/kit.tsx`). While the venue loads, the screen asked for.
+  out["view"] = scr["festival"] === true ? "event" : (Object.keys(scr).find((k) => scr[k] === true) ?? s.scr);
   const accountsOn = w?.settings.accountsOn ?? false;
   const cur = s.scr === "event" ? (show?.festival === true ? "festival" : "home") : s.scr;
   const navDef: [string, string, string, () => void][] = [["home", tr("What's on"), "calendar-days", () => app.go("home")]];
@@ -571,6 +599,7 @@ export function audienceVals(app: WaveApp, v: V): V {
   out["copyright"] = `© ${String(dayOf(app.now)?.y ?? "")} ${w?.settings.venueName ?? ""}`;
   // The chrome's slots (`../../view/skin/props.ts`), and where a slot's link goes.
   out["goRoute"] = (to: string) => followRoute(app, w, to);
+  out["routePath"] = (to: string) => routePath(w, fest, to);
   // The owner's own look (`../brand.ts`): the logo beside the name and the line under it, each where the owner set one.
   const logo = w?.settings.logo ?? null;
   const tagline = w?.settings.tagline ?? null;

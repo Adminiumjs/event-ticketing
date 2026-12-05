@@ -63,6 +63,12 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
     app = new WaveApp({ audience: port }, "audience", { lang, theme });
     // Signed out on another device, or the details deleted: this tab lets go too, and says so.
     port.onSessionEnded(() => app.buyer.sessionEnded());
+    // The install's own skin, when it has one: loaded within the kit's budget or not at all, before the first paint.
+    // An open tab asks the config again when it is shown: a skin taken away drops at once.
+    if (served.skin !== undefined) {
+      const { bootSkin } = await import("../view/skin/kit.tsx");
+      await bootSkin(served.skin, async () => (await resolveSurfaceConfig())?.skin ?? null);
+    }
   }
 
   await app.start();

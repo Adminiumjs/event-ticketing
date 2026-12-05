@@ -9,6 +9,7 @@ import { AudienceView } from "../view/AudienceView.tsx";
 import { BoxLayersView } from "../view/BoxLayersView.tsx";
 import { OverlaysView } from "../view/OverlaysView.tsx";
 import { StaffView } from "../view/StaffView.tsx";
+import { isRulesScreen, SKIN } from "../view/skin/kit.tsx";
 import { st } from "../view/dom.tsx";
 import { boxOf } from "./box.ts";
 import { applyBrand } from "./brand.ts";
@@ -166,6 +167,11 @@ export function WaveRoot({ app }: { app: WaveApp }) {
     const title = tabTitle(app);
     if (title !== "" && document.title !== title) document.title = title;
   });
+  // Under a skin, the buyer's sheets and menus over a rules screen (the account menu, sending a ticket, the phone's
+  // ticket panel) are part of it: they keep the venue's own faces too, in a layer that draws no box of its own.
+  const skinned = SKIN.useSkin() !== null;
+  const overlays = <OverlaysView v={v} />;
+  const rulesLayer = skinned && AUDIENCE && app.persona === "audience" && isRulesScreen(String(v["view"]));
   return (
     <div data-wv-root="1" data-theme={String(v["themeAttr"])} dir={String(v["dir"])} lang={String(v["langCode"])} style={st(String(v["rootStyle"]))}>
       <div style={st(String(v["frameWrap"]))}>
@@ -176,7 +182,13 @@ export function WaveRoot({ app }: { app: WaveApp }) {
         ) : null}
         {STAFF && app.persona === "box" ? <StaffView v={v} /> : null}
         {STAFF && app.persona === "box" ? <BoxLayersView v={v} /> : null}
-        <OverlaysView v={v} />
+        {rulesLayer ? (
+          <div className="wv-rules-layer" data-kit-rules-main="">
+            {overlays}
+          </div>
+        ) : (
+          overlays
+        )}
         <div id="wv-said" className="wv-sr" role="status" aria-live="polite" />
       </div>
     </div>

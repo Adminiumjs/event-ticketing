@@ -7,6 +7,7 @@ import { Icon, roving, st, trx } from "./dom.tsx";
 import { ContractButton } from "./ContractButton.tsx";
 import { LegalLines } from "./LegalLines.tsx";
 import { ValuesContext } from "./skin/context.ts";
+import { isRulesScreen, VenueSkin } from "./skin/kit.tsx";
 import { Slot } from "./skin/slot.tsx";
 
 import "@adminiumjs/skin-kit/contract.css";
@@ -16,9 +17,10 @@ import "./audience.css";
 export function AudienceView({ v }: { v: any }) {
   return (
     <ValuesContext.Provider value={v}>
+    <VenueSkin view={v.view} language={v.langCode}>
     <Slot id="header" props={v.slotHeader} />
     {" "}
-    <main id="wv-main" style={st("flex:1 0 auto; display:flex; flex-direction:column;")}>
+    <main id="wv-main" {...(isRulesScreen(v.view) ? { "data-kit-rules-main": "" } : {})} style={st("flex:1 0 auto; display:flex; flex-direction:column;")}>
       {v.loading ? (
         <>
           <div aria-busy="true" aria-label={tr("Loading")} style={st(`max-width:1280px; width:100%; margin-inline:auto; padding:40px ${v.L.padX}; display:flex; flex-direction:column; gap:18px;`)}>
@@ -2627,6 +2629,7 @@ export function AudienceView({ v }: { v: any }) {
         </nav>
       </>
     ) : null}
+    </VenueSkin>
     </ValuesContext.Provider>
   );
 }
