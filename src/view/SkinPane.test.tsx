@@ -49,6 +49,7 @@ async function draw(props: Partial<SkinPaneProps> = {}): Promise<{ saved: Record
     },
     customerAt: null,
     skinPackage: () => Promise.resolve(null),
+    landingPages: () => Promise.resolve(null),
     ...props,
   };
   await act(async () => root!.render(<SkinPane {...all} />));
@@ -141,6 +142,70 @@ describe("the skin pane", () => {
     await draw({ mayEdit: false });
     expect(host.textContent).toContain("The skin is a box office manager's to set.");
     expect(host.querySelector(".wv-sk-bar")).toBeNull();
+  });
+});
+
+describe("the skin pane's pages", () => {
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  const pagesCard = () => q('[aria-labelledby="wv-sk-pages-h"]');
+  const LIVE = [
+    { address: "our-story", title: "Our story", language: "en-US" },
+    { address: "private-hire", title: "Private hire", language: "en-US" },
+  ];
+
+  it("says how to make pages while the install serves none, and that none is live yet", async () => {
+    await draw({ landingPages: () => Promise.resolve(null) });
+    await settle();
+    expect(pagesCard().textContent).toContain("The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.");
+    await draw({ landingPages: () => Promise.resolve([]) });
+    await settle();
+    expect(pagesCard().textContent).toContain("No page is live yet.");
+    expect(pagesCard().querySelector("ul")).toBeNull();
+  });
+
+  it("lists the live pages, each opening the site's own address in a new tab", async () => {
+    await draw({ landingPages: () => Promise.resolve(LIVE), customerAt: "https://tickets.waveform.example/apps/events/customer/" });
+    await settle();
+    const links = [...pagesCard().querySelectorAll<HTMLAnchorElement>("li a")];
+    expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.target, a.rel])).toEqual([
+      ["Our story (opens in a new tab)", "https://tickets.waveform.example/apps/events/customer/pages/our-story", "_blank", "noopener noreferrer"],
+      ["Private hire (opens in a new tab)", "https://tickets.waveform.example/apps/events/customer/pages/private-hire", "_blank", "noopener noreferrer"],
+    ]);
+    expect([...pagesCard().querySelectorAll("code")].map((c) => c.textContent)).toEqual(["/pages/our-story", "/pages/private-hire"]);
+  });
+
+  it("lets the announcement link to a live page, saved as its route id", async () => {
+    const { saved } = await draw({ landingPages: () => Promise.resolve(LIVE), settings: { ...ROW, announcement_text: "Read how we began." } });
+    await settle();
+    const select = q<HTMLSelectElement>("#wv-sk-ann-link");
+    expect([...select.querySelectorAll('optgroup[label="Your pages"] option')].map((o) => [o.getAttribute("value"), o.textContent])).toEqual([
+      ["page:our-story", "Our story"],
+      ["page:private-hire", "Private hire"],
+    ]);
+    await act(async () => {
+      select.value = "page:our-story";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await type(q<HTMLInputElement>("#wv-sk-ann-label"), "Our story");
+    expect(bar()).toBe("Not live yet: announcement. Buyers still see the live site.");
+    await act(async () => makeLive().click());
+    expect(saved).toEqual([{ announcement_link: "page:our-story", announcement_link_label: "Our story" }]);
+  });
+
+  it("names a page the announcement links to that isn't live, and draws no list for it", async () => {
+    await draw({ landingPages: () => Promise.resolve([]), settings: { ...ROW, announcement_text: "Read how we began.", announcement_link: "page:our-story", announcement_link_label: "Our story" } });
+    await settle();
+    const select = q<HTMLSelectElement>("#wv-sk-ann-link");
+    expect(select.value).toBe("page:our-story");
+    expect(select.selectedOptions[0]?.textContent).toBe("/pages/our-story (not live: the link is left out)");
+    expect(bar()).toBe("Everything here is live.");
+  });
+
+  it("lists no pages to anyone but a box office manager", async () => {
+    await draw({ mayEdit: false, landingPages: () => Promise.resolve(LIVE) });
+    await settle();
+    expect(host.textContent).toBe("The skin is a box office manager's to set.");
+    expect(host.querySelector('[aria-labelledby="wv-sk-pages-h"]')).toBeNull();
   });
 });
 

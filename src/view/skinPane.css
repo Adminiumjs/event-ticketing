@@ -90,3 +90,10 @@
 .wv-sk-switch-knob { position: absolute; inset-block-start: 2px; inset-inline-start: 2px; inline-size: 20px; block-size: 20px; border-radius: var(--radius-pill); background: var(--surface); box-shadow: none; transition: inset-inline-start 0.14s; }
 .wv-sk-switch[aria-checked="true"] .wv-sk-switch-knob { inset-inline-start: 20px; }
 .wv-sk-btn:focus-visible, .wv-sk-input:focus-visible, .wv-sk-switch:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* The venue's live pages, each opening in a new tab, its address beside it. */
+.wv-sk-pages { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.wv-sk-pages li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: var(--text-sm); }
+.wv-sk-pages a { display: inline-block; min-block-size: 24px; line-height: 24px; color: var(--fg); font-weight: var(--weight-bold); text-decoration: underline; text-underline-offset: 2px; }
+.wv-sk-pages code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-muted); }
+.wv-sk-pages strong { font-size: inherit; font-weight: var(--weight-bold); }

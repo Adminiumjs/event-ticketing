@@ -13,6 +13,7 @@
  * balance from the row after the write, a show's pools from its counts. A write
  * that Adminium refuses reaches the screens with its code and what it said.
  */
+import { pagesOf, readPages, type PageEntry } from "../app/pages.ts";
 import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
 
 import { broadcastKind } from "./messageKinds.ts";
@@ -277,6 +278,24 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
       const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown } | null }).skin;
       const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
       return typeof name === "string" && name !== "" ? name : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The venue's live Landing pages as a buyer's page reads them (the customer `surface-config.json`'s `pages`, then
+   * its list): null while the install serves none (no Landing pages add-on attached to it), an empty list for none
+   * live. Drafts are the add-on's own to list, in Adminium.
+   */
+  async landingPages(): Promise<PageEntry[] | null> {
+    const at = this.customerAddress();
+    if (at === null) return null;
+    try {
+      const res = await fetch(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) return null;
+      const pages = pagesOf(((await res.json()) as { pages?: unknown }).pages);
+      return pages === null ? null : await readPages(pages, fetch).list();
     } catch {
       return null;
     }

@@ -1609,5 +1609,13 @@
  "Making it live…": "Mise en ligne…",
  "Close preview": "Fermer l’aperçu",
  "Live. Buyers see it now.": "En ligne. Les acheteurs le voient maintenant.",
- "Loading the page": "Chargement de la page"
+ "Loading the page": "Chargement de la page",
+ "Your pages": "Vos pages",
+ "{address} (not live: the link is left out)": "{address} (pas en ligne : le lien est omis)",
+ "Pages": "Pages",
+ "Your own pages, made with Landing pages in Adminium (Library › Landing pages), show at /pages/ and their address, inside your site's header and footer and in its skin. A draft or a page switched off is never shown.": "Vos propres pages, faites avec Pages d’atterrissage dans Adminium (Bibliothèque › Pages d’atterrissage), s’affichent à /pages/ suivi de leur adresse, dans l’en-tête et le pied de page de votre site et dans son habillage. Un brouillon ou une page désactivée n’est jamais affiché.",
+ "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "Le module Pages d’atterrissage n’est pas joint à Event Ticketing. Joignez-le dans Studio › Add-ons pour faire des pages.",
+ "No page is live yet.": "Aucune page n’est encore en ligne.",
+ "(opens in a new tab)": "(s’ouvre dans un nouvel onglet)",
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "La navigation de votre site nomme chaque page en ligne après Programmation, le festival et Mes billets ; sur un téléphone, elles figurent en bas de la page. L’annonce ci-dessus peut renvoyer vers l’une d’elles."
 }

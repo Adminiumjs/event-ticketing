@@ -43,6 +43,7 @@ import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, Contrast, ExternalLink, I
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { holdTheme } from "../app/brand.ts";
+import type { PageEntry } from "../app/pages.ts";
 import { changedParts, draftOf, hasProblems, ownerOf, previewOf, problemsOf, saveOf, takes, withSkin, type Part, type SkinDraft } from "../app/skinDraft.ts";
 import { ANNOUNCEMENT_ROUTES, COLOUR_COLUMNS, COLOURS, hexOf, MAX, NETWORKS, PREVIEW_SHAPE, type Colour, type HomeSection, type Theme } from "../app/theme.ts";
 import { tr } from "../i18n/tr.ts";
@@ -62,6 +63,8 @@ export interface SkinPaneProps {
   customerAt: string | null;
   /** The install's own skin package, by its name; null for none. */
   skinPackage: () => Promise<string | null>;
+  /** The venue's live Landing pages, as the site reads them; null while the install serves none (no Landing pages add-on). */
+  landingPages: () => Promise<PageEntry[] | null>;
   /** The demo only: its own audience side shows the unsaved skin, with "Make it live" saving it here. */
   previewHere?: (values: PreviewValues, makeLive: () => Promise<boolean>) => void;
 }
@@ -281,7 +284,7 @@ export function SkinPane(props: SkinPaneProps) {
   );
 }
 
-function SkinForm({ settings, save, customerAt, skinPackage, previewHere }: SkinPaneProps & { settings: Readonly<Record<string, unknown>> }) {
+function SkinForm({ settings, save, customerAt, skinPackage, landingPages, previewHere }: SkinPaneProps & { settings: Readonly<Record<string, unknown>> }) {
   const focusAfter = useFocusAfterMove();
   const columns = useMemo(() => takes(settings), [settings]);
   const saved = useMemo(() => draftOf(settings), [settings]);
@@ -296,6 +299,16 @@ function SkinForm({ settings, save, customerAt, skinPackage, previewHere }: Skin
   const live = useRef({ draft, base });
   live.current = { draft, base };
   const [busy, setBusy] = useState(false);
+
+  // The venue's live pages (undefined while they are read): the announcement may link to one, the Pages card lists them.
+  const [pages, setPages] = useState<PageEntry[] | null | undefined>(undefined);
+  useEffect(() => {
+    let on = true;
+    void landingPages().then((list) => on && setPages(list));
+    return () => {
+      on = false;
+    };
+  }, [landingPages]);
 
   const [pkg, setPkg] = useState<string | null>(null);
   useEffect(() => {
@@ -365,6 +378,13 @@ function SkinForm({ settings, save, customerAt, skinPackage, previewHere }: Skin
       ? tr("Not live yet: {what}. Buyers still see the live site.", { what: changed.map((part) => PART_NAME[part]()).join(", ") })
       : tr("Everything here is live.");
   const BarIcon = cantSave ? CircleAlert : changed.length > 0 ? Pencil : CircleCheck;
+  // The announcement's link to one of the venue's pages: each live page, and a page it links to now that isn't live
+  // (its link is left out on the site until the page is live again).
+  const livePages = pages ?? [];
+  const pageOptions = [
+    ...livePages.map((p) => ({ value: `page:${p.address}`, label: p.title })),
+    ...(draft.annLinkKind.startsWith("page:") && !livePages.some((p) => `page:${p.address}` === draft.annLinkKind) ? [{ value: draft.annLinkKind, label: tr("{address} (not live: the link is left out)", { address: `/pages/${draft.annLinkKind.slice(5)}` }) }] : []),
+  ];
   const faceOptions = (use: "heading" | "text") => LOOKS[draft.skin].faces[use];
   const sampleStack = (use: "heading" | "text") => FACE_CATALOGUE[(use === "heading" ? held.faces.heading : held.faces.text) ?? faceOptions(use)[0]!]!.stack;
 
@@ -568,6 +588,15 @@ function SkinForm({ settings, save, customerAt, skinPackage, previewHere }: Skin
                       {PAGE_NAME[route]()}
                     </option>
                   ))}
+                  {pageOptions.length > 0 ? (
+                    <optgroup label={tr("Your pages")}>
+                      {pageOptions.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null}
                   <option value="address">{tr("A web or e-mail address")}</option>
                 </select>
               </div>
@@ -676,6 +705,41 @@ function SkinForm({ settings, save, customerAt, skinPackage, previewHere }: Skin
           </div>
         </div>
       ) : null}
+
+      {/* ── the venue's pages ── */}
+      <div className="wv-sk-card" role="group" aria-labelledby="wv-sk-pages-h">
+        <div>
+          <h2 id="wv-sk-pages-h">{tr("Pages")}</h2>
+          <p className="wv-sk-hint">{tr("Your own pages, made with Landing pages in Adminium (Library › Landing pages), show at /pages/ and their address, inside your site's header and footer and in its skin. A draft or a page switched off is never shown.")}</p>
+        </div>
+        {pages === undefined ? null : pages === null ? (
+          <p className="wv-sk-note">
+            <Info size={16} aria-hidden="true" />
+            <span>{tr("The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.")}</span>
+          </p>
+        ) : pages.length === 0 ? (
+          <p className="wv-sk-hint">{tr("No page is live yet.")}</p>
+        ) : (
+          <>
+            <ul className="wv-sk-pages">
+              {pages.map((p) => (
+                <li key={p.address}>
+                  {customerAt === null ? (
+                    <strong>{p.title}</strong>
+                  ) : (
+                    <a href={`${customerAt}pages/${p.address}`} target="_blank" rel="noopener noreferrer">
+                      {p.title}
+                      <span className="wv-sr"> {tr("(opens in a new tab)")}</span>
+                    </a>
+                  )}
+                  <code dir="ltr">/pages/{p.address}</code>
+                </li>
+              ))}
+            </ul>
+            <p className="wv-sk-hint">{tr("Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.")}</p>
+          </>
+        )}
+      </div>
     </div>
   );
 }

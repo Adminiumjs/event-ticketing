@@ -1609,5 +1609,13 @@
  "Making it live…": "Zveřejňuje se…",
  "Close preview": "Zavřít náhled",
  "Live. Buyers see it now.": "Živě. Kupující to teď vidí.",
- "Loading the page": "Načítá se stránka"
+ "Loading the page": "Načítá se stránka",
+ "Your pages": "Vaše stránky",
+ "{address} (not live: the link is left out)": "{address} (není zveřejněná: odkaz se vynechá)",
+ "Pages": "Stránky",
+ "Your own pages, made with Landing pages in Adminium (Library › Landing pages), show at /pages/ and their address, inside your site's header and footer and in its skin. A draft or a page switched off is never shown.": "Vaše vlastní stránky, vytvořené pomocí Vstupní stránky v Adminiu (Knihovna › Vstupní stránky), se zobrazují na /pages/ a jejich adrese, uvnitř záhlaví a zápatí vašeho webu a v jeho vzhledu. Koncept ani vypnutá stránka se nikdy nezobrazí.",
+ "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "Doplněk Vstupní stránky není připojen k Event Ticketing. Připojte ho ve Studio › Add-ons, abyste mohli vytvářet stránky.",
+ "No page is live yet.": "Zatím není zveřejněná žádná stránka.",
+ "(opens in a new tab)": "(otevře se na nové kartě)",
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "Navigace vašeho webu uvádí každou zveřejněnou stránku za položkami Program, festival a Moje vstupenky; na telefonu jsou uvedeny dole na stránce. Oznámení výše na jednu z nich může odkazovat."
 }

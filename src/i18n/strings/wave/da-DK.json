@@ -1609,5 +1609,13 @@
  "Making it live…": "Gør det live…",
  "Close preview": "Luk forhåndsvisning",
  "Live. Buyers see it now.": "Live. Købere ser det nu.",
- "Loading the page": "Indlæser siden"
+ "Loading the page": "Indlæser siden",
+ "Your pages": "Dine sider",
+ "{address} (not live: the link is left out)": "{address} (ikke live: linket udelades)",
+ "Pages": "Sider",
+ "Your own pages, made with Landing pages in Adminium (Library › Landing pages), show at /pages/ and their address, inside your site's header and footer and in its skin. A draft or a page switched off is never shown.": "Dine egne sider, lavet med Landingssider i Adminium (Bibliotek › Landingssider), vises på /pages/ og deres adresse, inde i dit websteds sidehoved og sidefod og i dets skin. En kladde eller en slukket side vises aldrig.",
+ "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "Tilføjelsen Landingssider er ikke tilknyttet Event Ticketing. Tilknyt den i Studio › Add-ons for at lave sider.",
+ "No page is live yet.": "Ingen side er live endnu.",
+ "(opens in a new tab)": "(åbner i en ny fane)",
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "Dit websteds navigation nævner hver live side efter Program, festivalen og Mine billetter; på en telefon står de nederst på siden. Meddelelsen ovenfor kan linke til en af dem."
 }

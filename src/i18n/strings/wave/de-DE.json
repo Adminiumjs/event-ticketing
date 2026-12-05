@@ -1609,5 +1609,13 @@
  "Making it live…": "Wird live geschaltet…",
  "Close preview": "Vorschau schließen",
  "Live. Buyers see it now.": "Live. Käufer sehen es jetzt.",
- "Loading the page": "Seite wird geladen"
+ "Loading the page": "Seite wird geladen",
+ "Your pages": "Deine Seiten",
+ "{address} (not live: the link is left out)": "{address} (nicht live: der Link wird weggelassen)",
+ "Pages": "Seiten",
+ "Your own pages, made with Landing pages in Adminium (Library › Landing pages), show at /pages/ and their address, inside your site's header and footer and in its skin. A draft or a page switched off is never shown.": "Deine eigenen Seiten, erstellt mit Landingpages in Adminium (Bibliothek › Landingpages), erscheinen unter /pages/ und ihrer Adresse, in Kopf- und Fußzeile deiner Website und in ihrem Skin. Ein Entwurf oder eine ausgeschaltete Seite wird nie gezeigt.",
+ "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "Das Add-on Landingpages ist nicht an Event Ticketing angehängt. Häng es in Studio › Add-ons an, um Seiten zu erstellen.",
+ "No page is live yet.": "Noch keine Seite ist live.",
+ "(opens in a new tab)": "(öffnet in einem neuen Tab)",
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "Die Navigation deiner Website nennt jede Live-Seite nach Programm, dem Festival und Meine Tickets; auf dem Handy stehen sie unten auf der Seite. Der Hinweis oben kann auf eine verlinken."
 }

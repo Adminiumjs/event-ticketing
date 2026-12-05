@@ -1609,5 +1609,13 @@
  "Making it live…": "正在上线…",
  "Close preview": "关闭预览",
  "Live. Buyers see it now.": "已上线。购票人现在就能看到。",
- "Loading the page": "正在加载页面"
+ "Loading the page": "正在加载页面",
+ "Your pages": "你的页面",
+ "{address} (not live: the link is left out)": "{address}（未上线：链接不显示）",
+ "Pages": "页面",
+ "Your own pages, made with Landing pages in Adminium (Library › Landing pages), show at /pages/ and their address, inside your site's header and footer and in its skin. A draft or a page switched off is never shown.": "你用 Adminium 的落地页（资料库 › 落地页）制作的页面，显示在 /pages/ 加上它们的地址，位于你网站的页眉和页脚之间，并使用网站的外观。草稿或已关闭的页面从不显示。",
+ "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "落地页插件还没有附加到 Event Ticketing。请在 Studio › Add-ons 中附加它来制作页面。",
+ "No page is live yet.": "还没有上线的页面。",
+ "(opens in a new tab)": "（在新标签页中打开）",
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "你网站的导航在近期演出、音乐节和我的票之后列出每个上线的页面；在手机上，它们列在页面底部。上面的公告可以链接到其中一个。"
 }

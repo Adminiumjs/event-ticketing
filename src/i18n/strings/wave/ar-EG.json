@@ -1609,5 +1609,13 @@
  "Making it live…": "جارٍ النشر…",
  "Close preview": "إغلاق المعاينة",
  "Live. Buyers see it now.": "تم النشر. يراه المشترون الآن.",
- "Loading the page": "جارٍ تحميل الصفحة"
+ "Loading the page": "جارٍ تحميل الصفحة",
+ "Your pages": "صفحاتك",
+ "{address} (not live: the link is left out)": "{address} (غير منشورة: يُحذف الرابط)",
+ "Pages": "الصفحات",
+ "Your own pages, made with Landing pages in Adminium (Library › Landing pages), show at /pages/ and their address, inside your site's header and footer and in its skin. A draft or a page switched off is never shown.": "صفحاتك الخاصة، المصنوعة بإضافة صفحات الهبوط في Adminium (المكتبة › صفحات الهبوط)، تظهر على /pages/ متبوعة بعنوانها، داخل رأس موقعك وتذييله وفي مظهره. لا تظهر المسودة ولا الصفحة المتوقفة أبدًا.",
+ "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "إضافة صفحات الهبوط غير مرفقة بـ Event Ticketing. أرفقها في Studio › Add-ons لتصنع صفحات.",
+ "No page is live yet.": "لا توجد صفحة منشورة بعد.",
+ "(opens in a new tab)": "(تُفتح في علامة تبويب جديدة)",
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "تذكر قائمة التنقل في موقعك كل صفحة منشورة بعد البرنامج والمهرجان وتذاكري؛ وعلى الهاتف تظهر أسفل الصفحة. ويمكن للإعلان أعلاه أن يربط بإحداها."
 }
