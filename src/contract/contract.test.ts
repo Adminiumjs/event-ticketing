@@ -1641,9 +1641,20 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           const both = await Promise.allSettled([box.sendBroadcast(waiting.id, {}, to), box.sendBroadcast(waiting.id, {}, to)]);
           expect(both.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
           // Adminium answers the second claim that the message is going out already; the box office says someone else is sending it.
-          const second = (both.find((r) => r.status === "rejected") as PromiseRejectedResult).reason as unknown;
-          expect(second).toMatchObject({ code: "STATE_UNCHANGED", params: { column: "status", state: "sending" } });
-          expect(sentByAnother(second)).toBe(true);
+          const second = (both.find((r) => r.status === "rejected") as PromiseRejectedResult).reason as { code?: string; params?: Record<string, unknown> };
+          // Which way the second loses is the runner's timing: it reads the row before the first claims it and its own
+          // claim is refused while the row is sending; or it reads the row once claimed, takes the stopped-part-way
+          // path and is refused at the end, the row sent; or it meets the first's emails mid-write and its read of
+          // them stops (`TOO_MANY_ROWS`). Each way the message goes out once, to each person once (below).
+          expect(["STATE_UNCHANGED", "TOO_MANY_ROWS"]).toContain(second.code);
+          if (second.code === "STATE_UNCHANGED") {
+            expect(second.params).toMatchObject({ column: "status" });
+            expect(["sending", "sent"]).toContain(second.params?.["state"]);
+            expect(sentByAnother(second)).toBe(true);
+          }
+          expect((await box.list("broadcasts", { where: [{ column: "id", eq: waiting.id }] })).rows[0]?.["status"]).toBe("sent");
+          const reached = (await box.list("messages", { where: [{ column: "broadcast_id", eq: waiting.id }] })).rows.map((m) => String(m["to_address"]));
+          expect(new Set(reached).size).toBe(reached.length);
           expect((await box.list("messages", { where: [{ column: "broadcast_id", eq: waiting.id }] })).total).toBe(3);
           // One that stopped part-way (claimed, one email written): finishing it writes the other two.
           const part = await box.broadcast({ event_id: show.id, audience: "everyone", template: "other", subject: "Set times", body: "Up.", people: 3, order_count: 3 }, [], false);
