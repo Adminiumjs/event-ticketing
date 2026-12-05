@@ -30,6 +30,10 @@
  *   - Landing pages attached to the updated venue alone are named in its
  *     config only: this build's site on the venue behind names no page, reads
  *     no pages folder, and its `/pages/<address>` is its own not-found page;
+ *   - the venue's settings are open on every customer surface only where the
+ *     updated install's manifest says so: the venue behind keeps its settings
+ *     to its surfaces as 0.2.7 did, neither is served a gate (one surface, open
+ *     to all), and this build's site draws no gate on either;
  *   - in a real browser both draw with no error: the venue a release behind
  *     in its own look, the updated one in its skin with the line its owner set.
  *
@@ -44,6 +48,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { surfaceOf } from "../app/gate.ts";
 import { settingsOf } from "../app/world.ts";
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { THEME_SETTINGS } from "../manifest/tables.ts";
@@ -72,7 +77,7 @@ const NEW_SERVED: Record<string, string[]> = { settings: ["logo", "tagline", "ac
 type Row = Record<string, unknown> & { id: number };
 type Which = "next" | "last";
 type Served = { publishableKey: string; publicKeys?: Record<string, string>; tables?: Record<string, string>; skin?: { key: string } };
-type Refs = Record<string, { expose?: string[]; writable?: string[]; children?: Record<string, { writable?: string[] }> }>;
+type Refs = Record<string, { expose?: string[]; writable?: string[]; children?: Record<string, { writable?: string[] }>; everySurface?: true }>;
 
 /** A database of its own on the engine's server, for the second venue (Postgres and MySQL; SQLite takes a file). */
 async function makeDatabase(engine: Engine, name: string): Promise<string> {
@@ -452,6 +457,27 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         }
       }, 300_000);
 
+      it("opens the settings on every surface only for the updated venue, and serves neither venue a gate", async () => {
+        const tables = { next: (await served("next")).tables ?? {}, last: (await served("last")).tables ?? {} };
+        const [nextRefs, lastRefs] = [await refsOf("next"), await refsOf("last")];
+        // The public settings read: open on every surface where this build's manifest is installed, as 0.2.7 kept it on the other.
+        expect(nextRefs[tables.next["settings"] ?? "settings"]?.everySurface, "next settings").toBe(true);
+        expect(lastRefs[tables.last["settings"] ?? "settings"]?.everySurface, "last settings").toBeUndefined();
+        for (const which of ["next", "last"] as const) {
+          // Each install is served its one surface, open to all: the site draws no gate.
+          const doc = (await served(which)) as Served & { surface?: unknown };
+          expect(surfaceOf(doc.surface) ?? { open: true, audience: "open" }, which).toMatchObject({ open: true, audience: "open" });
+        }
+        // This build's site hears no refusal for a surface's reason on either venue: nothing is read as none.
+        for (const which of ["next", "last"] as const) {
+          const heard: string[] = [];
+          const doc = await served(which);
+          const door = new AdminiumAudience({ baseUrl: server.base, publishableKey: doc.publishableKey, publicKeys: doc.publicKeys ?? {}, ...(doc.tables === undefined ? {} : { tables: doc.tables }) }, { storage: null, ears: { refused: (gate) => heard.push(gate) }, fetch: ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init?.headers).entries()), origin: server.base } })) as typeof fetch });
+          const venue = await door.venue();
+          expect([heard, venue.events.length > 0, venue.settings["venue_name"]], which).toEqual([[], true, "Waveform"]);
+        }
+      });
+
       it("draws both in a real browser with no error: the one behind in its own look, the updated one in its skin", async () => {
         const { chromium } = await import("@playwright/test");
         const browser = await chromium.launch();
@@ -466,6 +492,8 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
           expect(await page.locator("[data-wv-root] header").innerText()).toContain("Waveform");
           expect(await page.locator('[data-brand="tagline"]').count()).toBe(0);
           expect(await page.getAttribute("html", "data-kit-skin")).toBeNull();
+          // No gate: the venue behind draws What's on as it always did.
+          expect(await page.locator(".wv-gate").count()).toBe(0);
           await page.goto(`${server.base}${mount.next}`);
           await page.waitForSelector('[data-kit-slot="header"]', { timeout: 30_000 });
           expect(await page.getAttribute("html", "data-kit-skin")).toBe("local-next-skin");

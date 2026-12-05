@@ -33,6 +33,12 @@
 #                  draft, a reserved and a taken address never shown, the
 #                  announcement linking to the page, the manager's Skin pane
 #                  listing it and the box office's write refused.
+#   the surfaces   `surfaces.test.ts`: a members' surface and a switched-off
+#                  one beside the venue's own, each on a domain of its own:
+#                  the gate each draws in Chromium, the settings, the legal
+#                  pages and "Cancel a contract" open behind it, a sign-in
+#                  link for another surface sent there unspent, and the
+#                  config closed once the key is revoked.
 #   drift          the manifest validator this repo keeps a copy of, and the
 #                  untranslated ledger — each fails when it no longer matches
 #                  its source.
