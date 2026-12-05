@@ -129,8 +129,9 @@ theme's tokens are set on the page root only (no longer re-set on the venue's
 inner root, where they outweighed a skin's), before the first paint; the
 contract button reads the accent worn (the venue's own here); "Remind me"
 belongs to an on-sale-soon card's entry only (the venue placed it there
-alone). Mac run against section 6's baselines: 123 of 123 at the run's
-tolerance. No baseline remade for it.
+alone). Mac run against section 6's baselines with this and section 8 in:
+119 of 123 at the run's tolerance, the four others section 8's. No baseline
+remade for it.
 
 ## 8. Words on the venue's pictures read at AA: four states remade
 
@@ -147,8 +148,9 @@ at AA from now on.
 | A poster's own title (What's on's hero and its on-sale-soon and just-announced cards, a show's "Other nights", the box office's posters): white-ish ink over the art and its big letter | the art's foot faded into its base colour, the big letter drawn above it | a shade laid over the art and its big letter, under the title: the base colour from the foot, at least 55% up to 46% of the height, clear at 72% (`Poster.shade`, `src/app/art.ts`) | "Low Ceiling: new material night" on a show's Other nights: 2.52 → 8.60 (large words, 3:1); every other titled poster 7.55+ |
 | The festival band on What's on (its eyebrow, name and line reach the band's top on a phone) | over the dots, the fade covering the left only | the band's art veiled in its base colour, half over it all (`Poster.veil`) | at 390: eyebrow 2.62 → 5.78, name 2.52 → 5.62 (large), line 4.05 → 7.32; at 1280: 7.81, 6.78, 10.46 |
 
-Moved at the run's tolerance, and remade in the Playwright image (Linux) and
-on the Mac: `home` (light and dark 1280: the hero's poster, the band, the
+Moved at the run's tolerance, the same four on the Mac and on Linux, and
+remade in the Playwright image (Linux, `--update-snapshots=changed` over the
+whole spec, then a compare: 131 of 131) and on the Mac: `home` (light and dark 1280: the hero's poster, the band, the
 cards, shot whole) and `event-low-stock` (1280 and 390: Cinder's Other
 nights). The other home and event shots draw the same posters lower down,
 outside the viewport, or move under the tolerance. The box office's posters
