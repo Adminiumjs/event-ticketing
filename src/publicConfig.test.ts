@@ -6,7 +6,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { resolveSurfaceConfig } from "./publicConfig.ts";
+import { resolveSurfaceConfig, type SurfaceConfig } from "./publicConfig.ts";
 
 const CONFIG = { baseUrl: "", publishableKey: "adm_pub_livekey0.secret" };
 
@@ -52,10 +52,29 @@ describe("resolveSurfaceConfig", () => {
     const entry = { key: "local-fernlight-skin", base: "/apps/events/customer/_skin/abc/", integrity: "sha512-x" };
     const read = async (doc: unknown) =>
       resolveSurfaceConfig({ baked: {}, hostedCustomer: true, base: "/apps/events/customer/", origin: "https://v.example", fetchImpl: vi.fn().mockResolvedValue(jsonRes(200, doc)) as unknown as typeof fetch });
-    expect((await read({ ...CONFIG, skin: entry }))?.skin).toEqual(entry);
+    expect(((await read({ ...CONFIG, skin: entry })) as SurfaceConfig | null)?.skin).toEqual(entry);
     // An older Adminium, or an install wearing none: no entry, so nothing is booted.
     expect(await read(CONFIG)).not.toHaveProperty("skin");
     expect(await read({ ...CONFIG, skin: null })).not.toHaveProperty("skin");
+  });
+
+  it("carries the surface the page was served for, as text only, and none it cannot read", async () => {
+    const read = async (doc: unknown) =>
+      (await resolveSurfaceConfig({ baked: {}, hostedCustomer: true, base: "/apps/events/customer/", origin: "https://v.example", fetchImpl: vi.fn().mockResolvedValue(jsonRes(200, doc)) as unknown as typeof fetch })) as SurfaceConfig | null;
+    const members = { id: "members", name: " Members ", audience: "group", open: true, primary: "members.waveform.example" };
+    expect((await read({ ...CONFIG, surface: members }))?.surface).toEqual({ ...members, name: "Members" });
+    expect((await read({ ...CONFIG, surface: { id: "main", name: null, audience: "open", open: false, primary: null } }))?.surface).toMatchObject({ id: "main", open: false });
+    // An older Adminium names none, and one the site cannot read is none: one surface, open to all, as always.
+    expect(await read(CONFIG)).not.toHaveProperty("surface");
+    expect(await read({ ...CONFIG, surface: { id: "Main", audience: "everyone", open: "yes" } })).not.toHaveProperty("surface");
+  });
+
+  it("says closed only for Adminium's 503 SURFACE_CLOSED, and null for any other refusal", async () => {
+    const read = (res: Response) => resolveSurfaceConfig({ baked: {}, hostedCustomer: true, base: "/apps/events/customer/", origin: "https://v.example", fetchImpl: vi.fn().mockResolvedValue(res) as unknown as typeof fetch });
+    expect(await read(jsonRes(503, { error: { code: "SURFACE_CLOSED" } }))).toBe("closed");
+    expect(await read(jsonRes(503, { error: { code: "UNAVAILABLE" } }))).toBeNull();
+    expect(await read(jsonRes(403, { error: { code: "SURFACE_CLOSED" } }))).toBeNull();
+    expect(await read(new Response("<!doctype html>", { status: 503 }))).toBeNull();
   });
 
   it("carries the tables' real names when Adminium sends them, and nothing that is not a name", async () => {
@@ -69,7 +88,7 @@ describe("resolveSurfaceConfig", () => {
       origin: "https://book.example.com",
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
-    expect(config?.tables).toEqual({ reservations: "pos_reservations", settings: "pos_settings" });
+    expect((config as SurfaceConfig | null)?.tables).toEqual({ reservations: "pos_reservations", settings: "pos_settings" });
   });
 
   it("a served absolute baseUrl passes through untouched", async () => {
@@ -83,7 +102,7 @@ describe("resolveSurfaceConfig", () => {
       origin: "https://shop.example.com",
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
-    expect(config?.baseUrl).toBe("https://api.other.example");
+    expect((config as SurfaceConfig | null)?.baseUrl).toBe("https://api.other.example");
   });
 
   it("anything but a hosted customer build never fetches", async () => {

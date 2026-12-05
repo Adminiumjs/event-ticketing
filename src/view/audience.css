@@ -116,3 +116,25 @@
 /* One of the venue's pages (`/pages/<address>`, `OwnerPage.tsx`): the kit's page in the site's width, between the header and the footer. */
 .wv-owner-page { width: 100%; max-inline-size: 920px; margin-inline: auto; padding: 36px 20px 64px; box-sizing: border-box; }
 .wv-owner-page-wait { block-size: 220px; border-radius: var(--radius-card); background: var(--surface-2); }
+
+/* A surface Adminium closed with nothing to serve (`ClosedAlone.tsx`): the title and one line, nothing else. */
+html:has([data-wv-closed]) { background: var(--bg); }
+.wv-closed { max-inline-size: 34rem; margin: 16vh auto 0; padding-inline: 20px; color: var(--fg); font-family: var(--font-text); }
+.wv-closed h1 { margin: 0 0 10px; font-size: var(--text-2xl); font-weight: var(--weight-heavy); letter-spacing: -0.02em; }
+.wv-closed p { margin: 0; color: var(--fg-muted); font-size: var(--text-md); line-height: 1.6; }
+
+/*
+ * The customer surface's gate (`../app/gate.ts`, a rules screen): closed, or for invited guests only; and, behind the
+ * sign-in gate, the word of why above the venue's own sign-in. On the tokens, so a built-in skin's reach it.
+ */
+.wv-gate { width: 100%; max-inline-size: 560px; margin-inline: auto; padding: 56px 20px 64px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.wv-gate-icon { display: inline-grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--fg-muted); }
+.wv-gate-icon svg { inline-size: 24px; block-size: 24px; }
+.wv-gate h1 { margin: 16px 0 0; font-size: calc(var(--text-3xl) - 2px); font-weight: var(--weight-heavy); letter-spacing: -.045em; line-height: 1.1; text-wrap: balance; }
+.wv-gate p { margin: 12px 0 0; font-size: calc(var(--text-md) + 0.5px); font-weight: var(--weight-medium); line-height: 1.6; color: var(--fg-muted); text-wrap: pretty; overflow-wrap: anywhere; }
+.wv-gate-acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-block-start: 22px; }
+.wv-gate-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 1px solid var(--border-control); border-radius: calc(var(--radius-control) + 1px); background: var(--surface); color: var(--fg); font: inherit; font-size: calc(var(--text-md) + 0.5px); font-weight: var(--weight-bold); text-decoration: none; cursor: pointer; }
+.wv-gate-btn[data-primary] { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); font-weight: var(--weight-heavy); }
+.wv-gate-btn svg { inline-size: 16px; block-size: 16px; }
+.wv-gate-why { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: calc(var(--radius-control) + 2px); background: var(--info-soft); color: var(--fg); font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-semibold); line-height: 1.55; }
+.wv-gate-why svg { inline-size: 17px; block-size: 17px; flex-shrink: 0; margin-block-start: 2px; color: var(--info); }

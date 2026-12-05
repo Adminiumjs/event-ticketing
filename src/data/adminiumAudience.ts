@@ -18,6 +18,7 @@
 import { browserKey, KEYS } from "../browser-keys.ts";
 import { createPublicClient, pictureUrl, PublicApiError, type HeldSession, type PublicClient, type Row as ClientRow } from "@adminiumjs/public-client";
 
+import { EARS, isSurfaceRefusal, listenForSurface, type SurfaceEars } from "../app/gate.ts";
 import { readPages, type PageEntry, type PagesAt, type ServedPage } from "../app/pages.ts";
 import type { AudiencePort, BankDoor, OrderChange, OrderWithTickets, Person, Venue } from "./ports.ts";
 import { publicRefs, type Refs } from "./publicRefs.ts";
@@ -43,6 +44,8 @@ export interface AudienceConfig {
 export interface AudienceOptions {
   fetch?: typeof fetch;
   storage?: Storage | null;
+  /** What hears the customer surface's refusals (tests); the site's own gate by default (`../app/gate.ts`). */
+  ears?: SurfaceEars;
 }
 
 type Key = "customer" | "link" | "confirm" | "ticket";
@@ -74,7 +77,9 @@ export function rowOf(row: ClientRow): Row {
 export function asApiError(error: unknown): unknown {
   if (error instanceof PublicApiError) {
     const moved = error.legalVersionMoved;
-    return new ApiError(error.status, error.code, { ...(error.params ?? {}), ...(moved === null ? {} : { latest: moved.latest }) }, error.message);
+    // A sign-in link (or its code) for another customer surface: where it opens, as the client reads it (`home`).
+    const elsewhere = error.code === "SURFACE_ELSEWHERE" ? error.elsewhere : null;
+    return new ApiError(error.status, error.code, { ...(error.params ?? {}), ...(moved === null ? {} : { latest: moved.latest }), ...(elsewhere === null ? {} : { home: elsewhere.home }) }, error.message);
   }
   return error;
 }
@@ -124,6 +129,19 @@ async function answer<T>(run: () => Promise<T>): Promise<T> {
     return await run();
   } catch (error) {
     throw asApiError(error);
+  }
+}
+
+/**
+ * A list the customer surface keeps from this visitor (`SURFACE_*`), read as none: behind its gate the site still draws
+ * the venue's name and address (the settings are open on every surface) and the gate's own screen.
+ */
+async function gated(rows: Promise<Row[]>): Promise<Row[]> {
+  try {
+    return await rows;
+  } catch (error) {
+    if (isSurfaceRefusal(error)) return [];
+    throw error;
   }
 }
 
@@ -203,7 +221,9 @@ export class AdminiumAudience implements AudiencePort {
 
   constructor(config: AudienceConfig, options: AudienceOptions = {}) {
     this.refs = publicRefs(config.tables);
-    this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
+    // Every answer heard for the customer surface's own reasons (`../app/gate.ts`): a refusal moves the gate. The
+    // answer reaches the client untouched.
+    this.fetchImpl = listenForSurface(options.fetch ?? ((input, init) => fetch(input, init)), options.ears ?? EARS);
     this.receiptsOn = config.receipts === true;
     this.baseUrl = config.baseUrl;
     this.pages = config.pages === undefined ? null : readPages(config.pages, this.fetchImpl);
@@ -221,7 +241,7 @@ export class AdminiumAudience implements AudiencePort {
       const client = createPublicClient({
         baseUrl: config.baseUrl,
         publishableKey,
-        ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+        fetch: this.fetchImpl,
         ...(kept === undefined ? {} : { session: kept }),
         // A rehearsal's writes are the staff member's own, on the staff address: they carry their session's token.
         ...(config.rehearsal === undefined ? {} : { csrfToken: config.rehearsal.csrfToken }),
@@ -266,7 +286,11 @@ export class AdminiumAudience implements AudiencePort {
 
   config(): Promise<Config> {
     return answer(async () => {
-      const c = await this.customer.config();
+      // Behind a closed surface's gate the config may be refused: the site then draws the gate, in the zone-free defaults.
+      const c = await this.customer.config().catch((error: unknown) => {
+        if (isSurfaceRefusal(error)) return { timezone: "UTC", currency: null } as Partial<Awaited<ReturnType<PublicClient["config"]>>> as Awaited<ReturnType<PublicClient["config"]>>;
+        throw error;
+      });
       return { timezone: c.timezone, currency: c.currency ?? "", ...(c.now === undefined ? {} : { now: c.now }), receipts: this.receiptsOn };
     });
   }
@@ -276,7 +300,20 @@ export class AdminiumAudience implements AudiencePort {
       const r = this.refs;
       const c = this.customer;
       // The legal texts with the venue: the band is drawn with the first paint, never after it.
-      const [settings, rooms, events, days, acts, times, types, questions, legal] = await Promise.all([all(c, r.settings), all(c, r.rooms), all(c, r.events), all(c, r.days), all(c, r.acts), all(c, r.actTimes), all(c, r.types), all(c, r.questions), legalOf(c)]);
+      // The settings are open on every surface; the rest is the surface's to give: behind its gate a list it keeps from
+      // this visitor is none, and the site draws the gate in the venue's name.
+      const [settings, rooms, events, days, acts, times, types, questions, legal] = await Promise.all([
+        // (An install whose manifest predates that, behind a gate: none, and the site says the app's own name.)
+        gated(all(c, r.settings)),
+        gated(all(c, r.rooms)),
+        gated(all(c, r.events)),
+        gated(all(c, r.days)),
+        gated(all(c, r.acts)),
+        gated(all(c, r.actTimes)),
+        gated(all(c, r.types)),
+        gated(all(c, r.questions)),
+        legalOf(c),
+      ]);
       const timed = new Map(times.map((a) => [a.id, a]));
       const row = settings[0] ?? ({ id: 0 } as Row);
       // The logo is a picture served with the row: its address, from the key's own config (an install that serves no

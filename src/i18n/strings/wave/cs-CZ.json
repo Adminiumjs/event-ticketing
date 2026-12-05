@@ -1617,5 +1617,14 @@
  "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "Doplněk Vstupní stránky není připojen k Event Ticketing. Připojte ho ve Studio › Add-ons, abyste mohli vytvářet stránky.",
  "No page is live yet.": "Zatím není zveřejněná žádná stránka.",
  "(opens in a new tab)": "(otevře se na nové kartě)",
- "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "Navigace vašeho webu uvádí každou zveřejněnou stránku za položkami Program, festival a Moje vstupenky; na telefonu jsou uvedeny dole na stránce. Oznámení výše na jednu z nich může odkazovat."
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "Navigace vašeho webu uvádí každou zveřejněnou stránku za položkami Program, festival a Moje vstupenky; na telefonu jsou uvedeny dole na stránce. Oznámení výše na jednu z nich může odkazovat.",
+ "This site is closed": "Tento web je zavřený",
+ "There's nothing to show here just now. Please try again later.": "Momentálně tu není nic k zobrazení. Zkuste to prosím později.",
+ "This site is for invited guests": "Tento web je pro pozvané hosty",
+ "{venue} isn't selling tickets here just now. The legal pages below are still open.": "{venue} tu momentálně neprodává vstupenky. Právní stránky níže jsou dál dostupné.",
+ "The address you signed in with isn't on {venue}'s list.": "Adresa, se kterou jste přihlášeni, není na seznamu hostů {venue}.",
+ "You're signed in as {email}, which isn't on {venue}'s list.": "Jste přihlášeni jako {email}, ale tato adresa není na seznamu hostů {venue}.",
+ "Write to {venue}": "Napsat {venue}",
+ "Sign in with another address": "Přihlásit se jinou adresou",
+ "{venue} keeps this site for its guests. Sign in with your email to see it.": "{venue} má tento web jen pro své hosty. Přihlaste se e-mailem, abyste ho viděli."
 }

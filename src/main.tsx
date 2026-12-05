@@ -164,6 +164,15 @@ async function bootDemo(mount: HTMLElement): Promise<void> {
   };
   (window as unknown as { __wave?: unknown }).__wave = { app, demo, card };
   await app.start();
+  // `?surface=closed|sign-in|invited`: the site as a customer surface's gate draws it (Adminium 0.3.83+): switched
+  // off, for signed-in guests, or for invited guests with someone else signed in. The website opens the demo without
+  // it; the visual run opens it this way.
+  const surface = params.get("surface");
+  if (persona === "audience" && (surface === "closed" || surface === "sign-in" || surface === "invited")) {
+    const { setGate } = await import("./app/gate.ts");
+    if (surface === "invited") app.buyer.outsider = "sam.reed@example.com";
+    setGate(surface === "invited" ? "not-member" : surface);
+  }
   const { pathUnderBase, surfaceBase } = await import("./urlSync.ts");
   await app.arrive(pathUnderBase(window.location.pathname, surfaceBase(window.location.pathname, import.meta.env.BASE_URL)), window.location.hash);
   // The built-in skin the sample venue wears (its own; `?skin=<id>` shows another), its sheet in before the first paint.

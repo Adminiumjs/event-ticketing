@@ -68,11 +68,12 @@ const sitePath = (file: string): string | null => (file.startsWith("/") && !file
 
 /**
  * Gives the nav and the footer the venue's pages: the live Landing pages, then the worn skin package's own at any
- * other address. Drawn below the skin's provider (the kit's `usePages` reads it).
+ * other address. Drawn below the skin's provider (the kit's `usePages` reads it). `none` behind a customer surface's
+ * gate: the site names no page there.
  */
-export function OwnPagesGiver({ landing, children }: { landing: readonly PageEntry[]; children: ReactNode }): ReactNode {
+export function OwnPagesGiver({ landing, none = false, children }: { landing: readonly PageEntry[]; none?: boolean; children: ReactNode }): ReactNode {
   const skin = SKIN.usePages();
-  const pages = useMemo(() => ownerPages(landing, skin), [landing, skin]);
+  const pages = useMemo(() => (none ? [] : ownerPages(landing, skin)), [landing, skin, none]);
   return <OwnPagesContext.Provider value={pages}>{children}</OwnPagesContext.Provider>;
 }
 

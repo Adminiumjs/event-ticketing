@@ -6,6 +6,8 @@
  */
 import type { TypeLeft } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
+import { appName } from "../../i18n/ambient.ts";
+import { drawnScreen, gateNow } from "../gate.ts";
 import { poster, wave, type Poster } from "../art.ts";
 import { accentFor } from "../brand.ts";
 import { lookNow } from "../skinPreview.ts";
@@ -570,18 +572,23 @@ export function audienceVals(app: WaveApp, v: V): V {
   const w = app.world();
   const out: V = { ...CLOSED, ...accountVals(app, w, v) };
   const scr: Record<string, boolean> = {};
-  for (const k of ["home", "event", "festival", "checkout", "going", "signin", "tickets", "friend", "offer", "confirm", "legal", "cancel", "page", "404"]) scr[k] = false;
-  const fest = w === null ? null : nextFestival(app, w);
+  for (const k of ["home", "event", "festival", "checkout", "going", "signin", "tickets", "friend", "offer", "confirm", "legal", "cancel", "page", "gate", "404"]) scr[k] = false;
+  // Behind a customer surface's gate (`../gate.ts`): the screen asked for where it is open past the gate, else the
+  // gate's own screen (behind the sign-in gate, the venue's sign-in). An order on screen by its own link stays open.
+  const gate = gateNow();
+  const want = drawnScreen(s.scr, gate, s.going?.via === "link");
+  const fest = w === null || gate !== null ? null : nextFestival(app, w);
   const show = w === null ? null : s.evId !== null ? (w.byId.get(s.evId) ?? null) : s.pendingSlug !== null ? (w.bySlug.get(s.pendingSlug) ?? null) : null;
   if (w !== null && !(v["loading"] as boolean)) {
-    if (s.scr === "event") {
+    if (want === "event") {
       if (show === null) scr["404"] = true;
       else if (show.festival) scr["festival"] = true;
       else scr["event"] = true;
-    } else if ((s.scr === "signin" || s.scr === "tickets") && !w.settings.accountsOn) scr["404"] = true;
+      // The surface asks for a sign-in whatever the venue's own switch: its sign-in is drawn.
+    } else if ((want === "signin" || want === "tickets") && !w.settings.accountsOn && gate === null) scr["404"] = true;
     // A legal page the venue has not written says so; a page that is none is the page nobody found.
-    else if (s.scr === "legal" && !isLegalPage(s.page)) scr["404"] = true;
-    else scr[s.scr] = true;
+    else if (want === "legal" && !isLegalPage(s.page)) scr["404"] = true;
+    else scr[want] = true;
   }
   out["scr"] = scr;
   // The screen drawn, by the router's name (the festival is a show's page, `event`), for a skin's provider: free or a
@@ -589,9 +596,10 @@ export function audienceVals(app: WaveApp, v: V): V {
   out["view"] = scr["festival"] === true ? "event" : (Object.keys(scr).find((k) => scr[k] === true) ?? s.scr);
   const accountsOn = w?.settings.accountsOn ?? false;
   const cur = s.scr === "event" ? (show?.festival === true ? "festival" : "home") : s.scr;
-  const navDef: [string, string, string, () => void][] = [["home", tr("What's on"), "calendar-days", () => app.go("home")]];
+  // Behind a gate the site names none of its places: only what is open past it is drawn.
+  const navDef: [string, string, string, () => void][] = gate !== null ? [] : [["home", tr("What's on"), "calendar-days", () => app.go("home")]];
   if (fest !== null) navDef.push(["festival", tr("Festival"), "tent", () => app.openShow(fest.id)]);
-  if (accountsOn) navDef.push(["tickets", tr("My tickets"), "wallet", () => app.goTickets()]);
+  if (accountsOn && gate === null) navDef.push(["tickets", tr("My tickets"), "wallet", () => app.goTickets()]);
   out["nav"] = navDef.map(([id, label, icon, go]) => ({
     id,
     label,
@@ -601,13 +609,14 @@ export function audienceVals(app: WaveApp, v: V): V {
     style: navStyle(cur === id),
     tabStyle: `display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; background:transparent; cursor:pointer; font-size:var(--text-2xs); font-weight:var(--weight-heavy); color:${cur === id ? "var(--accent)" : "var(--fg-subtle)"};`,
   }));
-  out["navCols"] = `repeat(${String(navDef.length)},1fr)`;
+  out["navCols"] = `repeat(${String(Math.max(1, navDef.length))},1fr)`;
   // A page of the venue's in the header's nav (after its places): the same button, the page on screen marked.
   out["navStyle"] = navStyle;
   out["goHome"] = () => app.go("home");
   const signed = app.signedIn();
-  out["showSignIn"] = accountsOn && signed === null;
-  out["signedIn"] = signed !== null;
+  // Behind a gate the header offers no account: the gate's own screen says who is signed in and how to get in.
+  out["showSignIn"] = accountsOn && signed === null && gate === null;
+  out["signedIn"] = signed !== null && gate === null;
   out["signInLabel"] = tr("Sign in");
   out["goSignIn"] = () => app.goSignIn();
   out["acctOpen"] = s.acctOpen;
@@ -631,6 +640,8 @@ export function audienceVals(app: WaveApp, v: V): V {
   // links, and the page on screen among them (`../../view/OwnerPage.tsx`).
   const landing = app.landingList() ?? [];
   out["landing"] = landing;
+  // The gate the site is behind, for the parts that name nothing it keeps shut (the pages from a worn skin too).
+  out["gate"] = gate;
   out["pageOn"] = s.scr === "page" ? s.page : null;
   // The chrome's slots (`../../view/skin/props.ts`), and where a slot's link goes.
   out["goRoute"] = (to: string) => followRoute(app, w, to);
@@ -649,15 +660,19 @@ export function audienceVals(app: WaveApp, v: V): V {
     address: out["venueAddress"] as string,
     rooms: out["venueRooms"] as string,
     contact: { email: out["contactEmail"] as string, href: out["contactHref"] as string },
-    links: [
-      { label: tr("Getting there"), to: "getting-there" },
-      { label: tr("Accessibility"), to: "accessibility" },
-      { label: tr("Policies"), to: "policies" },
-    ],
+    // Behind a gate the footer links nothing it keeps shut (the legal band stays).
+    links:
+      gate !== null
+        ? []
+        : [
+            { label: tr("Getting there"), to: "getting-there" },
+            { label: tr("Accessibility"), to: "accessibility" },
+            { label: tr("Policies"), to: "policies" },
+          ],
     line: out["copyright"] as string,
     // The legal band's links, read-only: the pages the venue has written, then the withdrawal pair where it applies.
     legal: bandLinks(w).map((link) => ({ label: link.label, to: link.to })),
-    next: next === null ? null : { name: next.name, date: dateParts(next).line, to: showRoute(next.id) },
+    next: next === null || gate !== null ? null : { name: next.name, date: dateParts(next).line, to: showRoute(next.id) },
     // The owner's own lines, in place of the © line, and the venue's pages elsewhere (the Skin pane).
     lines: contactLinesOf(look["footer_contact"]),
     social: footerLinksOf(look["footer_links"]).map((l) => ({ label: l.network, to: l.to })),
@@ -670,7 +685,8 @@ export function audienceVals(app: WaveApp, v: V): V {
   const annOpen =
     annLink !== null &&
     (/^(https|mailto):/i.test(annLink.to) || (annPage?.kind === "page" ? landing.some((p) => p.address === annPage.address) : routePath(w, fest, annLink.to) !== null));
-  out["slotAnnouncement"] = ann === null ? null : ({ text: ann.text, link: annOpen ? annLink : null } satisfies Omit<SlotProps["announcement"], "t">);
+  // Behind a gate no announcement: its line and its link speak of a site the visitor cannot open.
+  out["slotAnnouncement"] = ann === null || gate !== null ? null : ({ text: ann.text, link: annOpen ? annLink : null } satisfies Omit<SlotProps["announcement"], "t">);
   // What's on's sections in the owner's order: the lists before the hero, the hero (or, hidden, the venue's name as
   // the page's heading for a reader), the lists after it. The venue's own order is the page as it always was.
   const sections = shownSections(look["home_sections"]);
@@ -687,6 +703,8 @@ export function audienceVals(app: WaveApp, v: V): V {
     head: tr("This page doesn't exist"),
     txt: tr("The link might be old, or mistyped."),
   };
+  // The customer surface's gate: closed, or for invited guests only; behind the sign-in gate, the sign-in says why.
+  Object.assign(out, gateVals(app, w, gate));
   // The legal band after the footer, a legal page, "Cancel a contract" (`legalPages.ts`).
   Object.assign(out, legalPageVals(app, w));
   if (w === null) return out;
@@ -695,3 +713,34 @@ export function audienceVals(app: WaveApp, v: V): V {
   return out;
 }
 
+
+/** A plain address, as a mailto: link takes one. */
+const MAILABLE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
+
+/**
+ * The gate's own screen (`../gate.ts`): closed ("This site is closed", the legal pages still open) or, signed in on a
+ * surface for invited guests with an address its list does not have, who that is, a way to write to the venue and to
+ * sign in with another address; and the word of why above the venue's sign-in behind the sign-in gate. In the venue's
+ * name (its settings are open on every surface), or the app's own where the install serves none.
+ */
+function gateVals(app: WaveApp, w: World | null, gate: ReturnType<typeof gateNow>): V {
+  const venue = w?.settings.venueName || appName() || "";
+  const email = w?.settings.contactEmail ?? "";
+  const who = app.buyer.outsider;
+  return {
+    gt: {
+      closed: gate === "closed",
+      icon: gate === "closed" ? "door-closed" : "lock",
+      head: gate === "closed" ? tr("This site is closed") : tr("This site is for invited guests"),
+      line:
+        gate === "closed"
+          ? tr("{venue} isn't selling tickets here just now. The legal pages below are still open.", { venue })
+          : who === null
+            ? tr("The address you signed in with isn't on {venue}'s list.", { venue })
+            : tr("You're signed in as {email}, which isn't on {venue}'s list.", { email: who, venue }),
+      write: gate === "not-member" && MAILABLE.test(email) ? { href: `mailto:${email}`, label: tr("Write to {venue}", { venue }) } : null,
+      other: () => void app.buyer.signInAgain(),
+      why: gate === "sign-in" ? tr("{venue} keeps this site for its guests. Sign in with your email to see it.", { venue }) : null,
+    },
+  };
+}

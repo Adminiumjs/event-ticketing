@@ -234,7 +234,7 @@ export function AudienceView({ v }: { v: any }) {
   return (
     <ValuesContext.Provider value={v}>
     <VenueSkin view={v.view} language={v.langCode}>
-    <OwnPagesGiver landing={v.landing ?? []}>
+    <OwnPagesGiver landing={v.landing ?? []} none={v.gate !== null && v.gate !== undefined}>
     {/* A Skin preview's band (only in a tab the box office's Skin pane opened), then the owner's one line. */}
     <PreviewBand />
     {v.slotAnnouncement ? <Slot id="announcement" props={v.slotAnnouncement} /> : null}
@@ -2002,6 +2002,13 @@ export function AudienceView({ v }: { v: any }) {
       {v.scr.signin ? (
         <>
           <div className="wv-screen" style={st(`width:100%; max-width:480px; margin-inline:auto; padding:${v.si.pad}; display:flex; flex-direction:column; gap:18px;`)}>
+            {/* Behind the customer surface's sign-in gate: a word of why the site asks first (`../app/gate.ts`). */}
+            {v.gt?.why ? (
+              <p className="wv-gate-why" role="note">
+                <Icon name={"lock"} />
+                <span>{v.gt.why}</span>
+              </p>
+            ) : null}
             {v.si.noticeOn ? (
               <>
                 <div role="status" style={st(v.s.aInfo)}>
@@ -2597,6 +2604,30 @@ export function AudienceView({ v }: { v: any }) {
       ) : null}
       {" "}
       {v.nf.on ? notFound : null}
+      {/* The customer surface's gate: closed, or for invited guests only (`../app/gate.ts`). */}
+      {v.scr.gate ? (
+        <section className="wv-screen wv-gate" data-gate={v.gate ?? ""}>
+          <span className="wv-gate-icon" aria-hidden="true">
+            <Icon name={v.gt.icon} />
+          </span>
+          <h1>{v.gt.head}</h1>
+          <p>{v.gt.line}</p>
+          {v.gt.closed ? null : (
+            <div className="wv-gate-acts">
+              {v.gt.write === null ? null : (
+                <a className={skinned ? "sk-btn wv-gate-btn" : "wv-gate-btn"} data-primary="" href={v.gt.write.href}>
+                  <Icon name={"mail"} />
+                  {v.gt.write.label}
+                </a>
+              )}
+              <button type="button" className={skinned ? "wv-gi sk-btn2 wv-gate-btn" : "wv-gi wv-gate-btn"} onClick={v.gt.other}>
+                <Icon name={"log-in"} />
+                {tr("Sign in with another address")}
+              </button>
+            </div>
+          )}
+        </section>
+      ) : null}
       {v.pg.on ? <OwnerPage address={v.pg.address} read={v.pg.read} notFound={notFound} /> : null}
       {v.scr.legal ? <LegalScreen lg={v.lg} /> : null}
       {v.scr.cancel ? <CancelScreen cx={v.cx} s={v.s} /> : null}
@@ -2655,9 +2686,10 @@ export function AudienceView({ v }: { v: any }) {
     {" "}
     {/* The legal band: after the footer, above the phone's tab bar, outside every slot. */}
     <LegalBand band={v.band} />
-    {v.narrow && skinned ? <TabBar nav={v.nav ?? []} label={tr("Main")} /> : null}
+    {/* Behind a customer surface's gate there is no tab bar: the site names none of its places. */}
+    {v.narrow && skinned && !v.gate ? <TabBar nav={v.nav ?? []} label={tr("Main")} /> : null}
     {/* The tab bar is drawn on the page's own ground, not a glass: over a dark poster scrolled under a glass, the current tab's words read under AA. */}
-    {v.narrow && !skinned ? (
+    {v.narrow && !skinned && !v.gate ? (
       <>
         <nav aria-label={tr("Main")} style={st(`position:sticky; inset-block-end:0; z-index:35; flex-shrink:0; display:grid; grid-template-columns:${v.navCols}; height:64px; background:var(--bg); border-block-start:1px solid var(--border);`)}>
           {(v.nav ?? []).map((n: any, i_n: number) => (

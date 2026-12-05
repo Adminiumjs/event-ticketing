@@ -15,7 +15,7 @@ export const APP_KEY = "events";
 export const APP_LABEL_KEY = "Waveform";
 
 /** The controller's screens (`app/wave.ts`), by name. */
-export type AudienceView = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "404";
+export type AudienceView = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "gate" | "404";
 export type BoxView = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "door";
 export type View = AudienceView | BoxView;
 
@@ -69,7 +69,7 @@ export function pageAddressOf(path: string): string | null {
 /** Screens each side draws that are not sidebar items (opened from another screen or a link). */
 export const SURFACE_EXTRAS = {
   staff: ["editor", "sales", "pc"],
-  customer: ["event", "checkout", "going", "signin", "friend", "offer", "confirm", "legal", "cancel", "page", "404"],
+  customer: ["event", "checkout", "going", "signin", "friend", "offer", "confirm", "legal", "cancel", "page", "gate", "404"],
 } as const satisfies Record<"staff" | "customer", readonly View[]>;
 
 /**

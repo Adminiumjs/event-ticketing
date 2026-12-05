@@ -19,6 +19,7 @@ import { Buyer, blankSi, type Co } from "./buyer.ts";
 import { worldOf, type Show, type World } from "./world.ts";
 import { focusLater } from "./focus.ts";
 import { pageAddressOf } from "../surface-nav.ts";
+import { gateNow } from "./gate.ts";
 import type { PageEntry, ServedPage } from "./pages.ts";
 import { CANCEL_PATH, legalPageOf, type LegalPage } from "./legal.ts";
 import { blankWd, Withdraw } from "./withdraw.ts";
@@ -35,7 +36,7 @@ function discountLabel(show: Show, code: string, data: Record<string, unknown>):
 }
 
 /** The audience's screens. */
-export type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "404";
+export type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "gate" | "404";
 
 /** The box office's screens. */
 export type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "door";
@@ -471,7 +472,8 @@ export class WaveApp {
    */
   landingList(): PageEntry[] | undefined {
     const port = this.ports.audience;
-    if (port?.landingPages === undefined) return [];
+    // Behind a customer surface's gate the site names none of its pages, and reads none (`./gate.ts`).
+    if (port?.landingPages === undefined || gateNow() !== null) return [];
     return this.get("aud:pages", () => port.landingPages!());
   }
   /** One live Landing page's document by its address: undefined while it is read, null for none (a draft, an address nobody made). */

@@ -19,6 +19,21 @@ import { pays } from "./vals/event.ts";
 import type { WaveApp } from "./wave.ts";
 import type { Show } from "./world.ts";
 import { focusLater } from "./focus.ts";
+import { gateNow, leaveForHome, setGate } from "./gate.ts";
+
+/**
+ * A sign-in link (or its code) for another of the venue's customer surfaces, refused here having spent nothing
+ * (`409 SURFACE_ELSEWHERE`, Adminium 0.3.83+): the site goes to that surface's address, `path` after it (`c#<token>`,
+ * where the same link opens; `my-tickets`, where the same code is typed). True when it is leaving.
+ */
+function elsewhere(error: unknown, path: string): boolean {
+  if (!isApiError(error) || error.code !== "SURFACE_ELSEWHERE") return false;
+  const home = error.params["home"];
+  return leaveForHome(typeof home === "string" ? home : null, path);
+}
+
+/** Signed in, and not on the list of the surface for invited guests: the gate says so (`./gate.ts`). */
+const notInvited = (error: unknown): boolean => isApiError(error) && error.code === "SURFACE_NOT_MEMBER";
 
 /** How the buyer pays: online now (on Adminium's pay page), at the door, or by bank transfer. */
 export type PayWay = "now" | "door" | "transfer";
@@ -167,6 +182,11 @@ export class Buyer {
   private readonly app: WaveApp;
   private person: Person | null = null;
   private personAsked = false;
+  /**
+   * The address a sign-in on this page was made with, while the surface (for invited guests) keeps it out: the gate
+   * says who is signed in. Null when it is not known (a link opened here names nobody until it is read).
+   */
+  outsider: string | null = null;
 
   constructor(app: WaveApp) {
     this.app = app;
@@ -951,6 +971,10 @@ export class Buyer {
       const p = await this.port.verify(si.email.trim(), code);
       this.signedInAs(p);
     } catch (error) {
+      // The code of a link for another of the venue's surfaces: typed again there.
+      if (elsewhere(error, "my-tickets")) return;
+      // Signed in, but the surface is for invited guests and this address is not on its list: the gate says so.
+      if (notInvited(error)) return this.keptOut(si.email.trim());
       const c = isApiError(error) ? error.code : null;
       const tries = isApiError(error) && typeof error.params["tries"] === "number" ? error.params["tries"] : null;
       const err: Si["err"] = c === "PUBLIC_CODE_EXPIRED" ? "expired" : c === "PUBLIC_CLAIM_LOCKED" ? "many" : c === "PUBLIC_CODE_LOCKED" ? (tries === 0 ? "many" : "locked") : tries === 0 ? "many" : "wrong";
@@ -962,14 +986,43 @@ export class Buyer {
     try {
       const p = await this.port.openSignIn(token);
       this.signedInAs(p);
-    } catch {
+    } catch (error) {
+      // A link for another of the venue's surfaces: opened there, still unspent.
+      if (elsewhere(error, `c#${token}`)) return;
+      if (notInvited(error)) return this.keptOut(null);
       this.app.go("signin", { si: { ...blankSi(), step: "code", err: "expired" } });
     }
   }
+  /** Signed in on a surface for invited guests that does not have this address: its gate, saying who. */
+  private keptOut(email: string | null): void {
+    this.outsider = email === "" ? null : email;
+    setGate("not-member");
+    this.app.go("home", { si: blankSi() });
+  }
+  /**
+   * "Sign in with another address", from the gate of a surface for invited guests: signed out here, the surface's
+   * sign-in asked for again (and the page read again once someone is signed in).
+   */
+  async signInAgain(): Promise<void> {
+    await this.port.signOut().catch(() => undefined);
+    this.outsider = null;
+    this.setPerson(null);
+    setGate("sign-in");
+    this.app.goSignIn();
+  }
   private signedInAs(p: Person): void {
     const then = this.s.si.then;
+    // Signed in behind the sign-in gate: the gate is lifted and the site read again as this person may see it (one
+    // the surface's list does not have is told so by the next refusal).
+    const lifted = gateNow() === "sign-in";
+    if (lifted) {
+      setGate(null);
+      this.app.refresh("aud:");
+    }
+    this.outsider = null;
     this.setPerson(p);
-    this.app.go("tickets", { si: blankSi() });
+    // Let in past the gate: the site they asked for, What's on; else their tickets, as always.
+    this.app.go(lifted ? "home" : "tickets", { si: blankSi() });
     this.app.toast(tr("Signed in as {email}", { email: p.email }), "log-in");
     if (then === "forget") setTimeout(() => this.app.openSheet("delAcct"), 120);
   }

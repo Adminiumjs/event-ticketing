@@ -1617,5 +1617,14 @@
  "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "إضافة صفحات الهبوط غير مرفقة بـ Event Ticketing. أرفقها في Studio › Add-ons لتصنع صفحات.",
  "No page is live yet.": "لا توجد صفحة منشورة بعد.",
  "(opens in a new tab)": "(تُفتح في علامة تبويب جديدة)",
- "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "تذكر قائمة التنقل في موقعك كل صفحة منشورة بعد البرنامج والمهرجان وتذاكري؛ وعلى الهاتف تظهر أسفل الصفحة. ويمكن للإعلان أعلاه أن يربط بإحداها."
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "تذكر قائمة التنقل في موقعك كل صفحة منشورة بعد البرنامج والمهرجان وتذاكري؛ وعلى الهاتف تظهر أسفل الصفحة. ويمكن للإعلان أعلاه أن يربط بإحداها.",
+ "This site is closed": "هذا الموقع مغلق",
+ "There's nothing to show here just now. Please try again later.": "لا يوجد ما يُعرض هنا الآن. يُرجى المحاولة لاحقًا.",
+ "This site is for invited guests": "هذا الموقع للضيوف المدعوين",
+ "{venue} isn't selling tickets here just now. The legal pages below are still open.": "{venue} لا يبيع التذاكر هنا الآن. الصفحات القانونية أدناه لا تزال متاحة.",
+ "The address you signed in with isn't on {venue}'s list.": "العنوان الذي سجّلت الدخول به ليس في قائمة {venue}.",
+ "You're signed in as {email}, which isn't on {venue}'s list.": "سجّلت الدخول باسم {email}، وهو ليس في قائمة {venue}.",
+ "Write to {venue}": "راسِل {venue}",
+ "Sign in with another address": "سجّل الدخول بعنوان آخر",
+ "{venue} keeps this site for its guests. Sign in with your email to see it.": "{venue} يخصّص هذا الموقع لضيوفه. سجّل الدخول ببريدك الإلكتروني لتراه."
 }

@@ -65,6 +65,19 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
       );
       return;
     }
+    // Adminium closed this surface with nothing to read by (its key taken back, its host's surface gone): the site says
+    // so, in the visitor's language, and draws nothing else.
+    if (served === "closed") {
+      const { showClosedAlone } = await import("../view/ClosedAlone.tsx");
+      await showClosedAlone(mount, lang, theme);
+      return;
+    }
+    // The customer surface the site was served for (`./gate.ts`): one the owner switched off is behind its gate from
+    // the start, and only what every surface keeps open is read.
+    if (served.surface?.open === false) {
+      const { setGate } = await import("./gate.ts");
+      setGate("closed");
+    }
     // Receipts come from an add-on: the hosted page's configuration says whether one is attached.
     // This install's own: a later install's page is served under its own mount, with its own add-ons.
     const attached = await loadAttachedAddOns();
@@ -83,7 +96,10 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
     // An open tab asks the config again when it is shown: a skin taken away drops at once.
     if (served.skin !== undefined) {
       const { bootSkin } = await import("../view/skin/kit.tsx");
-      await bootSkin(served.skin, async () => (await resolveSurfaceConfig())?.skin ?? null);
+      await bootSkin(served.skin, async () => {
+        const again = await resolveSurfaceConfig();
+        return again === null || again === "closed" ? null : (again.skin ?? null);
+      });
     }
   }
 

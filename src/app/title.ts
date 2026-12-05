@@ -13,6 +13,7 @@
 import type { Id } from "../data/wire.ts";
 import { appName } from "../i18n/ambient.ts";
 import { tr } from "../i18n/tr.ts";
+import { drawnScreen, gateNow } from "./gate.ts";
 import { cancelName, isLegalPage, pageName } from "./legal.ts";
 import { skinPageShown } from "./pages.ts";
 import type { WaveApp } from "./wave.ts";
@@ -60,7 +61,9 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
     }
   }
   if (s.dm !== null) return tr("Your ticket");
-  switch (s.scr) {
+  // Behind a customer surface's gate, the screen drawn: the gate's own, or the sign-in (`./gate.ts`).
+  const gate = gateNow();
+  switch (drawnScreen(s.scr, gate, s.going?.via === "link")) {
     case "home":
       return tr("What's on");
     case "event":
@@ -89,6 +92,8 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
       if (read === undefined) return "";
       return read?.title ?? skinPageShown.title ?? tr("This page doesn't exist");
     }
+    case "gate":
+      return gate === "closed" ? tr("This site is closed") : tr("This site is for invited guests");
     case "404":
       return tr("This page doesn't exist");
     default:

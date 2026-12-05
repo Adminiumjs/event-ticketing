@@ -98,16 +98,19 @@ function Footer({ brand, address, rooms, contact, links, line, lines, social }: 
           </span>
         </div>
         {" "}
-        <div style={st("display:flex; flex-direction:column; gap:4px; align-items:flex-start;")}>
-          {links.map((l, i) => (
-            <Fragment key={l.to}>
-              {i > 0 ? " " : null}
-              <button className="wv-gi" onClick={() => follow(l.to)} style={st(`${v.s.btnT}color:var(--fg);`)}>
-                {l.label}
-              </button>
-            </Fragment>
-          ))}
-        </div>
+        {/* A column with no link is left out (behind a customer surface's gate the footer links nothing it keeps shut). */}
+        {links.length === 0 ? null : (
+          <div style={st("display:flex; flex-direction:column; gap:4px; align-items:flex-start;")}>
+            {links.map((l, i) => (
+              <Fragment key={l.to}>
+                {i > 0 ? " " : null}
+                <button className="wv-gi" onClick={() => follow(l.to)} style={st(`${v.s.btnT}color:var(--fg);`)}>
+                  {l.label}
+                </button>
+              </Fragment>
+            ))}
+          </div>
+        )}
         {" "}
         <div style={st("display:flex; flex-direction:column; gap:8px;")}>
           <a href={contact.href} style={st("font-family:var(--font-mono); font-size:var(--text-sm);")}>

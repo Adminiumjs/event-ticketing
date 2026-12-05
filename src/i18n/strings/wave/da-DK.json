@@ -1617,5 +1617,14 @@
  "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "Tilføjelsen Landingssider er ikke tilknyttet Event Ticketing. Tilknyt den i Studio › Add-ons for at lave sider.",
  "No page is live yet.": "Ingen side er live endnu.",
  "(opens in a new tab)": "(åbner i en ny fane)",
- "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "Dit websteds navigation nævner hver live side efter Program, festivalen og Mine billetter; på en telefon står de nederst på siden. Meddelelsen ovenfor kan linke til en af dem."
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "Dit websteds navigation nævner hver live side efter Program, festivalen og Mine billetter; på en telefon står de nederst på siden. Meddelelsen ovenfor kan linke til en af dem.",
+ "This site is closed": "Siden er lukket",
+ "There's nothing to show here just now. Please try again later.": "Der er ikke noget at vise her lige nu. Prøv igen senere.",
+ "This site is for invited guests": "Siden er for inviterede gæster",
+ "{venue} isn't selling tickets here just now. The legal pages below are still open.": "{venue} sælger ikke billetter her lige nu. De juridiske sider nedenfor er stadig åbne.",
+ "The address you signed in with isn't on {venue}'s list.": "Den adresse, du er logget ind med, står ikke på listen hos {venue}.",
+ "You're signed in as {email}, which isn't on {venue}'s list.": "Du er logget ind som {email}, som ikke står på listen hos {venue}.",
+ "Write to {venue}": "Skriv til {venue}",
+ "Sign in with another address": "Log ind med en anden adresse",
+ "{venue} keeps this site for its guests. Sign in with your email to see it.": "{venue} holder denne side for sine gæster. Log ind med din e-mail for at se den."
 }

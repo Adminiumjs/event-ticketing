@@ -1617,5 +1617,14 @@
  "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "Das Add-on Landingpages ist nicht an Event Ticketing angehängt. Häng es in Studio › Add-ons an, um Seiten zu erstellen.",
  "No page is live yet.": "Noch keine Seite ist live.",
  "(opens in a new tab)": "(öffnet in einem neuen Tab)",
- "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "Die Navigation deiner Website nennt jede Live-Seite nach Programm, dem Festival und Meine Tickets; auf dem Handy stehen sie unten auf der Seite. Der Hinweis oben kann auf eine verlinken."
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "Die Navigation deiner Website nennt jede Live-Seite nach Programm, dem Festival und Meine Tickets; auf dem Handy stehen sie unten auf der Seite. Der Hinweis oben kann auf eine verlinken.",
+ "This site is closed": "Diese Website ist geschlossen",
+ "There's nothing to show here just now. Please try again later.": "Hier gibt es gerade nichts zu sehen. Versuch es bitte später noch einmal.",
+ "This site is for invited guests": "Diese Website ist für eingeladene Gäste",
+ "{venue} isn't selling tickets here just now. The legal pages below are still open.": "{venue} verkauft hier gerade keine Tickets. Die Rechtstexte unten sind weiter erreichbar.",
+ "The address you signed in with isn't on {venue}'s list.": "Die Adresse, mit der du angemeldet bist, steht nicht auf der Liste von {venue}.",
+ "You're signed in as {email}, which isn't on {venue}'s list.": "Du bist als {email} angemeldet. Diese Adresse steht nicht auf der Liste von {venue}.",
+ "Write to {venue}": "An {venue} schreiben",
+ "Sign in with another address": "Mit einer anderen Adresse anmelden",
+ "{venue} keeps this site for its guests. Sign in with your email to see it.": "{venue} hält diese Website für seine Gäste bereit. Melde dich mit deiner E-Mail-Adresse an, um sie zu sehen."
 }

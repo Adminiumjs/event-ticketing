@@ -1617,5 +1617,14 @@
  "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "Le module Pages d’atterrissage n’est pas joint à Event Ticketing. Joignez-le dans Studio › Add-ons pour faire des pages.",
  "No page is live yet.": "Aucune page n’est encore en ligne.",
  "(opens in a new tab)": "(s’ouvre dans un nouvel onglet)",
- "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "La navigation de votre site nomme chaque page en ligne après Programmation, le festival et Mes billets ; sur un téléphone, elles figurent en bas de la page. L’annonce ci-dessus peut renvoyer vers l’une d’elles."
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "La navigation de votre site nomme chaque page en ligne après Programmation, le festival et Mes billets ; sur un téléphone, elles figurent en bas de la page. L’annonce ci-dessus peut renvoyer vers l’une d’elles.",
+ "This site is closed": "Ce site est fermé",
+ "There's nothing to show here just now. Please try again later.": "Il n'y a rien à afficher pour le moment. Veuillez réessayer plus tard.",
+ "This site is for invited guests": "Ce site est réservé aux invités",
+ "{venue} isn't selling tickets here just now. The legal pages below are still open.": "{venue} ne vend pas de billets ici pour le moment. Les pages juridiques ci-dessous restent accessibles.",
+ "The address you signed in with isn't on {venue}'s list.": "L'adresse avec laquelle vous êtes connecté ne figure pas sur la liste de {venue}.",
+ "You're signed in as {email}, which isn't on {venue}'s list.": "Vous êtes connecté en tant que {email}, qui ne figure pas sur la liste de {venue}.",
+ "Write to {venue}": "Écrire à {venue}",
+ "Sign in with another address": "Se connecter avec une autre adresse",
+ "{venue} keeps this site for its guests. Sign in with your email to see it.": "{venue} réserve ce site à ses invités. Connectez-vous avec votre e-mail pour le voir."
 }

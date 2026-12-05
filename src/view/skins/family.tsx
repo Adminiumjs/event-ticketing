@@ -122,16 +122,19 @@ function Footer({ brand, address, rooms, contact, links, line, next, lines, soci
             </span>
           )}
         </div>
-        <nav className="sk-foot-col" aria-labelledby="sk-foot-venue">
-          <h2 id="sk-foot-venue" className="sk-foot-h">
-            {tr("The venue")}
-          </h2>
-          {links.map((l) => (
-            <button key={l.to} className="wv-gi sk-foot-a" onClick={() => follow(l.to)}>
-              {l.label}
-            </button>
-          ))}
-        </nav>
+        {/* A column with no link is left out (behind a customer surface's gate the footer links nothing it keeps shut). */}
+        {links.length === 0 ? null : (
+          <nav className="sk-foot-col" aria-labelledby="sk-foot-venue">
+            <h2 id="sk-foot-venue" className="sk-foot-h">
+              {tr("The venue")}
+            </h2>
+            {links.map((l) => (
+              <button key={l.to} className="wv-gi sk-foot-a" onClick={() => follow(l.to)}>
+                {l.label}
+              </button>
+            ))}
+          </nav>
+        )}
         <div className="sk-foot-col">
           <h2 className="sk-foot-h">{tr("Email")}</h2>
           <a className="sk-mono sk-foot-a" href={contact.href}>

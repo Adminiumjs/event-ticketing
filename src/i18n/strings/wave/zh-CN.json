@@ -1617,5 +1617,14 @@
  "The Landing pages add-on isn't attached to Event Ticketing. Attach it in Studio › Add-ons to make pages.": "落地页插件还没有附加到 Event Ticketing。请在 Studio › Add-ons 中附加它来制作页面。",
  "No page is live yet.": "还没有上线的页面。",
  "(opens in a new tab)": "（在新标签页中打开）",
- "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "你网站的导航在近期演出、音乐节和我的票之后列出每个上线的页面；在手机上，它们列在页面底部。上面的公告可以链接到其中一个。"
+ "Your site's nav names each live page after What's on, the festival and My tickets; on a phone they are listed at the foot of the page. The announcement above can link to one.": "你网站的导航在近期演出、音乐节和我的票之后列出每个上线的页面；在手机上，它们列在页面底部。上面的公告可以链接到其中一个。",
+ "This site is closed": "本网站已关闭",
+ "There's nothing to show here just now. Please try again later.": "目前这里没有可显示的内容。请稍后再试。",
+ "This site is for invited guests": "本网站仅对受邀嘉宾开放",
+ "{venue} isn't selling tickets here just now. The legal pages below are still open.": "{venue} 目前不在这里售票。下方的法律页面仍可访问。",
+ "The address you signed in with isn't on {venue}'s list.": "你登录所用的地址不在 {venue} 的名单上。",
+ "You're signed in as {email}, which isn't on {venue}'s list.": "你以 {email} 登录，该地址不在 {venue} 的名单上。",
+ "Write to {venue}": "写信给 {venue}",
+ "Sign in with another address": "使用其他地址登录",
+ "{venue} keeps this site for its guests. Sign in with your email to see it.": "{venue} 的这个网站只对其嘉宾开放。请用你的邮箱登录后查看。"
 }

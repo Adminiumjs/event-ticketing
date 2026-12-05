@@ -16,6 +16,7 @@ import { skinOf } from "../view/skins/choose.ts";
 import { st } from "../view/dom.tsx";
 import { boxOf } from "./box.ts";
 import { applyBrandCss, brandCss, packageLook } from "./brand.ts";
+import { useGate } from "./gate.ts";
 import { lookNow, usePreview } from "./skinPreview.ts";
 import { ownerThemeOf } from "./theme.ts";
 import { AUDIENCE, STAFF } from "./sides.ts";
@@ -157,6 +158,8 @@ export function WaveRoot({ app }: { app: WaveApp }) {
   }, [app]);
   // A Skin preview's values (a tab the box office's Skin pane opened): the page is drawn again as they come.
   usePreview();
+  // Behind a customer surface's gate the site draws the gate's screen, and again as the gate moves (`./gate.ts`).
+  useGate();
   const v = renderVals(app);
   const audience = AUDIENCE && app.persona === "audience";
   // The owner's theme on the audience side (`theme.ts`, a Skin preview's values over the saved row while this tab is
