@@ -24,7 +24,9 @@ import { TABLES } from "./tables.ts";
  * This release, a patch over 0.2.x (the version moved 0.1.3 → 0.2.0 once: its tables were new). 0.2.7 added a
  * show's course-or-training switch and an order's early-start ask: the contract button's words, the "no right of
  * withdrawal" line and a course's withdrawal information. 0.2.8 takes payments online, with the same words on its
- * "Pay now" press.
+ * "Pay now" press; keeps the venue's legal texts in Adminium per install (a version on each order, "Cancel a
+ * contract" for a course); and lets the venue dress its audience site (built-in skins, the owner's theme over them, a
+ * skin package, Landing pages inside the site and the customer surfaces' gate).
  */
 export const VERSION = "0.2.8";
 
