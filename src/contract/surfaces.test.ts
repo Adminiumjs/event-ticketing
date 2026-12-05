@@ -183,6 +183,9 @@ describe.skipIf(why !== null)(`several customer surfaces, on a built Adminium${w
         ok(await staff.put("/api/v1/surfaces/events/customer-surfaces", { surfaces: [{ id: "main" }, { id: "members", name: "Members", audience: "group" }, { id: "shut", name: "Shut", open: false }] }));
         ok(await staff.put("/api/v1/surfaces/domains", { domains: { [MEMBERS]: { appKey: "events", side: "customer", surface: "members" }, [SHUT]: { appKey: "events", side: "customer", surface: "shut" } } }));
         ok(await staff.post("/api/v1/surfaces/events/customer-surfaces/members/members", { email: invited }));
+        // Both addresses are the venue's buyers (a sign-in link goes only to an address with an account; any other
+        // gets a decoy nobody is sent).
+        for (const email of [stranger, invited]) await (await staffDoor()).create("customers", { email, name: email.split("@")[0]! });
       }, 900_000);
 
       afterAll(async () => {
