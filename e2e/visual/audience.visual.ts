@@ -80,6 +80,14 @@
  * live" off), and its Preview (the demo's own audience side in the unsaved
  * skin under the band that says it is not live).
  *
+ * The venue's pages (`?pages=on`: the Landing pages add-on attached to the
+ * demo's venue, "Our story" live, "Private hire" a draft): "Our story" at
+ * `/pages/our-story` opened from the header's nav (light and dark at 1280),
+ * on a phone and in Arabic at 390 (the tab bar keeps the venue's places; the
+ * page is named in the footer, shot there), once in each built-in skin; the
+ * draft's address, the site's own not-found page; and the Skin pane's Pages
+ * card with the live page listed.
+ *
  * ─── THE AXE ALLOW-LIST ────────────────────────────────────────────────────
  *
  * Event Ticketing as it is in 0.2.8 is the baseline. Each violation it already
@@ -285,7 +293,7 @@ function seedRandom(): void {
 }
 
 /** A fresh venue in a look, opened as the website opens it (with the sample's workshop marked as training, or not; in a built-in skin, or its own). */
-async function open(page: Page, l: Look, training: boolean, skin: Skin | null = null, more: { owner?: boolean; box?: boolean } = {}): Promise<void> {
+async function open(page: Page, l: Look, training: boolean, skin: Skin | null = null, more: { owner?: boolean; box?: boolean; pages?: boolean } = {}): Promise<void> {
   await page.setViewportSize({ width: l.width, height: HEIGHT[l.width] });
   await page.emulateMedia({ colorScheme: l.theme, reducedMotion: "reduce" });
   await page.clock.setFixedTime(DEMO_START);
@@ -295,6 +303,7 @@ async function open(page: Page, l: Look, training: boolean, skin: Skin | null = 
   if (skin !== null) q.set("skin", skin);
   if (more.owner === true) q.set("owner", "on");
   if (more.box === true) q.set("side", "box");
+  if (more.pages === true) q.set("pages", "on");
   await page.goto(`./?${q.toString()}`);
   await page.waitForFunction(() => (window as unknown as { __wave?: unknown }).__wave !== undefined);
   await expect(page.locator("[data-wv-root] main")).toBeVisible();
@@ -443,6 +452,8 @@ interface State {
   owner?: boolean;
   /** Opened on the box office (`?side=box`): the Skin pane is staff, drawn in the box office's own look. */
   box?: boolean;
+  /** Opened with the Landing pages add-on attached (`?pages=on`: "Our story" live, "Private hire" a draft). */
+  pages?: boolean;
   /** The looks beyond `BASE`. */
   more?: Look[];
   /** Instead of `[BASE, ...more]`: a state that exists only at some widths. */
@@ -486,6 +497,40 @@ async function skinPreview(page: Page): Promise<void> {
   await page.locator("#wv-sk-ann-text").fill("Summer passes are on sale now.");
   await page.locator(".wv-sk-bar").getByRole("button", { name: "Preview" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-skin", "afterhours");
+}
+
+/**
+ * "Our story", one of the venue's pages: from the header's nav on a wide page, as a buyer opens it; on a phone (the
+ * tab bar keeps the venue's places, the page is in the footer) by its address, as the footer's link goes.
+ */
+async function ownerPage(page: Page): Promise<void> {
+  if ((page.viewportSize()?.width ?? 1280) >= 760) {
+    await page.locator('[data-slot="header"] nav[aria-label="Main"] button', { hasText: "Our story" }).click();
+  } else {
+    await run(
+      page,
+      async (w) => {
+        w.app.go("page", { page: "our-story" });
+        await w.app.idle();
+      },
+      null,
+      "the page",
+    );
+  }
+  await expect(page.locator("main .kit-page h1")).toHaveText("Our story");
+}
+
+/** The draft's address: the site's own not-found page. */
+async function ownerPageDraft(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      w.app.go("page", { page: "private-hire" });
+      await w.app.idle();
+    },
+    null,
+    "the draft's address",
+  );
 }
 
 const STATES: State[] = [
@@ -934,6 +979,12 @@ const STATES: State[] = [
   { id: "skin-pane", box: true, drive: skinPane, proof: "#wv-sk-bar-line", more: [DARK] },
   { id: "skin-pane-invalid", box: true, drive: skinPaneInvalid, proof: '#wv-sk-c-accent-light[aria-invalid="true"]', at: "#wv-sk-c-accent-light" },
   { id: "skin-preview", box: true, drive: skinPreview, proof: ".wv-preview" },
+  // The venue's pages: "Our story" inside the header and footer, named in the nav (a wide page) and, on a phone, in
+  // the footer under the tab bar's own places; the draft's address the site's own not-found page; the pane's list.
+  { id: "owner-page", pages: true, drive: ownerPage, proof: "main .kit-page h1", more: [DARK, PHONE, PHONE_AR] },
+  { id: "owner-page-foot", pages: true, drive: ownerPage, proof: "footer", at: "footer", looks: [PHONE] },
+  { id: "owner-page-draft", pages: true, drive: ownerPageDraft, proof: H1 },
+  { id: "skin-pane-pages", box: true, pages: true, drive: skinPane, proof: "#wv-sk-pages-h", at: "#wv-sk-pages-h" },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
@@ -979,7 +1030,7 @@ const ALLOWED: Allowed[] = [
 ];
 
 /** The states on a free screen (What's on, and the sheets over it; the page nobody found): only these may draw slots in their main. */
-const FREE_STATES = new Set(["home", "home-calendar", "home-calendar-august", "home-filter", "home-filter-none", "remind", "venue-getting", "venue-policies", "not-found", "band", "owner-theme", "owner-theme-footer", "skin-preview"]);
+const FREE_STATES = new Set(["home", "home-calendar", "home-calendar-august", "home-filter", "home-filter-none", "remind", "venue-getting", "venue-policies", "not-found", "band", "owner-theme", "owner-theme-footer", "skin-preview", "owner-page", "owner-page-foot", "owner-page-draft"]);
 
 /** The two rules this run exists for: each must have looked at something, or the run proves nothing about it. */
 const MUST_RUN = ["color-contrast", "target-size"];
@@ -1015,7 +1066,7 @@ async function shoot(page: Page, info: { project: { use: { baseURL?: string } };
           if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
         });
 
-        await open(page, l, state.training === true, skin, { owner: state.owner === true, box: state.box === true });
+        await open(page, l, state.training === true, skin, { owner: state.owner === true, box: state.box === true, pages: state.pages === true });
         await state.drive(page);
         const proof = typeof state.proof === "string" ? state.proof : await state.proof(page);
         await expect(page.locator(proof).first(), `never reached ${proof}`).toBeVisible({ timeout: 15_000 });
@@ -1118,6 +1169,7 @@ const SKIN_TABLE: { id: string; looks: Look[]; at?: string }[] = [
   { id: "legal-withdrawal", looks: [BASE] },
   { id: "cancel", looks: [PHONE] },
   { id: "owner-theme", looks: [BASE] },
+  { id: "owner-page", looks: [BASE] },
 ];
 
 for (const skin of SKINS) {

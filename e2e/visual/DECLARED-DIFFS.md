@@ -246,3 +246,22 @@ skin (1280). The box office's pane, opened with `?side=box` (Priya, the demo's b
 off) and `skin-preview` (Preview from the pane with Afterhours, a line and an announcement unsaved: the demo's own
 audience side under the band "Preview: not live"). Each asserts what its state asserts elsewhere (contract buttons,
 no slot in a rules screen's main); axe with contrast and target size on: no violation, `ALLOWED` unchanged.
+
+## 13. The venue's pages at /pages/<address> (10 states added, none moved)
+
+A venue whose install has Adminium's Landing pages add-on attached shows each live page at `/pages/<address>`,
+drawn by the skin kit inside the site's header and footer, the legal band under them, in the skin it wears: the nav
+names each page after the venue's places (a wide page), the footer's links end with them, and on a phone the tab bar
+keeps the venue's three places, so the pages are in the footer there. A draft, a page switched off and an address
+nobody made are the site's own "This page doesn't exist". The box office's Skin pane gains a Pages card (below the
+footer's card, out of the pane's shots: `skin-pane` and `skin-pane-invalid` compared unchanged) and the
+announcement's link may name a live page. The demo serves its pages only with `?pages=on` (the sample's install has
+no Landing pages add-on), so no state of sections 1-12 moved.
+
+New states, opened with `?pages=on` ("Our story" live, "Private hire" a draft): `owner-page` ("Our story" opened from
+the header's nav at 1280 light and dark; by its address at 390 light and Arabic 390, the page in English left to
+right inside the Arabic site), `owner-page-foot` (the footer at 390 naming the page above the tab bar),
+`owner-page-draft` (the draft's address, 1280), `<skin>-owner-page` once in each built-in skin (1280, its nav
+naming the page), and `skin-pane-pages` (the pane's Pages card with "Our story" and its address, 1280). The page
+states are free screens (no rules mark on the main). Axe with contrast and target size on: no violation, `ALLOWED`
+unchanged.
