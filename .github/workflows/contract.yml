@@ -27,6 +27,12 @@
 #                  release as it shipped (`LAST_VERSION`, fetched from the
 #                  downloads host and held to RELEASES.json), each offered
 #                  only what its install can take.
+#   the pages      `pages.test.ts`: the Landing pages add-on (built with the
+#                  other add-ons below) attached to the venue, a live page
+#                  drawn at /pages/<address> inside the site in Chromium, a
+#                  draft, a reserved and a taken address never shown, the
+#                  announcement linking to the page, the manager's Skin pane
+#                  listing it and the box office's write refused.
 #   drift          the manifest validator this repo keeps a copy of, and the
 #                  untranslated ledger — each fails when it no longer matches
 #                  its source.

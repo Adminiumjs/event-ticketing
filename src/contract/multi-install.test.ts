@@ -27,6 +27,9 @@
  *   - a venue's own skin is worn only by the install whose build speaks the
  *     contract it was written for: attached to the one on 0.2.7, it is never
  *     handed out;
+ *   - Landing pages attached to the updated venue alone are named in its
+ *     config only: this build's site on the venue behind names no page, reads
+ *     no pages folder, and its `/pages/<address>` is its own not-found page;
  *   - in a real browser both draw with no error: the venue a release behind
  *     in its own look, the updated one in its skin with the line its owner set.
  *
@@ -47,7 +50,7 @@ import { THEME_SETTINGS } from "../manifest/tables.ts";
 import { draftOf, saveOf, takes, withSkin } from "../app/skinDraft.ts";
 import { announcementOf, ownerThemeOf, THEME_COLUMNS } from "../app/theme.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
-import { ADMINIUM_REPO, appBundle, boot, Caller, ENGINES, LAST_TARBALL, missing, ok, PORTS_PER_ENGINE, releasedBundle, skinBundle, until, type Engine, type Server } from "./harness.ts";
+import { ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, ENGINES, LAST_TARBALL, missing, ok, PORTS_PER_ENGINE, releasedBundle, skinBundle, until, type Engine, type Server } from "./harness.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const built = existsSync(join(REPO, "dist-surface", "events", "customer", "skin-contract.json"));
@@ -407,6 +410,47 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         expect((await served("next")).skin?.key).toBe("local-next-skin");
         expect((await served("last")).skin).toBeUndefined();
       }, 120_000);
+
+      it("names Landing pages only where they are attached: the venue behind serves none, and its site asks for none", async () => {
+        // The Landing pages add-on on the updated venue's database alone, attached to its install, and a live page there.
+        const pages = addOnBundle("pages");
+        const upload = await staff.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(pages.integrity)}`, pages.buffer);
+        expect([200, 201], JSON.stringify(upload.body).slice(0, 800)).toContain(upload.status);
+        ok(await staff.post("/api/v1/add-ons", { key: pages.key, version: pages.version, attachTo: ["events"], connectionId: db.next }));
+        ok(await staff.put("/api/v1/privacy/notice", { businessName: "Waveform", noticeUrl: "https://waveform.example/privacy" }));
+        const schema = JSON.stringify(ok(await staff.get<unknown>(`/api/v1/connections/${db.next}/schema`)));
+        const table = [...new Set([...schema.matchAll(/"([a-z0-9_]*pages)"/g)].map((m) => m[1]!))].find((name) => !name.startsWith("events_") && !name.startsWith("adminium")) ?? "";
+        expect(table, schema.slice(0, 800)).not.toBe("");
+        const story = { v: 1, title: "Our story", description: "How Waveform began.", blocks: [{ id: "h", kind: "hero", heading: "Our story", text: "Two rooms of live music." }] };
+        const added = ok(await staff.post<{ data: Row }>(`/api/v1/data/${db.next}/${table}`, { values: { name: "Our story", slug: "our-story", language: "en-US", draft: JSON.stringify(story) } }), 201).data;
+        ok(await staff.patch(`/api/v1/data/${db.next}/${table}/${String(added.id)}`, { values: { state: "live", published: JSON.stringify(story), published_at: "2026-07-14 09:00:00" }, from: "draft" }));
+        // Only the updated venue's config names pages; the one behind names none, and has no pages folder to read.
+        const [nextConfig, lastConfig] = [(await served("next")) as Served & { pages?: { base: string; list: string } }, (await served("last")) as Served & { pages?: unknown }];
+        expect(nextConfig.pages).toEqual({ base: `${mount.next}_pages/`, list: `${mount.next}_pages/index.json` });
+        expect(lastConfig.pages).toBeUndefined();
+        const list = ok(await new Caller(server.base).get<{ pages: { address: string }[] }>(nextConfig.pages!.list));
+        expect(list.pages.map((p) => p.address)).toEqual(["our-story"]);
+        expect((await fetch(`${server.base}${mount.last}_pages/our-story`)).status).not.toBe(200);
+        // In a browser, this build's site on the venue behind names no page, reads no pages folder, and its
+        // `/pages/our-story` is its own not-found page; the updated venue's draws the page.
+        const { chromium } = await import("@playwright/test");
+        const browser = await chromium.launch();
+        try {
+          const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+          page.setDefaultTimeout(45_000);
+          const asked: string[] = [];
+          page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+          await page.goto(`${server.base}${mount.last}pages/our-story`);
+          await page.waitForSelector(`main#wv-main h1:has-text("This page doesn't exist")`, { timeout: 30_000 });
+          expect(await page.locator('[data-slot="header"] nav button', { hasText: "Our story" }).count()).toBe(0);
+          expect(asked.filter((path) => path.includes("/_pages/"))).toEqual([]);
+          await page.goto(`${server.base}${mount.next}pages/our-story`);
+          await page.waitForSelector("main#wv-main .kit-page h1", { timeout: 30_000 });
+          expect(await page.locator("main#wv-main .kit-page h1").textContent()).toBe("Our story");
+        } finally {
+          await browser.close();
+        }
+      }, 300_000);
 
       it("draws both in a real browser with no error: the one behind in its own look, the updated one in its skin", async () => {
         const { chromium } = await import("@playwright/test");
