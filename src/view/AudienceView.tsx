@@ -2631,9 +2631,10 @@ export function AudienceView({ v }: { v: any }) {
     {/* The legal band: after the footer, above the phone's tab bar, outside every slot. */}
     <LegalBand band={v.band} />
     {v.narrow && skinned ? <TabBar nav={v.nav ?? []} label={tr("Main")} /> : null}
+    {/* The tab bar is drawn on the page's own ground, not a glass: over a dark poster scrolled under a glass, the current tab's words read under AA. */}
     {v.narrow && !skinned ? (
       <>
-        <nav aria-label={tr("Main")} style={st(`position:sticky; inset-block-end:0; z-index:35; flex-shrink:0; display:grid; grid-template-columns:${v.navCols}; height:64px; background:var(--hdr); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-block-start:1px solid var(--border);`)}>
+        <nav aria-label={tr("Main")} style={st(`position:sticky; inset-block-end:0; z-index:35; flex-shrink:0; display:grid; grid-template-columns:${v.navCols}; height:64px; background:var(--bg); border-block-start:1px solid var(--border);`)}>
           {(v.nav ?? []).map((n: any, i_n: number) => (
             <Fragment key={n.id ?? i_n}>
               <button onClick={n.go} aria-current={n.cur} style={st(n.tabStyle)}>
