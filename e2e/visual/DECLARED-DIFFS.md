@@ -182,3 +182,25 @@ are on the page (`a[href="mailto:…"]`); no new violation.
 Moved at the run's tolerance: 48 on Linux (remade in the Playwright image on the PC with `--update-snapshots=changed`,
 then a compare: 155 of 155), the same 48 and `signin--light-390-en-US` on the Mac (its band edge under the tolerance
 on Linux); the Mac's set remade and compared: 155 of 155. Axe: no new violation.
+
+## 10. The phone's tab bar on the page's own ground: 57 phone shots moved under the tolerance, remade
+
+The tab bar at the foot of every phone page was drawn on the bars' glass (`--hdr`, the page's ground at 86 % light,
+84 % dark, blurred). Over a near-black poster scrolled under it, the glass composes to about `#d4d4d5` and the current
+tab's words (the accent, 11.5 px) read 4.27:1 there (AA asks 4.5). The bar is now drawn on the page's own ground
+(`--bg`, opaque, no blur): the current tab reads 5.86:1 light and 8.52:1 dark whatever scrolls under it (the
+venue's `tokens.test.ts` holds the accent on every ground).
+
+Every phone shot draws the bar, so its pixels moved where the page scrolled under it showed through the glass: at
+zero tolerance 57 of the venue's 390 shots moved on Linux (each under the run's 0.2 % tolerance, so none failed;
+on the Mac the same but `remind`): `band` (×2),
+`cancel` (×3), `cancel-check`, `cancel-refused`, `checkout` (×2), `checkout-door` (×2), `checkout-mail`,
+`checkout-now` (×4), `checkout-refused`, `checkout-signed-in`, `checkout-steps-open`, `checkout-terms-moved`,
+`checkout-training` (×3), `checkout-training-refused`, `checkout-transfer`, `confirm` (×2), `event` (×2),
+`event-low-stock`, `event-sold-out`, `festival` (×2), `friend`, `going` (×2), `going-online`, `going-transfer`,
+`home` (×3), `home-calendar` (×3), `home-filter`, `legal-terms` (×3), `legal-terms-steps`, `legal-withdrawal`,
+`not-found`, `offer`, `remind`, `signin` (×2), `tickets` (×2). The other 390 shots (dark ones over the dark page, the sheets
+over it) did not move. Remade at zero tolerance so the baselines hold the new bar exactly: on Linux in the Playwright
+image (`--update-snapshots=changed`, the venue's 390 states only), on the Mac the same. Two 1280 shots differed at
+zero tolerance on the Mac only (`checkout-names-refused`, `signin-refused`: a raster flake A1 saw too) and were left
+as they were.
