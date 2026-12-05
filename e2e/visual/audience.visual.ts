@@ -94,6 +94,15 @@ interface Look {
 }
 
 const HEIGHT = { 390: 844, 1280: 900 } as const;
+
+/** The built-in skins a venue may wear (`src/view/skins/`), each with its accent per theme: the contract button wears it. */
+const SKINS = ["poster", "editorial", "afterhours"] as const;
+type Skin = (typeof SKINS)[number];
+const SKIN_ACCENT: Record<Skin, Record<Theme, string>> = {
+  poster: { light: "rgb(28, 61, 209)", dark: "rgb(147, 168, 255)" },
+  editorial: { light: "rgb(138, 29, 20)", dark: "rgb(242, 160, 145)" },
+  afterhours: { light: "rgb(91, 33, 217)", dark: "rgb(184, 161, 255)" },
+};
 const look = (theme: Theme, width: 390 | 1280, lang: Lang = "en-US"): Look => ({ theme, width, lang });
 
 /** Every state, once. */
@@ -264,20 +273,23 @@ function seedRandom(): void {
   };
 }
 
-/** A fresh venue in a look, opened as the website opens it (with the sample's workshop marked as training, or not). */
-async function open(page: Page, l: Look, training: boolean): Promise<void> {
+/** A fresh venue in a look, opened as the website opens it (with the sample's workshop marked as training, or not; in a built-in skin, or its own). */
+async function open(page: Page, l: Look, training: boolean, skin: Skin | null = null): Promise<void> {
   await page.setViewportSize({ width: l.width, height: HEIGHT[l.width] });
   await page.emulateMedia({ colorScheme: l.theme, reducedMotion: "reduce" });
   await page.clock.setFixedTime(DEMO_START);
   await page.addInitScript(seedRandom);
   const q = new URLSearchParams({ lang: l.lang, theme: l.theme });
   if (training) q.set("training", "on");
+  if (skin !== null) q.set("skin", skin);
   await page.goto(`./?${q.toString()}`);
   await page.waitForFunction(() => (window as unknown as { __wave?: unknown }).__wave !== undefined);
   await expect(page.locator("[data-wv-root] main")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-theme", l.theme);
   await expect(page.locator("html")).toHaveAttribute("lang", l.lang);
   await expect(page.locator("html")).toHaveAttribute("dir", l.lang === "ar-EG" ? "rtl" : "ltr");
+  if (skin === null) await expect(page.locator("html")).not.toHaveAttribute("data-skin");
+  else await expect(page.locator("html")).toHaveAttribute("data-skin", skin);
   const marked = await page.evaluate(() => (window as unknown as { __wave: Wave }).__wave.app.world()?.shows.some((s: { training: boolean }) => s.training) ?? null);
   expect(marked, "a show marked as a course or training").toBe(training);
 }
@@ -929,11 +941,12 @@ const DUMP = process.env["VISUAL_AXE_DUMP"];
 
 // ── the run ─────────────────────────────────────────────────────────────────
 
-for (const state of STATES) {
-  test.describe(state.id, () => {
-    for (const l of state.looks ?? [BASE, ...(state.more ?? [])]) {
-      const name = `${state.id}--${l.theme}-${String(l.width)}-${l.lang}`;
-      test(name, async ({ page }, info) => {
+/**
+ * One state in one look (in a built-in skin, or the venue's own): reached, still, shot, its rules held (no slot in a
+ * rules screen's main, every contract button the kit's locked one; under a skin, in the skin's accent with the venue's
+ * own face and corners) and swept by axe.
+ */
+async function shoot(page: Page, info: { project: { use: { baseURL?: string } }; attach: (name: string, o: { body: string; contentType: string }) => Promise<void> }, state: State, l: Look, name: string, skin: Skin | null): Promise<void> {
         const outside: string[] = [];
         const errors: string[] = [];
         page.on("pageerror", (e) => errors.push(e.message));
@@ -942,7 +955,7 @@ for (const state of STATES) {
           if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
         });
 
-        await open(page, l, state.training === true);
+        await open(page, l, state.training === true, skin);
         await state.drive(page);
         const proof = typeof state.proof === "string" ? state.proof : await state.proof(page);
         await expect(page.locator(proof).first(), `never reached ${proof}`).toBeVisible({ timeout: 15_000 });
@@ -972,6 +985,15 @@ for (const state of STATES) {
           expect(c.inSlot, `${c.words}: inside a slot`).toBe(false);
           expect(contractLabelProblem(c.words), c.words).toBeNull();
         }
+        // Under a skin the contract button wears the skin's accent; its face and corners stay the venue's own.
+        if (skin !== null) {
+          const worn = await page.locator(CONTRACT).evaluateAll((els) => els.map((e) => { const cs = getComputedStyle(e); return { bg: cs.backgroundColor, face: cs.fontFamily, radius: cs.borderTopLeftRadius }; }));
+          for (const c of worn) {
+            expect(c.bg, "the contract button in the skin's accent").toBe(SKIN_ACCENT[skin][l.theme]);
+            expect(c.face, "the contract button in the venue's own face").toMatch(/^"?Manrope/);
+            expect(c.radius, "the contract button's own corners").toBe("13px");
+          }
+        }
 
         const result = await new AxeBuilder({ page })
           .withTags(TAGS)
@@ -995,9 +1017,62 @@ for (const state of STATES) {
 
         expect(outside, "the page reached outside the static server").toEqual([]);
         expect(errors, "the page threw").toEqual([]);
+}
+
+for (const state of STATES) {
+  test.describe(state.id, () => {
+    for (const l of state.looks ?? [BASE, ...(state.more ?? [])]) {
+      const name = `${state.id}--${l.theme}-${String(l.width)}-${l.lang}`;
+      test(name, async ({ page }, info) => {
+        await shoot(page, info, state, l, name, null);
       });
     }
   });
+}
+
+/**
+ * EACH BUILT-IN SKIN'S REDUCED TABLE: What's on light and dark at both widths and in Arabic at 390 (the phone's
+ * menu is the tab bar, on every 390 shot), its calendar, a kind of night chosen (Afterhours' chosen chip keeps its
+ * edge), the reminder's sheet, the page nobody found, the legal band; and the rules screens in light at 1280 and dark
+ * at 390: a show's page and the festival's, checkout (with a German contract button at 390), a course's checkout,
+ * the order's page, the transfer's confirm page, signing in, My tickets, the terms and the withdrawal information,
+ * "Cancel a contract". The states are the venue's own (`STATES`), opened with `?skin=<id>`.
+ */
+const SKIN_TABLE: { id: string; looks: Look[]; at?: string }[] = [
+  { id: "home", looks: [BASE, DARK, PHONE, PHONE_DARK, PHONE_AR] },
+  { id: "home-calendar", looks: [BASE, PHONE_DARK] },
+  { id: "home-filter", looks: [PHONE, DARK], at: '[aria-pressed="true"]' },
+  { id: "remind", looks: [BASE] },
+  { id: "not-found", looks: [BASE, PHONE_AR] },
+  { id: "band", looks: [PHONE] },
+  { id: "event", looks: [BASE, PHONE_DARK] },
+  { id: "event-low-stock", looks: [BASE] },
+  { id: "festival", looks: [BASE, PHONE_DARK] },
+  { id: "checkout-now", looks: [BASE, PHONE_DARK, PHONE_DE] },
+  { id: "checkout-training", looks: [BASE] },
+  { id: "going", looks: [BASE, PHONE_DARK] },
+  { id: "confirm", looks: [BASE] },
+  { id: "signin", looks: [BASE, PHONE_DARK] },
+  { id: "tickets", looks: [BASE, PHONE_DARK] },
+  { id: "legal-terms", looks: [BASE, PHONE_DARK] },
+  { id: "legal-withdrawal", looks: [BASE] },
+  { id: "cancel", looks: [PHONE] },
+];
+
+for (const skin of SKINS) {
+  for (const row of SKIN_TABLE) {
+    const base = STATES.find((s) => s.id === row.id);
+    if (base === undefined) throw new Error(`no state ${row.id}`);
+    const state: State = { ...base, ...(row.at === undefined ? {} : { at: row.at }) };
+    test.describe(`${skin}-${row.id}`, () => {
+      for (const l of row.looks) {
+        const name = `${skin}-${row.id}--${l.theme}-${String(l.width)}-${l.lang}`;
+        test(name, async ({ page }, info) => {
+          await shoot(page, info, state, l, name, skin);
+        });
+      }
+    });
+  }
 }
 
 // ── words on pictures ───────────────────────────────────────────────────────

@@ -204,3 +204,26 @@ over it) did not move. Remade at zero tolerance so the baselines hold the new ba
 image (`--update-snapshots=changed`, the venue's 390 states only), on the Mac the same. Two 1280 shots differed at
 zero tolerance on the Mac only (`checkout-names-refused`, `signin-refused`: a raster flake A1 saw too) and were left
 as they were.
+
+## 11. Three built-in skins: Poster, Editorial, Afterhours (99 states added)
+
+A venue may wear a built-in skin (Settings › Skin): Poster and Editorial (the family's, as every shop app wears them)
+or Afterhours (Event Ticketing's own). Each draws the header, the footer, tonight's hero, the four lists and every
+show's card its own way (`src/view/skins/family.tsx`, one markup, each skin's sheet), What's on's own blocks (the
+kinds of night, the room and view switches, the festival band) and the phone's tab bar with its classes, and colours
+every screen through its tokens; the rules screens are reached by its tokens only. The venue's own look ("Venue")
+is unchanged: no state of its table moved by the skins (sections 1-10 hold).
+
+Each skin's reduced table, `<skin>-<state>--…`, opened with `?skin=<id>`: What's on (1280 light and dark, shot whole;
+390 light, dark and Arabic, standing in for the phone menu: the nav is the tab bar on every 390 shot), the calendar
+(1280, dark 390), a kind of night chosen (390, dark 1280; Afterhours' lime chip keeps an edge in the words' colour),
+the reminder's sheet, the page nobody found (1280, Arabic 390), the legal band (390); a show's page (1280, dark
+390), a few left under Cinder's other nights, the festival (1280, dark 390), checkout held with the contract button
+(1280, dark 390, **German 390**), a course's checkout, the order's page (1280, dark 390), the transfer's confirm
+page, signing in (1280, dark 390), My tickets (1280, dark 390), the terms (1280, dark 390), the withdrawal
+information, "Cancel a contract" (390). 33 a skin, 99 in all. Every one also asserts `html[data-skin]`, and each
+contract button: the kit's class, outside every slot, never the amount, in the skin's accent, Manrope, 13 px
+corners. Axe with contrast and target size on: no violation, `ALLOWED` unchanged.
+
+Written on Linux in the Playwright image on the PC (`--update-snapshots=changed`: the 99 new ones, and none of the
+147 the venue had moved past the tolerance; fetched back, the 147 byte-identical), on the Mac its own darwin copies.
