@@ -19,7 +19,13 @@
 /* The kit's own ring (an outline in the button's colour) is the contract button's focus, not the page's. */
 .wv-contract:focus-visible { box-shadow: none !important; }
 
-/* Under a skin. The buyer's sheets and menus over a rules screen sit in one layer that draws no box of its own. */
+/*
+ * Under a skin. What's on, the header, the footer and the phone's tab bar sit in the page's scroller: it is the
+ * container the skin contract names (`venue`), the only one a skin's `@container` rule may ask for its width. The
+ * sheets, menus and the toast are drawn beside it (`OverlaysView`), so they never scroll with the page.
+ */
+[data-wv-scroll] { container: venue / inline-size; }
+/* The buyer's sheets and menus over a rules screen sit in one layer that draws no box of its own. */
 .wv-rules-layer { display: contents; }
 /* A skin's icon: the venue's own, sized to the words beside it. In a layer before the skin's, so its own class wins. */
 @layer wv-skin-base {

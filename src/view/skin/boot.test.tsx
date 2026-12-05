@@ -256,6 +256,19 @@ describe("where the start-up is wired", () => {
     for (const file of ["app/bootAdminium.tsx", "view/skin/kit.tsx"]) expect(source(file)).toMatch(/bootSkin/);
   });
 
+  it("declares the container the contract names on the scroller that holds the slots, with the sheets beside it", () => {
+    const sheet = source("view/audience.css");
+    expect(CONTRACT.container).toBe("venue");
+    expect(sheet).toMatch(new RegExp(`\\[data-wv-scroll\\] \\{ container: ${CONTRACT.container} / inline-size; \\}`));
+    // The scroller holds the audience side's page (its header, main, footer and tab bar); the sheets, menus and the
+    // toast are drawn after it, inside the frame, never inside the container they would scroll with.
+    const root = source("app/WaveRoot.tsx");
+    const scroller = /<div data-wv-scroll="1"[^>]*>\s*<AudienceView v=\{v\} \/>\s*<\/div>/.exec(root);
+    expect(scroller).not.toBeNull();
+    expect(root.indexOf("{overlays}")).toBeGreaterThan(scroller!.index);
+    expect(root.indexOf("const overlays = <OverlaysView v={v} />;")).toBeGreaterThan(-1);
+  });
+
   it("marks a rules screen's main and gives the skin the screen drawn", () => {
     const view = source("view/AudienceView.tsx");
     expect(view).toMatch(/<VenueSkin view=\{v\.view\} language=\{v\.langCode\}>/);
