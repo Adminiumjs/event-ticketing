@@ -3,7 +3,7 @@
  * change, and the design's screens drawn from them — the audience site or
  * the box office and door, the sheets over either, and the toast.
  */
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 
 import { AudienceView } from "../view/AudienceView.tsx";
 import { BoxLayersView } from "../view/BoxLayersView.tsx";
@@ -155,7 +155,9 @@ export function WaveRoot({ app }: { app: WaveApp }) {
   const accent = owner?.accent ?? null;
   const accentDark = owner?.accentDark ?? null;
   useEffect(() => applyBrand(accent === null && accentDark === null ? null : { accent, accentDark }), [accent, accentDark]);
-  useEffect(() => {
+  // Before the paint: the theme's tokens are set on `<html>` (`tokens.css`), where a skin's sit too, never on the
+  // venue's own root, so the first frame is drawn in the theme it was asked in and a skin's dark values win.
+  useLayoutEffect(() => {
     document.documentElement.lang = String(v["langCode"]);
     document.documentElement.dir = String(v["dir"]);
     document.documentElement.dataset["theme"] = String(v["themeAttr"]);

@@ -89,13 +89,14 @@
   --wv-frame-radius: 34px;
   --wv-frame-shadow: 0 30px 80px -30px rgba(0,0,0,.55);
 }
-[data-theme="dark"] {
+:root[data-theme="dark"] {
   --bg: #0a0a0d; --surface: #141419; --surface-2: #1a1a20; --surface-3: #24242c;
   --border: rgba(255, 255, 255, 0.07); --border-strong: rgba(255, 255, 255, 0.13);
   --border-control: #8b8b96;
   --fg: #f4f4f6; --fg-muted: #b7b7c3; --fg-subtle: #a1a1ad;
   --wv-accent: #e08bea; --wv-accent-fg: #0f0f14;
-  /* Read again here: the venue's root carries the theme too, and a name read through another resolves where it is declared. */
+  /* Read again here: a name read through another resolves where it is declared. Set on the page root only: the venue's
+     own root carries the theme too, and a block matching it would outweigh a skin's dark values inside it. */
   --accent: var(--wv-accent); --accent-fg: var(--wv-accent-fg); --accent-soft: color-mix(in srgb, var(--wv-accent) 20%, transparent);
   --focus-ring: var(--accent);
   --app-contract-bg: var(--wv-accent); --app-contract-fg: var(--wv-accent-fg); --app-contract-ring: var(--wv-accent);

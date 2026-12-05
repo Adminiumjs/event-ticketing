@@ -45,11 +45,11 @@ function declarationsIn(block: string): Map<string, string> {
   return out;
 }
 
-/** Light: the `:root` block. Dark: that, then the `[data-theme="dark"]` block, as the cascade resolves them. */
+/** Light: the `:root` block. Dark: that, then the `:root[data-theme="dark"]` block, as the cascade resolves them. */
 function tokensFor(theme: "light" | "dark"): Map<string, string> {
   const table = new Map<string, string>();
   for (const m of SOURCE.matchAll(/(^|\n):root\s*\{([^}]*)\}/g)) for (const [k, v] of declarationsIn(m[2]!)) table.set(k, v);
-  if (theme === "dark") for (const m of SOURCE.matchAll(/(^|\n)\[data-theme="dark"\]\s*\{([^}]*)\}/g)) for (const [k, v] of declarationsIn(m[2]!)) table.set(k, v);
+  if (theme === "dark") for (const m of SOURCE.matchAll(/(^|\n):root\[data-theme="dark"\]\s*\{([^}]*)\}/g)) for (const [k, v] of declarationsIn(m[2]!)) table.set(k, v);
   return table;
 }
 
@@ -264,7 +264,7 @@ describe("the shared names", () => {
 
   it("gives the dark theme a value for every colour that changes with it, and the accent's names read again there", () => {
     const dark = new Map<string, string>();
-    for (const m of SOURCE.matchAll(/(^|\n)\[data-theme="dark"\]\s*\{([^}]*)\}/g)) for (const [k, v] of declarationsIn(m[2]!)) dark.set(k, v);
+    for (const m of SOURCE.matchAll(/(^|\n):root\[data-theme="dark"\]\s*\{([^}]*)\}/g)) for (const [k, v] of declarationsIn(m[2]!)) dark.set(k, v);
     for (const n of ["--bg", "--surface", "--surface-2", "--surface-3", "--border-control", "--fg", "--fg-muted", "--fg-subtle", "--wv-accent", "--wv-accent-fg", "--accent", "--accent-fg", "--accent-2", "--accent-2-fg", "--pos", "--warn", "--danger", "--info", "--wv-on-danger", "--app-contract-bg", "--app-contract-fg", "--app-contract-ring", "--focus-ring"]) {
       expect(dark.has(n), n).toBe(true);
     }
