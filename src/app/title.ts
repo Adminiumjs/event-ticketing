@@ -50,6 +50,8 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
         return tr("Messages");
       case "settings":
         return tr("Settings");
+      case "skin":
+        return tr("Skin");
       case "door":
         return tr("Door");
       default:
