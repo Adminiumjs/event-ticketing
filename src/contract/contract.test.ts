@@ -33,6 +33,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { COLUMNS, resolveSample } from "../data/sampleRows.ts";
 import { DEMO_BUNDLE, DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
+import { DemoAdminium } from "../demo/adminium.ts";
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { AdminiumStaff } from "../data/adminiumStaff.ts";
 import { cancelLeft, cancelRun } from "../data/boxSteps.ts";
@@ -52,6 +53,18 @@ const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", p
 
 /** The sample as the demo's loader resolves it: what every engine must hold. */
 const SAMPLE = resolveSample(DEMO_BUNDLE, { now: DEMO_START, zone: DEMO_ZONE, locale: "en-US", currency: DEMO_CURRENCY });
+/**
+ * The one checkout the sample holds for minutes, not hours (`WV-S8815`, held 4 minutes from the add), as the demo has
+ * it once its hold has run out: the totals it held go back to nothing. Adding the sample takes longer than 4 minutes
+ * on a loaded Postgres or MySQL, so every engine reads it after its hold (the clock moved past it), never in a race.
+ */
+const RUN_OUT = (() => {
+  const demo = new DemoAdminium();
+  const number = "WV-S8815";
+  const end = Date.parse(String(demo.world.all("orders").find((o) => o["number"] === number)!["held_until"]));
+  demo.advanceTo(end + 60_000);
+  return demo.world.all("orders").find((o) => o["number"] === number)!;
+})();
 
 describe.skipIf(why !== null)(`the contract with a built Adminium${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
@@ -134,6 +147,11 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         ok(added, added.status === 202 ? 202 : 200);
         // Postgres and MySQL take several minutes over the 4,500 rows and their rules.
         await until(async () => (ok(await staff.get<{ loaded: boolean }>("/api/v1/apps/events/sample-data")).loaded ? true : undefined), "the sample to be added", 900_000);
+        // WV-S8815's hold ends 4 minutes after the add; whether its timed move had run by now was a race with the
+        // engine's speed. Move the clock a minute past it (never back) and read on once the move has run.
+        const shortHold = async () => (await rows("orders")).find((o) => o["number"] === RUN_OUT["number"])!;
+        await server.moveClock(Date.parse(String((await shortHold())["held_until"])) + 60_000);
+        await until(async () => ((await shortHold())["status"] === "expired" ? true : undefined), "WV-S8815's hold to run out", 180_000);
         const events = await rows("events");
         for (const expected of SAMPLE["events"]!) {
           const event = events.find((e) => e["name"] === expected["name"])!;
@@ -142,7 +160,8 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           }
         }
         const orders = await rows("orders");
-        for (const expected of SAMPLE["orders"]!) {
+        for (const sampled of SAMPLE["orders"]!) {
+          const expected = sampled["number"] === RUN_OUT["number"] ? RUN_OUT : sampled;
           const order = orders.find((o) => o["number"] === expected["number"])!;
           expect(order["status"], String(expected["number"])).toBe(expected["status"]);
           for (const column of ["subtotal", "discount", "total", "paid_in", "collected", "refunded", "balance"]) {
@@ -157,9 +176,9 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         });
         expect(wrong.map((t) => t["code"])).toEqual([]);
         expect(SAMPLE["tickets"]!.filter((t) => t["doors_at"] === null || t["show_id"] !== t["event_id"])).toEqual([]);
-      }, 1_000_000);
+      }, 1_200_000);
 
-      it("counts Neon Circuit's pools for the box office: Standard 14 left, 3 held", async (ctx) => {
+      it("counts Neon Circuit's pools for the box office: Standard 17 left, none held", async (ctx) => {
         needsWrites(() => ctx.skip());
         const events = await rows("events");
         const neon = events.find((e) => e["name"] === "Neon Circuit")!;
@@ -167,13 +186,8 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const types = await rows("ticket_types");
         const standard = String(types.find((t) => t["event_id"] === neon.id && t["name"] === "Standard")!.id);
         const pool = answer.find((c) => c.id === standard)!;
-        // For the box office, taken includes what checkouts hold. WV-S8815's hold is 10 minutes from 16:30:
-        // an engine that took longer to add the sample has let it go already.
-        const hold = (await rows("orders")).find((o) => o["number"] === "WV-S8815")!;
-        // A hold counts until its end, whether or not its timed move has run yet: judged on the server's clock.
-        const serverNow = Date.parse(ok(await staff.get<{ now: string }>("/apps/events/staff/surface-config.json")).now);
-        const held = hold["status"] === "held" && Date.parse(String(hold["held_until"])) > serverNow ? 3 : 0;
-        expect([pool.size, pool.taken - (pool.held ?? 0), pool.held ?? 0]).toEqual([260, 243, held]);
+        // For the box office, taken includes what checkouts hold; WV-S8815's 3 went back when its hold ran out (above).
+        expect([pool.size, pool.taken - (pool.held ?? 0), pool.held ?? 0]).toEqual([260, 243, 0]);
       }, 60_000);
 
       it("draws the Overview at 16:30 as the dashboard asks for it: every card's figures from the sample", async (ctx) => {
@@ -202,12 +216,9 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const counts = (row: Json) => row["sold"] as { taken: number; held: number; size: number };
         // The season's four figures.
         expect([value("sold"), money(value("owed-door")), money(value("awaiting")), money(value("refunds"))]).toEqual([1572, "6391.00", "1172.00", "2376.00"]);
-        // Tonight: Neon Circuit, 388 of 414 (and WV-S8815's 3 held while its hold runs), $336.00 at the door, 22 on the guest list.
-        const hold = (await rows("orders")).find((o) => o["number"] === "WV-S8815")!;
-        const serverNow = Date.parse(ok(await staff.get<{ now: string }>("/apps/events/staff/surface-config.json")).now);
-        const held = hold["status"] === "held" && Date.parse(String(hold["held_until"])) > serverNow ? 3 : 0;
+        // Tonight: Neon Circuit, 388 of 414 (WV-S8815's hold has run out), $336.00 at the door, 22 on the guest list.
         const tonight = listOf("tonight");
-        expect(tonight.map((r) => [r["name"], counts(r).taken - counts(r).held, counts(r).held, counts(r).size])).toEqual([["Neon Circuit", 388, held, 414]]);
+        expect(tonight.map((r) => [r["name"], counts(r).taken - counts(r).held, counts(r).held, counts(r).size])).toEqual([["Neon Circuit", 388, 0, 414]]);
         expect([money(value("tonight-door")), value("tonight-guests")]).toEqual(["336.00", 22]);
         // What needs a person.
         expect(listOf("overdue").map((r) => [r["number"], money(r["balance"])])).toEqual([["WV-S8793", "72.00"], ["WV-S8795", "72.00"], ["WV-S8797", "60.00"]]);
