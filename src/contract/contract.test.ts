@@ -331,6 +331,21 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
       // ── the evening, through the app's own doors (the ports the screens use) ──────────────
 
       const venueAt = (local: string) => Date.parse(`${local}:00-04:00`);
+      /**
+       * A burst Adminium's public limits refused is the limit's, not the contract's: the audience's door waits it out
+       * as long as the answer asks (its buckets are a minute's, per address, and every step before shares them; a
+       * runner faster than the PC spends a write or link budget before a minute is out), as the harness's own calls
+       * do. A refused request was not made, so asking again is the same request. No limit is raised.
+       */
+      const patient = async (send: () => Promise<Response>): Promise<Response> => {
+        for (let attempt = 0; ; attempt += 1) {
+          const res = await send();
+          if (res.status !== 429 || attempt >= 4) return res;
+          const asked = Number(res.headers.get("retry-after"));
+          console.info(`[contract, ${engine}] the public limit asked to wait ${Number.isFinite(asked) ? String(asked) : "?"} s`);
+          await new Promise((resolve) => setTimeout(resolve, Number.isFinite(asked) && asked > 0 ? Math.min(asked, 70) * 1_000 + 250 : 5_000));
+        }
+      };
       /** The audience's own door, as a page on the server's origin opens it. */
       const audience = async (sent?: Map<string, string>) => {
         const served = ok(await new Caller(server.base).get<{ publishableKey: string; publicKeys: Record<string, string>; tables: Record<string, string>; addOns?: Record<string, unknown> }>("/apps/events/customer/surface-config.json"));
@@ -341,7 +356,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           // The session each key carried, for a test to send again by hand.
           const session = headers.get("x-adminium-public-session");
           if (sent !== undefined && session !== null) sent.set(headers.get("authorization") ?? "", session);
-          return fetch(input, { ...init, headers });
+          return patient(() => fetch(input, { ...init, headers }));
         }) as typeof fetch;
         return new AdminiumAudience({ baseUrl: server.base, publishableKey: served.publishableKey, publicKeys: served.publicKeys, tables: served.tables, receipts: served.addOns?.["invoices"] !== undefined }, { storage: null, fetch: originFetch });
       };
