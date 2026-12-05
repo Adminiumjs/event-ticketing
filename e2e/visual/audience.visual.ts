@@ -88,6 +88,14 @@
  * draft's address, the site's own not-found page; and the Skin pane's Pages
  * card with the live page listed.
  *
+ * A customer surface's gate (`?surface=`: the demo as a surface switched off,
+ * one for signed-in guests, or one for invited guests with someone else signed
+ * in draws it): "This site is closed" in place of What's on (light and dark at
+ * 1280, Arabic 390), the terms page open behind it, the venue's sign-in with a
+ * word of why where My tickets was asked for (1280 and 390), and the gate for
+ * invited guests naming who is signed in (1280); and the closed gate and the
+ * sign-in once in each built-in skin.
+ *
  * ─── THE AXE ALLOW-LIST ────────────────────────────────────────────────────
  *
  * Event Ticketing as it is in 0.2.8 is the baseline. Each violation it already
@@ -293,7 +301,7 @@ function seedRandom(): void {
 }
 
 /** A fresh venue in a look, opened as the website opens it (with the sample's workshop marked as training, or not; in a built-in skin, or its own). */
-async function open(page: Page, l: Look, training: boolean, skin: Skin | null = null, more: { owner?: boolean; box?: boolean; pages?: boolean } = {}): Promise<void> {
+async function open(page: Page, l: Look, training: boolean, skin: Skin | null = null, more: { owner?: boolean; box?: boolean; pages?: boolean; surface?: Gated } = {}): Promise<void> {
   await page.setViewportSize({ width: l.width, height: HEIGHT[l.width] });
   await page.emulateMedia({ colorScheme: l.theme, reducedMotion: "reduce" });
   await page.clock.setFixedTime(DEMO_START);
@@ -304,6 +312,7 @@ async function open(page: Page, l: Look, training: boolean, skin: Skin | null = 
   if (more.owner === true) q.set("owner", "on");
   if (more.box === true) q.set("side", "box");
   if (more.pages === true) q.set("pages", "on");
+  if (more.surface !== undefined) q.set("surface", more.surface);
   await page.goto(`./?${q.toString()}`);
   await page.waitForFunction(() => (window as unknown as { __wave?: unknown }).__wave !== undefined);
   await expect(page.locator("[data-wv-root] main")).toBeVisible();
@@ -454,6 +463,8 @@ interface State {
   box?: boolean;
   /** Opened with the Landing pages add-on attached (`?pages=on`: "Our story" live, "Private hire" a draft). */
   pages?: boolean;
+  /** Opened as a customer surface's gate draws it (`?surface=`): switched off, for signed-in guests, for invited guests. */
+  surface?: Gated;
   /** The looks beyond `BASE`. */
   more?: Look[];
   /** Instead of `[BASE, ...more]`: a state that exists only at some widths. */
@@ -463,6 +474,9 @@ interface State {
   /** An overlay, shot where it is. */
   overlay?: boolean;
 }
+
+/** The customer surface the demo is opened as (`src/main.tsx`). */
+type Gated = "closed" | "sign-in" | "invited";
 
 const AT = "[data-visual-at]";
 const SHEET = '[data-wv-sheet][role="dialog"]';
@@ -497,6 +511,20 @@ async function skinPreview(page: Page): Promise<void> {
   await page.locator("#wv-sk-ann-text").fill("Summer passes are on sale now.");
   await page.locator(".wv-sk-bar").getByRole("button", { name: "Preview" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-skin", "afterhours");
+}
+
+/** My tickets asked for behind the sign-in gate: the venue's own sign-in is drawn there, with its word of why. */
+async function gateSignIn(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      w.app.go("tickets");
+      await w.app.idle();
+    },
+    null,
+    "my tickets behind the gate",
+  );
+  await expect(page.locator("#si-email")).toBeVisible();
 }
 
 /**
@@ -985,6 +1013,14 @@ const STATES: State[] = [
   { id: "owner-page-foot", pages: true, drive: ownerPage, proof: "footer", at: "footer", looks: [PHONE] },
   { id: "owner-page-draft", pages: true, drive: ownerPageDraft, proof: H1 },
   { id: "skin-pane-pages", box: true, pages: true, drive: skinPane, proof: "#wv-sk-pages-h", at: "#wv-sk-pages-h" },
+  // A customer surface's gate (`?surface=`): switched off, in place of every screen but the legal pages and "Cancel a
+  // contract" (no nav, no tab bar, no announcement, the footer linking nothing the gate keeps shut, the legal band
+  // kept); for signed-in guests, the venue's sign-in with a word of why where My tickets was asked for; for invited
+  // guests with someone else signed in, who that is, a way to write to the venue and to sign in with another address.
+  { id: "gate-closed", surface: "closed", pages: true, drive: async () => undefined, proof: ".wv-gate h1", more: [DARK, PHONE_AR] },
+  { id: "gate-terms", surface: "closed", drive: (p) => go(p, "legal"), proof: H1 },
+  { id: "gate-sign-in", surface: "sign-in", drive: gateSignIn, proof: ".wv-gate-why", more: [PHONE] },
+  { id: "gate-not-member", surface: "invited", drive: async () => undefined, proof: ".wv-gate h1" },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
@@ -1066,7 +1102,7 @@ async function shoot(page: Page, info: { project: { use: { baseURL?: string } };
           if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
         });
 
-        await open(page, l, state.training === true, skin, { owner: state.owner === true, box: state.box === true, pages: state.pages === true });
+        await open(page, l, state.training === true, skin, { owner: state.owner === true, box: state.box === true, pages: state.pages === true, ...(state.surface === undefined ? {} : { surface: state.surface }) });
         await state.drive(page);
         const proof = typeof state.proof === "string" ? state.proof : await state.proof(page);
         await expect(page.locator(proof).first(), `never reached ${proof}`).toBeVisible({ timeout: 15_000 });
@@ -1147,7 +1183,8 @@ for (const state of STATES) {
  * edge), the reminder's sheet, the page nobody found, the legal band; and the rules screens in light at 1280 and dark
  * at 390: a show's page and the festival's, checkout (with a German contract button at 390), a course's checkout,
  * the order's page, the transfer's confirm page, signing in, My tickets, the terms and the withdrawal information,
- * "Cancel a contract". The states are the venue's own (`STATES`), opened with `?skin=<id>`.
+ * "Cancel a contract"; the customer surface's gate, closed at 1280 and the sign-in behind it dark at 390. The states
+ * are the venue's own (`STATES`), opened with `?skin=<id>`.
  */
 const SKIN_TABLE: { id: string; looks: Look[]; at?: string }[] = [
   { id: "home", looks: [BASE, DARK, PHONE, PHONE_DARK, PHONE_AR] },
@@ -1170,6 +1207,8 @@ const SKIN_TABLE: { id: string; looks: Look[]; at?: string }[] = [
   { id: "cancel", looks: [PHONE] },
   { id: "owner-theme", looks: [BASE] },
   { id: "owner-page", looks: [BASE] },
+  { id: "gate-closed", looks: [BASE] },
+  { id: "gate-sign-in", looks: [PHONE_DARK] },
 ];
 
 for (const skin of SKINS) {

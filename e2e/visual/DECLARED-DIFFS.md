@@ -265,3 +265,22 @@ right inside the Arabic site), `owner-page-foot` (the footer at 390 naming the p
 naming the page), and `skin-pane-pages` (the pane's Pages card with "Our story" and its address, 1280). The page
 states are free screens (no rules mark on the main). Axe with contrast and target size on: no violation, `ALLOWED`
 unchanged.
+
+## 14. The customer surface's gate (13 states added, none moved)
+
+One install can serve several customer surfaces (Adminium 0.3.83+): the venue's open site, one for signed-in guests,
+one for the guests the venue invited, each on its own address, and the owner may switch one off. The site draws the
+gate where Adminium keeps a visitor out: "This site is closed" (switched off), the venue's own sign-in with a word of
+why above it (for signed-in or invited guests), or "This site is for invited guests" with who is signed in, "Write to
+{venue}" and "Sign in with another address" (signed in, not on the list). Behind any gate the site names none of its
+places (no nav, no tab bar on a phone), draws no announcement and no pages, and its footer links nothing the gate
+keeps shut (its column of the venue's places is left out, in the venue's own footer and the skins'); the legal band,
+the legal pages and "Cancel a contract" stay open, and so do the pages a buyer opens by a link of their own. The gate
+is a rules screen (skin contract 1.2, edited in place while unreleased). The demo is one surface open to all unless
+it is opened with `?surface=`, so no state of sections 1-13 moved.
+
+New states: `gate-closed` (`?surface=closed`, with the Landing pages attached: 1280 light and dark, Arabic 390),
+`gate-terms` (the terms page open behind the closed gate, 1280), `gate-sign-in` (`?surface=sign-in`, My tickets asked
+for: the venue's sign-in with its why, 1280 and 390), `gate-not-member` (`?surface=invited`, someone else signed in,
+1280), and in each built-in skin `<skin>-gate-closed` (1280) and `<skin>-gate-sign-in` (dark 390). Each is a rules
+screen (no slot in its main). Axe with contrast and target size on: no violation, `ALLOWED` unchanged.
