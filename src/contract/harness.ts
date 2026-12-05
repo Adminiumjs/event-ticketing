@@ -160,6 +160,19 @@ function filesUnder(root: string, into: string, files: Record<string, Buffer>): 
 }
 
 /**
+ * A venue's own skin package from a folder of this repo (`skins/fernlight`),
+ * as an owner uploads it: every file under it, changed by `change` first (a
+ * hostile copy, another venue's renamed one).
+ */
+export function skinBundle(dir: string, change: (files: Record<string, Buffer>) => void = () => undefined): Bundle & { key: string; version: string } {
+  const files: Record<string, Buffer> = {};
+  filesUnder(join(REPO, dir), "", files);
+  change(files);
+  const manifest = JSON.parse((files["manifest.json"] ?? Buffer.from("{}")).toString("utf8")) as { key: string; version: string };
+  return { ...bundle(files), key: manifest.key, version: manifest.version };
+}
+
+/**
  * This repo's app: its manifest, its sample, and a page for each side — a
  * placeholder page, or with `built: true` the surfaces `npm run build:surface`
  * made (`dist-surface/<key>/<side>`), as a release packs them: what a
@@ -455,14 +468,22 @@ export function releasedMissing(): string | null {
   return null;
 }
 
-export function releasedBundle(): Bundle & { key: string; version: string; files: Record<string, Buffer>; manifest: Record<string, unknown> } {
-  const buffer = readFileSync(FROM_TARBALL);
+/**
+ * THE LAST RELEASE, as it shipped (`CONTRACT_LAST_TARBALL`: the 0.2.7 package
+ * fetched from downloads.adminium.dev, held to RELEASES.json's integrity): the
+ * two-install proof keeps one install on it while the other takes this build.
+ */
+export const LAST_TARBALL = process.env["CONTRACT_LAST_TARBALL"] ?? "";
+
+/** A released package's own bytes (the one the update starts from, unless another is named), refused unless RELEASES.json recorded them. */
+export function releasedBundle(path: string = FROM_TARBALL): Bundle & { key: string; version: string; files: Record<string, Buffer>; manifest: Record<string, unknown> } {
+  const buffer = readFileSync(path);
   const integrity = `sha512-${createHash("sha512").update(buffer).digest("base64")}`;
   const files = untar(buffer);
   const pkg = JSON.parse(files["package.json"]!.toString("utf8")) as { version: string };
   const recorded = recordedRelease(pkg.version);
   if (recorded === null) throw new Error(`RELEASES.json records no ${pkg.version}`);
-  if (recorded.integrity !== integrity) throw new Error(`${FROM_TARBALL} is not the published ${pkg.version}: ${integrity} ≠ ${recorded.integrity}`);
+  if (recorded.integrity !== integrity) throw new Error(`${path} is not the published ${pkg.version}: ${integrity} ≠ ${recorded.integrity}`);
   const manifest = JSON.parse(files["manifest.json"]!.toString("utf8")) as Record<string, unknown> & { key: string; version: string };
   return { buffer, integrity, key: manifest.key, version: manifest.version, files, manifest };
 }
