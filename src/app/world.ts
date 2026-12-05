@@ -7,8 +7,10 @@
  * states the page draws ("soon" or "sales closed" for a type not on sale,
  * from its own sales window).
  */
+import { euOn } from "@adminiumjs/legal-kit";
+
 import type { Venue } from "../data/ports.ts";
-import type { Id, Row, TypeLeft } from "../data/wire.ts";
+import { NO_LEGAL, type Id, type LegalTexts, type Row, type TypeLeft } from "../data/wire.ts";
 import { ms } from "./fmt.ts";
 
 export interface Room {
@@ -137,6 +139,12 @@ export interface Settings {
   questionsOn: boolean;
   doorOn: boolean;
   transferOn: boolean;
+  /**
+   * Whether the site shows the EU's consumer parts (the withdrawal page's link and "Cancel a contract"): the owner's
+   * "Sells to consumers in the EU", unsaid showing them (the legal kit's rule; the venue keeps no country). An install
+   * that serves no answer (one on 0.2.7) reads as on.
+   */
+  euOn: boolean;
 }
 
 export interface World {
@@ -146,6 +154,8 @@ export interface World {
   byId: Map<Id, Show>;
   bySlug: Map<string, Show>;
   questions: Row[];
+  /** The venue's legal texts as read with it (none written: `NO_LEGAL`). */
+  legal: LegalTexts;
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
@@ -197,6 +207,7 @@ export function settingsOf(row: Row | undefined, logoUrl: string | null = null):
     questionsOn: bool(r["questions_on"], true),
     doorOn: bool(r["door_on"], true),
     transferOn: bool(r["transfer_on"], true),
+    euOn: euOn(r["sells_eu"] === true || r["sells_eu"] === 1 || r["sells_eu"] === "1" ? true : r["sells_eu"] === false || r["sells_eu"] === 0 || r["sells_eu"] === "0" ? false : null, null),
   };
 }
 
@@ -293,6 +304,7 @@ export function worldOf(venue: Venue, unlocked: Map<Id, { code: string; types: R
     byId: new Map(shows.map((s) => [s.id, s])),
     bySlug: new Map(shows.map((s) => [s.slug, s])),
     questions: venue.questions,
+    legal: venue.legal ?? NO_LEGAL,
   };
 }
 

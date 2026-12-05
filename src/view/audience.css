@@ -31,3 +31,54 @@
 @layer wv-skin-base {
   .wv-skin-icon { display: inline-flex; inline-size: 1.15em; block-size: 1.15em; vertical-align: -0.15em; }
 }
+
+/*
+ * The venue's legal parts (`legal.tsx`), outside every slot: the band after the footer (above the phone's tab bar),
+ * a legal page and "Cancel a contract" (rules screens, in the locked faces), "How your contract is made" and the
+ * lines just above a contract button. A built-in look may restyle these classes; a skin's own rules never reach them.
+ */
+.wv-band { flex-shrink: 0; border-block-start: 1px solid var(--border); background: var(--surface-2); }
+.wv-band-in { max-width: 1280px; margin-inline: auto; padding: 12px 32px 14px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.wv-band-link { display: inline-flex; align-items: center; min-height: 32px; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-bold); color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-control); }
+.wv-band-link:hover { text-decoration-color: currentColor; }
+.wv-band-link[aria-current="page"] { color: var(--accent); text-decoration-color: currentColor; }
+@container venue (max-width: 759px) {
+  .wv-band-in { padding: 10px 16px 12px; }
+  .wv-legal-page { padding: 32px 16px 56px; }
+}
+
+.wv-legal-page { width: 100%; max-width: 760px; margin-inline: auto; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 18px; font-family: var(--app-font-text); }
+.wv-legal-title { margin: 0; font-size: calc(var(--text-3xl) + 2px); font-weight: var(--weight-heavy); letter-spacing: -.04em; line-height: 1.05; text-wrap: balance; }
+.wv-legal-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-bold); cursor: pointer; }
+.wv-legal-text { display: flex; flex-direction: column; gap: 10px; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: 1.65; color: var(--fg-muted); text-wrap: pretty; overflow-wrap: anywhere; }
+.wv-legal-text p, .wv-legal-text ul, .wv-legal-text ol { margin: 0; }
+.wv-legal-text ul, .wv-legal-text ol { padding-inline-start: 22px; display: flex; flex-direction: column; gap: 4px; }
+.wv-legal-h { margin: 10px 0 0; font-size: calc(var(--text-lg) + 1px); font-weight: var(--weight-heavy); letter-spacing: -.02em; line-height: 1.25; color: var(--fg); }
+.wv-legal-a { color: var(--accent); font-weight: var(--weight-bold); text-decoration: underline; text-underline-offset: 2px; }
+.wv-legal-none, .wv-legal-lead { margin: 0; font-size: var(--text-base); font-weight: var(--weight-semibold); line-height: 1.6; color: var(--fg); }
+.wv-legal-note { margin: 0; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-medium); color: var(--fg-muted); }
+.wv-legal-form { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: var(--radius-control); border: 1px solid var(--border); background: var(--surface); font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-medium); line-height: 1.6; color: var(--fg-muted); }
+.wv-legal-form p { margin: 0; }
+.wv-legal-form .wv-legal-h { margin: 0; }
+.wv-legal-read { margin: 0; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-medium); line-height: 1.55; color: var(--fg-muted); }
+
+.wv-steps { display: flex; flex-direction: column; gap: 10px; }
+.wv-steps-title { margin: 12px 0 0; font-size: calc(var(--text-xl) + 1px); font-weight: var(--weight-heavy); letter-spacing: -.025em; line-height: 1.2; color: var(--fg); }
+.wv-steps .wv-legal-text { font-size: calc(var(--text-sm) + 0.5px); }
+.wv-steps--fold { gap: 0; border-radius: var(--radius-control); border: 1px solid var(--border); background: var(--surface); padding: 10px 12px; }
+.wv-steps--fold[open] { gap: 10px; }
+.wv-steps-sum { cursor: pointer; min-height: 24px; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-heavy); color: var(--accent); }
+.wv-before { display: flex; flex-direction: column; gap: 10px; }
+.wv-terms-moved { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: calc(var(--radius-control) + 2px); background: var(--warn-soft); color: var(--fg); font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-semibold); line-height: 1.55; }
+
+.wv-cx { display: flex; flex-direction: column; gap: 16px; max-width: 560px; }
+.wv-cx-field { display: flex; flex-direction: column; gap: 6px; }
+.wv-cx-scope { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+.wv-cx-scope legend { padding: 0; margin-block-end: 6px; }
+.wv-cx-radio { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: var(--text-base); font-weight: var(--weight-semibold); color: var(--fg); cursor: pointer; }
+.wv-cx-radio input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--accent); }
+.wv-cx-rows { margin: 0; display: grid; gap: 1px; border-radius: calc(var(--radius-control) + 2px); overflow: hidden; border: 1px solid var(--border); background: var(--border); }
+.wv-cx-row { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px; background: var(--surface-2); }
+.wv-cx-row dt { font-size: calc(var(--text-2xs) + 0.5px); font-weight: var(--weight-heavy); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-subtle); }
+.wv-cx-row dd { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--fg); overflow-wrap: anywhere; }
+.wv-cx-acts { display: flex; flex-wrap: wrap; gap: 10px; }

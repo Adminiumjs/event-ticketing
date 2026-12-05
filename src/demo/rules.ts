@@ -2617,7 +2617,7 @@ export const MANIFEST_RULES = {
         "policies",
         "faq",
         "remind_lead_hours",
-        "eu_on"
+        "sells_eu"
       ],
       "pictures": [
         "logo"

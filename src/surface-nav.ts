@@ -15,7 +15,7 @@ export const APP_KEY = "events";
 export const APP_LABEL_KEY = "Waveform";
 
 /** The controller's screens (`app/wave.ts`), by name. */
-export type AudienceView = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "404";
+export type AudienceView = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "404";
 export type BoxView = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "door";
 export type View = AudienceView | BoxView;
 
@@ -65,7 +65,7 @@ export function pageAddressOf(path: string): string | null {
 /** Screens each side draws that are not sidebar items (opened from another screen or a link). */
 export const SURFACE_EXTRAS = {
   staff: ["editor", "sales", "pc"],
-  customer: ["event", "checkout", "going", "signin", "friend", "offer", "confirm", "404"],
+  customer: ["event", "checkout", "going", "signin", "friend", "offer", "confirm", "legal", "cancel", "404"],
 } as const satisfies Record<"staff" | "customer", readonly View[]>;
 
 /**
@@ -93,7 +93,8 @@ export const SURFACE_DEMO_DATA = "src/sample/words.ts";
 
 /**
  * Every screen the audience side's router reaches: each menu entry's, and the ones opened from another screen
- * or a link (`events/<slug>` opens a show's page, `pages/<address>` the page nobody found until pages are drawn).
+ * or a link (`events/<slug>` opens a show's page, `pages/<address>` the page nobody found until pages are drawn,
+ * `legal/<page>` a legal page, `cancel` "Cancel a contract").
  * The skin contract's screens are held to this list (`view/skin/contract.test.ts`), never to the manifest's routes.
  */
 export const AUDIENCE_VIEWS: readonly AudienceView[] = [...new Set<AudienceView>([...SURFACE_NAV.filter((e) => e.side === "customer").map((e) => e.view), ...SURFACE_EXTRAS.customer])];

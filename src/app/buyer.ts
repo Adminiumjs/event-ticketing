@@ -308,7 +308,8 @@ export class Buyer {
     try {
       // The price the buyer saw, asked again for exactly this order: the create refuses another one.
       const quote = await this.port.quote(body);
-      const made = await this.port.buy({ ...body, expect: { total: Number(quote.data["total"] ?? 0) } }, co.clientKey);
+      // The version of the venue's legal texts the page shows goes with the hold (where the install takes one).
+      const made = await this.port.buy({ ...body, expect: { total: Number(quote.data["total"] ?? 0) }, legalVersion: w.legal.version }, co.clientKey);
       if (made.link !== undefined) await this.port.openOrder(made.link.token);
       const order = made.data;
       const opts = this.payOptions(show, lines);
@@ -342,6 +343,7 @@ export class Buyer {
       this.setCo({ busy: false, errs: { hold: tr("We couldn't reach the box office just now. Try again.") } });
       return;
     }
+    if (error.code === "LEGAL_VERSION_MOVED") return this.legalMoved();
     const p = error.params;
     if (error.code === "PUBLIC_SOLD_OUT" || error.code === "CAPACITY_FULL") {
       // Which type ran short: the refusal names the line; what is left of it is the public count, when little is.
@@ -472,6 +474,9 @@ export class Buyer {
         ...(Object.keys(co.orderAnswers).length > 0 ? { answers: co.orderAnswers } : {}),
         // Sent only when ticked: an order that needs no ask gets nothing new, and an older install nothing it can't take.
         ...(co.early ? { early_start: true } : {}),
+        // "Order and pay" accepts the legal texts the page shows now (a newer version than the hold's is taken and
+        // stamped again; the door sends it only where the install takes it).
+        legalVersion: w.legal.version,
       }, via);
       // Adminium works the need out again on every write: a course that came to need the ask since the hold says so.
       if (earlyNeeded(kept) && !co.early) return this.askEarly(kept);
@@ -487,6 +492,8 @@ export class Buyer {
       this.after(moved, co);
     } catch (error) {
       const c = isApiError(error) ? error.code : null;
+      // The venue published new legal texts while the buyer was ordering: nothing moved on, the texts are read again.
+      if (c === "LEGAL_VERSION_MOVED") return this.legalMoved();
       // Refused for want of the early-start ask (Adminium's own rule): said on the box, never as a lost hold. The
       // public door names no rule, so the order is read again to tell.
       if (c === "STATE_MOVE_REFUSED" && isApiError(error) && (error.params["requires"] === "early_start_missing" || error.params["column"] === "early_start_missing")) return this.askEarly({ early_start_needed: 1 });
@@ -500,6 +507,17 @@ export class Buyer {
       }
       this.setCo({ busy: false, errs: { confirm: tr("We couldn't confirm that just now. Try again.") } });
     }
+  }
+
+  /**
+   * Adminium said the legal texts the page showed have moved on (the venue published a newer version, and the one
+   * shown is past its two hours): nothing is ordered yet. The texts are read again while the button stays busy, then
+   * the page says so above the button, with the pages linked, and the next press sends the new number.
+   */
+  private async legalMoved(): Promise<void> {
+    await this.app.rereadLegal();
+    this.setCo({ busy: false, errs: { legal: "moved" } });
+    focusLater("co-moved", 40);
   }
 
   /** The order needs the early-start ask the box did not give: the box shows, with its error, and takes the focus. */
@@ -1128,10 +1146,17 @@ export class Buyer {
     if (c.token === null || c.busy) return;
     this.app.setState({ confirm: { ...c, busy: true } });
     try {
-      await this.port.confirmTransfer(c.token);
-      this.app.setState({ confirm: { ...this.s.confirm, busy: false, done: true } });
+      // "Order and pay" here makes the duty to pay: it accepts the legal texts this page shows.
+      await this.port.confirmTransfer(c.token, this.app.world()?.legal.version ?? null);
+      this.app.setState({ confirm: { ...this.s.confirm, busy: false, done: true, moved: false } });
       this.app.refresh("aud:");
-    } catch {
+    } catch (error) {
+      if (isApiError(error) && error.code === "LEGAL_VERSION_MOVED") {
+        await this.app.rereadLegal();
+        this.app.setState({ confirm: { ...this.s.confirm, busy: false, moved: true } });
+        focusLater("cf-moved", 40);
+        return;
+      }
       this.app.setState({ confirm: { ...this.s.confirm, busy: false } });
       this.app.refresh("aud:confirm:");
     }

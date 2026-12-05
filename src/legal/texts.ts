@@ -35,7 +35,8 @@
 import { buttonWords, EARLY_START_REQUEST, isLocale, NO_WITHDRAWAL as KIT_NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 
 import { locale } from "../i18n/tr.ts";
-import { LOCALES, type Tag } from "../manifest/labels.ts";
+import { LOCALE_TAGS } from "../i18n/locales.ts";
+import type { Tag } from "../manifest/labels.ts";
 
 /** The law's words for the press that makes an order with a duty to pay, in the page's language (the legal kit's `order`). */
 export function orderAndPay(): string {
@@ -50,7 +51,7 @@ const STOP: Record<Tag, string> = { "en-US": ".", "de-DE": ".", "fr-FR": ".", "d
  * The line that says there is no right of withdrawal: a ticket for an event on a set date, the legal kit's locked
  * line (`eventSetDate`, section 312g(2) no. 9 BGB) with the language's full stop, the words 0.2.7 showed.
  */
-export const NO_WITHDRAWAL: Record<Tag, string> = Object.fromEntries(LOCALES.map((tag) => [tag, `${KIT_NO_WITHDRAWAL[tag].eventSetDate}${STOP[tag]}`])) as Record<Tag, string>;
+export const NO_WITHDRAWAL: Record<Tag, string> = Object.fromEntries((LOCALE_TAGS as Tag[]).map((tag) => [tag, `${KIT_NO_WITHDRAWAL[tag].eventSetDate}${STOP[tag]}`])) as Record<Tag, string>;
 
 /** The statutory withdrawal information for a service, headed sections of paragraphs. `{trader}` is the venue's name, address and e-mail. */
 export interface WithdrawalInfo {
@@ -245,7 +246,7 @@ export const WITHDRAWAL_INFO: Record<Tag, WithdrawalInfo> = {
  * Adminium says the order needs it. The legal kit's locked words
  * (`EARLY_START_REQUEST`, section 356(4) and (5) BGB), the same as every app's.
  */
-export const EARLY_START: Record<Tag, string> = Object.fromEntries(LOCALES.map((tag) => [tag, EARLY_START_REQUEST[tag]])) as Record<Tag, string>;
+export const EARLY_START: Record<Tag, string> = Object.fromEntries((LOCALE_TAGS as Tag[]).map((tag) => [tag, EARLY_START_REQUEST[tag]])) as Record<Tag, string>;
 
 /** The withdrawal information with the trader's own line filled: name, then address and e-mail where the venue gave them. */
 export function withTrader(info: WithdrawalInfo, trader: string): WithdrawalInfo {

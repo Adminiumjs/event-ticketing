@@ -12,7 +12,12 @@
  * and dashes): the contract lists these, and the scoped kinds come as props.
  */
 
-export const ROUTES = ["home", "festival", "tickets", "getting-there", "accessibility", "policies"] as const;
+/**
+ * From contract 1.1 the venue's legal pages too (`legal-notice`, `terms`, `privacy`, the law's `withdrawal`
+ * information) and "Cancel a contract" (`cancel`): each a rules screen the venue draws; a page the venue has not
+ * written is never linked, by the venue or a skin.
+ */
+export const ROUTES = ["home", "festival", "tickets", "getting-there", "accessibility", "policies", "legal-notice", "terms", "privacy", "withdrawal", "cancel"] as const;
 export type Route = (typeof ROUTES)[number];
 /** A show's own page (the festival's too). */
 export const SHOW_PREFIX = "show:";
@@ -25,7 +30,9 @@ export type RouteMove =
   | { kind: "festival" }
   | { kind: "tickets" }
   | { kind: "show"; id: string; about: boolean }
-  | { kind: "venue"; sec: "getting" | "access" | "policies" };
+  | { kind: "venue"; sec: "getting" | "access" | "policies" }
+  | { kind: "legal"; page: "legal-notice" | "terms" | "privacy" | "withdrawal" }
+  | { kind: "cancel" };
 
 /** Where a route id goes; null for no route of the page's. */
 export function routeOf(to: string): RouteMove | null {
@@ -46,6 +53,13 @@ export function routeOf(to: string): RouteMove | null {
       return { kind: "venue", sec: "access" };
     case "policies":
       return { kind: "venue", sec: "policies" };
+    case "legal-notice":
+    case "terms":
+    case "privacy":
+    case "withdrawal":
+      return { kind: "legal", page: to };
+    case "cancel":
+      return { kind: "cancel" };
     default:
       return null;
   }

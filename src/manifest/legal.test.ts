@@ -35,10 +35,11 @@ describe("the legal texts in the manifest", () => {
     expect(column("settings", "sells_eu")).toMatchObject({ type: "bool", nullable: true });
     expect(column("settings", "sells_eu")).not.toHaveProperty("default");
     expect(column("settings", "eu_on")).toMatchObject({ type: "int", nullable: true, rules: { personal: false, formula: euOnFormula({ switch: "sells_eu", country: null }) } });
-    // The site reads whether the parts show; an install that serves none reads as on.
+    // The site reads the owner's answer and works the rule out itself (an install that serves none reads as on): a
+    // worked-out `eu_on` is empty both for "no" and before the row's first write after the update.
     const site = access.find((e) => e["table"] === "settings" && e["key"] === undefined && e["level"] === undefined)!;
-    expect(site["select"]).toContain("eu_on");
-    expect(site["select"]).not.toContain("sells_eu");
+    expect(site["select"]).toContain("sells_eu");
+    expect(site["select"]).not.toContain("eu_on");
   });
 
   it("names the business from the venue's own settings, every column one the settings have", () => {

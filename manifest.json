@@ -81,7 +81,7 @@
       },
       "instances": true,
       "skin": {
-        "contract": "1.0"
+        "contract": "1.1"
       }
     }
   ],
@@ -18487,7 +18487,7 @@
         "policies",
         "faq",
         "remind_lead_hours",
-        "eu_on"
+        "sells_eu"
       ],
       "pictures": [
         "logo"

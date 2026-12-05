@@ -35,11 +35,13 @@ const SCREENS = [
   "src/view/AudienceView.tsx",
   "src/view/OverlaysView.tsx",
   "src/view/LegalLines.tsx",
+  // The venue's legal parts: the band, the pages, "Cancel a contract", what stands before a contract button.
+  "src/view/legal.tsx",
   "src/app/WaveRoot.tsx",
   ...readdirSync(join(ROOT, "src/view")).filter((f) => /^(ContractButton)\.tsx$/.test(f)).map((f) => `src/view/${f}`),
   ...(exists(SKIN_DIR) ? readdirSync(SKIN_DIR).filter((f) => f.endsWith(".tsx")).map((f) => `src/view/skin/${f}`) : []),
 ];
-const VALUES = ["src/app/vals/audience.ts", "src/app/vals/event.ts", "src/app/vals/account.ts", "src/app/vals/legal.ts", "src/app/vals/sheets.ts", "src/app/vals/base.ts"];
+const VALUES = ["src/app/vals/audience.ts", "src/app/vals/event.ts", "src/app/vals/account.ts", "src/app/vals/legal.ts", "src/app/vals/legalPages.ts", "src/app/vals/sheets.ts", "src/app/vals/base.ts"];
 
 function exists(dir: string): boolean {
   try {

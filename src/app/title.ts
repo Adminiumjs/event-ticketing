@@ -13,6 +13,7 @@
 import type { Id } from "../data/wire.ts";
 import { appName } from "../i18n/ambient.ts";
 import { tr } from "../i18n/tr.ts";
+import { cancelName, isLegalPage, pageName } from "./legal.ts";
 import type { WaveApp } from "./wave.ts";
 
 /** What a title reads of a venue: its name and its shows' — the audience's world, or the box office's. */
@@ -75,6 +76,10 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
       return tr("The waitlist offer");
     case "confirm":
       return tr("Confirm your order");
+    case "legal":
+      return isLegalPage(s.page) ? pageName(s.page) : tr("This page doesn't exist");
+    case "cancel":
+      return cancelName();
     case "404":
       return tr("This page doesn't exist");
     default:

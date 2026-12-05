@@ -10,7 +10,7 @@
  */
 import { browserKey, KEYS } from "../browser-keys.ts";
 import type { AudiencePort, BoxOfficePort, DoorPort, Venue } from "../data/ports.ts";
-import { isApiError, type Id, type OrderBody, type Row, type TypeLeft } from "../data/wire.ts";
+import { isApiError, type Id, type LegalTexts, type OrderBody, type Row, type TypeLeft } from "../data/wire.ts";
 import { setLocale, tr } from "../i18n/tr.ts";
 import { loadWave } from "../i18n/strings/wave.ts";
 import { money } from "./fmt.ts";
@@ -19,6 +19,8 @@ import { Buyer, blankSi, type Co } from "./buyer.ts";
 import { worldOf, type Show, type World } from "./world.ts";
 import { focusLater } from "./focus.ts";
 import { pageAddressOf } from "../surface-nav.ts";
+import { CANCEL_PATH, legalPageOf, type LegalPage } from "./legal.ts";
+import { blankWd, Withdraw } from "./withdraw.ts";
 import type { BoxState } from "./box.ts";
 import type { DoorState } from "./door.ts";
 
@@ -32,7 +34,7 @@ function discountLabel(show: Show, code: string, data: Record<string, unknown>):
 }
 
 /** The audience's screens. */
-export type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "404";
+export type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "404";
 
 /** The box office's screens. */
 export type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "door";
@@ -61,8 +63,15 @@ export function fresh() {
     evId: null as Id | null,
     /** A show's address opened before the venue answered: its slug, found once the shows are read. */
     pendingSlug: null as string | null,
-    /** The address of the venue's page a buyer asked for (`…/pages/<address>`), while they are on it; null elsewhere. */
+    /**
+     * The address of the venue's page a buyer asked for (`…/pages/<address>`), or the legal page on screen
+     * (`…/legal/<page>`), while they are on it; null elsewhere.
+     */
     page: null as string | null,
+    /** Where a legal page was opened from, for its way back: a checkout or the confirm page (null: anywhere else). */
+    legalFrom: null as null | "checkout" | "confirm",
+    /** "Cancel a contract": its step, what was typed, what is wrong with it, and the answer. */
+    wd: blankWd(),
     loading: true,
     loadError: false,
     filter: "all",
@@ -100,7 +109,8 @@ export function fresh() {
     fr: { token: null as string | null, name: "", err: null as string | null, busy: false },
     offerQ: 1,
     /** A transfer's confirm link. */
-    confirm: { token: null as string | null, busy: false, done: false },
+    /** A transfer's confirm link; `moved`: the legal texts the page showed moved on at the press (read again). */
+    confirm: { token: null as string | null, busy: false, done: false, moved: false },
   };
 }
 
@@ -148,7 +158,7 @@ export class WaveApp {
   private cache = new Map<string, Cached>();
   private stale = new Map<string, unknown>();
   private pending = 0;
-  private worldMemo: { venue: Venue; unlocked: unknown; w: World } | null = null;
+  private worldMemo: { venue: Venue; unlocked: unknown; w: World; legal: LegalTexts | null } | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private opener: HTMLElement | null = null;
   /** Set by the demo build: a clock the demo card moves. */
@@ -163,6 +173,8 @@ export class WaveApp {
   } | null = null;
   /** The buyer's side: checkout, their orders, signing in. */
   readonly buyer: Buyer = new Buyer(this);
+  /** "Cancel a contract". */
+  readonly withdraw: Withdraw = new Withdraw(this);
 
   constructor(ports: Ports, persona: "audience" | "box", opts: { lang?: string; theme?: "light" | "dark"; frame?: State["frame"] } = {}) {
     this.ports = ports;
@@ -376,10 +388,53 @@ export class WaveApp {
     if (venue === undefined) return null;
     const unlocked = this.unlockedTypes();
     const sig = JSON.stringify([...unlocked].map(([k, v]) => [k, v.code, v.types.length]));
-    if (this.worldMemo !== null && this.worldMemo.venue === venue && this.worldMemo.unlocked === sig) return this.worldMemo.w;
-    const w = worldOf(venue, unlocked);
-    this.worldMemo = { venue, unlocked: sig, w };
+    if (this.worldMemo !== null && this.worldMemo.venue === venue && this.worldMemo.unlocked === sig && this.worldMemo.legal === this.legalNow) return this.worldMemo.w;
+    const w = worldOf(this.legalNow === null ? venue : { ...venue, legal: this.legalNow }, unlocked);
+    this.worldMemo = { venue, unlocked: sig, w, legal: this.legalNow };
     return w;
+  }
+
+  /** The legal texts read again after a moved version (null: as read with the venue). */
+  private legalNow: LegalTexts | null = null;
+  /**
+   * The venue's legal texts read again, as published now (after Adminium said the version the page showed has moved
+   * on): the page shows them, and the next press sends their number. A port that keeps none leaves them as they are.
+   */
+  async rereadLegal(): Promise<void> {
+    const port = this.ports.audience;
+    if (port?.legal === undefined) return;
+    this.legalNow = await port.legal().catch(() => this.legalNow);
+    this.bump();
+  }
+
+  /** A legal page (`legal/<page>`); from a checkout or the confirm page, its way back leads there. */
+  openLegal(page: LegalPage, from: null | "checkout" | "confirm" = null): void {
+    if (from !== null) {
+      // The checkout or the confirm page stays as it is behind the page: back returns to it.
+      this.remember();
+      this.setState({ scr: "legal", page, legalFrom: from, sheet: null, panelOpen: false, acctOpen: false });
+      this.toTop();
+      return;
+    }
+    this.go("legal", { page, legalFrom: null });
+  }
+  /** Back from a legal page opened from a checkout or the confirm page. */
+  backFromLegal(): void {
+    const from = this.state.legalFrom;
+    if (from === null) return this.go("home");
+    this.setState({ scr: from, page: null, legalFrom: null });
+    this.refocus();
+  }
+  private toTop(): void {
+    if (typeof document === "undefined") return;
+    document.querySelector("[data-wv-scroll]")?.scrollTo?.({ top: 0 });
+    setTimeout(() => {
+      const h = document.querySelector<HTMLElement>("main h1");
+      if (h !== null) {
+        if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+        h.focus({ preventScroll: true });
+      }
+    }, 30);
   }
   /** What is left of each type of a show (undefined while Adminium has not answered). */
   left(show: Show): Map<Id, TypeLeft> | undefined {
@@ -427,6 +482,10 @@ export class WaveApp {
     // A page of the venue's (`pages/<address>`) is no link of a buyer's, whatever its address says (`pages/o`).
     const page = pageAddressOf(under);
     if (page !== null) return this.go("404", { page });
+    // A legal page (`legal/<page>`), and "Cancel a contract" (`cancel`): neither is a buyer's link either.
+    const legal = legalPageOf(under);
+    if (legal !== null) return this.go("legal", { page: legal });
+    if (under === CANCEL_PATH) return this.withdraw.open();
     if (tail === "o" && code !== "") return this.buyer.openByLink(code);
     // Back from the pay page (it sends the buyer to `/o`, bare): the order this tab was paying.
     // Not awaited: the page draws while it asks whether the money came.
@@ -435,7 +494,7 @@ export class WaveApp {
       return;
     }
     if (tail === "t" && code !== "") return this.go("friend", { fr: { token: code, name: "", err: null, busy: false } });
-    if (tail === "confirm" && code !== "") return this.go("confirm", { confirm: { token: code, busy: false, done: false } });
+    if (tail === "confirm" && code !== "") return this.go("confirm", { confirm: { token: code, busy: false, done: false, moved: false } });
     if (tail === "c" && code !== "") return this.buyer.openSignInLink(code);
     if (show !== undefined) {
       this.go("event", { evId: null, pendingSlug: decodeURIComponent(show) });
@@ -446,7 +505,7 @@ export class WaveApp {
   // ── going places ────────────────────────────────────────────────────────
 
   go(scr: Screen, extra: Partial<State> = {}): void {
-    this.setState({ scr, page: null, sheet: null, panelOpen: false, acctOpen: false, limitHit: null, ...extra });
+    this.setState({ scr, page: null, legalFrom: null, sheet: null, panelOpen: false, acctOpen: false, limitHit: null, ...extra });
     if (typeof document !== "undefined") {
       document.querySelector("[data-wv-scroll]")?.scrollTo?.({ top: 0 });
       setTimeout(() => {

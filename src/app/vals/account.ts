@@ -20,7 +20,7 @@ import { ageWords, stStyle, type Status } from "./audience.ts";
 import { readable, savePdf, ticketPdf, type PdfLine } from "../pdf.ts";
 import { S, type V } from "./base.ts";
 import { isWorkshop, refundSentence } from "./event.ts";
-import { keepsRight, legalVals } from "./legal.ts";
+import { beforeContract, keepsRight, legalVals } from "./legal.ts";
 import { EARLY_START, orderAndPay } from "../../legal/texts.ts";
 import { locale } from "../../i18n/tr.ts";
 import type { SheetKit } from "./sheets.ts";
@@ -368,6 +368,8 @@ function checkoutVals(app: WaveApp, w: World): V {
     // A priced order's press is the contract button (`../../view/ContractButton.tsx`, the law's locked words); a free one keeps the app's own.
     contractOn: !free,
     legal: legalVals(w, training, !free),
+    // Above the total: how the contract is made (folded), the pages to read, and a moved version said.
+    before: beforeContract(app, w, "checkout", co.errs["legal"] === "moved", ph === "details" ? tr("Hold my tickets — {what}", { what: holdWhat }) : orderAndPay()),
     // The total, in mono, directly above the contract button (the button never carries it).
     totalOn: !free && total !== null,
     totalTxt: total === null ? "" : money(total),
@@ -1116,6 +1118,7 @@ function confirmVals(app: WaveApp, w: World): V {
     totalOn: n(o["total"]) > 0,
     totalTxt: money(n(o["total"])),
     legal: legalVals(w, keepsRight(o, show?.training ?? false), n(o["total"]) > 0),
+    before: beforeContract(app, w, "confirm", c.moved),
     press: () => void app.buyer.confirmByEmail(),
     bank: [
       { k: tr("Account name"), v: String(settings?.["bank_account_name"] ?? "") },

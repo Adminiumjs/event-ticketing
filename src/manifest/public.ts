@@ -161,9 +161,10 @@ export const SETTINGS_SELECT = [
   "policies",
   "faq",
   "remind_lead_hours",
-  // Whether the EU's consumer parts show (Adminium works it out from the owner's switch): the withdrawal page's link
-  // and "Cancel a contract". An install that serves none reads as on, as every venue did before.
-  "eu_on",
+  // The owner's "Sells to consumers in the EU" (yes, no or unsaid): the site works out whether the EU's consumer parts
+  // show by the legal kit's rule (unsaid shows them; the venue keeps no country), as Adminium's `eu_on` does: the
+  // withdrawal page's link and "Cancel a contract". An install that serves none reads as on, as every venue did.
+  "sells_eu",
 ];
 const BANK_SELECT = ["bank_account_name", "bank_name", "bank_account_number", "bank_routing"];
 

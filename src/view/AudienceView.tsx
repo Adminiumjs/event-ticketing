@@ -6,6 +6,7 @@ import { tr } from "../i18n/tr.ts";
 import { Icon, roving, st, trx } from "./dom.tsx";
 import { ContractButton } from "./ContractButton.tsx";
 import { LegalLines } from "./LegalLines.tsx";
+import { BeforeContract, CancelScreen, LegalBand, LegalScreen } from "./legal.tsx";
 import { ValuesContext } from "./skin/context.ts";
 import { isRulesScreen, VenueSkin } from "./skin/kit.tsx";
 import { Slot } from "./skin/slot.tsx";
@@ -1201,6 +1202,8 @@ export function AudienceView({ v }: { v: any }) {
                         </>
                       ) : null}
                       {" "}
+                      {/* The venue's legal texts moved on before the hold: said here, nothing ordered, the pages linked. */}
+                      {v.co.before?.movedOn ? <BeforeContract b={{ ...v.co.before, steps: null, readOn: false }} id="co-moved" /> : null}
                       {v.co.failOn ? (
                         <div role="alert" style={st(v.s.aDanger)}>
                           <Icon name={"circle-alert"} style={st("width:17px;height:17px;flex-shrink:0;margin-block-start:2px;color:var(--danger);")} />
@@ -1433,6 +1436,7 @@ export function AudienceView({ v }: { v: any }) {
                         </div>
                       ) : null}
                       <div style={st("display:flex; flex-direction:column; gap:10px; padding-block-end:24px;")}>
+                        {v.co.contractOn ? <BeforeContract b={v.co.before} id="co-moved" /> : null}
                         {v.co.totalOn ? (
                           <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:10px;")}>
                             <span style={st(v.s.lbl)}>{tr("Total")}</span>
@@ -2563,6 +2567,8 @@ export function AudienceView({ v }: { v: any }) {
           </div>
         </>
       ) : null}
+      {v.scr.legal ? <LegalScreen lg={v.lg} /> : null}
+      {v.scr.cancel ? <CancelScreen cx={v.cx} s={v.s} /> : null}
       {v.scr.confirm ? (
         <div className="wv-screen" style={st(`max-width:880px; width:100%; margin-inline:auto; padding:${v.gw.pad || "40px 32px 72px"}; display:flex; flex-direction:column; gap:24px;`)}>
           <div style={st("display:flex; flex-direction:column; gap:10px;")}>
@@ -2573,6 +2579,7 @@ export function AudienceView({ v }: { v: any }) {
             <>
               <p style={st(`${v.s.p}font-size:calc(var(--text-base) + 1px);`)}>{v.cf.askTxt}</p>
               <LegalLines l={v.cf.legal} />
+              <BeforeContract b={v.cf.before} id="cf-moved" />
               {v.cf.totalOn ? (
                 <div style={st("display:flex; align-items:baseline; justify-content:space-between; gap:10px; max-width:420px;")}>
                   <span style={st(v.s.lbl)}>{tr("Total")}</span>
@@ -2615,6 +2622,8 @@ export function AudienceView({ v }: { v: any }) {
     {" "}
     <Slot id="footer" props={v.slotFooter} />
     {" "}
+    {/* The legal band: after the footer, above the phone's tab bar, outside every slot. */}
+    <LegalBand band={v.band} />
     {v.narrow ? (
       <>
         <nav aria-label={tr("Main")} style={st(`position:sticky; inset-block-end:0; z-index:35; flex-shrink:0; display:grid; grid-template-columns:${v.navCols}; height:64px; background:var(--hdr); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-block-start:1px solid var(--border);`)}>

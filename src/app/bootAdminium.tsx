@@ -127,7 +127,17 @@ async function attachToHost(app: WaveApp): Promise<void> {
       const s = app.state;
       const w = app.world();
       const show = s.scr !== "event" || w === null ? undefined : s.evId !== null ? w.byId.get(s.evId) : s.pendingSlug !== null ? w.bySlug.get(s.pendingSlug) : undefined;
-      const want = show !== undefined ? `events/${show.slug}` : s.scr === "404" && s.page !== null ? `${PAGES_PREFIX}/${encodeURIComponent(s.page)}` : null;
+      // A legal page keeps `legal/{page}`, and "Cancel a contract" `cancel`, the same way.
+      const want =
+        show !== undefined
+          ? `events/${show.slug}`
+          : s.scr === "404" && s.page !== null
+            ? `${PAGES_PREFIX}/${encodeURIComponent(s.page)}`
+            : s.scr === "legal" && s.page !== null
+              ? `legal/${s.page}`
+              : s.scr === "cancel"
+                ? "cancel"
+                : null;
       if (want !== showPath) {
         showPath = want;
         const path = want ?? sync.path();

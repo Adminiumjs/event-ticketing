@@ -8,7 +8,7 @@
  */
 import type { DemoFrame } from "./demo-types.ts";
 /** The controller's screens, as names (the card's declaration reaches no screen code: the Vite config reads it). */
-type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "404";
+type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "404";
 type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "door";
 
 export const DEMO_APP_KEY = "events";
@@ -72,6 +72,7 @@ export const DEMO_SCREENS: DemoCardScreen[] = [
     cut("transfer", "landmark"),
     cut("hold-out", "timer-off"),
     cut("code-out", "ticket-x"),
+    cut("terms-moved", "file-clock"),
   ]),
   aud("going", "going", "party-popper", [
     cut("going-transfer", "landmark"),
@@ -95,6 +96,8 @@ export const DEMO_SCREENS: DemoCardScreen[] = [
   aud("doormode", "doormode", "qr-code"),
   aud("friend", "friend", "gift"),
   aud("offer", "offer", "hourglass"),
+  aud("legal", "legal", "scale"),
+  aud("cancel", "cancel", "file-x"),
   aud("404", "404", "triangle-alert"),
   box("today", "house"),
   box("events", "calendar-range"),

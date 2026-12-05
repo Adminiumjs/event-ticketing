@@ -80,7 +80,7 @@ describe("the audience site's skin contract", () => {
   it("is a contract the kit reads", () => {
     expect(contractProblems(contract)).toEqual([]);
     const parsed = parseContract(contract);
-    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["events", "1.0", "1.1", "venue"]);
+    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["events", "1.1", "1.1", "venue"]);
   });
 
   it("names what the site's own code draws (the kit's conformance check)", () => {
@@ -129,11 +129,20 @@ describe("the audience site's skin contract", () => {
     // A screen added later and named nowhere keeps the site's own faces until it is called free.
     expect(screenKindOf(contract, "something-new", FREE)).toBe("rules");
     expect(screenName("404")).toBe("not-found");
+    // 1.1: the venue's legal pages are one rules screen, `legal` (its page in the address, `legal/<page>`), and
+    // "Cancel a contract" another.
+    for (const view of ["legal", "cancel"]) expect(screenKindOf(contract, view, FREE)).toBe("rules");
   });
 
   it("lists route ids the venue follows to its own screens and sheets, and a show's page by its id", () => {
     for (const route of contract.routes) expect(routeOf(route), route).not.toBeNull();
     expect(routeOf("show:12")).toEqual({ kind: "show", id: "12", about: false });
+    // 1.1: each legal page by its own id, and "Cancel a contract".
+    for (const page of ["legal-notice", "terms", "privacy", "withdrawal"] as const) {
+      expect(contract.routes).toContain(page);
+      expect(routeOf(page)).toEqual({ kind: "legal", page });
+    }
+    expect(routeOf("cancel")).toEqual({ kind: "cancel" });
     // No route a skin names is a rules screen's own step: never checkout, an order or a confirm page.
     for (const route of contract.routes) expect(["checkout", "going", "confirm", "offer"]).not.toContain(routeOf(route)!.kind);
   });
@@ -193,12 +202,14 @@ describe("the audience site's skin contract", () => {
     for (const n of v["nav"] as { icon: string }[]) expect(ICON_NAMES).toContain(n.icon);
   });
 
-  it("keeps the main content guarded, and the legal parts, the festival band and the contract button out of every slot", () => {
-    expect(contract.guards).toEqual(["main#wv-main"]);
+  it("keeps the main content and the legal band guarded, and the legal parts, the festival band and the contract button out of every slot", () => {
+    // 1.1: the band after the footer (`data-kit-band`), drawn by the venue whatever a skin does.
+    expect(contract.guards).toEqual(["[data-kit-band]", "main#wv-main"]);
     expect(Object.keys(contract.slots)).not.toContain("legal");
     expect(Object.keys(contract.hosts)).not.toContain("legal");
     expect(Object.keys(contract.slots)).not.toContain("home.festival");
-    // Nothing to announce and no text page yet: the owner's announcement and the legal wiring add them, each as a minor.
+    // Nothing to announce yet (the owner's announcement adds it as a minor), and no page text: the legal pages are the
+    // venue's own rules screens, never a slot.
     expect(Object.keys(contract.slots)).not.toContain("announcement");
     expect(Object.keys(contract.slots)).not.toContain("page.text");
     expect(contract.rulesSlots).toEqual(["header", "footer"]);
@@ -229,7 +240,8 @@ describe("the audience site's skin contract", () => {
     const manifest = read("skins/fernlight/manifest.json") as { key: string; addOn: { attaches: { app: string }[]; skin: { of: unknown; data: string; assets: string[] } } };
     expect(manifest.key).toMatch(/^local-/);
     expect(manifest.addOn.attaches).toEqual([{ app: "events" }]);
-    expect(manifest.addOn.skin.of).toEqual({ app: "events", contract: contract.contract });
+    // Written for 1.0, it fits 1.1 as it is: a minor only adds.
+    expect(manifest.addOn.skin.of).toEqual({ app: "events", contract: "1.0" });
     const files = manifest.addOn.skin.assets;
     expect(checkSkin(contract, fern, files)).toEqual({ ok: true, problems: [] });
     for (const file of files) expect(readdirSync(join(root, "skins", "fernlight", file.split("/")[0]!)), file).toContain(file.split("/")[1]);
@@ -270,6 +282,6 @@ describe("the audience site's skin contract", () => {
     expect(SKIN_CONTRACT).toBe(contract.contract);
     expect(manifest.frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: contract.contract });
     expect(manifest.frontends.find((f) => f.side === "staff")?.skin).toBeUndefined();
-    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.0" });
+    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.1" });
   });
 });

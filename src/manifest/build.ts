@@ -53,8 +53,10 @@ export const MIN_ADMINIUM = "0.3.89";
  * The skin contract the audience side speaks (`public/skin-contract.json`,
  * served beside its `index.html`): a venue's own skin package written for it
  * is served to this install's audience site. Adminium reads it from 0.3.82.
+ * 1.1 adds the legal pages, "Cancel a contract" and the guarded legal band (a
+ * skin written for 1.0 fits as it is).
  */
-export const SKIN_CONTRACT = "1.0";
+export const SKIN_CONTRACT = "1.1";
 
 /**
  * The legal texts the audience site shows, kept by Adminium per install (0.3.86+), written in Studio › Legal texts: a

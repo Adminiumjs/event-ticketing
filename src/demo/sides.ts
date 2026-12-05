@@ -11,7 +11,10 @@
 import { broadcastKind } from "../data/messageKinds.ts";
 import type { AudiencePort, BankDoor, BoxOfficePort, DoorPort, EventChildren, OrderChange, OrderWithTickets, Person, StaffPayments, StaffPerson, Venue } from "../data/ports.ts";
 import { cancelShowOrders, offerPlan, recipientKey } from "../data/boxSteps.ts";
-import { ApiError, type ClaimReply, type Config, type HistoryEntry, type Id, type ListQuery, type ListReply, type OrderBody, type OrderReply, type PoolCount, type QuoteReply, type Row, type TypeLeft, type Where, ticketRows } from "../data/wire.ts";
+import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
+
+import { ApiError, type ClaimReply, type Config, type HistoryEntry, type Id, type LegalTexts, type ListQuery, type ListReply, type OrderBody, type OrderReply, type PoolCount, type QuoteReply, type Row, type TypeLeft, type Where, type WithdrawalBody, type WithdrawalReply, ticketRows } from "../data/wire.ts";
+import { DemoLegal } from "./legal.ts";
 import { toMs } from "../lib/venueTime.ts";
 import { normalizeCode, randomCode } from "./codes.ts";
 import { holds, type Engine, type Writer } from "./engine.ts";
@@ -189,12 +192,39 @@ export class DemoAudience implements AudiencePort {
   /** The demo card's one-shot faults: the next sign-in email fails, or the next person check does. */
   failNext: "mail-down" | "too-many" | "check" | null = null;
 
-  constructor(engine: Engine) {
+  /** The venue's legal texts, kept as Adminium keeps them (`legal.ts`). */
+  readonly legalStore: DemoLegal;
+
+  constructor(engine: Engine, legal: DemoLegal) {
     this.engine = engine;
+    this.legalStore = legal;
   }
 
   async config(): Promise<Config> {
     return { timezone: this.engine.world.zone, currency: this.engine.world.currency, now: new Date(this.engine.now).toISOString() };
+  }
+
+  /** The newest legal texts, naming the venue as its settings do. */
+  async legal(): Promise<LegalTexts> {
+    const s = this.engine.world.all("settings")[0];
+    const text = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined);
+    const name = text(s?.["venue_name"]);
+    const address = text(s?.["address"]);
+    const email = text(s?.["contact_email"]);
+    return this.legalStore.read({ ...(name === undefined ? {} : { name }), ...(address === undefined ? {} : { address }), ...(email === undefined ? {} : { email }) });
+  }
+
+  /** "Cancel a contract": the same answer whatever was typed (the demo keeps nothing of it). */
+  async withdraw(_body: WithdrawalBody, clientKey: string): Promise<WithdrawalReply> {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return this.legalStore.withdraw(clientKey, this.engine.now);
+  }
+
+  /** The version an order takes for what the page sent, as Adminium writes it on the order (a buyer's own write). */
+  private legalValues(sent: number | null | undefined): Record<string, unknown> {
+    const took = this.legalStore.judge(sent, this.engine.now);
+    if (took === null) return {};
+    return { legal_version: `lgv_demo_${String(took.version)}`, legal_assumed: took.assumed, terms_accepted_at: took.assumed ? null : new Date(this.engine.now).toISOString() };
   }
 
   async venue(): Promise<Venue> {
@@ -216,6 +246,7 @@ export class DemoAudience implements AudiencePort {
         }),
       types: w.where("ticket_types", (t) => ids.has(t["event_id"] as Id) && t["visibility"] === "public").map((t) => shown(t, READ.types)),
       questions: w.where("questions", (q) => ids.has(q["event_id"] as Id)).map((q) => shown(q, READ.questions)),
+      legal: await this.legal(),
     };
   }
 
@@ -281,7 +312,7 @@ export class DemoAudience implements AudiencePort {
     const name = (body.values["buyer_name"] as string | undefined) ?? null;
     const made = engine.transaction(() => {
       const customer = identity(engine, email, name);
-      const out = engine.create("orders", { ...this.orderValues(body), customer_id: customer, client_key: clientKey }, this.writer, {
+      const out = engine.create("orders", { ...this.orderValues(body), ...this.legalValues(body.legalVersion), customer_id: customer, client_key: clientKey }, this.writer, {
         table: "tickets",
         via: "order_id",
         rows: ticketRows(body),
@@ -406,11 +437,19 @@ export class DemoAudience implements AudiencePort {
     });
   }
 
-  async confirmTransfer(token: string): Promise<Row> {
+  async confirmTransfer(token: string, legalVersion?: number | null): Promise<Row> {
     const order = this.engine.world.all("orders").find((o) => o["confirm_token"] === token);
     if (order === undefined || order["status"] !== "confirming") throw new ApiError(404, "PUBLIC_REF_NOT_FOUND");
     this.openedConfirm = order.id;
-    return shown(this.engine.update("orders", order.id, { status: "awaiting_transfer" }, this.writer), READ.confirmOrder);
+    // The press accepts the texts the page showed: a newer version than the order's is taken and stamped again.
+    const legal = legalVersion === null || legalVersion === undefined ? {} : this.legalChange(order, legalVersion);
+    return shown(this.engine.update("orders", order.id, { status: "awaiting_transfer", ...legal }, this.writer), READ.confirmOrder);
+  }
+
+  /** A buyer's own change naming a version: the same one is dropped; a newer one judged as on a create and stamped. */
+  private legalChange(order: Row, sent: number): Record<string, unknown> {
+    if (order["legal_version"] === `lgv_demo_${String(sent)}`) return {};
+    return this.legalValues(sent);
   }
 
   /** A ticket of the order this browser's link opened, or of one of the signed-in person's orders. */
@@ -519,7 +558,9 @@ export class DemoAudience implements AudiencePort {
 
   async updateOrder(values: OrderChange, orderId?: Id): Promise<Row> {
     const order = this.target(orderId);
-    return shown(this.engine.update("orders", order.id, { ...values }, this.writer), orderId === undefined ? READ.linkOrder : READ.myOrders);
+    const { legalVersion, ...rest } = values;
+    const legal = legalVersion === null || legalVersion === undefined ? {} : this.legalChange(order, legalVersion);
+    return shown(this.engine.update("orders", order.id, { ...rest, ...legal }, this.writer), orderId === undefined ? READ.linkOrder : READ.myOrders);
   }
 
   async keep(orderId: Id): Promise<Row> {
@@ -717,13 +758,32 @@ export class DemoBoxOffice implements BoxOfficePort {
   private readonly person: StaffPerson;
   private retries = new Map<string, Id>();
 
-  constructor(engine: Engine, person: StaffPerson = { name: "Priya", roles: ["box-office-manager"], email: "priya@waveform.example" }) {
+  /** The venue's legal texts, for what Studio says they still need (absent: nothing said). */
+  private readonly legalStore: DemoLegal | null;
+
+  constructor(engine: Engine, person: StaffPerson = { name: "Priya", roles: ["box-office-manager"], email: "priya@waveform.example" }, legal: DemoLegal | null = null) {
     this.engine = engine;
     this.person = person;
+    this.legalStore = legal;
   }
 
   private get writer(): Writer {
     return { origin: "staff", name: this.person.name, roles: this.person.roles };
+  }
+
+  /**
+   * What the venue's legal texts still need, as Adminium tells a person who may write them (the box office manager,
+   * who holds `legal:@:edit`): each needed kind with no text in the newest version (the terms only while the EU's
+   * parts show), and nothing said to anyone else.
+   */
+  async legalNeeds(): Promise<LegalNeedsFacts | null> {
+    if (this.legalStore === null || !this.person.roles.includes("box-office-manager")) return null;
+    const settings = this.engine.world.all("settings")[0];
+    const sells = settings?.["sells_eu"];
+    const eu = sells !== false;
+    const texts = this.legalStore.read(null).texts;
+    const missing = (["legal_notice", "privacy", "terms"] as const).filter((kind) => (kind !== "terms" || eu) && (texts[kind] ?? "").trim() === "");
+    return { missing, identityMissing: false, importFailed: false };
   }
 
   async me(): Promise<StaffPerson> {

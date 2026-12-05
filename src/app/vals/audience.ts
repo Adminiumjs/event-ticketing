@@ -15,6 +15,8 @@ import type { WaveApp } from "../wave.ts";
 import { typeState, type Show, type TypeState, type World } from "../world.ts";
 import type { V } from "./base.ts";
 import { accountVals } from "./account.ts";
+import { bandLinks, isLegalPage } from "../legal.ts";
+import { legalPageVals } from "./legalPages.ts";
 import { eventVals } from "./event.ts";
 
 const DAY = 86_400_000;
@@ -193,6 +195,12 @@ export function followRoute(app: WaveApp, w: World | null, to: string): void {
     case "venue":
       app.openSheet("venue", { sec: move.sec });
       return;
+    case "legal":
+      app.openLegal(move.page);
+      return;
+    case "cancel":
+      app.withdraw.open();
+      return;
   }
 }
 
@@ -217,6 +225,10 @@ export function routePath(w: World | null, fest: Show | null, to: string): strin
       const show = w?.shows.find((e) => String(e.id) === move.id);
       return show === undefined ? null : `events/${show.slug}`;
     }
+    case "legal":
+      return `legal/${move.page}`;
+    case "cancel":
+      return "cancel";
   }
 }
 
@@ -544,7 +556,7 @@ export function audienceVals(app: WaveApp, v: V): V {
   const w = app.world();
   const out: V = { ...CLOSED, ...accountVals(app, w, v) };
   const scr: Record<string, boolean> = {};
-  for (const k of ["home", "event", "festival", "checkout", "going", "signin", "tickets", "friend", "offer", "confirm", "404"]) scr[k] = false;
+  for (const k of ["home", "event", "festival", "checkout", "going", "signin", "tickets", "friend", "offer", "confirm", "legal", "cancel", "404"]) scr[k] = false;
   const fest = w === null ? null : nextFestival(app, w);
   const show = w === null ? null : s.evId !== null ? (w.byId.get(s.evId) ?? null) : s.pendingSlug !== null ? (w.bySlug.get(s.pendingSlug) ?? null) : null;
   if (w !== null && !(v["loading"] as boolean)) {
@@ -553,6 +565,8 @@ export function audienceVals(app: WaveApp, v: V): V {
       else if (show.festival) scr["festival"] = true;
       else scr["event"] = true;
     } else if ((s.scr === "signin" || s.scr === "tickets") && !w.settings.accountsOn) scr["404"] = true;
+    // A legal page the venue has not written says so; a page that is none is the page nobody found.
+    else if (s.scr === "legal" && !isLegalPage(s.page)) scr["404"] = true;
     else scr[s.scr] = true;
   }
   out["scr"] = scr;
@@ -616,7 +630,8 @@ export function audienceVals(app: WaveApp, v: V): V {
       { label: tr("Policies"), to: "policies" },
     ],
     line: out["copyright"] as string,
-    legal: [],
+    // The legal band's links, read-only: the pages the venue has written, then the withdrawal pair where it applies.
+    legal: bandLinks(w).map((link) => ({ label: link.label, to: link.to })),
     next: next === null ? null : { name: next.name, date: dateParts(next).line, to: showRoute(next.id) },
   } satisfies Omit<SlotProps["footer"], "t">;
   // The page nobody found.
@@ -626,6 +641,8 @@ export function audienceVals(app: WaveApp, v: V): V {
     head: tr("This page doesn't exist"),
     txt: tr("The link might be old, or mistyped."),
   };
+  // The legal band after the footer, a legal page, "Cancel a contract" (`legalPages.ts`).
+  Object.assign(out, legalPageVals(app, w));
   if (w === null) return out;
   Object.assign(out, homeVals(app, w));
   Object.assign(out, eventVals(app, w, show, v));
