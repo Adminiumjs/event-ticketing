@@ -151,7 +151,7 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
         expect((await read(`${fern!.base}manifest.json`)).status).toBe(404);
         // The audience build carries the contract Adminium read it from.
         const contract = (await (await read(`${at("fern")}skin-contract.json`)).json()) as Json;
-        expect([contract["app"], contract["contract"], contract["container"]]).toEqual(["events", "1.0", "venue"]);
+        expect([contract["app"], contract["contract"], contract["container"]]).toEqual(["events", "1.1", "venue"]);
       });
 
       it("says in Studio which venue wears which skin", async () => {
@@ -333,6 +333,29 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
           expect(await press.textContent()).not.toMatch(/[$€£]|\d/);
           expect(await press.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(FERN.accentRgb);
           expect(await face("#f-name")).toContain("Manrope");
+
+          part("legal pages");
+          // Contract 1.1: the venue's legal pages, written in Studio and drawn by the venue on a rules screen (only the
+          // header and the footer the skin's, the text in the venue's own face), the terms with how the contract is
+          // made; the legal band after the footer, outside every slot, linking each page written; the skin's footer
+          // repeating the links read-only.
+          const on = `?connectionId=${encodeURIComponent(db["fern"]!)}`;
+          for (const [kind, body] of Object.entries({ legal_notice: "Waveform Venue Ltd", privacy: "We keep your name and e-mail.", terms: "## Tickets\nThe venue's terms." })) {
+            ok(await staff.put(`/api/v1/legal/apps/events/drafts/${kind}${on}`, { body }));
+          }
+          ok(await staff.post(`/api/v1/legal/apps/events/publish${on}`, {}));
+          await open("fern", "legal/terms", "main#wv-main[data-kit-rules-main] h1");
+          expect(await page.locator(otherSlots).count()).toBe(0);
+          expect(await page.locator("main#wv-main h1").textContent()).toBe("Terms and conditions");
+          expect(await face("main#wv-main h1")).toContain("Manrope");
+          expect(await page.locator('[data-legal="contract-steps"]').textContent()).toContain("How your contract is made");
+          const band = page.locator("[data-kit-band]");
+          await band.waitFor({ timeout: 30_000 }).catch(explain);
+          expect(await band.evaluate((el) => el.closest("[data-kit-slot], [data-slot]") === null)).toBe(true);
+          expect(await band.locator("a").allTextContents()).toEqual(["Legal notice", "Terms and conditions", "Privacy"]);
+          expect(await band.locator("a").nth(1).getAttribute("href")).toBe(`${at("fern")}legal/terms`);
+          expect(await band.locator("a").nth(1).getAttribute("aria-current")).toBe("page");
+          expect(await page.locator('[data-kit-slot="footer"]').textContent()).toContain("Privacy");
 
           part("my tickets");
           // My tickets (signing in, for a buyer nobody knows yet) is a rules screen too, at its own address.

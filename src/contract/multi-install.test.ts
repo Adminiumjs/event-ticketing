@@ -16,7 +16,10 @@
  *     served fields); the other's don't, and this build's site reads that
  *     venue as its own look, with nothing missing;
  *   - this build's site sells tickets on both (held, named, paid at the
- *     door), sending only the columns each install's doors take;
+ *     door), sending only the columns each install's doors take: the version
+ *     of the legal texts it showed goes to the updated install alone, whose
+ *     config names the column on its doors (the update imports no text: 0.2.7
+ *     kept none, and Studio says what is missing), never to the one behind;
  *   - a venue's own skin is worn only by the install whose build speaks the
  *     contract it was written for: attached to the one on 0.2.7, it is never
  *     handed out;
@@ -234,7 +237,7 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         const own = await page("next", "");
         for (const which of ["next", "last"] as const) {
           expect(await page(which, ""), which).toBe(own);
-          expect((JSON.parse(await page(which, "skin-contract.json")) as Row)["contract"], which).toBe("1.0");
+          expect((JSON.parse(await page(which, "skin-contract.json")) as Row)["contract"], which).toBe("1.1");
         }
       });
 
@@ -265,6 +268,34 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         expect(behind.types.length).toBe(fresh.types.length);
       });
 
+      it("keeps legal texts on the updated venue alone: nothing imported, Studio says what is missing, the one behind takes no version", async () => {
+        const one = (which: Which) => `?connectionId=${encodeURIComponent(db[which])}`;
+        const configs = async (which: Which) => {
+          const doc = await served(which);
+          return Promise.all([doc.publishableKey, ...Object.values(doc.publicKeys ?? {})].map(async (key) => ok(await new Caller(server.base, { origin: server.base, authorization: `Bearer ${key}` }).get<{ data: { refs: Refs; legal?: { version: number | null; legalVersion?: Record<string, string> } } }>("/api/v1/public/config")).data));
+        };
+        // 0.2.7 kept no legal text of its own: the update makes no version, and Studio says all three are needed (the
+        // EU's parts show while the switch is unsaid); the business is the venue's own settings.
+        const said = ok(await staff.get<{ data: { reads?: boolean; needs?: { missing?: string[]; identityMissing?: boolean } | null } }>(`/api/v1/legal/apps/events${one("next")}`)).data;
+        expect([said.reads, [...(said.needs?.missing ?? [])].sort(), said.needs?.identityMissing ?? false]).toEqual([true, ["legal_notice", "privacy", "terms"], false]);
+        expect(ok(await staff.get<{ data: { versions: unknown[] } }>(`/api/v1/legal/apps/events/versions${one("next")}`)).data.versions).toEqual([]);
+        for (const order of await rows("next", "orders")) expect([order["number"], order["legal_version"] ?? null]).toEqual([order["number"], null]);
+        // Published in Studio on the updated venue: its keys name the column on the order's doors; the one behind's none.
+        for (const [kind, body] of Object.entries({ legal_notice: "Waveform Venue Ltd", privacy: "We keep your name and e-mail.", terms: "Version one of the venue's terms." })) {
+          ok(await staff.put(`/api/v1/legal/apps/events/drafts/${kind}${one("next")}`, { body }));
+        }
+        expect(ok(await staff.post<{ data: { number: number } }>(`/api/v1/legal/apps/events/publish${one("next")}`, {})).data.number).toBe(1);
+        const next = await configs("next");
+        expect(next.map((c) => c.legal?.version)).toEqual(next.map(() => 1));
+        expect(next.flatMap((c) => Object.values(c.legal?.legalVersion ?? {}))).toContain("legal_version");
+        for (const c of await configs("last")) {
+          expect(c.legal).toBeUndefined();
+          for (const [ref, spec] of Object.entries(c.refs)) expect(spec.writable ?? [], ref).not.toContain("legal_version");
+        }
+        expect((await (await doorOn("next")).legal()).version).toBe(1);
+        expect((await (await doorOn("last")).legal()).version).toBeNull();
+      }, 300_000);
+
       it("sells tickets through this build's site on both, sending only what each install's doors take", async () => {
         for (const which of ["next", "last"] as const) {
           const aud = await doorOn(which);
@@ -275,13 +306,27 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
           const body = { values: { event_id: neon.id, room_id: neon["room_id"], buyer_name: "Two Venues", email, language: "en-US" }, tickets: [{ ticket_type_id: standard.id }] };
           const total = Number((await aud.quote(body)).data["total"]);
           expect(total, which).toBe(28);
-          const made = await aud.buy({ ...body, expect: { total } }, `two-${which}-${engine}`.padEnd(43, "k"));
+          // The page showed version 1 (the updated venue's): sent only where the install takes it.
+          const made = await aud.buy({ ...body, expect: { total }, legalVersion: 1 }, `two-${which}-${engine}`.padEnd(43, "k"));
           const held = await aud.order();
           await aud.nameTicket(held.tickets[0]!.id, "Two Venues");
+          await aud.updateOrder({ opt_in: false, legalVersion: 1 });
           expect((await aud.choose("door"))["status"], which).toBe("door");
           const order = ok(await staff.get<{ data: Row }>(`${await data(which, "orders")}/${String(made.data.id)}`)).data;
           expect([order["email"], order["status"]], which).toEqual([email, "door"]);
+          if (which === "next") {
+            expect(String(order["legal_version"]), which).toMatch(/^lgv_[0-9a-z]{26}$/i);
+            expect(order["terms_accepted_at"], which).toBeTruthy();
+          } else {
+            expect("legal_version" in order, which).toBe(false);
+          }
         }
+        // Every create to the updated venue carried "1"; nothing sent to the one behind named a version.
+        // (A create carries its retry key; the price's dry run before it none, and no version.)
+        const creates = sent.filter((s) => s.which === "next" && s.ref.includes("orders") && "client_key" in s.values);
+        expect(creates.length).toBeGreaterThan(0);
+        for (const write of creates) expect(write.values["legal_version"]).toBe("1");
+        for (const write of sent.filter((s) => s.which === "last")) expect(write.values).not.toHaveProperty("legal_version");
         // What the site sent each install is what that install's own doors let a browser write.
         for (const which of ["next", "last"] as const) {
           const refs = await refsOf(which);
