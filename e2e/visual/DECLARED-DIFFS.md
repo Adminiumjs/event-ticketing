@@ -227,3 +227,22 @@ corners. Axe with contrast and target size on: no violation, `ALLOWED` unchanged
 
 Written on Linux in the Playwright image on the PC (`--update-snapshots=changed`: the 99 new ones, and none of the
 147 the venue had moved past the tolerance; fetched back, the 147 byte-identical), on the Mac its own darwin copies.
+
+## 12. The owner's theme over the skin and the box office's Skin pane (12 states added, none moved)
+
+The owner may set a theme over the skin the site wears, in the box office's new Skin pane (a box office manager's):
+the line under the name, the accent, a second accent, the page and surface grounds (each light and dark, held to AA
+over the worn skin by the skin kit's hold), heading and text faces from the skin's own list, the corners, What's on's
+sections in their own order (each shown or not), an announcement above the header (skin contract 1.2) and the
+footer's own lines in the © line's place with links elsewhere. Every column is empty by default: the sample sets
+none, so no state of sections 1-11 moved (the venue's 254 states compared unchanged on the Mac).
+
+New states, opened with `?owner=on` (the sample's row with a teal accent, a cream page, serif headings, round
+corners, the sections `hero,soon,week,coming,announced,-festival`, an announcement linking to My tickets, two footer
+lines and an Instagram link): `owner-theme` (1280 light and dark, Arabic 390), `owner-theme-footer` (the footer,
+1280), `owner-theme-rules` (My tickets under the announcement, 1280), and `<skin>-owner-theme` once in each built-in
+skin (1280). The box office's pane, opened with `?side=box` (Priya, the demo's box office manager): `skin-pane`
+(1280 light and dark), `skin-pane-invalid` (an accent typed as "navy": the field and the bar name it, "Make it live"
+off) and `skin-preview` (Preview from the pane with Afterhours, a line and an announcement unsaved: the demo's own
+audience side under the band "Preview: not live"). Each asserts what its state asserts elsewhere (contract buttons,
+no slot in a rules screen's main); axe with contrast and target size on: no violation, `ALLOWED` unchanged.

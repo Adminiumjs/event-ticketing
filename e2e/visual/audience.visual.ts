@@ -69,6 +69,17 @@
  * (CD45): e-mails are Adminium's templates, sent from the outbox, and the demo
  * draws none.
  *
+ * The owner's theme over the skin (`?owner=on`, the columns the box office's
+ * Skin pane writes, set on the sample's row): What's on with the announcement
+ * above the header, a teal accent and a cream page held to AA, serif headings,
+ * round corners and the sections in the owner's order (light and dark at 1280,
+ * Arabic 390, and once in each built-in skin), its footer with the owner's own
+ * lines in the © line's place, and a rules screen under the announcement. The
+ * box office's Skin pane itself (`?side=box`, the demo's box office manager):
+ * the pane (light and dark), a colour it refuses (the bar names it, "Make it
+ * live" off), and its Preview (the demo's own audience side in the unsaved
+ * skin under the band that says it is not live).
+ *
  * ─── THE AXE ALLOW-LIST ────────────────────────────────────────────────────
  *
  * Event Ticketing as it is in 0.2.8 is the baseline. Each violation it already
@@ -274,7 +285,7 @@ function seedRandom(): void {
 }
 
 /** A fresh venue in a look, opened as the website opens it (with the sample's workshop marked as training, or not; in a built-in skin, or its own). */
-async function open(page: Page, l: Look, training: boolean, skin: Skin | null = null): Promise<void> {
+async function open(page: Page, l: Look, training: boolean, skin: Skin | null = null, more: { owner?: boolean; box?: boolean } = {}): Promise<void> {
   await page.setViewportSize({ width: l.width, height: HEIGHT[l.width] });
   await page.emulateMedia({ colorScheme: l.theme, reducedMotion: "reduce" });
   await page.clock.setFixedTime(DEMO_START);
@@ -282,6 +293,8 @@ async function open(page: Page, l: Look, training: boolean, skin: Skin | null = 
   const q = new URLSearchParams({ lang: l.lang, theme: l.theme });
   if (training) q.set("training", "on");
   if (skin !== null) q.set("skin", skin);
+  if (more.owner === true) q.set("owner", "on");
+  if (more.box === true) q.set("side", "box");
   await page.goto(`./?${q.toString()}`);
   await page.waitForFunction(() => (window as unknown as { __wave?: unknown }).__wave !== undefined);
   await expect(page.locator("[data-wv-root] main")).toBeVisible();
@@ -291,7 +304,8 @@ async function open(page: Page, l: Look, training: boolean, skin: Skin | null = 
   if (skin === null) await expect(page.locator("html")).not.toHaveAttribute("data-skin");
   else await expect(page.locator("html")).toHaveAttribute("data-skin", skin);
   const marked = await page.evaluate(() => (window as unknown as { __wave: Wave }).__wave.app.world()?.shows.some((s: { training: boolean }) => s.training) ?? null);
-  expect(marked, "a show marked as a course or training").toBe(training);
+  // The box office reads no audience's world: the mark is the audience side's alone.
+  if (more.box !== true) expect(marked, "a show marked as a course or training").toBe(training);
 }
 
 const SCROLL = "[data-wv-scroll]";
@@ -425,6 +439,10 @@ interface State {
   proof: string | ((page: Page) => Promise<string>);
   /** Opened with the sample's workshop marked as a course or training (`?training=on`). */
   training?: boolean;
+  /** Opened with the owner's theme set over the skin (`?owner=on`: the Skin pane's columns on the sample's row). */
+  owner?: boolean;
+  /** Opened on the box office (`?side=box`): the Skin pane is staff, drawn in the box office's own look. */
+  box?: boolean;
   /** The looks beyond `BASE`. */
   more?: Look[];
   /** Instead of `[BASE, ...more]`: a state that exists only at some widths. */
@@ -438,6 +456,37 @@ interface State {
 const AT = "[data-visual-at]";
 const SHEET = '[data-wv-sheet][role="dialog"]';
 const H1 = "main h1";
+
+/** The box office's Skin pane, opened from its own nav. */
+async function skinPane(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      w.app.setState({ bx: "skin" });
+      await w.app.idle();
+    },
+    null,
+    "the skin pane",
+  );
+  await expect(page.locator("#wv-sk-bar-line")).toBeVisible();
+}
+
+/** The pane with a colour typed that is no hex: "Make it live" off, the bar naming it. */
+async function skinPaneInvalid(page: Page): Promise<void> {
+  await skinPane(page);
+  await page.locator("#wv-sk-c-accent-light").fill("navy");
+  await expect(page.locator("#wv-sk-bar-line")).toContainText("Accent, light theme");
+}
+
+/** The pane's Preview with Afterhours, a line under the name and an announcement chosen, unsaved. */
+async function skinPreview(page: Page): Promise<void> {
+  await skinPane(page);
+  await page.locator(".wv-sk-thumb").nth(3).click();
+  await page.locator("#wv-sk-tagline").fill("Live under the old mill");
+  await page.locator("#wv-sk-ann-text").fill("Summer passes are on sale now.");
+  await page.locator(".wv-sk-bar").getByRole("button", { name: "Preview" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "afterhours");
+}
 
 const STATES: State[] = [
   // What's on: the list, the calendar, a filter, the reminder sheet, the venue sheet from the footer.
@@ -874,6 +923,17 @@ const STATES: State[] = [
   { id: "friend", drive: (p) => go(p, "friend"), proof: H1, more: [PHONE] },
   { id: "offer", drive: (p) => go(p, "offer"), proof: H1, more: [PHONE] },
   { id: "not-found", drive: (p) => go(p, "404"), proof: H1, more: [PHONE_AR] },
+  // The owner's theme over the skin (`?owner=on`, as the Skin pane writes it): a teal accent, a cream page, serif
+  // headings, round corners, What's on's sections in another order with the festival hidden, the announcement above
+  // the header (on a rules screen too), the footer's own lines in the © line's place and an Instagram link.
+  { id: "owner-theme", owner: true, drive: async () => undefined, proof: ".wv-ann, .sk-ann", more: [DARK, PHONE_AR] },
+  { id: "owner-theme-footer", owner: true, drive: async () => undefined, proof: "footer", at: "footer" },
+  { id: "owner-theme-rules", owner: true, drive: signedIn, proof: H1 },
+  // The box office's Skin pane (a box office manager's, the demo's Priya), a field it refuses, and its Preview: the
+  // demo's own audience side with the unsaved skin and the band that says it is not live.
+  { id: "skin-pane", box: true, drive: skinPane, proof: "#wv-sk-bar-line", more: [DARK] },
+  { id: "skin-pane-invalid", box: true, drive: skinPaneInvalid, proof: '#wv-sk-c-accent-light[aria-invalid="true"]', at: "#wv-sk-c-accent-light" },
+  { id: "skin-preview", box: true, drive: skinPreview, proof: ".wv-preview" },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
@@ -919,7 +979,7 @@ const ALLOWED: Allowed[] = [
 ];
 
 /** The states on a free screen (What's on, and the sheets over it; the page nobody found): only these may draw slots in their main. */
-const FREE_STATES = new Set(["home", "home-calendar", "home-calendar-august", "home-filter", "home-filter-none", "remind", "venue-getting", "venue-policies", "not-found", "band"]);
+const FREE_STATES = new Set(["home", "home-calendar", "home-calendar-august", "home-filter", "home-filter-none", "remind", "venue-getting", "venue-policies", "not-found", "band", "owner-theme", "owner-theme-footer", "skin-preview"]);
 
 /** The two rules this run exists for: each must have looked at something, or the run proves nothing about it. */
 const MUST_RUN = ["color-contrast", "target-size"];
@@ -955,7 +1015,7 @@ async function shoot(page: Page, info: { project: { use: { baseURL?: string } };
           if (url.protocol !== "data:" && url.protocol !== "blob:" && url.host !== new URL(info.project.use.baseURL!).host) outside.push(r.url());
         });
 
-        await open(page, l, state.training === true, skin);
+        await open(page, l, state.training === true, skin, { owner: state.owner === true, box: state.box === true });
         await state.drive(page);
         const proof = typeof state.proof === "string" ? state.proof : await state.proof(page);
         await expect(page.locator(proof).first(), `never reached ${proof}`).toBeVisible({ timeout: 15_000 });
@@ -1057,6 +1117,7 @@ const SKIN_TABLE: { id: string; looks: Look[]; at?: string }[] = [
   { id: "legal-terms", looks: [BASE, PHONE_DARK] },
   { id: "legal-withdrawal", looks: [BASE] },
   { id: "cancel", looks: [PHONE] },
+  { id: "owner-theme", looks: [BASE] },
 ];
 
 for (const skin of SKINS) {
