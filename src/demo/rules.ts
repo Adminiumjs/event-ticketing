@@ -505,6 +505,35 @@ export const MANIFEST_RULES = {
         "editorial",
         "afterhours"
       ],
+      "heading_face": [
+        "manrope",
+        "system",
+        "serif",
+        "rounded",
+        "bricolage",
+        "dm-sans",
+        "fraunces",
+        "libre-franklin",
+        "unbounded",
+        "inter-tight"
+      ],
+      "text_face": [
+        "manrope",
+        "system",
+        "serif",
+        "rounded",
+        "bricolage",
+        "dm-sans",
+        "fraunces",
+        "libre-franklin",
+        "unbounded",
+        "inter-tight"
+      ],
+      "shape": [
+        "square",
+        "soft",
+        "round"
+      ],
       "default_age": [
         "16",
         "18",
@@ -2601,6 +2630,22 @@ export const MANIFEST_RULES = {
         "accent",
         "accent_dark",
         "skin",
+        "accent_2",
+        "accent_2_dark",
+        "page_bg",
+        "page_bg_dark",
+        "surface_bg",
+        "surface_bg_dark",
+        "heading_face",
+        "text_face",
+        "shape",
+        "home_sections",
+        "announcement_on",
+        "announcement_text",
+        "announcement_link",
+        "announcement_link_label",
+        "footer_contact",
+        "footer_links",
         "day_starts_at",
         "door_on",
         "transfer_on",
@@ -3986,7 +4031,48 @@ export const MANIFEST_RULES = {
           "delete"
         ]
       },
-      "limits": null,
+      "limits": {
+        "settings": {
+          "writable": [
+            "venue_name",
+            "address",
+            "contact_email",
+            "sells_eu",
+            "day_starts_at",
+            "door_on",
+            "transfer_on",
+            "auto_refund",
+            "bank_account_name",
+            "bank_name",
+            "bank_account_number",
+            "bank_routing",
+            "transfer_days",
+            "transfer_time",
+            "transfer_cutoff_days",
+            "release_after_hours",
+            "hold_minutes",
+            "offer_hours",
+            "send_hours",
+            "refund_days",
+            "refund_payback_text",
+            "check_in_minutes",
+            "remind_lead_hours",
+            "tonight_email_on",
+            "default_age",
+            "accounts_on",
+            "waitlist_on",
+            "send_on",
+            "codes_on",
+            "timetable_on",
+            "questions_on",
+            "getting_there",
+            "accessibility",
+            "policies",
+            "faq",
+            "number_start"
+          ]
+        }
+      },
       "refund": false
     },
     {

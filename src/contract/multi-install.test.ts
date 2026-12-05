@@ -39,6 +39,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { settingsOf } from "../app/world.ts";
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
+import { THEME_SETTINGS } from "../manifest/tables.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
 import { ADMINIUM_REPO, appBundle, boot, Caller, ENGINES, LAST_TARBALL, missing, ok, PORTS_PER_ENGINE, releasedBundle, skinBundle, until, type Engine, type Server } from "./harness.ts";
 
@@ -57,7 +58,7 @@ const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", p
 /** The last release (0.2.7): one install stays on it. */
 const RELEASED = "0.2.7";
 /** The columns this build's audience site may read that the release behind serves none of: the venue's own look, what came in online. */
-const NEW_SERVED: Record<string, string[]> = { settings: ["logo", "tagline", "accent", "accent_dark", "skin"], orders: ["online_in"] };
+const NEW_SERVED: Record<string, string[]> = { settings: ["logo", "tagline", "accent", "accent_dark", "skin", ...THEME_SETTINGS.map((c) => c.ref)], orders: ["online_in"] };
 
 type Row = Record<string, unknown> & { id: number };
 type Which = "next" | "last";

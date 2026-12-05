@@ -38,7 +38,7 @@
 import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 
 import { NEWS_TICK } from "./people.ts";
-import { LIVE_ORDER, setting } from "./tables.ts";
+import { LIVE_ORDER, setting, THEME_SETTINGS } from "./tables.ts";
 
 /** What a buyer sees of their order (its answers and access note are written, never read back). */
 export const ORDER_SELECT = [
@@ -138,8 +138,9 @@ export const SETTINGS_SELECT = [
   "tagline",
   "accent",
   "accent_dark",
-  // The built-in skin it wears.
+  // The built-in skin it wears, and the owner's theme over it (the box office's Skin pane).
   "skin",
+  ...THEME_SETTINGS.map((c) => c.ref),
   "day_starts_at",
   "door_on",
   "transfer_on",

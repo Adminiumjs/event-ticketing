@@ -529,6 +529,54 @@ const ORDER_TOTAL = {
 
 // ── the tables ──────────────────────────────────────────────────────────────
 
+/** Every face an owner may choose over a skin (`src/view/skins/looks.ts`), by its id: a skin offers some of them. */
+const FACE_CHOICES: Record<string, string> = {
+  manrope: "Manrope",
+  system: "The device's own",
+  serif: "Serif",
+  rounded: "Rounded",
+  bricolage: "Bricolage Grotesque",
+  "dm-sans": "DM Sans",
+  fraunces: "Fraunces",
+  "libre-franklin": "Libre Franklin",
+  unbounded: "Unbounded",
+  "inter-tight": "Inter Tight",
+};
+
+/**
+ * The owner's theme over the chosen skin (the box office's Skin pane; `src/app/theme.ts` reads them), each empty until
+ * set, so the skin decides and nothing a buyer sees changes on an update. The colours are `#rrggbb`, a light value
+ * and an optional dark one, each held to AA by the audience site against the worn skin's own text before it is drawn;
+ * the faces one of the worn skin's list; the corners a shape; What's on's sections in the owner's order (`-` =
+ * hidden); the announcement one line of the owner's words and a link (a page of the venue's by its route id, or an
+ * `https:` or `mailto:` address); the footer's own contact lines (in place of the © line) and links elsewhere. Not on
+ * the Venue settings page: the Skin pane edits them, and checks them.
+ */
+export const THEME_SETTINGS: Column[] = [
+  text("accent_2", 7, "Second accent", opt),
+  text("accent_2_dark", 7, "Second accent, dark theme", opt),
+  text("page_bg", 7, "Page background", opt),
+  text("page_bg_dark", 7, "Page background, dark theme", opt),
+  text("surface_bg", 7, "Surface colour", opt),
+  text("surface_bg_dark", 7, "Surface colour, dark theme", opt),
+  choice("heading_face", "Heading face", FACE_CHOICES, opt),
+  choice("text_face", "Text face", FACE_CHOICES, opt),
+  choice("shape", "Corners", { square: "Square", soft: "Slightly rounded", round: "Round" }, opt),
+  text("home_sections", 120, "Home page sections", opt),
+  { ref: "announcement_on", type: "bool", nullable: true, label: l("Announcement shown") },
+  text("announcement_text", 160, "Announcement", { ...opt, rules: { personal: false } }),
+  text("announcement_link", 300, "Announcement link", { ...opt, rules: { personal: false } }),
+  text("announcement_link_label", 40, "Announcement link label", { ...opt, rules: { personal: false } }),
+  text("footer_contact", 400, "Footer contact lines", { ...opt, rules: { personal: false } }),
+  text("footer_links", 1000, "Footer links", { ...opt, rules: { personal: false } }),
+];
+
+/**
+ * The settings columns only a box office manager writes: the site's look (its logo, line, accent pair, skin and the
+ * owner's theme over it), set in the Skin pane. The box office keeps every other setting (`roles.ts`).
+ */
+export const LOOK_COLUMNS = ["logo", "tagline", "accent", "accent_dark", "skin", ...THEME_SETTINGS.map((c) => c.ref)];
+
 export const TABLES: Table[] = [
   {
     ref: "settings",
@@ -551,6 +599,8 @@ export const TABLES: Table[] = [
       // The built-in skin the site wears (`src/view/skins/`): empty is the venue's own ("Venue"). A skin package the
       // venue attaches in Adminium is worn over any of them.
       choice("skin", "Skin", { venue: "Venue", poster: "Poster", editorial: "Editorial", afterhours: "Afterhours" }, opt),
+      // The owner's theme over the skin (`THEME_SETTINGS`), set in the box office's Skin pane.
+      ...THEME_SETTINGS,
       // Whether the venue sells to consumers in the EU (the owner's yes or no, left unsaid by default), and `eu_on`,
       // worked out by Adminium on every write of the row: 1 while the EU's consumer parts show, empty while they do
       // not. The venue keeps no country, so an unsaid switch shows them (the legal kit's rule: a venue that has said

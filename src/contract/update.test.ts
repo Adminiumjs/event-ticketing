@@ -46,7 +46,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
-import { TABLES } from "../manifest/tables.ts";
+import { TABLES, THEME_SETTINGS } from "../manifest/tables.ts";
 import { appBundle, boot, Caller, ENGINES, FROM_ADMINIUM, missing, ok, PORTS_PER_ENGINE, rawTables, releasedBundle, releasedMissing, until, type Engine, type RawTable, type Server } from "./harness.ts";
 
 type Row = Record<string, unknown> & { id: number };
@@ -108,8 +108,9 @@ const NEW_COLUMNS: Record<string, string[]> = {
   payments: ["currency", "payment_ref", "provider", "refunded_elsewhere"],
   refunds: ["counted", "payment_id", "provider_ref", "refund_email", "refund_state"],
   // 0.2.8's own look on the site: the logo, the line under the name and the accent pair (all empty: the site's own).
-  // And the EU switch, the owner's yes or no and what Adminium works out of it (both empty: unsaid).
-  settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "sells_eu", "skin", "tagline"],
+  // And the EU switch, the owner's yes or no and what Adminium works out of it (both empty: unsaid). And the owner's
+  // theme over the skin, the Skin pane's (all empty: the skin's own).
+  settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "sells_eu", "skin", "tagline", ...THEME_SETTINGS.map((c) => c.ref)].sort(),
 };
 
 const yesNoColumns = (ref: string): string[] => (TABLES.find((t) => t.ref === ref)?.columns ?? []).filter((c) => c.type === "bool").map((c) => c.ref);

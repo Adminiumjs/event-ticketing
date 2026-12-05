@@ -19,7 +19,9 @@
  *                back to buyers who paid online (Adminium sends it back
  *                through the payment service). The box office records
  *                refunds of door and transfer money; it never sends money
- *                back online.
+ *                back online. The manager alone sets the site's look (its
+ *                logo, line, accent, skin and the owner's theme over it: the
+ *                box office's Skin pane); the box office never writes it.
  *
  * Adminium's own admins see everything, as ever.
  *
@@ -27,7 +29,7 @@
  * limits below are what refuse the write — a hidden button is not a lock.
  */
 import { PAGE_REFS } from "./pages.ts";
-import { TABLE_REFS } from "./tables.ts";
+import { LOOK_COLUMNS, TABLE_REFS, TABLES } from "./tables.ts";
 
 const grant = (table: string, ...actions: string[]) => actions.map((action) => `table:@${table}:${action}`);
 const view = (page: string) => `page:@${page}:view`;
@@ -61,11 +63,23 @@ const BOX_OFFICE = [
   ...["orders", "customers", "tickets", "waitlist", "reminders", "messages", "guest_list", "withdrawals"].map(pii),
 ];
 
+/**
+ * The settings the box office writes: every one but the site's look (its logo, line, accent, skin and the owner's
+ * theme over it), which is the box office manager's to set in the Skin pane. A column Adminium works out itself is
+ * nobody's to write.
+ */
+export const BOX_OFFICE_SETTINGS = TABLES.find((t) => t.ref === "settings")!
+  .columns.filter((c) => c.ref !== "id" && !LOOK_COLUMNS.includes(c.ref) && (c.rules as { formula?: unknown } | undefined)?.formula === undefined)
+  .map((c) => c.ref);
+
 export const ROLES = [
   {
     key: "box-office",
     name: "Box office",
     permissions: BOX_OFFICE,
+    // The site's look is the manager's (the Skin pane): Adminium refuses the box office's write of it, whatever a
+    // screen shows.
+    limits: { settings: { writable: BOX_OFFICE_SETTINGS } },
   },
   {
     key: "box-office-manager",
