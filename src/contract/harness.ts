@@ -336,6 +336,7 @@ export class Caller {
         if (method !== "GET" || dropped >= 2) throw error;
         dropped += 1;
         attempt -= 1;
+        console.warn(`[harness] ${method} ${path.split("?")[0]!} dropped (${String((error as { cause?: { code?: string } }).cause?.code ?? error)}), asked again`);
         await new Promise((resolve) => setTimeout(resolve, 1_000));
         continue;
       }
