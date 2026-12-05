@@ -1,0 +1,14 @@
+.card{display:flex;flex-direction:column;gap:10px;block-size:100%;padding:16px;border:1px solid var(--border-strong);border-radius:var(--radius-card);background-color:var(--surface);color:var(--fg)}
+.in{display:flex;flex-direction:column;gap:6px;color:var(--fg);text-decoration:none;border-radius:var(--radius-control)}
+.dt{margin:0;font-size:13px;font-weight:600;color:var(--fg-muted)}
+.nm{margin:0;font-family:var(--font-heading);font-size:22px;font-weight:400;line-height:1.15}
+.in:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.sp{margin:0;font-size:14px;line-height:1.5;color:var(--fg-muted)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block-start:8px;border-block-start:1px solid var(--border);font-size:14px;color:var(--fg-muted)}
+.st{display:flex;align-items:center;gap:6px}
+.ic{display:inline-flex;color:var(--accent)}
+.pr{font-weight:700;color:var(--fg)}
+@container venue (max-width: 719px){
+.card{padding:12px}
+.nm{font-size:19px}
+}
