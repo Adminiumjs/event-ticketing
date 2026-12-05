@@ -15,6 +15,7 @@ import { Fragment, type ComponentType } from "react";
 import { Icon, st } from "../dom.tsx";
 import { ShowContext, useFollow, useShow, useValues } from "./context.ts";
 import { Host } from "./hosts.tsx";
+import { AnnouncementLine, OwnLines, SocialLinks } from "./owner.tsx";
 import type { Availability, ShowItem, SlotId, SlotProps } from "./props.ts";
 import { Slot } from "./slot.tsx";
 
@@ -74,7 +75,12 @@ function Header({ brand }: SlotProps["header"]) {
   );
 }
 
-function Footer({ brand, address, rooms, contact, links, line }: SlotProps["footer"]) {
+/** The owner's one line above the header, on the venue's accent (its words and its link in the accent's own words). */
+function Announcement(props: SlotProps["announcement"]) {
+  return <AnnouncementLine {...props} prefix="wv" on="accent" />;
+}
+
+function Footer({ brand, address, rooms, contact, links, line, lines, social }: SlotProps["footer"]) {
   const v = useValues();
   const follow = useFollow();
   return (
@@ -108,9 +114,15 @@ function Footer({ brand, address, rooms, contact, links, line }: SlotProps["foot
             {contact.email}
           </a>
           {" "}
-          <span style={st("font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
-            {line}
-          </span>
+          {/* The owner's own lines take the © line's place; the venue's pages elsewhere under them. */}
+          {lines.length === 0 ? (
+            <span style={st("font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-semibold); color:var(--fg-subtle);")}>
+              {line}
+            </span>
+          ) : (
+            <OwnLines lines={lines} prefix="wv" />
+          )}
+          <SocialLinks social={social} prefix="wv" />
         </div>
       </div>
     </footer>
@@ -432,6 +444,7 @@ function Announced({ items, t }: SlotProps["home.announced"]) {
 
 /** The venue's drawing of each slot. */
 export const VENUE: { readonly [K in SlotId]: ComponentType<SlotProps[K]> } = {
+  announcement: Announcement,
   header: Header,
   footer: Footer,
   "home.hero": Hero,

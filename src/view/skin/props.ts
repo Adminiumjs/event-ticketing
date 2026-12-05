@@ -31,9 +31,12 @@
  *     wiring) sits between the footer and the tab bar, above it. A later minor
  *     may add a `menu` host if a look wants the nav in its header on a phone.
  *
- * Not yet a slot: the announcement (the venue has none to show today; it
- * comes with the owner's setting for it) and a text page (the venue has no
- * legal or text pages yet; they come with the legal wiring).
+ * From contract 1.2 the owner's announcement is a slot too: one line of the
+ * owner's words and a link (set in the box office's Skin pane), drawn above
+ * the header on every screen; it is no rules slot, so a skin package draws it
+ * on the free screens only and the venue's (or the built-in skin's) drawing
+ * stands on a rules screen. The footer gains the owner's own lines (drawn in
+ * place of the © line) and links elsewhere. Not yet a slot: a text page.
  *
  * Prop kinds, as the kit names them (`@adminiumjs/skin-kit`'s `Image`,
  * `Figure`, `Link`), and as the contract writes them:
@@ -42,7 +45,9 @@
  *   image   `{ url, alt } | null`, only ever drawn through `src` (none is
  *           given yet: the audience side draws a show's poster from its name)
  *   route   a route id of the page's (`routes.ts`: `home`, `show:<id>`)
- *   target  an address the venue wrote itself (its `mailto:`)
+ *   target  an address the venue wrote itself (its `mailto:`), or a link the
+ *           owner typed in the Skin pane: a route id of the page's, or an
+ *           `https:` or `mailto:` address, checked before it is given
  *   icon    one of the venue's own icons (`../icons.ts`), never another name
  *   enum    one of a fixed list of words: a status's colour by name (`pos`,
  *           `warn`, `danger`, `info`, `accent`, `muted`: the token the look
@@ -79,6 +84,9 @@ export type Brand = {
   /** The line under its name; null while it has none. */
   tagline: string | null;
 };
+
+/** A link the owner typed (the Skin pane; `../../app/theme.ts` checked it): its words and where it goes. */
+export type Target = { label: string; to: string };
 
 /** A show's date, in parts: each a figure, in the buyer's language and the venue's time. */
 export type DateParts = {
@@ -154,8 +162,14 @@ export type SlotProps = {
     legal: Link[];
     /** The next show ("Next up"): its name, its day and time, its page; null while none is coming. */
     next: { name: string; date: Figure; to: RouteId } | null;
+    /** The owner's own lines (contract 1.2), drawn in place of `line`; empty while the owner set none. */
+    lines: string[];
+    /** The venue's pages elsewhere (contract 1.2): a network's name and its `https:` address; empty while none. */
+    social: Target[];
     t: NoWords;
   };
+  /** The owner's one line above the header (contract 1.2): its words and a link; drawn only while it is on and written. */
+  announcement: { text: string; link: Target | null; t: Words<"label"> };
   "home.hero": {
     /** Tonight's show (or the next one), its name. */
     title: string;
@@ -193,7 +207,8 @@ type PropName<K extends SlotId> = Exclude<keyof SlotProps[K], "t">;
 /** Each slot's props by name, as the contract lists them (`contract.test.ts` holds the two together). */
 export const SLOT_PROPS = {
   header: ["brand"],
-  footer: ["brand", "address", "rooms", "contact", "links", "line", "legal", "next"],
+  footer: ["brand", "address", "rooms", "contact", "links", "line", "legal", "next", "lines", "social"],
+  announcement: ["text", "link"],
   "home.hero": ["title", "eyebrow", "doorsIn", "support", "when", "date", "room", "age", "availability", "cta", "about", "picture"],
   "home.week": ["items", "aside"],
   "home.soon": ["items", "aside"],
@@ -233,6 +248,7 @@ export const REUSABLE: readonly SlotId[] = [];
 export const SLOT_HOSTS: { readonly [K in SlotId]: readonly HostId[] } = {
   header: ["nav", "theme", "account"],
   footer: ["theme"],
+  announcement: [],
   "home.hero": [],
   "home.week": [],
   "home.soon": [],

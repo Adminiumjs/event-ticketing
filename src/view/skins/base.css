@@ -161,3 +161,15 @@
 :root[data-skin] .sk-tabs { position: sticky; inset-block-end: 0; z-index: 35; flex-shrink: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); block-size: 64px; background: var(--surface); border-block-start: 1px solid var(--border); }
 :root[data-skin] .sk-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: transparent; font-size: calc(var(--text-2xs) + 0.5px); font-weight: var(--weight-heavy); color: var(--fg-subtle); cursor: pointer; }
 :root[data-skin] .sk-tab[aria-current="page"] { color: var(--accent); }
+
+/* ── the owner's one line above the header, the footer's own lines and links elsewhere (contract 1.2) ── */
+:root[data-skin] .sk-ann { flex-shrink: 0; background: var(--bg); color: var(--fg); border-block-end: 1px solid var(--border-strong); }
+:root[data-skin] .sk-ann[data-on="accent"] { background: var(--accent); color: var(--accent-fg); border-block-end: 0; }
+:root[data-skin] .sk-ann[data-on="accent-2"] { background: var(--accent-2); color: var(--accent-2-fg); border-block-end: 0; }
+:root[data-skin] .sk-ann-in { max-inline-size: 1280px; margin: 0 auto; padding: 8px 32px; font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: 1.5; text-align: center; }
+:root[data-skin][data-narrow="true"] .sk-ann-in { padding-inline: 16px; }
+:root[data-skin] .sk-ann-link { color: var(--accent); font-weight: var(--weight-bold); text-decoration: underline; text-underline-offset: 3px; }
+:root[data-skin] .sk-ann[data-on] .sk-ann-link { color: inherit; }
+:root[data-skin] .sk-own-lines { display: flex; flex-direction: column; gap: 2px; font-size: calc(var(--text-xs) + 0.5px); font-weight: var(--weight-semibold); color: var(--fg-muted); line-height: 1.5; }
+:root[data-skin] .sk-social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+:root[data-skin] .sk-social-link { display: inline-flex; align-items: center; min-block-size: 32px; color: var(--fg); font-size: var(--text-sm); font-weight: var(--weight-bold); text-decoration: underline; text-underline-offset: 3px; }

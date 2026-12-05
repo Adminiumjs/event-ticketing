@@ -1,7 +1,7 @@
 {
-  "$comment": "Event Ticketing's skin contract: what a venue's own skin package may fill on its audience site. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the header (the venue's name, logo and line; the nav, the theme switch and the account are the site's own hosts, each required; the nav and the account may be drawn off: on a phone the nav is the site's own tab bar at the foot of the page, no host, with the legal band above it, and there is no menu host), the footer (the venue's name, address, rooms, contact, its pages, its line, the next show, and the legal pages' links read-only; the theme switch a host), the home page's hero (tonight's show, or the next one), its four lists (this week, on sale soon, coming up, just announced) and a show's card in each (not reusable: it places the site's own \"Remind me\"). What's on and the not-found page are free screens; every other screen (a show's page and the festival's, checkout, the order, the confirm page, signing in, My tickets, a friend's ticket, a waitlist offer) is a rules screen, where only the header and the footer draw, and any screen not listed is one too. The festival band, What's on's filters and calendar, \"Other nights\" and the phone's tab bar are the site's own, never a slot. Pictures are given as none until the site draws a show's picture. Pages show at /pages/. 1.1 adds the venue's legal pages (the legal notice, the terms and the privacy notice the venue writes in Adminium, and the law's withdrawal information for a course or training, at legal/<page>, one rules screen named legal, drawn by the venue through legal-kit's small Markdown, the terms page with how the contract is made) and \"Cancel a contract\" (cancel, a rules screen), as the route ids legal-notice, terms, privacy, withdrawal and cancel, and fills the footer's read-only legal links with the pages the venue has written; the legal band after the footer, above the phone's tab bar and outside every slot, is guarded.",
+  "$comment": "Event Ticketing's skin contract: what a venue's own skin package may fill on its audience site. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the header (the venue's name, logo and line; the nav, the theme switch and the account are the site's own hosts, each required; the nav and the account may be drawn off: on a phone the nav is the site's own tab bar at the foot of the page, no host, with the legal band above it, and there is no menu host), the footer (the venue's name, address, rooms, contact, its pages, its line, the next show, and the legal pages' links read-only; the theme switch a host), the home page's hero (tonight's show, or the next one), its four lists (this week, on sale soon, coming up, just announced) and a show's card in each (not reusable: it places the site's own \"Remind me\"). What's on and the not-found page are free screens; every other screen (a show's page and the festival's, checkout, the order, the confirm page, signing in, My tickets, a friend's ticket, a waitlist offer) is a rules screen, where only the header and the footer draw, and any screen not listed is one too. The festival band, What's on's filters and calendar, \"Other nights\" and the phone's tab bar are the site's own, never a slot. Pictures are given as none until the site draws a show's picture. Pages show at /pages/. 1.1 adds the venue's legal pages (the legal notice, the terms and the privacy notice the venue writes in Adminium, and the law's withdrawal information for a course or training, at legal/<page>, one rules screen named legal, drawn by the venue through legal-kit's small Markdown, the terms page with how the contract is made) and \"Cancel a contract\" (cancel, a rules screen), as the route ids legal-notice, terms, privacy, withdrawal and cancel, and fills the footer's read-only legal links with the pages the venue has written; the legal band after the footer, above the phone's tab bar and outside every slot, is guarded. 1.2 adds the venue's announcement (one line of the owner's words and a link, a route id of the site's or an https: or mailto: address, drawn above the header on every screen; a package's drawing only on a free screen) and the footer's own lines (in place of the © line) and links elsewhere (optional), each set in the box office's Skin pane.",
   "app": "events",
-  "contract": "1.1",
+  "contract": "1.2",
   "kit": "1.1",
   "container": "venue",
   "reservedFaces": [
@@ -182,6 +182,28 @@
     }
   },
   "slots": {
+    "announcement": {
+      "props": {
+        "text": {
+          "kind": "text"
+        },
+        "link": {
+          "kind": "object",
+          "props": {
+            "label": {
+              "kind": "text"
+            },
+            "to": {
+              "kind": "target"
+            }
+          },
+          "optional": true
+        }
+      },
+      "words": [
+        "label"
+      ]
+    },
     "header": {
       "props": {
         "brand": {
@@ -291,6 +313,28 @@
             },
             "to": {
               "kind": "route"
+            }
+          },
+          "optional": true
+        },
+        "lines": {
+          "kind": "list",
+          "of": {
+            "kind": "text"
+          },
+          "optional": true
+        },
+        "social": {
+          "kind": "list",
+          "of": {
+            "kind": "object",
+            "props": {
+              "label": {
+                "kind": "text"
+              },
+              "to": {
+                "kind": "target"
+              }
             }
           },
           "optional": true

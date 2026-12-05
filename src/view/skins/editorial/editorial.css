@@ -162,3 +162,6 @@
 :root[data-skin="editorial"] .sk-foot-h { font-variant-caps: all-small-caps; text-transform: none; font-size: var(--text-base); letter-spacing: 0.08em; }
 :root[data-skin="editorial"] .sk-addr { font-family: var(--font-mono); font-size: var(--text-sm); }
 :root[data-skin="editorial"] .sk-tab[aria-current="page"] { box-shadow: inset 0 2px 0 var(--accent); }
+
+/* ── the owner's one line on the page under a rule, in the headings' italic ── */
+:root[data-skin="editorial"] .sk-ann-in { font-family: var(--font-heading); font-style: italic; font-weight: var(--weight-medium); }

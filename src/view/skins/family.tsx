@@ -7,9 +7,12 @@
  *   header      the venue's name (its logo beside it, its line under it), the
  *               nav (wide), the theme switch and the account; Afterhours draws
  *               a bar line under the name
+ *   announcement  the owner's one line above the header (Poster on the
+ *               accent, Editorial under a rule, Afterhours on the lime)
  *   footer      the name, the address and rooms, "Next up" (Afterhours), the
- *               venue's own pages, its e-mail and the © line; Poster's huge
- *               name under it
+ *               venue's own pages, its e-mail and the © line (or the owner's
+ *               own lines in its place, and the pages elsewhere); Poster's
+ *               huge name under it
  *   home.hero   tonight's show: the date block (Afterhours, its words hidden
  *               from a reader: the date is said in a line it hides from sight
  *               instead), the picture (or a quiet tile while there is none)
@@ -39,8 +42,10 @@ import { tr } from "../../i18n/tr.ts";
 import { Icon } from "../dom.tsx";
 import { useFollow, useValues } from "../skin/context.ts";
 import { Host } from "../skin/hosts.tsx";
+import { AnnouncementLine, OwnLines, SocialLinks } from "../skin/owner.tsx";
 import type { Image, ListProps, ShowItem, SlotId, SlotProps } from "../skin/props.ts";
 import { Cards } from "../skin/venue.tsx";
+import { useWorn } from "./worn.ts";
 
 /** The bar lines Afterhours draws: the venue's waveform as bars (decoration). */
 const BARS = Array.from({ length: 96 }, (_, i) => i);
@@ -84,7 +89,16 @@ function Header({ brand }: SlotProps["header"]) {
   );
 }
 
-function Footer({ brand, address, rooms, contact, links, line, next }: SlotProps["footer"]) {
+/**
+ * The owner's one line above the header (contract 1.2), each skin on its own ground: Poster on the accent, Editorial
+ * on the page under a rule, Afterhours on the lime (its second accent).
+ */
+function Announcement(props: SlotProps["announcement"]) {
+  const worn = useWorn();
+  return <AnnouncementLine {...props} prefix="sk" {...(worn === "poster" ? { on: "accent" as const } : worn === "afterhours" ? { on: "accent-2" as const } : {})} />;
+}
+
+function Footer({ brand, address, rooms, contact, links, line, next, lines, social }: SlotProps["footer"]) {
   const follow = useFollow();
   return (
     <footer className="sk-foot">
@@ -123,7 +137,8 @@ function Footer({ brand, address, rooms, contact, links, line, next }: SlotProps
           <a className="sk-mono sk-foot-a" href={contact.href}>
             {contact.email}
           </a>
-          <span className="sk-foot-line">{line}</span>
+          {lines.length === 0 ? <span className="sk-foot-line">{line}</span> : <OwnLines lines={lines} prefix="sk" />}
+          <SocialLinks social={social} prefix="sk" />
         </div>
       </div>
       <div className="sk-giant" aria-hidden="true">
@@ -277,6 +292,7 @@ function listOf(id: SlotProps["show.card"]["list"], hid: string, entries: (v: { 
 
 /** The family's drawing of each slot (Poster, Editorial and Afterhours wear the same markup, each its own sheet). */
 export const FAMILY: { readonly [K in SlotId]: ComponentType<SlotProps[K]> } = {
+  announcement: Announcement,
   header: Header,
   footer: Footer,
   "home.hero": Hero,

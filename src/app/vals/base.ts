@@ -8,6 +8,8 @@ import { dirFor, isLocaleTag } from "../../i18n/locales.ts";
 import { tr } from "../../i18n/tr.ts";
 import { cssUrl, hsh, wave } from "../art.ts";
 import { accentFor } from "../brand.ts";
+import { lookNow } from "../skinPreview.ts";
+import { ownerThemeOf } from "../theme.ts";
 import { avatarTint, WAVE_INK } from "../look.ts";
 import { AUDIENCE, STAFF } from "../sides.ts";
 import type { WaveApp } from "../wave.ts";
@@ -94,7 +96,7 @@ export function renderVals(app: WaveApp): V {
     loadFailed: s.loadError || (app.persona === "audience" && app.venueFailed()),
     retry: () => app.retryVenue(),
     // The owner's accent, held (`../brand.ts`), on the audience side; the box office keeps the venue's own.
-    waveMark: wave(88, 7, () => 1, 7, accentFor(w?.settings ?? null, light), 1.4),
+    waveMark: wave(88, 7, () => 1, 7, accentFor(app.persona === "audience" ? ownerThemeOf(lookNow(w?.settings.look)) : (w?.settings ?? null), light), 1.4),
     skelBg: cssUrl(wave(240, 48, () => 0.9, 11, WAVE_INK(light), 2)),
     brand: venue,
     brandLabel: tr("{venue} — what's on", { venue }),

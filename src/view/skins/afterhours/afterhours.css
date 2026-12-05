@@ -190,3 +190,6 @@
 :root[data-skin="afterhours"] .sk-next { display: block; font-family: var(--font-mono); font-weight: var(--weight-semibold); color: var(--fg); }
 :root[data-skin="afterhours"] .sk-tab[aria-current="page"] { color: var(--fg); }
 :root[data-skin="afterhours"] .sk-tab[aria-current="page"] svg { color: var(--accent); }
+
+/* ── the owner's one line on the lime, in mono capitals as the stubs' words ── */
+:root[data-skin="afterhours"] .sk-ann-in { font-family: var(--font-mono); font-weight: var(--weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; }

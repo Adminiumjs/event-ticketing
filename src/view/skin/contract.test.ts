@@ -80,7 +80,7 @@ describe("the audience site's skin contract", () => {
   it("is a contract the kit reads", () => {
     expect(contractProblems(contract)).toEqual([]);
     const parsed = parseContract(contract);
-    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["events", "1.1", "1.1", "venue"]);
+    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["events", "1.2", "1.1", "venue"]);
   });
 
   it("names what the site's own code draws (the kit's conformance check)", () => {
@@ -169,6 +169,24 @@ describe("the audience site's skin contract", () => {
     expect(contract.slots["show.card"]!.props["list"]).toEqual({ kind: "enum", values: ["week", "soon", "coming", "announced"] });
   });
 
+  it("1.2: takes the owner's announcement above the header and the footer's own lines and links, each optional", () => {
+    expect(contract.slots["announcement"]).toEqual({
+      props: { text: { kind: "text" }, link: { kind: "object", props: { label: { kind: "text" }, to: { kind: "target" } }, optional: true } },
+      words: ["label"],
+    });
+    expect(contract.slots["announcement"]!.hosts ?? []).toEqual([]);
+    expect(contract.rulesSlots).not.toContain("announcement");
+    expect(contract.slots["footer"]!.props["lines"]).toEqual({ kind: "list", of: { kind: "text" }, optional: true });
+    expect(contract.slots["footer"]!.props["social"]).toEqual({ kind: "list", of: { kind: "object", props: { label: { kind: "text" }, to: { kind: "target" } } }, optional: true });
+    // A package that draws the announcement fits 1.2, never the 1.1 it was not written for.
+    const fern = read("skins/fernlight/skin.json") as Record<string, unknown>;
+    const files = (read("skins/fernlight/manifest.json") as { addOn: { skin: { assets: string[] } } }).addOn.skin.assets;
+    const withAnn = structuredClone(fern);
+    (withAnn["slots"] as Record<string, unknown>)["announcement"] = { t: "stack", c: [{ t: "text", text: "{text}" }, { t: "link", to: "{link.to}", text: "{link.label}" }] };
+    expect(checkSkin(contract, withAnn, files).problems).toEqual([]);
+    expect(checkSkin(read("skin-contracts/1.1.json") as SkinContract, withAnn, files).ok).toBe(false);
+  });
+
   it("builds the hero, the lists, their cards and the footer with exactly the contract's fields", async () => {
     const v = await siteValues();
     const held = (slot: string, value: unknown) => {
@@ -180,6 +198,8 @@ describe("the audience site's skin contract", () => {
     };
     held("header", v["slotHeader"]);
     held("footer", v["slotFooter"]);
+    // The sample venue sets no announcement: the slot is not drawn (a set one is held below).
+    expect(v["slotAnnouncement"]).toBeNull();
     held("home.hero", v["slotHero"]);
     for (const [slot, key] of [["home.week", "slotWeek"], ["home.soon", "slotSoon"], ["home.coming", "slotComing"], ["home.announced", "slotAnnounced"]] as const) held(slot, v[key]);
     const items = ["slotWeek", "slotSoon", "slotComing", "slotAnnounced"].flatMap((k) => (v[k] as { items: V[] }).items);
@@ -208,9 +228,8 @@ describe("the audience site's skin contract", () => {
     expect(Object.keys(contract.slots)).not.toContain("legal");
     expect(Object.keys(contract.hosts)).not.toContain("legal");
     expect(Object.keys(contract.slots)).not.toContain("home.festival");
-    // Nothing to announce yet (the owner's announcement adds it as a minor), and no page text: the legal pages are the
-    // venue's own rules screens, never a slot.
-    expect(Object.keys(contract.slots)).not.toContain("announcement");
+    // No page text: the legal pages are the venue's own rules screens, never a slot. 1.2's announcement is no rules
+    // slot: a package draws it on the free screens only.
     expect(Object.keys(contract.slots)).not.toContain("page.text");
     expect(contract.rulesSlots).toEqual(["header", "footer"]);
   });
@@ -240,7 +259,7 @@ describe("the audience site's skin contract", () => {
     const manifest = read("skins/fernlight/manifest.json") as { key: string; addOn: { attaches: { app: string }[]; skin: { of: unknown; data: string; assets: string[] } } };
     expect(manifest.key).toMatch(/^local-/);
     expect(manifest.addOn.attaches).toEqual([{ app: "events" }]);
-    // Written for 1.0, it fits 1.1 as it is: a minor only adds.
+    // Written for 1.0, it fits 1.2 as it is: a minor only adds.
     expect(manifest.addOn.skin.of).toEqual({ app: "events", contract: "1.0" });
     const files = manifest.addOn.skin.assets;
     expect(checkSkin(contract, fern, files)).toEqual({ ok: true, problems: [] });
@@ -282,6 +301,6 @@ describe("the audience site's skin contract", () => {
     expect(SKIN_CONTRACT).toBe(contract.contract);
     expect(manifest.frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: contract.contract });
     expect(manifest.frontends.find((f) => f.side === "staff")?.skin).toBeUndefined();
-    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.1" });
+    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.2" });
   });
 });

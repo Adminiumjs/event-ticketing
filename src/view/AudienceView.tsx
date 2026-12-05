@@ -1,11 +1,12 @@
 // Drawn from the Waveform design (its template ported to JSX): the layout, as drawn.
 // Every value comes from the screens' values bag `v` (../app/vals/*.ts).
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { tr } from "../i18n/tr.ts";
 import { Icon, roving, st, trx } from "./dom.tsx";
 import { ContractButton } from "./ContractButton.tsx";
 import { LegalLines } from "./LegalLines.tsx";
+import { PreviewBand } from "./PreviewBand.tsx";
 import { BeforeContract, CancelScreen, LegalBand, LegalScreen } from "./legal.tsx";
 import { ValuesContext } from "./skin/context.ts";
 import { isRulesScreen, VenueSkin } from "./skin/kit.tsx";
@@ -21,9 +22,198 @@ export function AudienceView({ v }: { v: any }) {
   // A built-in skin draws What's on's own blocks (the filters, the switches, the festival band) and the phone's tab
   // bar with its classes: the same controls, words and order (`./skins/family.tsx`).
   const skinned = useWorn() !== "venue";
+  // What's on's own blocks, each drawn where the owner's order puts it (`homeSections`, `../app/vals/audience.ts`):
+  // the filters and the calendar (or the empty list) stay with the first column of lists, right above them.
+  const filters = (
+    <div style={st("display:flex; flex-direction:column; gap:12px;")}>
+      <div role="group" aria-label={tr("Kind of night")} className={skinned ? "wv-hide sk-kinds" : "wv-hide"} style={skinned ? undefined : st("display:flex; gap:6px; overflow-x:auto; padding-block:2px;")}>
+        {(v.filters ?? []).map((f: any, i_f: number) => (
+          <Fragment key={f.id ?? i_f}>
+            <button className={skinned ? "sk-kindf" : "wv-gi"} onClick={f.go} aria-pressed={f.on} style={skinned ? undefined : st(f.style)}>
+              {f.label}
+            </button>
+          </Fragment>
+        ))}
+      </div>
+      {" "}
+      <div style={st("display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center;")}>
+        <div role="group" aria-label={tr("Room")} className={skinned ? "sk-seg" : undefined} style={skinned ? undefined : st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
+          {(v.rooms ?? []).map((r: any, i_r: number) => (
+            <Fragment key={r.id ?? i_r}>
+              <button onClick={r.go} aria-pressed={r.on} style={skinned ? undefined : st(r.style)}>
+                {r.label}
+              </button>
+            </Fragment>
+          ))}
+        </div>
+        {" "}
+        <div role="group" aria-label={tr("View")} className={skinned ? "sk-seg" : undefined} style={skinned ? undefined : st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
+          {(v.views ?? []).map((r: any, i_r: number) => (
+            <Fragment key={r.id ?? i_r}>
+              <button onClick={r.go} aria-pressed={r.on} style={skinned ? undefined : st(r.style)}>
+                <Icon name={r.icon} style={st("width:14px;height:14px;")} />
+                {r.label}
+              </button>
+            </Fragment>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+  const lists: Record<string, ReactNode> = {
+    week: v.week.length ? (
+      <>
+        <Slot id="home.week" props={v.slotWeek} />
+      </>
+    ) : null,
+    festival: (
+      <>
+        {v.festBand && skinned ? <FestBand fest={v.fest} cta={v.festCta} go={v.goFest} /> : null}
+        {v.festBand && !skinned ? (
+          <>
+            <button className="wv-card" onClick={v.goFest} style={st(`position:relative; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; min-height:${v.L.bandH}; padding:${v.L.bandPad}; border:0; border-radius:calc(var(--radius-card) + 6px); overflow:hidden; text-align:start; container-type:inline-size; ${v.fest.p.bg}`)}>
+              <span style={st(v.fest.p.glyph)}>
+                {v.fest.p.letter}
+              </span>
+              <span aria-hidden="true" style={st(v.fest.p.veil)}></span>
+              {" "}
+              <span style={st(`position:relative; font-family:var(--font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold); letter-spacing:.08em; text-transform:uppercase; color:${v.fest.p.ink};`)}>
+                {v.fest.eyebrow}
+              </span>
+              {" "}
+              <span style={st(`position:relative; font-size:${v.L.bandTitle}; font-weight:var(--weight-heavy); letter-spacing:-.06em; line-height:.88; text-transform:uppercase; color:${v.fest.p.ink}; text-wrap:balance;`)}>
+                {v.fest.name}
+              </span>
+              {" "}
+              <span style={st("position:relative; display:flex; flex-wrap:wrap; gap:10px; align-items:center;")}>
+                <span style={st(`font-size:var(--text-base); font-weight:var(--weight-bold); color:${v.fest.p.ink};`)}>
+                  {v.fest.line}
+                </span>
+                {" "}
+                <span style={st(`display:inline-flex; align-items:center; gap:6px; height:36px; padding-inline:14px; border-radius:var(--radius-pill); background:${v.fest.p.ink}; color:${v.fest.p.base}; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-heavy);`)}>
+                  {v.festCta}
+                  <Icon name={"arrow-right"} style={st("width:15px;height:15px;")} />
+                </span>
+              </span>
+            </button>
+          </>
+        ) : null}
+      </>
+    ),
+    soon: v.soon.length ? (
+      <>
+        <Slot id="home.soon" props={v.slotSoon} />
+      </>
+    ) : null,
+    coming: v.coming.length ? (
+      <>
+        <Slot id="home.coming" props={v.slotComing} />
+      </>
+    ) : null,
+    announced: v.announced.length ? (
+      <>
+        <Slot id="home.announced" props={v.slotAnnounced} />
+      </>
+    ) : null,
+  };
+  const listColumn = (sections: readonly string[], first: boolean): ReactNode => (
+    <div style={st(`max-width:1280px; width:100%; margin-inline:auto; padding-inline:${v.L.padX}; display:flex; flex-direction:column; gap:${v.L.gapBig};`)}>
+      {first ? filters : null}
+      {" "}
+      {v.listView ? (
+        <>
+          {sections.map((id) => (
+            <Fragment key={id}>{lists[id]}</Fragment>
+          ))}
+          {first ? v.emptyList ? (
+            <>
+              <div style={st("display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:64px 20px; border-radius:calc(var(--radius-card) + 6px); border:1px dashed var(--border-strong);")}>
+                <h2 style={st("margin:0; font-size:var(--text-2xl); font-weight:var(--weight-heavy); letter-spacing:-.04em;")}>
+                  {tr("Nothing like that coming up")}
+                </h2>
+                {" "}
+                <p style={st("margin:0; font-size:var(--text-base); font-weight:var(--weight-medium); color:var(--fg-muted);")}>
+                  {tr("Try another kind of night, or the other room.")}
+                </p>
+                {" "}
+                <button className="wv-btn" onClick={v.clearFilters} style={st(v.s.btnP)}>
+                  {tr("Show everything")}
+                </button>
+              </div>
+            </>
+          ) : null : null}
+        </>
+      ) : null}
+      {" "}
+      {first ? v.calView ? (
+        <>
+          <section aria-labelledby="cal-h" style={st("display:flex; flex-direction:column; gap:14px;")}>
+            <div style={st("display:flex; align-items:center; gap:10px;")}>
+              <h2 id="cal-h" style={st(`margin:0; flex:1; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
+                {v.cal.title}
+              </h2>
+              {" "}
+              <button className="wv-gi" onClick={v.cal.prev} disabled={v.cal.prevOff} aria-label={tr("Previous month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-control); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
+                <Icon name={"chevron-left"} style={st("width:18px;height:18px;")} />
+              </button>
+              {" "}
+              <button className="wv-gi" onClick={v.cal.next} disabled={v.cal.nextOff} aria-label={tr("Next month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-control); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
+                <Icon name={"chevron-right"} style={st("width:18px;height:18px;")} />
+              </button>
+            </div>
+            {" "}
+            <div role="grid" aria-labelledby="cal-h" onKeyDown={(e) => roving(e, "[data-cal-day]", { row: 7 })} style={st("display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px;")}>
+              <div role="row" style={st("display:contents;")}>
+                {(v.cal.heads ?? []).map((h: any, i_h: number) => (
+                  <span key={i_h} role="columnheader" style={st("padding:6px 4px; font-family:var(--font-mono); font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-subtle); text-transform:uppercase; text-align:center;")}>
+                    {h}
+                  </span>
+                ))}
+              </div>
+              {(v.cal.weeks ?? []).map((wk: any) => (
+                <div key={wk.k} role="row" style={st("display:contents;")}>
+                  {(wk.cells ?? []).map((c: any, i_c: number) => (
+                    <div key={c.k ?? i_c} role="gridcell" style={st("display:contents;")}>
+                      {c.blank ? (
+                        <span style={st(c.style)}></span>
+                      ) : (
+                        <button data-cal-day="1" tabIndex={c.tab} onClick={c.open ?? undefined} aria-disabled={c.off ? true : undefined} aria-label={c.label} style={st(c.style)}>
+                          <span style={st("font-family:var(--font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold);")}>
+                            {c.num}
+                          </span>
+                          {" "}
+                          <span style={st("display:flex; flex-direction:column; gap:3px; width:100%;")}>
+                            {(c.evs ?? []).map((d: any, i_d: number) => (
+                              <Fragment key={d.id ?? i_d}>
+                                <span style={st("display:flex; align-items:center; gap:5px; min-width:0;")}>
+                                  <span style={st(`width:8px; height:8px; flex-shrink:0; border-radius:50%; background:${d.dot};`)}></span>
+                                  {v.wide ? (
+                                    <span style={st("font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;")}>
+                                      {d.name}
+                                    </span>
+                                  ) : null}
+                                </span>
+                              </Fragment>
+                            ))}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      ) : null : null}
+    </div>
+  );
   return (
     <ValuesContext.Provider value={v}>
     <VenueSkin view={v.view} language={v.langCode}>
+    {/* A Skin preview's band (only in a tab the box office's Skin pane opened), then the owner's one line. */}
+    <PreviewBand />
+    {v.slotAnnouncement ? <Slot id="announcement" props={v.slotAnnouncement} /> : null}
     <Slot id="header" props={v.slotHeader} />
     {" "}
     <main id="wv-main" {...(isRulesScreen(v.view) ? { "data-kit-rules-main": "" } : {})} style={st("flex:1 0 auto; display:flex; flex-direction:column;")}>
@@ -56,183 +246,13 @@ export function AudienceView({ v }: { v: any }) {
       {v.scr.home ? (
         <>
           <div className="wv-screen" style={st(`display:flex; flex-direction:column; gap:${v.L.gapBig}; padding-block-end:48px;`)}>
-            {v.slotHero ? <Slot id="home.hero" props={v.slotHero} /> : null}
+            {/* What's on's sections in the owner's order (the Skin pane): the hero apart, the lists in a column with the
+                filters right above them; with the venue's own order this is the page as it always was. */}
+            {v.homeBefore.length > 0 ? listColumn(v.homeBefore, true) : null}
+            {v.homeHero && v.slotHero ? <Slot id="home.hero" props={v.slotHero} /> : null}
+            {v.homeHero ? null : <h1 className="wv-sr">{v.venueName}</h1>}
             {" "}
-            <div style={st(`max-width:1280px; width:100%; margin-inline:auto; padding-inline:${v.L.padX}; display:flex; flex-direction:column; gap:${v.L.gapBig};`)}>
-              <div style={st("display:flex; flex-direction:column; gap:12px;")}>
-                <div role="group" aria-label={tr("Kind of night")} className={skinned ? "wv-hide sk-kinds" : "wv-hide"} style={skinned ? undefined : st("display:flex; gap:6px; overflow-x:auto; padding-block:2px;")}>
-                  {(v.filters ?? []).map((f: any, i_f: number) => (
-                    <Fragment key={f.id ?? i_f}>
-                      <button className={skinned ? "sk-kindf" : "wv-gi"} onClick={f.go} aria-pressed={f.on} style={skinned ? undefined : st(f.style)}>
-                        {f.label}
-                      </button>
-                    </Fragment>
-                  ))}
-                </div>
-                {" "}
-                <div style={st("display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center;")}>
-                  <div role="group" aria-label={tr("Room")} className={skinned ? "sk-seg" : undefined} style={skinned ? undefined : st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
-                    {(v.rooms ?? []).map((r: any, i_r: number) => (
-                      <Fragment key={r.id ?? i_r}>
-                        <button onClick={r.go} aria-pressed={r.on} style={skinned ? undefined : st(r.style)}>
-                          {r.label}
-                        </button>
-                      </Fragment>
-                    ))}
-                  </div>
-                  {" "}
-                  <div role="group" aria-label={tr("View")} className={skinned ? "sk-seg" : undefined} style={skinned ? undefined : st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
-                    {(v.views ?? []).map((r: any, i_r: number) => (
-                      <Fragment key={r.id ?? i_r}>
-                        <button onClick={r.go} aria-pressed={r.on} style={skinned ? undefined : st(r.style)}>
-                          <Icon name={r.icon} style={st("width:14px;height:14px;")} />
-                          {r.label}
-                        </button>
-                      </Fragment>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              {" "}
-              {v.listView ? (
-                <>
-                  {v.week.length ? (
-                    <>
-                      <Slot id="home.week" props={v.slotWeek} />
-                    </>
-                  ) : null}
-                  {" "}
-                  {v.festBand && skinned ? <FestBand fest={v.fest} cta={v.festCta} go={v.goFest} /> : null}
-                  {v.festBand && !skinned ? (
-                    <>
-                      <button className="wv-card" onClick={v.goFest} style={st(`position:relative; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; min-height:${v.L.bandH}; padding:${v.L.bandPad}; border:0; border-radius:calc(var(--radius-card) + 6px); overflow:hidden; text-align:start; container-type:inline-size; ${v.fest.p.bg}`)}>
-                        <span style={st(v.fest.p.glyph)}>
-                          {v.fest.p.letter}
-                        </span>
-                        <span aria-hidden="true" style={st(v.fest.p.veil)}></span>
-                        {" "}
-                        <span style={st(`position:relative; font-family:var(--font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold); letter-spacing:.08em; text-transform:uppercase; color:${v.fest.p.ink};`)}>
-                          {v.fest.eyebrow}
-                        </span>
-                        {" "}
-                        <span style={st(`position:relative; font-size:${v.L.bandTitle}; font-weight:var(--weight-heavy); letter-spacing:-.06em; line-height:.88; text-transform:uppercase; color:${v.fest.p.ink}; text-wrap:balance;`)}>
-                          {v.fest.name}
-                        </span>
-                        {" "}
-                        <span style={st("position:relative; display:flex; flex-wrap:wrap; gap:10px; align-items:center;")}>
-                          <span style={st(`font-size:var(--text-base); font-weight:var(--weight-bold); color:${v.fest.p.ink};`)}>
-                            {v.fest.line}
-                          </span>
-                          {" "}
-                          <span style={st(`display:inline-flex; align-items:center; gap:6px; height:36px; padding-inline:14px; border-radius:var(--radius-pill); background:${v.fest.p.ink}; color:${v.fest.p.base}; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-heavy);`)}>
-                            {v.festCta}
-                            <Icon name={"arrow-right"} style={st("width:15px;height:15px;")} />
-                          </span>
-                        </span>
-                      </button>
-                    </>
-                  ) : null}
-                  {" "}
-                  {v.soon.length ? (
-                    <>
-                      <Slot id="home.soon" props={v.slotSoon} />
-                    </>
-                  ) : null}
-                  {" "}
-                  {v.coming.length ? (
-                    <>
-                      <Slot id="home.coming" props={v.slotComing} />
-                    </>
-                  ) : null}
-                  {" "}
-                  {v.announced.length ? (
-                    <>
-                      <Slot id="home.announced" props={v.slotAnnounced} />
-                    </>
-                  ) : null}
-                  {" "}
-                  {v.emptyList ? (
-                    <>
-                      <div style={st("display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; padding:64px 20px; border-radius:calc(var(--radius-card) + 6px); border:1px dashed var(--border-strong);")}>
-                        <h2 style={st("margin:0; font-size:var(--text-2xl); font-weight:var(--weight-heavy); letter-spacing:-.04em;")}>
-                          {tr("Nothing like that coming up")}
-                        </h2>
-                        {" "}
-                        <p style={st("margin:0; font-size:var(--text-base); font-weight:var(--weight-medium); color:var(--fg-muted);")}>
-                          {tr("Try another kind of night, or the other room.")}
-                        </p>
-                        {" "}
-                        <button className="wv-btn" onClick={v.clearFilters} style={st(v.s.btnP)}>
-                          {tr("Show everything")}
-                        </button>
-                      </div>
-                    </>
-                  ) : null}
-                </>
-              ) : null}
-              {" "}
-              {v.calView ? (
-                <>
-                  <section aria-labelledby="cal-h" style={st("display:flex; flex-direction:column; gap:14px;")}>
-                    <div style={st("display:flex; align-items:center; gap:10px;")}>
-                      <h2 id="cal-h" style={st(`margin:0; flex:1; font-size:${v.L.h2}; font-weight:var(--weight-heavy); letter-spacing:-.045em;`)}>
-                        {v.cal.title}
-                      </h2>
-                      {" "}
-                      <button className="wv-gi" onClick={v.cal.prev} disabled={v.cal.prevOff} aria-label={tr("Previous month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-control); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
-                        <Icon name={"chevron-left"} style={st("width:18px;height:18px;")} />
-                      </button>
-                      {" "}
-                      <button className="wv-gi" onClick={v.cal.next} disabled={v.cal.nextOff} aria-label={tr("Next month")} style={st("width:40px; height:40px; border-radius:var(--radius-control); border:1px solid var(--border-control); background:var(--surface); display:flex; align-items:center; justify-content:center;")}>
-                        <Icon name={"chevron-right"} style={st("width:18px;height:18px;")} />
-                      </button>
-                    </div>
-                    {" "}
-                    <div role="grid" aria-labelledby="cal-h" onKeyDown={(e) => roving(e, "[data-cal-day]", { row: 7 })} style={st("display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px;")}>
-                      <div role="row" style={st("display:contents;")}>
-                        {(v.cal.heads ?? []).map((h: any, i_h: number) => (
-                          <span key={i_h} role="columnheader" style={st("padding:6px 4px; font-family:var(--font-mono); font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-subtle); text-transform:uppercase; text-align:center;")}>
-                            {h}
-                          </span>
-                        ))}
-                      </div>
-                      {(v.cal.weeks ?? []).map((wk: any) => (
-                        <div key={wk.k} role="row" style={st("display:contents;")}>
-                          {(wk.cells ?? []).map((c: any, i_c: number) => (
-                            <div key={c.k ?? i_c} role="gridcell" style={st("display:contents;")}>
-                              {c.blank ? (
-                                <span style={st(c.style)}></span>
-                              ) : (
-                                <button data-cal-day="1" tabIndex={c.tab} onClick={c.open ?? undefined} aria-disabled={c.off ? true : undefined} aria-label={c.label} style={st(c.style)}>
-                                  <span style={st("font-family:var(--font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold);")}>
-                                    {c.num}
-                                  </span>
-                                  {" "}
-                                  <span style={st("display:flex; flex-direction:column; gap:3px; width:100%;")}>
-                                    {(c.evs ?? []).map((d: any, i_d: number) => (
-                                      <Fragment key={d.id ?? i_d}>
-                                        <span style={st("display:flex; align-items:center; gap:5px; min-width:0;")}>
-                                          <span style={st(`width:8px; height:8px; flex-shrink:0; border-radius:50%; background:${d.dot};`)}></span>
-                                          {v.wide ? (
-                                            <span style={st("font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;")}>
-                                              {d.name}
-                                            </span>
-                                          ) : null}
-                                        </span>
-                                      </Fragment>
-                                    ))}
-                                  </span>
-                                </button>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                </>
-              ) : null}
-            </div>
+            {listColumn(v.homeAfter, v.homeBefore.length === 0)}
           </div>
         </>
       ) : null}

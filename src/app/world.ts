@@ -119,6 +119,11 @@ export interface Settings {
   accentDark: string | null;
   /** The built-in skin it chose (`../view/skins/`): its id as stored, null for none (the venue's own). */
   skin: string | null;
+  /**
+   * The row as served: the owner's theme over the skin is read from it (`theme.ts`, through a Skin preview's values
+   * when the tab is one, `skinPreview.ts`). An install that serves none of its columns reads as the skin's own.
+   */
+  look: Readonly<Record<string, unknown>>;
   address: string;
   contactEmail: string;
   gettingThere: string[];
@@ -181,6 +186,7 @@ export function settingsOf(row: Row | undefined, logoUrl: string | null = null):
     accent: str(r["accent"])?.trim() ?? null,
     accentDark: str(r["accent_dark"])?.trim() ?? null,
     skin: str(r["skin"]),
+    look: r,
     address: str(r["address"]) ?? "",
     contactEmail: str(r["contact_email"]) ?? "",
     gettingThere: lines(r["getting_there"]),

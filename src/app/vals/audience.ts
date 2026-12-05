@@ -8,6 +8,8 @@ import type { TypeLeft } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { poster, wave, type Poster } from "../art.ts";
 import { accentFor } from "../brand.ts";
+import { lookNow } from "../skinPreview.ts";
+import { announcementOf, contactLinesOf, footerLinksOf, ownerThemeOf, shownSections } from "../theme.ts";
 import { aboutRoute, routeOf, showRoute } from "../../view/skin/routes.ts";
 import type { Availability, DateParts, ShowItem, ShowState, SlotProps } from "../../view/skin/props.ts";
 import { day0, dayKey, dayOf, dur, fD, fMonth, fT, fWd, fMon, money, sameDay } from "../fmt.ts";
@@ -518,7 +520,7 @@ export function paceOf(app: WaveApp, r: Reading, width: number): { on: boolean; 
   const counts = onTypes.map((t) => r.left?.get(t.id)?.left);
   const all = counts.length > 0 && counts.every((c) => typeof c === "number");
   const soldOut = r.states.length > 0 && r.states.every((x) => x === "soldout");
-  const accent = accentFor(app.world()?.settings ?? null, app.light());
+  const accent = accentFor(ownerThemeOf(lookNow(app.world()?.settings.look)), app.light());
   if (soldOut) return { on: true, src: wave(width, 24, () => 0.05, r.show.id, accent, 1.6), alt: tr("Sold out: the line is flat."), left: 0 };
   if (!all) return { on: false, src: "", alt: "", left: null };
   const left = (counts as number[]).reduce((a, b) => a + b, 0);
@@ -614,9 +616,13 @@ export function audienceVals(app: WaveApp, v: V): V {
   // The chrome's slots (`../../view/skin/props.ts`), and where a slot's link goes.
   out["goRoute"] = (to: string) => followRoute(app, w, to);
   out["routePath"] = (to: string) => routePath(w, fest, to);
-  // The owner's own look (`../brand.ts`): the logo beside the name and the line under it, each where the owner set one.
+  // The owner's own look (`../brand.ts`): the logo beside the name and the line under it, each where the owner set one;
+  // the line, the announcement, the footer's own lines and What's on's sections as the row keeps them, or a Skin
+  // preview's unsaved values over it while this tab is one (`../skinPreview.ts`).
+  const look = lookNow(w?.settings.look);
   const logo = w?.settings.logo ?? null;
-  const tagline = w?.settings.tagline ?? null;
+  const taglineTyped = typeof look["tagline"] === "string" ? look["tagline"].trim() : "";
+  const tagline = taglineTyped === "" ? null : taglineTyped;
   out["slotHeader"] = { brand: { name: out["venueName"] as string, logo: logo === null ? null : { url: logo, alt: out["venueName"] as string }, tagline } } satisfies Omit<SlotProps["header"], "t">;
   const next = w === null ? null : nextShow(app, w);
   out["slotFooter"] = {
@@ -633,7 +639,23 @@ export function audienceVals(app: WaveApp, v: V): V {
     // The legal band's links, read-only: the pages the venue has written, then the withdrawal pair where it applies.
     legal: bandLinks(w).map((link) => ({ label: link.label, to: link.to })),
     next: next === null ? null : { name: next.name, date: dateParts(next).line, to: showRoute(next.id) },
+    // The owner's own lines, in place of the © line, and the venue's pages elsewhere (the Skin pane).
+    lines: contactLinesOf(look["footer_contact"]),
+    social: footerLinksOf(look["footer_links"]).map((l) => ({ label: l.network, to: l.to })),
   } satisfies Omit<SlotProps["footer"], "t">;
+  // The owner's one line above the header, while it is on and written: a link to a page the site can't open now (no
+  // festival listed) is left out, its words too.
+  const ann = announcementOf(look);
+  const annLink = ann?.link ?? null;
+  const annOpen = annLink !== null && (/^(https|mailto):/i.test(annLink.to) || routePath(w, fest, annLink.to) !== null);
+  out["slotAnnouncement"] = ann === null ? null : ({ text: ann.text, link: annOpen ? annLink : null } satisfies Omit<SlotProps["announcement"], "t">);
+  // What's on's sections in the owner's order: the lists before the hero, the hero (or, hidden, the venue's name as
+  // the page's heading for a reader), the lists after it. The venue's own order is the page as it always was.
+  const sections = shownSections(look["home_sections"]);
+  const heroAt = sections.indexOf("hero");
+  out["homeHero"] = heroAt !== -1;
+  out["homeBefore"] = heroAt === -1 ? [] : sections.slice(0, heroAt);
+  out["homeAfter"] = heroAt === -1 ? sections : sections.slice(heroAt + 1);
   // The page nobody found.
   out["nf"] = {
     on: scr["404"],

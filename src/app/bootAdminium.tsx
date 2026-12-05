@@ -20,6 +20,15 @@ import { WaveApp, type BoxScreen, type Screen } from "./wave.ts";
 
 export type StartupFailure = (detail: string, code: string | null) => void;
 
+/** An address's origin, read against the page's own (`""` is this same origin). */
+function originOf(url: string): string {
+  try {
+    return new URL(url, window.location.href).origin;
+  } catch {
+    return window.location.origin;
+  }
+}
+
 export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Promise<void> {
   const lang = resolveLocale(typeof navigator === "undefined" ? [] : navigator.languages);
   const theme = window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -63,6 +72,13 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
     app = new WaveApp({ audience: port }, "audience", { lang, theme });
     // Signed out on another device, or the details deleted: this tab lets go too, and says so.
     port.onSessionEnded(() => app.buyer.sessionEnded());
+    // A tab the box office's Skin pane opened as its preview takes the unsaved skin from it, and only from it: the
+    // site's own origin and the Adminium's it talks to, from the served config (`./skinPreview.ts`). Never inside
+    // Adminium's frame.
+    if (window.parent === window) {
+      const { startSkinPreview } = await import("./skinPreview.ts");
+      startSkinPreview([window.location.origin, originOf(served.baseUrl)]);
+    }
     // The install's own skin, when it has one: loaded within the kit's budget or not at all, before the first paint.
     // An open tab asks the config again when it is shown: a skin taken away drops at once.
     if (served.skin !== undefined) {
@@ -85,8 +101,8 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
     // The built-in skin the venue chose, its sheet in before the first paint; an install's own skin package is the look instead.
     const { SKIN } = await import("../view/skin/kit.tsx");
     if (SKIN.getState().skin === null) {
-      const [{ wearSkin }, { skinOf }] = await Promise.all([import("../view/skins/index.ts"), import("../view/skins/choose.ts")]);
-      await wearSkin(skinOf(app.world()?.settings.skin ?? null));
+      const [{ wearSkin }, { skinOf }, { lookNow }] = await Promise.all([import("../view/skins/index.ts"), import("../view/skins/choose.ts"), import("./skinPreview.ts")]);
+      await wearSkin(skinOf(lookNow(app.world()?.settings.look)["skin"] ?? null));
     }
   }
 

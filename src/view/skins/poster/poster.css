@@ -138,3 +138,7 @@
   :root[data-skin="poster"] .sk-hero-sticker,
   :root[data-skin="poster"] .sk-sticker { transform: none; }
 }
+
+/* ── the owner's one line on the accent, ruled under like the header ── */
+:root[data-skin="poster"] .sk-ann { border-block-end: 2px solid var(--fg); }
+:root[data-skin="poster"] .sk-ann-in { font-family: var(--font-heading); font-weight: var(--weight-heavy); }

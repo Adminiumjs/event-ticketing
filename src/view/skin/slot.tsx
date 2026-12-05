@@ -24,6 +24,7 @@ type T = typeof tr;
 
 /** Each slot's own words, from the venue's messages (`tr`, so the words collector finds each sentence). */
 export const WORDS: { [K in SlotId]: (t: T) => SlotProps[K]["t"] } = {
+  announcement: () => ({ label: tr("Announcement") }),
   header: () => ({}),
   footer: () => ({}),
   "home.hero": () => ({}),

@@ -11,10 +11,13 @@ import { OverlaysView } from "../view/OverlaysView.tsx";
 import { StaffView } from "../view/StaffView.tsx";
 import { isRulesScreen, SKIN } from "../view/skin/kit.tsx";
 import { useWornSkin, WornSkin } from "../view/skins/index.ts";
+import { LOOKS } from "../view/skins/looks.ts";
 import { skinOf } from "../view/skins/choose.ts";
 import { st } from "../view/dom.tsx";
 import { boxOf } from "./box.ts";
-import { applyBrand } from "./brand.ts";
+import { applyBrandCss, brandCss, packageLook } from "./brand.ts";
+import { lookNow, usePreview } from "./skinPreview.ts";
+import { ownerThemeOf } from "./theme.ts";
 import { AUDIENCE, STAFF } from "./sides.ts";
 import { docTitle } from "./title.ts";
 import { renderVals } from "./vals/base.ts";
@@ -152,17 +155,21 @@ export function WaveRoot({ app }: { app: WaveApp }) {
       window.removeEventListener("beforeunload", onLeave);
     };
   }, [app]);
+  // A Skin preview's values (a tab the box office's Skin pane opened): the page is drawn again as they come.
+  usePreview();
   const v = renderVals(app);
-  // The owner's own accent on the audience side, held to AA (`brand.ts`); the box office and the door keep the venue's.
-  const owner = AUDIENCE && app.persona === "audience" ? (app.world()?.settings ?? null) : null;
-  const accent = owner?.accent ?? null;
-  const accentDark = owner?.accentDark ?? null;
+  const audience = AUDIENCE && app.persona === "audience";
+  // The owner's theme on the audience side (`theme.ts`, a Skin preview's values over the saved row while this tab is
+  // one), held to AA over the skin worn (`brand.ts`); the box office and the door keep the venue's own.
+  const look = audience ? lookNow(app.world()?.settings.look) : null;
   // The built-in skin the venue chose (`../view/skins/`), on the audience side only: a skin package the install wears
   // is the look instead (the built-in one comes off), and the box office and the door are staff, which no skin reaches.
-  const skinned = SKIN.useSkin() !== null;
-  const worn = AUDIENCE && app.persona === "audience" && !skinned ? skinOf(owner?.skin ?? null) : "venue";
+  const loaded = SKIN.useSkin();
+  const skinned = loaded !== null;
+  const worn = audience && !skinned ? skinOf(look?.["skin"] ?? null) : "venue";
   useWornSkin(worn);
-  useEffect(() => applyBrand(accent === null && accentDark === null ? null : { accent, accentDark }, worn), [accent, accentDark, worn]);
+  const brand = look === null ? null : brandCss(ownerThemeOf(look), loaded === null ? LOOKS[worn] : packageLook(LOOKS.venue, loaded.tokens), { packageWorn: loaded !== null });
+  useLayoutEffect(() => applyBrandCss(brand), [brand]);
   // Before the paint: the theme's tokens are set on `<html>` (`tokens.css`), where a skin's sit too, never on the
   // venue's own root, so the first frame is drawn in the theme it was asked in and a skin's dark values win.
   useLayoutEffect(() => {

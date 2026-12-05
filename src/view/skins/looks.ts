@@ -5,9 +5,16 @@
  * its accent in its tint. No drawing and no stylesheet: the audience side's
  * hold (`../../app/brand.ts`) reads the same values the skin's `tokens.css`
  * writes, and each skin's `tokens.test.ts` holds the two equal, so what is
- * measured is what a buyer sees.
+ * measured is what a buyer sees. The box office's Skin pane reads the same
+ * values, so what an owner reads there is what a buyer sees.
+ *
+ * THE FACES. A skin offers its own faces (the ones its sheet serves, so a
+ * chosen face is always loaded while it is worn), Manrope (the venue's own,
+ * always served) and three stacks every device has. A display face
+ * (Unbounded) is only ever a heading. The first of each list is the skin's
+ * own.
  */
-import type { HoldLook } from "@adminiumjs/skin-kit";
+import type { FaceCatalogue, HoldLook } from "@adminiumjs/skin-kit";
 
 import { VENUE_LOOK } from "../../app/look.ts";
 
@@ -21,13 +28,48 @@ export type SkinId = (typeof SKIN_IDS)[number];
 
 export const isSkinId = (value: unknown): value is SkinId => typeof value === "string" && (SKIN_IDS as readonly string[]).includes(value);
 
-/** A skin as the hold reads it: its colours and its accent's share in its tint (`--accent-soft`) per theme. */
+/**
+ * Every face a skin may offer, by the id the settings keep: its stack as the skin's `tokens.css` writes it (the Arabic
+ * face each skin loads beside it in the same stack), and whether it is a heading face only.
+ */
+export const FACES = {
+  manrope: { stack: '"Manrope", system-ui, "Segoe UI", "Noto Sans", "Noto Sans Arabic", sans-serif', name: "Manrope" },
+  system: { stack: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', name: null },
+  serif: { stack: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif', name: null },
+  rounded: { stack: 'ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, sans-serif', name: null },
+  bricolage: { stack: '"Bricolage Grotesque", "Changa", system-ui, sans-serif', name: "Bricolage Grotesque" },
+  "dm-sans": { stack: '"DM Sans", "Changa", system-ui, sans-serif', name: "DM Sans" },
+  fraunces: { stack: '"Fraunces", "Markazi Text", Georgia, serif', name: "Fraunces" },
+  "libre-franklin": { stack: '"Libre Franklin", "Markazi Text", system-ui, sans-serif', name: "Libre Franklin" },
+  unbounded: { stack: '"Unbounded", "Alexandria", system-ui, sans-serif', name: "Unbounded", script: true },
+  "inter-tight": { stack: '"Inter Tight", "Alexandria", system-ui, sans-serif', name: "Inter Tight" },
+} as const satisfies Record<string, { stack: string; name: string | null; script?: boolean }>;
+export type FaceId = keyof typeof FACES;
+export const FACE_IDS = Object.keys(FACES) as FaceId[];
+export const isFaceId = (value: unknown): value is FaceId => typeof value === "string" && Object.hasOwn(FACES, value);
+
+/** The catalogue as the skin kit reads it (`holdOwnerTheme`'s `faces`, `allowedFace`): a display face is a heading only. */
+export const FACE_CATALOGUE: FaceCatalogue = Object.fromEntries(
+  FACE_IDS.map((id) => {
+    const face: { stack: string; script?: boolean } = FACES[id];
+    return [id, face.script === true ? { stack: face.stack, script: true } : { stack: face.stack }];
+  }),
+);
+
+/** The faces every skin offers besides its own: Manrope and the device's three. */
+const SHARED_FACES = ["manrope", "system", "serif", "rounded"] as const satisfies readonly FaceId[];
+
+/**
+ * A skin as the hold reads it: its colours, its accent's share in its tint (`--accent-soft`) per theme, and the faces
+ * an owner may choose over it, by id.
+ */
 export interface SkinLook extends HoldLook {
   accentSoft: Readonly<Record<"light" | "dark", number>>;
+  faces: { heading: readonly FaceId[]; text: readonly FaceId[] };
 }
 
-/** The venue's own (`../../app/tokens.css`): its tint 10% light and 20% dark. */
-export const VENUE_SKIN_LOOK: SkinLook = { ...VENUE_LOOK, accentSoft: { light: 0.1, dark: 0.2 } };
+/** The venue's own (`../../app/tokens.css`): its tint 10% light and 20% dark; Manrope and the device's faces. */
+export const VENUE_SKIN_LOOK: SkinLook = { ...VENUE_LOOK, accentSoft: { light: 0.1, dark: 0.2 }, faces: { heading: SHARED_FACES, text: SHARED_FACES } };
 
 /** Poster's colours (`poster/tokens.css`): the family's, as Maker Shop, Print Shop and Online Ordering wear them. */
 export const POSTER_LOOK: SkinLook = {
@@ -37,6 +79,7 @@ export const POSTER_LOOK: SkinLook = {
     dark: { "--bg": "#0e0e11", "--surface": "#18181d", "--surface-2": "#202027", "--surface-3": "#2b2b34", "--border-control": "#f3f1ea", "--fg": "#f8f6f0", "--fg-muted": "#cecbc3", "--fg-subtle": "#b3b0a8", "--accent-fg": "#0e0e11", "--accent-2": "#ff8c66", "--accent-2-fg": "#0e0e11", "--pos": "#3ecf8e", "--warn": "#e0a458", "--danger": "#ff6b6b", "--info": "#6ea8ff" },
   },
   accentSoft: { light: 0.12, dark: 0.12 },
+  faces: { heading: ["bricolage", "dm-sans", ...SHARED_FACES], text: ["dm-sans", "bricolage", ...SHARED_FACES] },
 };
 
 /** Editorial's colours (`editorial/tokens.css`): the family's, as Maker Shop, Print Shop, Bookings and Hotel wear them. */
@@ -47,6 +90,7 @@ export const EDITORIAL_LOOK: SkinLook = {
     dark: { "--bg": "#12110e", "--surface": "#1a1915", "--surface-2": "#211f1a", "--surface-3": "#2b2822", "--border-control": "#8d8676", "--fg": "#f2eee4", "--fg-muted": "#c8c1b2", "--fg-subtle": "#ada596", "--accent-fg": "#17150f", "--accent-2": "#a9c2e3", "--accent-2-fg": "#12110e", "--pos": "#3ecf8e", "--warn": "#e0a458", "--danger": "#ff6b6b", "--info": "#6ea8ff" },
   },
   accentSoft: { light: 0.12, dark: 0.12 },
+  faces: { heading: ["fraunces", "libre-franklin", ...SHARED_FACES], text: ["libre-franklin", "fraunces", ...SHARED_FACES] },
 };
 
 /** Afterhours' colours (`afterhours/tokens.css`): the comp's (`Waveform Looks`, its `[data-skin=afterhours]` block). */
@@ -57,6 +101,7 @@ export const AFTERHOURS_LOOK: SkinLook = {
     dark: { "--bg": "#0b0a10", "--surface": "#14121b", "--surface-2": "#1b1924", "--surface-3": "#25222f", "--border-control": "#8a85a0", "--fg": "#f3f2f7", "--fg-muted": "#c6c2d3", "--fg-subtle": "#aaa5bb", "--accent-fg": "#0b0a10", "--accent-2": "#c3f53c", "--accent-2-fg": "#0b0a10", "--pos": "#47d39a", "--warn": "#f0b25e", "--danger": "#ff7d88", "--info": "#80b1ff" },
   },
   accentSoft: { light: 0.12, dark: 0.12 },
+  faces: { heading: ["unbounded", "inter-tight", ...SHARED_FACES], text: ["inter-tight", ...SHARED_FACES] },
 };
 
 export const LOOKS: Readonly<Record<SkinId, SkinLook>> = { venue: VENUE_SKIN_LOOK, poster: POSTER_LOOK, editorial: EDITORIAL_LOOK, afterhours: AFTERHOURS_LOOK };

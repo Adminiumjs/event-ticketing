@@ -82,3 +82,33 @@
 .wv-cx-row dt { font-size: calc(var(--text-2xs) + 0.5px); font-weight: var(--weight-heavy); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-subtle); }
 .wv-cx-row dd { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--fg); overflow-wrap: anywhere; }
 .wv-cx-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/*
+ * The owner's own parts of the chrome (contract 1.2; `skin/owner.tsx`), as the venue draws them: the announcement above
+ * the header on the accent (its words and its link in the accent's own words, the focus ring too), the footer's own
+ * lines in the © line's place and the pages elsewhere under them.
+ */
+.wv-ann { flex-shrink: 0; background: var(--accent); color: var(--accent-fg); }
+.wv-ann-in { max-width: 1280px; margin: 0 auto; padding: 8px 32px; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-semibold); line-height: 1.5; text-align: center; }
+.wv-ann-link { color: inherit; font-weight: var(--weight-heavy); text-decoration: underline; text-underline-offset: 3px; }
+@container venue (max-width: 759px) { .wv-ann-in { padding: 8px 16px; } }
+[data-on="accent"] :focus-visible { box-shadow: 0 0 0 2px var(--accent-fg) !important; }
+[data-on="accent-2"] :focus-visible { box-shadow: 0 0 0 2px var(--accent-2-fg) !important; }
+.wv-own-lines { display: flex; flex-direction: column; gap: 2px; font-size: calc(var(--text-xs) + 0.5px); font-weight: var(--weight-semibold); color: var(--fg-muted); line-height: 1.5; }
+.wv-social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.wv-social-link { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-control); }
+
+/* A Skin preview's band (`PreviewBand.tsx`): across the top of a tab the box office's Skin pane opened, never live. */
+.wv-preview { flex-shrink: 0; background: var(--fg); color: var(--bg); padding: 10px 16px; }
+.wv-preview-in { max-width: 1280px; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: var(--text-sm); }
+.wv-preview-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--weight-heavy); }
+.wv-preview-icon { inline-size: 15px; block-size: 15px; }
+.wv-preview-line { flex: 1 1 240px; min-width: 0; }
+.wv-preview-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wv-preview-btn { min-height: 36px; padding: 7px 14px; border: 1px solid var(--bg); border-radius: var(--radius-control); background: transparent; color: var(--bg); font: inherit; font-weight: var(--weight-bold); cursor: pointer; }
+.wv-preview-btn[data-primary] { background: var(--bg); color: var(--fg); }
+.wv-preview-btn:disabled { cursor: default; opacity: 0.7; }
+.wv-preview :focus-visible { box-shadow: 0 0 0 2px var(--bg) !important; }
+
+/* The owner's heading face (the Skin pane), where the venue's own look draws a heading in a slot; the venue's own face until one is chosen. */
+:root:not([data-skin]):not([data-kit-skin]) .wv-slot :is(h1, h2, h3) { font-family: var(--font-heading); }
