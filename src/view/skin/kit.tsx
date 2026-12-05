@@ -11,7 +11,7 @@
  *     nothing), its icons (`../icons.ts`), its links (a route id followed by
  *     the page's own navigation, its address under the site's mount for a new
  *     tab);
- *   - the screens a skin may dress (`FREE_VIEWS`: What's on and not-found).
+ *   - the screens a skin may dress (`FREE_VIEWS`: What's on, the venue's pages and not-found).
  *     Every other screen is a rules screen, a screen added later too, until it
  *     is named there.
  *

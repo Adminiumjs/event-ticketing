@@ -112,3 +112,7 @@
 
 /* The owner's heading face (the Skin pane), where the venue's own look draws a heading in a slot; the venue's own face until one is chosen. */
 :root:not([data-skin]):not([data-kit-skin]) .wv-slot :is(h1, h2, h3) { font-family: var(--font-heading); }
+
+/* One of the venue's pages (`/pages/<address>`, `OwnerPage.tsx`): the kit's page in the site's width, between the header and the footer. */
+.wv-owner-page { width: 100%; max-inline-size: 920px; margin-inline: auto; padding: 36px 20px 64px; box-sizing: border-box; }
+.wv-owner-page-wait { block-size: 220px; border-radius: var(--radius-card); background: var(--surface-2); }

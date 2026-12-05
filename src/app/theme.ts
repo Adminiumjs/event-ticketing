@@ -18,8 +18,9 @@
  *   announcement_on                 false hides the line; empty shows it while
  *                                   it is written
  *   announcement_text               one line of the owner's plain text
- *   announcement_link(_label)       a page of the venue's by its route id
- *                                   (`festival`), or an `https:` or
+ *   announcement_link(_label)       a place of the venue's by its route id
+ *                                   (`festival`), one of its pages
+ *                                   (`page:<address>`), or an `https:` or
  *                                   `mailto:` address, and its words
  *   footer_contact                  the footer's own lines, one a line (in
  *                                   place of the © line)
@@ -37,6 +38,7 @@
 import { checkTarget, isShape, parseHex, sectionOrder, type OwnerTheme, type Shape } from "@adminiumjs/skin-kit";
 import type { PreviewShape } from "@adminiumjs/skin-kit/preview";
 
+import { routeOf } from "../view/skin/routes.ts";
 import { isFaceId, isSkinId } from "../view/skins/looks.ts";
 
 // ── the columns ─────────────────────────────────────────────────────────────
@@ -135,14 +137,20 @@ export const shownSections = (raw: unknown): HomeSection[] => sectionsOf(raw).fl
 
 // ── the announcement ────────────────────────────────────────────────────────
 
-/** The routes an owner's announcement may link to, besides an `https:` or `mailto:` address. */
+/**
+ * The routes an owner's announcement may link to, besides one of the venue's pages (`page:<address>`, drawn only
+ * while that Landing page is live) and an `https:` or `mailto:` address.
+ */
 export const ANNOUNCEMENT_ROUTES = ["festival", "tickets", "getting-there", "accessibility", "policies"] as const;
 
-/** The announcement's link as typed: a route id of the list above, or an `https:` or `mailto:` address the kit checked. */
+/** Whether a route id is one an announcement may link to: a place of the list above, or one of the venue's pages. */
+const announcementRoute = (to: string): boolean => (ANNOUNCEMENT_ROUTES as readonly string[]).includes(to) || routeOf(to)?.kind === "page";
+
+/** The announcement's link as typed: a route id the announcement takes, or an `https:` or `mailto:` address the kit checked. */
 export function announcementTarget(raw: unknown): string | null {
   const typed = words(raw);
   if (typed === null) return null;
-  return checkTarget(typed, { routes: (to) => (ANNOUNCEMENT_ROUTES as readonly string[]).includes(to) });
+  return checkTarget(typed, { routes: announcementRoute });
 }
 
 export interface Announcement {

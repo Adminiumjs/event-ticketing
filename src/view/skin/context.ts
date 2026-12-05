@@ -29,3 +29,19 @@ export const ShowContext = createContext<Values>(null);
 export function useShow(): Values {
   return useContext(ShowContext);
 }
+
+/** One of the venue's pages as the nav and the footer name it: its address and its title. */
+export interface OwnPage {
+  address: string;
+  title: string;
+}
+
+/**
+ * The venue's pages the nav and the footer name, in order: the live Landing pages (Adminium's order), then the worn
+ * skin package's own at any other address. Given by the audience site below the skin's provider (`OwnPagesGiver`).
+ */
+export const OwnPagesContext = createContext<readonly OwnPage[]>([]);
+
+export function useOwnPages(): readonly OwnPage[] {
+  return useContext(OwnPagesContext);
+}

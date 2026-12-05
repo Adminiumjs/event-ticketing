@@ -8,8 +8,11 @@ import { ContractButton } from "./ContractButton.tsx";
 import { LegalLines } from "./LegalLines.tsx";
 import { PreviewBand } from "./PreviewBand.tsx";
 import { BeforeContract, CancelScreen, LegalBand, LegalScreen } from "./legal.tsx";
-import { ValuesContext } from "./skin/context.ts";
+import { OwnerPage, OwnPagesGiver } from "./OwnerPage.tsx";
+import { useOwnPages, ValuesContext } from "./skin/context.ts";
 import { isRulesScreen, VenueSkin } from "./skin/kit.tsx";
+import type { SlotProps } from "./skin/props.ts";
+import { pageRoute } from "./skin/routes.ts";
 import { Slot } from "./skin/slot.tsx";
 import { FestBand, TabBar } from "./skins/family.tsx";
 import { useWorn } from "./skins/worn.ts";
@@ -208,9 +211,30 @@ export function AudienceView({ v }: { v: any }) {
       ) : null : null}
     </div>
   );
+  // The page nobody found: an address no screen has, an unknown show, a page of the venue's that isn't live.
+  const notFound = (
+    <div className="wv-screen" style={st("width:100%; max-width:640px; margin-inline:auto; padding:72px 20px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px;")}>
+      <span style={st("font-family:var(--font-mono); font-size:var(--text-md); font-weight:var(--weight-bold); color:var(--fg-subtle);")}>
+        {v.nf.code}
+      </span>
+      {" "}
+      <h1 style={st("margin:0; font-size:var(--wv-title-narrow); font-weight:var(--weight-heavy); letter-spacing:-.05em; line-height:1;")}>
+        {v.nf.head}
+      </h1>
+      {" "}
+      <p style={st(v.s.p)}>
+        {v.nf.txt}
+      </p>
+      {" "}
+      <button className="wv-btn" onClick={v.goHome} style={st(v.s.btnP)}>
+        {tr("Back to what's on")}
+      </button>
+    </div>
+  );
   return (
     <ValuesContext.Provider value={v}>
     <VenueSkin view={v.view} language={v.langCode}>
+    <OwnPagesGiver landing={v.landing ?? []}>
     {/* A Skin preview's band (only in a tab the box office's Skin pane opened), then the owner's one line. */}
     <PreviewBand />
     {v.slotAnnouncement ? <Slot id="announcement" props={v.slotAnnouncement} /> : null}
@@ -2572,27 +2596,8 @@ export function AudienceView({ v }: { v: any }) {
         </>
       ) : null}
       {" "}
-      {v.nf.on ? (
-        <>
-          <div className="wv-screen" style={st("width:100%; max-width:640px; margin-inline:auto; padding:72px 20px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:18px;")}>
-            <span style={st("font-family:var(--font-mono); font-size:var(--text-md); font-weight:var(--weight-bold); color:var(--fg-subtle);")}>
-              {v.nf.code}
-            </span>
-            {" "}
-            <h1 style={st("margin:0; font-size:var(--wv-title-narrow); font-weight:var(--weight-heavy); letter-spacing:-.05em; line-height:1;")}>
-              {v.nf.head}
-            </h1>
-            {" "}
-            <p style={st(v.s.p)}>
-              {v.nf.txt}
-            </p>
-            {" "}
-            <button className="wv-btn" onClick={v.goHome} style={st(v.s.btnP)}>
-              {tr("Back to what's on")}
-            </button>
-          </div>
-        </>
-      ) : null}
+      {v.nf.on ? notFound : null}
+      {v.pg.on ? <OwnerPage address={v.pg.address} read={v.pg.read} notFound={notFound} /> : null}
       {v.scr.legal ? <LegalScreen lg={v.lg} /> : null}
       {v.scr.cancel ? <CancelScreen cx={v.cx} s={v.s} /> : null}
       {v.scr.confirm ? (
@@ -2646,7 +2651,7 @@ export function AudienceView({ v }: { v: any }) {
       ) : null}
     </main>
     {" "}
-    <Slot id="footer" props={v.slotFooter} />
+    <FooterSlot props={v.slotFooter} />
     {" "}
     {/* The legal band: after the footer, above the phone's tab bar, outside every slot. */}
     <LegalBand band={v.band} />
@@ -2668,7 +2673,21 @@ export function AudienceView({ v }: { v: any }) {
         </nav>
       </>
     ) : null}
+    </OwnPagesGiver>
     </VenueSkin>
     </ValuesContext.Provider>
   );
+}
+
+/**
+ * The footer, its links ending with the venue's pages (a live Landing page, or the worn skin's own) as `page:` routes:
+ * on a phone, where the tab bar keeps the venue's own places, the footer is where the pages are.
+ */
+function FooterSlot({ props }: { props: Omit<SlotProps["footer"], "t"> }): ReactNode {
+  const pages = useOwnPages();
+  const links = pages.flatMap((p) => {
+    const to = pageRoute(p.address);
+    return to === null ? [] : [{ label: p.title, to }];
+  });
+  return <Slot id="footer" props={links.length === 0 ? props : { ...props, links: [...props.links, ...links] }} />;
 }

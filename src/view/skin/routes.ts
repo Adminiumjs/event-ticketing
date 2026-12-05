@@ -7,10 +7,14 @@
  * The venue routes by state (`app.go(screen)`); these are the audience
  * screens a link may open, and the parametrised kinds: a show's page
  * (`show:<id>`, the festival's too), its "About the night" (`about:<id>`),
- * and the venue sheet's three sections (`getting-there`, `accessibility`,
- * `policies`). A fixed route id is the skin contract's word (lower-case words
- * and dashes): the contract lists these, and the scoped kinds come as props.
+ * one of the venue's pages (`page:<address>`, the kit's own kind: a Landing
+ * page or the worn skin's own, at `/pages/<address>`), and the venue sheet's
+ * three sections (`getting-there`, `accessibility`, `policies`). A fixed
+ * route id is the skin contract's word (lower-case words and dashes): the
+ * contract lists these, and the scoped kinds come as props.
  */
+
+import { PAGE_ADDRESS } from "../../surface-nav.ts";
 
 /**
  * From contract 1.1 the venue's legal pages too (`legal-notice`, `terms`, `privacy`, the law's `withdrawal`
@@ -23,19 +27,26 @@ export type Route = (typeof ROUTES)[number];
 export const SHOW_PREFIX = "show:";
 /** A show's page, at its "About the night". */
 export const ABOUT_PREFIX = "about:";
-export type RouteId = Route | `show:${string}` | `about:${string}`;
+/** One of the venue's pages, by its address (the kit's `page:` kind). */
+export const PAGE_PREFIX = "page:";
+export type RouteId = Route | `show:${string}` | `about:${string}` | `page:${string}`;
 
 export type RouteMove =
   | { kind: "home" }
   | { kind: "festival" }
   | { kind: "tickets" }
   | { kind: "show"; id: string; about: boolean }
+  | { kind: "page"; address: string }
   | { kind: "venue"; sec: "getting" | "access" | "policies" }
   | { kind: "legal"; page: "legal-notice" | "terms" | "privacy" | "withdrawal" }
   | { kind: "cancel" };
 
 /** Where a route id goes; null for no route of the page's. */
 export function routeOf(to: string): RouteMove | null {
+  if (to.startsWith(PAGE_PREFIX)) {
+    const address = to.slice(PAGE_PREFIX.length);
+    return PAGE_ADDRESS.test(address) ? { kind: "page", address } : null;
+  }
   for (const [prefix, about] of [[SHOW_PREFIX, false], [ABOUT_PREFIX, true]] as const) {
     if (to.startsWith(prefix)) {
       const id = to.slice(prefix.length);
@@ -68,3 +79,5 @@ export function routeOf(to: string): RouteMove | null {
 /** A show's id as its route carries it: the venue's ids are numbers or strings, a route's are words. */
 export const showRoute = (id: string | number): RouteId => `${SHOW_PREFIX}${String(id)}`;
 export const aboutRoute = (id: string | number): RouteId => `${ABOUT_PREFIX}${String(id)}`;
+/** One of the venue's pages by its address: a route id only for an address the pages' rule takes. */
+export const pageRoute = (address: string): RouteId | null => (PAGE_ADDRESS.test(address) ? `${PAGE_PREFIX}${address}` : null);

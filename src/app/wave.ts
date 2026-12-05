@@ -19,6 +19,7 @@ import { Buyer, blankSi, type Co } from "./buyer.ts";
 import { worldOf, type Show, type World } from "./world.ts";
 import { focusLater } from "./focus.ts";
 import { pageAddressOf } from "../surface-nav.ts";
+import type { PageEntry, ServedPage } from "./pages.ts";
 import { CANCEL_PATH, legalPageOf, type LegalPage } from "./legal.ts";
 import { blankWd, Withdraw } from "./withdraw.ts";
 import type { BoxState } from "./box.ts";
@@ -34,7 +35,7 @@ function discountLabel(show: Show, code: string, data: Record<string, unknown>):
 }
 
 /** The audience's screens. */
-export type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "404";
+export type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "404";
 
 /** The box office's screens. */
 export type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "door";
@@ -64,8 +65,8 @@ export function fresh() {
     /** A show's address opened before the venue answered: its slug, found once the shows are read. */
     pendingSlug: null as string | null,
     /**
-     * The address of the venue's page a buyer asked for (`…/pages/<address>`), or the legal page on screen
-     * (`…/legal/<page>`), while they are on it; null elsewhere.
+     * The address of the venue's page on screen (`…/pages/<address>`, a Landing page or the worn skin's own), or
+     * the legal page on screen (`…/legal/<page>`), while they are on it; null elsewhere.
      */
     page: null as string | null,
     /** Where a legal page was opened from, for its way back: a checkout or the confirm page (null: anywhere else). */
@@ -462,6 +463,27 @@ export class WaveApp {
   venueFailed(): boolean {
     return this.failed("aud:venue");
   }
+
+  /**
+   * The venue's live Landing pages, in Adminium's order (undefined while the list is on its way): none from a port
+   * that serves none. Asked again with everything else when the page is shown again after a while (a page switched
+   * off in the meantime is gone from the nav then).
+   */
+  landingList(): PageEntry[] | undefined {
+    const port = this.ports.audience;
+    if (port?.landingPages === undefined) return [];
+    return this.get("aud:pages", () => port.landingPages!());
+  }
+  /** One live Landing page's document by its address: undefined while it is read, null for none (a draft, an address nobody made). */
+  landingPage(address: string): ServedPage | null | undefined {
+    const port = this.ports.audience;
+    if (port?.landingPage === undefined) return null;
+    const key = `aud:page:${address}`;
+    const a = this.ask(key, () => port.landingPage!(address));
+    // Read again (the clock, the tab shown again): the answer before stays on screen until the new one comes.
+    if (a.loading) return this.stale.has(key) ? (this.stale.get(key) as ServedPage | null) : undefined;
+    return a.error !== undefined ? null : (a.value ?? null);
+  }
   retryVenue(): void {
     this.refresh("aud:");
   }
@@ -472,7 +494,7 @@ export class WaveApp {
    * The page a link opens: an order's own link (`…/o#code`), the way back from the pay page (`…/o`), a
    * ticket sent to a friend (`…/t#code`), a
    * transfer's confirm link (`…/confirm#code`), a sign-in link (`…/c#code`), a show (`…/events/{slug}`), a page
-   * of the venue's (`…/pages/{address}`, the page nobody found holding its address until pages are drawn);
+   * of the venue's (`…/pages/{address}`: a live Landing page, or the worn skin's own; else the page nobody found);
    * anything else under the site is What's on, an unknown show the page nobody found. `path` is the
    * path under the site's own base: the base itself may say `events` (it is the app's key).
    */
@@ -483,7 +505,7 @@ export class WaveApp {
     const show = /^events\/([^/]+)$/.exec(under)?.[1];
     // A page of the venue's (`pages/<address>`) is no link of a buyer's, whatever its address says (`pages/o`).
     const page = pageAddressOf(under);
-    if (page !== null) return this.go("404", { page });
+    if (page !== null) return this.go("page", { page });
     // A legal page (`legal/<page>`), and "Cancel a contract" (`cancel`): neither is a buyer's link either.
     const legal = legalPageOf(under);
     if (legal !== null) return this.go("legal", { page: legal });

@@ -11,6 +11,7 @@ import { accentFor } from "../brand.ts";
 import { lookNow } from "../skinPreview.ts";
 import { announcementOf, contactLinesOf, footerLinksOf, ownerThemeOf, shownSections } from "../theme.ts";
 import { aboutRoute, routeOf, showRoute } from "../../view/skin/routes.ts";
+import { PAGES_PREFIX } from "../../surface-nav.ts";
 import type { Availability, DateParts, ShowItem, ShowState, SlotProps } from "../../view/skin/props.ts";
 import { day0, dayKey, dayOf, dur, fD, fMonth, fT, fWd, fMon, money, sameDay } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
@@ -170,7 +171,8 @@ function openAbout(app: WaveApp, id: Show["id"]): void {
 
 /**
  * Follow a slot's route id (`../../view/skin/routes.ts`) with the page's own navigation: What's on, the festival,
- * My tickets, a show's page (at "About the night" too) or the venue sheet's sections. Anything else goes nowhere.
+ * My tickets, a show's page (at "About the night" too), one of the venue's pages or the venue sheet's sections.
+ * Anything else goes nowhere.
  */
 export function followRoute(app: WaveApp, w: World | null, to: string): void {
   const move = routeOf(to);
@@ -203,14 +205,18 @@ export function followRoute(app: WaveApp, w: World | null, to: string): void {
     case "cancel":
       app.withdraw.open();
       return;
+    case "page":
+      app.go("page", { page: move.address });
+      return;
   }
 }
 
 /**
  * The address under the site's mount a slot's route id opens, for a skin's link opened in a new tab or copied: What's
  * on at the mount itself, My tickets at its own (while the venue keeps accounts), a show's page and its "About the
- * night" at the show's own (`events/<slug>`), the festival at the next festival's; the venue sheet's sections have no
- * address of their own, so What's on's (the sheet opens over it). Null for a route the page cannot open now.
+ * night" at the show's own (`events/<slug>`), the festival at the next festival's, one of the venue's pages at its
+ * own (`pages/<address>`; the page itself says when there is none there); the venue sheet's sections have no address
+ * of their own, so What's on's (the sheet opens over it). Null for a route the page cannot open now.
  */
 export function routePath(w: World | null, fest: Show | null, to: string): string | null {
   const move = routeOf(to);
@@ -231,6 +237,8 @@ export function routePath(w: World | null, fest: Show | null, to: string): strin
       return `legal/${move.page}`;
     case "cancel":
       return "cancel";
+    case "page":
+      return `${PAGES_PREFIX}/${move.address}`;
   }
 }
 
@@ -553,12 +561,16 @@ const CLOSED: V = {
   venueFacts: [],
 };
 
+/** A header nav entry's look, the one on screen marked. */
+const navStyle = (on: boolean): string =>
+  `height:38px; padding:0 12px; border:0; border-radius:calc(var(--radius-control) - 2px); font-size:var(--text-md); font-weight:var(--weight-bold); background:${on ? "var(--surface-2)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"};`;
+
 export function audienceVals(app: WaveApp, v: V): V {
   const s = app.state;
   const w = app.world();
   const out: V = { ...CLOSED, ...accountVals(app, w, v) };
   const scr: Record<string, boolean> = {};
-  for (const k of ["home", "event", "festival", "checkout", "going", "signin", "tickets", "friend", "offer", "confirm", "legal", "cancel", "404"]) scr[k] = false;
+  for (const k of ["home", "event", "festival", "checkout", "going", "signin", "tickets", "friend", "offer", "confirm", "legal", "cancel", "page", "404"]) scr[k] = false;
   const fest = w === null ? null : nextFestival(app, w);
   const show = w === null ? null : s.evId !== null ? (w.byId.get(s.evId) ?? null) : s.pendingSlug !== null ? (w.bySlug.get(s.pendingSlug) ?? null) : null;
   if (w !== null && !(v["loading"] as boolean)) {
@@ -586,10 +598,12 @@ export function audienceVals(app: WaveApp, v: V): V {
     icon,
     cur: cur === id ? "page" : undefined,
     go,
-    style: `height:38px; padding:0 12px; border:0; border-radius:calc(var(--radius-control) - 2px); font-size:var(--text-md); font-weight:var(--weight-bold); background:${cur === id ? "var(--surface-2)" : "transparent"}; color:${cur === id ? "var(--fg)" : "var(--fg-muted)"};`,
+    style: navStyle(cur === id),
     tabStyle: `display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; background:transparent; cursor:pointer; font-size:var(--text-2xs); font-weight:var(--weight-heavy); color:${cur === id ? "var(--accent)" : "var(--fg-subtle)"};`,
   }));
   out["navCols"] = `repeat(${String(navDef.length)},1fr)`;
+  // A page of the venue's in the header's nav (after its places): the same button, the page on screen marked.
+  out["navStyle"] = navStyle;
   out["goHome"] = () => app.go("home");
   const signed = app.signedIn();
   out["showSignIn"] = accountsOn && signed === null;
@@ -613,6 +627,11 @@ export function audienceVals(app: WaveApp, v: V): V {
   out["contactEmail"] = w?.settings.contactEmail ?? "";
   out["contactHref"] = `mailto:${w?.settings.contactEmail ?? ""}`;
   out["copyright"] = `© ${String(dayOf(app.now)?.y ?? "")} ${w?.settings.venueName ?? ""}`;
+  // The venue's live Landing pages, named after its own places in the nav (a wide page) and at the end of the footer's
+  // links, and the page on screen among them (`../../view/OwnerPage.tsx`).
+  const landing = app.landingList() ?? [];
+  out["landing"] = landing;
+  out["pageOn"] = s.scr === "page" ? s.page : null;
   // The chrome's slots (`../../view/skin/props.ts`), and where a slot's link goes.
   out["goRoute"] = (to: string) => followRoute(app, w, to);
   out["routePath"] = (to: string) => routePath(w, fest, to);
@@ -647,7 +666,10 @@ export function audienceVals(app: WaveApp, v: V): V {
   // festival listed) is left out, its words too.
   const ann = announcementOf(look);
   const annLink = ann?.link ?? null;
-  const annOpen = annLink !== null && (/^(https|mailto):/i.test(annLink.to) || routePath(w, fest, annLink.to) !== null);
+  const annPage = annLink === null ? null : routeOf(annLink.to);
+  const annOpen =
+    annLink !== null &&
+    (/^(https|mailto):/i.test(annLink.to) || (annPage?.kind === "page" ? landing.some((p) => p.address === annPage.address) : routePath(w, fest, annLink.to) !== null));
   out["slotAnnouncement"] = ann === null ? null : ({ text: ann.text, link: annOpen ? annLink : null } satisfies Omit<SlotProps["announcement"], "t">);
   // What's on's sections in the owner's order: the lists before the hero, the hero (or, hidden, the venue's name as
   // the page's heading for a reader), the lists after it. The venue's own order is the page as it always was.
@@ -656,6 +678,8 @@ export function audienceVals(app: WaveApp, v: V): V {
   out["homeHero"] = heroAt !== -1;
   out["homeBefore"] = heroAt === -1 ? [] : sections.slice(0, heroAt);
   out["homeAfter"] = heroAt === -1 ? sections : sections.slice(heroAt + 1);
+  // One of the venue's pages (`/pages/<address>`): its Landing page as read (undefined while it is read, null for none).
+  out["pg"] = { on: scr["page"], address: s.page ?? "", read: scr["page"] === true && s.page !== null ? app.landingPage(s.page) : null };
   // The page nobody found.
   out["nf"] = {
     on: scr["404"],

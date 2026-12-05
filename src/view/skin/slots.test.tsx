@@ -77,7 +77,7 @@ describe("the slots", () => {
   });
 
   it("name the free screens; every other audience screen is a rules screen", () => {
-    expect([...FREE_VIEWS]).toEqual(["home", "404"]);
+    expect([...FREE_VIEWS]).toEqual(["home", "page", "404"]);
   });
 
   it("give a card only words, figures and its own page", async () => {

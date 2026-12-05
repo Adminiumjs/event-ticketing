@@ -72,14 +72,15 @@ describe("arriving at an address", () => {
     expect(((await v())["scr"] as V)["404"]).toBe(true);
   });
 
-  it("keeps a page's address at pages/<address>: the page nobody found, holding it, until pages are drawn", async () => {
+  it("keeps a page's address at pages/<address>: the page screen, holding it (the page nobody found while none is live)", async () => {
     const { app, v } = await open();
     await app.arrive("pages/our-story", "");
-    expect([app.state.scr, app.state.page]).toEqual(["404", "our-story"]);
-    expect(((await v())["scr"] as V)["404"]).toBe(true);
+    expect([app.state.scr, app.state.page]).toEqual(["page", "our-story"]);
+    expect(((await v())["scr"] as V)["page"]).toBe(true);
+    expect(((await v())["pg"] as V)["read"]).toBeNull();
     // An address a link's own word reads as a page, never as a buyer's link: `pages/o` is no order.
     await app.arrive("pages/o", "#abc");
-    expect([app.state.scr, app.state.page]).toEqual(["404", "o"]);
+    expect([app.state.scr, app.state.page]).toEqual(["page", "o"]);
     // Going anywhere lets the address go.
     app.go("home");
     expect(app.state.page).toBeNull();

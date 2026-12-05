@@ -15,7 +15,7 @@ export const APP_KEY = "events";
 export const APP_LABEL_KEY = "Waveform";
 
 /** The controller's screens (`app/wave.ts`), by name. */
-export type AudienceView = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "404";
+export type AudienceView = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "404";
 export type BoxView = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "door";
 export type View = AudienceView | BoxView;
 
@@ -49,8 +49,8 @@ export const PAGE_ADDRESS = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
 /**
  * The page address a path under the site names (`pages/<address>`, one segment, decoded and held to
  * {@link PAGE_ADDRESS}), or null. The venue routes by state, so the address is the screen's own value
- * (`State.page`), kept in the address bar and read back on a reload. Until the venue draws pages it is the
- * page nobody found, holding the address it was asked for.
+ * (`State.page`), kept in the address bar and read back on a reload: the page screen (`page`) draws the live
+ * Landing page of that address, or the worn skin's own, or else the page nobody found.
  */
 export function pageAddressOf(path: string): string | null {
   const under = path.replace(/^\/+|\/+$/g, "");
@@ -69,7 +69,7 @@ export function pageAddressOf(path: string): string | null {
 /** Screens each side draws that are not sidebar items (opened from another screen or a link). */
 export const SURFACE_EXTRAS = {
   staff: ["editor", "sales", "pc"],
-  customer: ["event", "checkout", "going", "signin", "friend", "offer", "confirm", "legal", "cancel", "404"],
+  customer: ["event", "checkout", "going", "signin", "friend", "offer", "confirm", "legal", "cancel", "page", "404"],
 } as const satisfies Record<"staff" | "customer", readonly View[]>;
 
 /**
@@ -99,7 +99,7 @@ export const SURFACE_DEMO_DATA = "src/sample/words.ts";
 
 /**
  * Every screen the audience side's router reaches: each menu entry's, and the ones opened from another screen
- * or a link (`events/<slug>` opens a show's page, `pages/<address>` the page nobody found until pages are drawn,
+ * or a link (`events/<slug>` opens a show's page, `pages/<address>` one of the venue's pages,
  * `legal/<page>` a legal page, `cancel` "Cancel a contract").
  * The skin contract's screens are held to this list (`view/skin/contract.test.ts`), never to the manifest's routes.
  */

@@ -18,6 +18,8 @@
  */
 import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
 
+import type { PageEntry, ServedPage } from "../app/pages.ts";
+
 import type { ClaimReply, Config, HistoryEntry, Id, LegalTexts, ListQuery, ListReply, OrderBody, OrderReply, PoolCount, QuoteReply, Row, TypeLeft, Where, WithdrawalBody, WithdrawalReply } from "./wire.ts";
 
 /** The venue and its shows, as the audience site reads them. */
@@ -71,6 +73,13 @@ export interface AudiencePort {
    * `clientKey` makes a retry land on the same declaration. Absent from a port that takes none.
    */
   withdraw?(body: WithdrawalBody, clientKey: string): Promise<WithdrawalReply>;
+  /**
+   * The venue's live Landing pages, by address and title, in Adminium's order (the Landing pages add-on attached to
+   * this install). Absent from a port that serves none; none is an empty list, whatever went wrong.
+   */
+  landingPages?(): Promise<PageEntry[]>;
+  /** One live Landing page's document by its address; null for a draft, a page switched off and a page nobody made alike. */
+  landingPage?(address: string): Promise<ServedPage | null>;
   /** What is left of each type of a show (said only when little is). */
   left(eventId: Id): Promise<TypeLeft[]>;
   /** The same for several shows in one ask (Adminium 0.3.9): each show's types, in one list. Absent from a port that asks one show at a time. */
@@ -292,6 +301,11 @@ export interface BoxOfficePort {
   customerAddress?(): string | null;
   /** The install's own skin package the audience site wears, by its name; null for none. Absent from a port that cannot ask. */
   skinPackage?(): Promise<string | null>;
+  /**
+   * The venue's live Landing pages as the audience site reads them (its served config's `pages`), for the Skin pane;
+   * null while the install serves none (no Landing pages add-on attached). Absent from a port that cannot ask.
+   */
+  landingPages?(): Promise<PageEntry[] | null>;
   /** A box-office order priced by Adminium, written nowhere. */
   quote(body: OrderBody): Promise<QuoteReply>;
   /** A phone order or comps: made held; `clientKey` makes a retry land on the same order. */

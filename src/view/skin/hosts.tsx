@@ -27,18 +27,47 @@ import { Fragment, type ReactNode } from "react";
 import { tr } from "../../i18n/tr.ts";
 import { Icon, st } from "../dom.tsx";
 import { useWorn } from "../skins/worn.ts";
-import { useShow, useValues } from "./context.ts";
+import { useOwnPages, useShow, useValues } from "./context.ts";
 import type { HostId } from "./props.ts";
+
+/** One entry of the header's nav: the venue's places, then its pages. */
+interface NavEntry {
+  id: string;
+  go: () => void;
+  cur?: "page";
+  style: string;
+  label: string;
+}
+
+/**
+ * The header's nav: the venue's places (What's on, the festival, My tickets), then its pages (a live Landing page, or
+ * the worn skin's own), the one on screen marked. On a phone the tab bar is the nav, and it keeps the venue's places
+ * only: the pages are in the footer there.
+ */
+function useNavEntries(): NavEntry[] {
+  const v = useValues();
+  const pages = useOwnPages();
+  const places = (v.nav ?? []) as NavEntry[];
+  const navStyle = v.navStyle as ((on: boolean) => string) | undefined;
+  return [
+    ...places,
+    ...pages.map((p) => {
+      const on = v.pageOn === p.address;
+      return { id: `page:${p.address}`, label: p.title, go: () => v.goRoute?.(`page:${p.address}`), ...(on ? { cur: "page" as const } : {}), style: navStyle?.(on) ?? "" };
+    }),
+  ];
+}
 
 function NavHost() {
   const v = useValues();
   const skinned = useWorn() !== "venue";
+  const entries = useNavEntries();
   if (!v.wide) return null;
   // Under a built-in skin: the same buttons, drawn with its classes (its sheet gives them its shape).
   if (skinned)
     return (
       <nav aria-label={tr("Main")} className="sk-nav">
-        {(v.nav ?? []).map((n: { id?: string; go: () => void; cur?: "page"; label: string }, i_n: number) => (
+        {entries.map((n, i_n) => (
           <Fragment key={n.id ?? i_n}>
             <button className="wv-gi sk-nav-a" onClick={n.go} aria-current={n.cur}>
               {n.label}
@@ -49,7 +78,7 @@ function NavHost() {
     );
   return (
     <nav aria-label={tr("Main")} style={st("display:flex; gap:2px; margin-inline-start:18px;")}>
-      {(v.nav ?? []).map((n: { id?: string; go: () => void; cur?: "page"; style: string; label: string }, i_n: number) => (
+      {entries.map((n, i_n) => (
         <Fragment key={n.id ?? i_n}>
           <button className="wv-gi" onClick={n.go} aria-current={n.cur} style={st(n.style)}>
             {n.label}

@@ -55,7 +55,7 @@ export interface SkinDraft {
   sections: SectionRow[];
   annOn: boolean;
   annText: string;
-  /** "" no link, a route id of the venue's (`festival`), or "address" for an address typed below. */
+  /** "" no link, a route id of the venue's (`festival`, a page's `page:<address>`), or "address" for an address typed below. */
   annLinkKind: string;
   annAddress: string;
   annLabel: string;
@@ -70,7 +70,7 @@ const flag = (v: unknown, otherwise: boolean) => (v === null || v === undefined 
 function linkParts(raw: unknown): { kind: string; address: string } {
   const typed = words(raw).trim();
   if (typed === "") return { kind: "", address: "" };
-  if (/^[a-z-]+$/.test(typed) && announcementTarget(typed) === typed) return { kind: typed, address: "" };
+  if (/^(?:page:)?[a-z0-9-]+$/.test(typed) && announcementTarget(typed) === typed) return { kind: typed, address: "" };
   return { kind: "address", address: typed };
 }
 

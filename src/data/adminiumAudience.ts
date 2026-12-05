@@ -18,6 +18,7 @@
 import { browserKey, KEYS } from "../browser-keys.ts";
 import { createPublicClient, pictureUrl, PublicApiError, type HeldSession, type PublicClient, type Row as ClientRow } from "@adminiumjs/public-client";
 
+import { readPages, type PageEntry, type PagesAt, type ServedPage } from "../app/pages.ts";
 import type { AudiencePort, BankDoor, OrderChange, OrderWithTickets, Person, Venue } from "./ports.ts";
 import { publicRefs, type Refs } from "./publicRefs.ts";
 import { ApiError, NO_LEGAL, type ClaimReply, type Config, type Id, type LegalKind, type LegalTexts, type OrderBody, type OrderReply, type QuoteReply, type Row, type TypeLeft, ticketRows, type WithdrawalBody, type WithdrawalReply } from "./wire.ts";
@@ -35,6 +36,8 @@ export interface AudienceConfig {
   receipts?: boolean;
   /** Someone who manages payments rehearsing the checkout: their staff session's token, carried on every write. */
   rehearsal?: { csrfToken: string };
+  /** Where this install's live Landing pages are read, while it serves any (the served config's `pages`). */
+  pages?: PagesAt;
 }
 
 export interface AudienceOptions {
@@ -195,12 +198,15 @@ export class AdminiumAudience implements AudiencePort {
   private readonly keys: Partial<Record<Key, string>> = {};
   private readonly fetchImpl: typeof fetch;
   private readonly receiptsOn: boolean;
+  /** The venue's Landing pages, read where the config says; none while it names no place. */
+  private readonly pages: ReturnType<typeof readPages> | null;
 
   constructor(config: AudienceConfig, options: AudienceOptions = {}) {
     this.refs = publicRefs(config.tables);
     this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
     this.receiptsOn = config.receipts === true;
     this.baseUrl = config.baseUrl;
+    this.pages = config.pages === undefined ? null : readPages(config.pages, this.fetchImpl);
     const storage = options.storage === undefined ? tabStorage() : options.storage;
     const keys: Record<Key, string | undefined> = {
       customer: config.publishableKey,
@@ -293,6 +299,15 @@ export class AdminiumAudience implements AudiencePort {
   }
 
   /** The legal texts as published now (never cached: a publish shows on the next read). */
+  /** The venue's live Landing pages (none while the install serves none). */
+  landingPages(): Promise<PageEntry[]> {
+    return this.pages?.list() ?? Promise.resolve([]);
+  }
+  /** One live Landing page by its address; null for a draft, a page switched off, a page nobody made, or no pages at all. */
+  landingPage(address: string): Promise<ServedPage | null> {
+    return this.pages?.page(address) ?? Promise.resolve(null);
+  }
+
   legal(): Promise<LegalTexts> {
     return legalOf(this.customer);
   }

@@ -187,8 +187,8 @@ describe("the skin start-up", () => {
     expect(document.documentElement.hasAttribute("data-kit-skin")).toBe(false);
   });
 
-  it("calls every audience screen but What's on and not-found a rules screen, and one nobody names too", () => {
-    expect(AUDIENCE_VIEWS.filter((v) => !isRulesScreen(v))).toEqual(["home", "404"]);
+  it("calls every audience screen but What's on, the venue's pages and not-found a rules screen, and one nobody names too", () => {
+    expect(AUDIENCE_VIEWS.filter((v) => !isRulesScreen(v))).toEqual(["home", "page", "404"]);
     expect(isRulesScreen("somethingNew")).toBe(true);
     // The festival is a show's page (`event`); the pay steps, the order, signing in and My tickets keep the venue's faces.
     expect(["event", "checkout", "going", "signin", "tickets", "friend", "offer", "confirm"].every((v) => isRulesScreen(v))).toBe(true);

@@ -119,6 +119,14 @@ async function bootDemo(mount: HTMLElement): Promise<void> {
   // announcement linking to My tickets, footer lines in the © line's place and an Instagram link. The website opens
   // the demo without it; the visual run opens it this way.
   if (params.get("owner") === "on") Object.assign(demo.world.all("settings")[0] ?? {}, OWNER_THEME);
+  // `?pages=on`: the Landing pages add-on is attached to the demo's venue, with "Our story" live and "Private hire" a
+  // draft: the site names the page in its nav and footer and draws it at `/pages/our-story`, and the box office's Skin
+  // pane lists it. The website opens the demo without it.
+  const { pagesAsked, demoPageList, demoPage } = await import("./demo/pages.ts");
+  if (pagesAsked(window.location.search)) {
+    Object.assign(demo.audience, { landingPages: () => Promise.resolve(demoPageList()), landingPage: (address: string) => Promise.resolve(demoPage(address)) });
+    Object.assign(demo.boxOffice, { landingPages: () => Promise.resolve(demoPageList()) });
+  }
   const persona = params.get("side") === "box" ? "box" : "audience";
   const lang = params.get("lang") ?? "en-US";
   const theme = params.get("theme") === "light" ? "light" : "dark";

@@ -153,7 +153,7 @@ async function attachToHost(app: WaveApp): Promise<void> {
       const want =
         show !== undefined
           ? `events/${show.slug}`
-          : s.scr === "404" && s.page !== null
+          : (s.scr === "page" || s.scr === "404") && s.page !== null
             ? `${PAGES_PREFIX}/${encodeURIComponent(s.page)}`
             : s.scr === "legal" && s.page !== null
               ? `legal/${s.page}`

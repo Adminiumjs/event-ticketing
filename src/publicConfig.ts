@@ -29,6 +29,7 @@
  */
 
 import { setAppName } from "./i18n/ambient.ts";
+import { pagesOf, type PagesAt } from "./app/pages.ts";
 import { HOSTED, SURFACE_SIDE } from "./surface.ts";
 // The mount-path math lives with the staff resolver because that is the one
 // module every app in the fleet has; it is not staff-specific.
@@ -63,6 +64,12 @@ export interface SurfaceConfig {
    * the install wears none.
    */
   skin?: unknown;
+  /**
+   * Where this install's live Landing pages are read (Adminium 0.3.83+, while
+   * the Landing pages add-on is attached to it and switched on): two paths on
+   * this site, the folder and its list. Absent for an install with none.
+   */
+  pages?: PagesAt;
 }
 
 /** Test seams only — production call sites pass nothing. */
@@ -131,6 +138,7 @@ export async function resolveSurfaceConfig(
     const rehearsal = (doc as { rehearsal?: { csrfToken?: unknown } | null }).rehearsal;
     const rehearsalToken = typeof rehearsal?.csrfToken === "string" && rehearsal.csrfToken !== "" ? rehearsal.csrfToken : null;
     const skin = (doc as { skin?: unknown }).skin;
+    const pages = pagesOf((doc as { pages?: unknown }).pages);
     return {
       baseUrl,
       publishableKey: key,
@@ -138,6 +146,7 @@ export async function resolveSurfaceConfig(
       ...(publicKeys === null ? {} : { publicKeys }),
       ...(rehearsalToken === null ? {} : { rehearsal: { csrfToken: rehearsalToken } }),
       ...(skin === undefined || skin === null ? {} : { skin }),
+      ...(pages === null ? {} : { pages }),
     };
   } catch {
     // Network failure, or the SPA fallback answered with HTML (an instance

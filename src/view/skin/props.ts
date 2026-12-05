@@ -261,8 +261,11 @@ export const SLOT_HOSTS: { readonly [K in SlotId]: readonly HostId[] } = {
 /** The slots a rules screen draws (the header and the footer only). */
 export const RULES_SLOTS: readonly SlotId[] = ["header", "footer"];
 
-/** The free audience screens, where every slot may draw; every other screen is a rules screen (the header and footer only). */
-export const FREE_VIEWS = ["home", "404"] as const;
+/**
+ * The free audience screens, where every slot may draw; every other screen is a rules screen (the header and footer
+ * only). A page of the venue's (`page`, `/pages/<address>`) is free: a Landing page or the skin's own, drawn by the kit.
+ */
+export const FREE_VIEWS = ["home", "page", "404"] as const;
 
 /**
  * A view's name as the contract writes screens: the not-found screen (`404`,
