@@ -17,7 +17,8 @@
  *    locked faces no skin reaches: the rules screens' figures and the
  *    contract button are drawn in them);
  *  - the contract button's own colours (`--app-contract-*`), read through
- *    the venue's own accent (`--wv-accent`), never a skin's;
+ *    the accent worn (a skin's too: its colour follows the look, its face,
+ *    shape and words never do);
  *  - the venue's own (`--wv-*` and `--hdr`, no skin reaches them): its brand
  *    accent, the bars' glass, the dialog scrim, the sheets' and panels'
  *    shadows, and the paper a ticket is shown on at the door (always light,
@@ -61,9 +62,10 @@
   /* The box office's name for the figures' face; it is staff, so it keeps the venue's own. */
   --mono: var(--app-font-mono);
 
-  /* The contract button ("Order and pay", "Confirm and pay"): the venue's own accent, out of every skin's reach. */
-  --app-contract-bg: var(--wv-accent); --app-contract-fg: var(--wv-accent-fg); --app-contract-edge: transparent;
-  --app-contract-ring: var(--wv-accent); --app-contract-radius: calc(var(--radius-control) + 1px);
+  /* The contract button ("Order and pay"): the accent worn (the venue's, the owner's held one, a skin's); its face,
+     shape and words are the kit's lock, never a look's. */
+  --app-contract-bg: var(--accent); --app-contract-fg: var(--accent-fg); --app-contract-edge: transparent;
+  --app-contract-ring: var(--accent); --app-contract-radius: calc(var(--radius-control) + 1px);
 
   /* The venue's own: the bars' glass and what is drawn over the page. */
   --hdr: rgba(246, 246, 248, 0.86);
@@ -99,7 +101,7 @@
      own root carries the theme too, and a block matching it would outweigh a skin's dark values inside it. */
   --accent: var(--wv-accent); --accent-fg: var(--wv-accent-fg); --accent-soft: color-mix(in srgb, var(--wv-accent) 20%, transparent);
   --focus-ring: var(--accent);
-  --app-contract-bg: var(--wv-accent); --app-contract-fg: var(--wv-accent-fg); --app-contract-ring: var(--wv-accent);
+  --app-contract-bg: var(--accent); --app-contract-fg: var(--accent-fg); --app-contract-ring: var(--accent);
   --accent-2: #f4f4f6; --accent-2-fg: #0f0f14;
   --pos: #3ecf8e; --pos-soft: rgba(62, 207, 142, 0.14); --warn: #e0a458; --warn-soft: rgba(224, 164, 88, 0.14);
   --danger: #ff6b6b; --danger-soft: rgba(255, 107, 107, 0.14); --info: #6ea8ff; --info-soft: rgba(110, 168, 255, 0.14);

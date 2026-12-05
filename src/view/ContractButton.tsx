@@ -12,9 +12,9 @@
  *
  * It is the skin kit's own locked button (`ContractButton`, class
  * `kit-contract`, mark `data-kit-contract`): drawn in the venue's own text
- * face and the venue's own colours (`--app-contract-*`, read through the
- * venue's accent, `../app/tokens.css`), which no skin, no slot and no
- * translation file reaches. It is never natively disabled: while a press runs
+ * face and words, which no skin, no slot and no translation file reaches, in
+ * the accent worn (`--app-contract-*`, `../app/tokens.css`: a skin's colour
+ * too, never its face or shape). It is never natively disabled: while a press runs
  * it keeps focus, says so (`aria-busy`, `aria-disabled`) and swallows another
  * press; while a payment is being checked or confirmed it is `unavailable`
  * (`aria-disabled`), the same without the busy. Its layout and

@@ -15,9 +15,9 @@
  * the dark grounds. A colour that already reads is kept as it is; anything
  * that is no colour is ignored. The pair is written as `--wv-accent` (and its
  * words' colour, `--wv-accent-fg`), the venue's own name under `--accent`, so
- * the contract button (`--app-contract-*`) follows the owner's brand too, and
- * a skin never reaches it. The box office and the door are staff: they keep
- * the venue's own.
+ * the contract button (`--app-contract-*`) follows the owner's brand too (a
+ * worn skin's accent wins over both). The box office and the door are staff:
+ * they keep the venue's own.
  */
 import { holdOwnerTheme, type HeldTheme } from "@adminiumjs/skin-kit";
 

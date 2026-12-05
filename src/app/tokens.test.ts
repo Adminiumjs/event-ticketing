@@ -181,13 +181,10 @@ for (const theme of ["light", "dark"] as const) {
       for (const g of GROUNDS) expect(on("--app-contract-ring", ground(g)), g).toBeGreaterThanOrEqual(3);
     });
 
-    it("keeps the contract button's colours out of every skin token's reach", () => {
-      // Each resolves through the venue's own tokens only: never a token a skin may set.
-      const SKIN = new Set(["--accent", "--accent-fg", "--focus-ring", "--bg", "--surface", "--surface-2", "--surface-3", "--fg", "--fg-muted", "--border-control", "--radius-card", "--radius-chip", "--radius-pill"]);
-      for (const name of ["--app-contract-bg", "--app-contract-fg", "--app-contract-edge", "--app-contract-ring"]) {
-        const refs = [...(tokens.get(name) ?? "").matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]!);
-        expect(refs.filter((r) => SKIN.has(r)), name).toEqual([]);
-      }
+    it("draws the contract button in the accent worn: a skin's, the owner's held one or the venue's", () => {
+      // Its colour follows the look (the owner's rule); its face, shape and words are the kit's lock.
+      expect(["--app-contract-bg", "--app-contract-fg", "--app-contract-edge", "--app-contract-ring"].map((n) => tokens.get(n))).toEqual(["var(--accent)", "var(--accent-fg)", "transparent", "var(--accent)"]);
+      expect(tokens.get("--accent")).toBe("var(--wv-accent)");
     });
 
     it("writes the colours a skin may set as #rrggbb where they are new to the set", () => {
