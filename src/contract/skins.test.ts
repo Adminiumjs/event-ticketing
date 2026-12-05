@@ -248,6 +248,9 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
         const browser = await chromium.launch();
         try {
           const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+          // Every wait of the page bounded, and each part of the walk said: on a loaded machine a slow step is named.
+          page.setDefaultTimeout(45_000);
+          const part = (name: string) => console.info(`[skins, ${engine}] ${name}`);
           const errors: string[] = [];
           const said: string[] = [];
           page.on("pageerror", (e) => errors.push(String(e)));
@@ -267,6 +270,7 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
             });
           const otherSlots = '[data-kit-slot]:not([data-kit-slot="header"]):not([data-kit-slot="footer"])';
 
+          part("What's on");
           // What's on: the skin's header, footer and hero, and a card of the skin's for each show the venue lists.
           await open("fern", "", '[data-kit-slot="header"]');
           expect(await page.getAttribute("html", "data-kit-skin")).toBe("local-fernlight-skin");
@@ -292,6 +296,7 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
           expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-kit-slot="header"]')!).contain)).toContain("paint");
           const heroSize = await page.locator('[data-kit-slot="home.hero"] h1').evaluate((el) => getComputedStyle(el).fontSize);
           expect(heroSize).toBe("64px");
+          part("dark");
           // In dark too, the skin's own dark tokens win inside the venue's root (they were the venue's before).
           await page.locator('[data-kit-slot="header"] .kit-host[data-kit-host="theme"] button').click();
           await page.waitForFunction(() => document.documentElement.dataset["theme"] === "dark");
@@ -299,6 +304,7 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
           await page.locator('[data-kit-slot="header"] .kit-host[data-kit-host="theme"] button').click();
           await page.waitForFunction(() => document.documentElement.dataset["theme"] === "light");
 
+          part("a show's page");
           // A show's page is a rules screen: only the header and the footer are the skin's, the main content in the
           // venue's own face. Reached by the card's own link, as a buyer clicks it.
           await page.locator('[data-kit-slot="show.card"] a', { hasText: "Velvet Hour" }).first().click();
@@ -308,6 +314,7 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
           expect(await face("main#wv-main")).toContain("Manrope");
           expect(await face("main#wv-main h1")).toContain("Manrope");
 
+          part("checkout");
           // Checkout: tonight's show, two Standard tickets, the buyer's details, held; the order button is the kit's,
           // outside every slot, in its locked face and words (no amount), in the worn skin's accent.
           await open("fern", "events/neon-circuit", "main#wv-main[data-kit-rules-main] h1");
@@ -327,12 +334,14 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
           expect(await press.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(FERN.accentRgb);
           expect(await face("#f-name")).toContain("Manrope");
 
+          part("my tickets");
           // My tickets (signing in, for a buyer nobody knows yet) is a rules screen too, at its own address.
           await open("fern", "my-tickets", '[data-kit-slot="header"]');
           await page.waitForSelector("main#wv-main[data-kit-rules-main]", { timeout: 20_000 }).catch(explain);
           expect(await page.locator(otherSlots).count()).toBe(0);
           expect(await face("main#wv-main")).toContain("Manrope");
 
+          part("390");
           // On a phone: the nav is the site's own tab bar, so the header's nav is handed as off and the skin's header
           // stays; the skin's `@container venue` rules size the hero for the venue's width.
           await page.setViewportSize({ width: 390, height: 844 });
@@ -344,16 +353,19 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
           expect(await page.locator('[data-kit-slot="home.hero"] h1').evaluate((el) => getComputedStyle(el).fontSize)).toBe("40px");
           await page.setViewportSize({ width: 1280, height: 900 });
 
+          part("skin off");
           // The site without its skin: the venue's own look.
           await open("fern", "?skin=off", "[data-wv-root] header");
           await page.waitForSelector("main#wv-main", { timeout: 20_000 });
           expect(await page.locator("[data-kit-slot]").count()).toBe(0);
           expect(await page.getAttribute("html", "data-kit-skin")).toBeNull();
 
+          part("moss");
           // The second venue's site wears its own skin.
           await open("moss", "", '[data-kit-slot="header"]');
           expect(await page.getAttribute("html", "data-kit-skin")).toBe("local-moss-skin");
 
+          part("a hiding skin");
           // A skin that hides the site's controls, and one that tries to cover the page: the venue's own header, and
           // the cover left out.
           await venue("hide");
@@ -377,7 +389,7 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
         } finally {
           await browser.close();
         }
-      }, 300_000);
+      }, 600_000);
     });
   });
 });

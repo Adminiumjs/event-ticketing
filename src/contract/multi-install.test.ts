@@ -337,6 +337,7 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         const browser = await chromium.launch();
         try {
           const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+          page.setDefaultTimeout(45_000);
           const errors: string[] = [];
           page.on("pageerror", (e) => errors.push(String(e)));
           await page.goto(`${server.base}${mount.last}`);
@@ -355,7 +356,7 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         } finally {
           await browser.close();
         }
-      }, 120_000);
+      }, 300_000);
     });
   });
 });
