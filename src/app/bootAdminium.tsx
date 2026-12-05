@@ -82,6 +82,12 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
   if (app.persona === "audience") {
     const { pathUnderBase, surfaceBase } = await import("../urlSync.ts");
     await app.arrive(pathUnderBase(path, surfaceBase(path, import.meta.env.BASE_URL)), hash);
+    // The built-in skin the venue chose, its sheet in before the first paint; an install's own skin package is the look instead.
+    const { SKIN } = await import("../view/skin/kit.tsx");
+    if (SKIN.getState().skin === null) {
+      const [{ wearSkin }, { skinOf }] = await Promise.all([import("../view/skins/index.ts"), import("../view/skins/choose.ts")]);
+      await wearSkin(skinOf(app.world()?.settings.skin ?? null));
+    }
   }
 
   createRoot(mount).render(

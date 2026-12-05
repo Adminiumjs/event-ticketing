@@ -10,6 +10,8 @@ import { BoxLayersView } from "../view/BoxLayersView.tsx";
 import { OverlaysView } from "../view/OverlaysView.tsx";
 import { StaffView } from "../view/StaffView.tsx";
 import { isRulesScreen, SKIN } from "../view/skin/kit.tsx";
+import { useWornSkin, WornSkin } from "../view/skins/index.ts";
+import { skinOf } from "../view/skins/choose.ts";
 import { st } from "../view/dom.tsx";
 import { boxOf } from "./box.ts";
 import { applyBrand } from "./brand.ts";
@@ -155,13 +157,20 @@ export function WaveRoot({ app }: { app: WaveApp }) {
   const owner = AUDIENCE && app.persona === "audience" ? (app.world()?.settings ?? null) : null;
   const accent = owner?.accent ?? null;
   const accentDark = owner?.accentDark ?? null;
-  useEffect(() => applyBrand(accent === null && accentDark === null ? null : { accent, accentDark }), [accent, accentDark]);
+  // The built-in skin the venue chose (`../view/skins/`), on the audience side only: a skin package the install wears
+  // is the look instead (the built-in one comes off), and the box office and the door are staff, which no skin reaches.
+  const skinned = SKIN.useSkin() !== null;
+  const worn = AUDIENCE && app.persona === "audience" && !skinned ? skinOf(owner?.skin ?? null) : "venue";
+  useWornSkin(worn);
+  useEffect(() => applyBrand(accent === null && accentDark === null ? null : { accent, accentDark }, worn), [accent, accentDark, worn]);
   // Before the paint: the theme's tokens are set on `<html>` (`tokens.css`), where a skin's sit too, never on the
   // venue's own root, so the first frame is drawn in the theme it was asked in and a skin's dark values win.
   useLayoutEffect(() => {
     document.documentElement.lang = String(v["langCode"]);
     document.documentElement.dir = String(v["dir"]);
     document.documentElement.dataset["theme"] = String(v["themeAttr"]);
+    // A phone's width or wider, as the screens lay themselves out (a built-in skin's sheet reads it).
+    document.documentElement.dataset["narrow"] = String(v["narrow"] === true);
     document.documentElement.style.background = "var(--bg)";
     // Every screen names itself in the tab (and to a screen reader's page change).
     const title = tabTitle(app);
@@ -169,10 +178,10 @@ export function WaveRoot({ app }: { app: WaveApp }) {
   });
   // Under a skin, the buyer's sheets and menus over a rules screen (the account menu, sending a ticket, the phone's
   // ticket panel) are part of it: they keep the venue's own faces too, in a layer that draws no box of its own.
-  const skinned = SKIN.useSkin() !== null;
   const overlays = <OverlaysView v={v} />;
   const rulesLayer = skinned && AUDIENCE && app.persona === "audience" && isRulesScreen(String(v["view"]));
   return (
+    <WornSkin.Provider value={worn}>
     <div data-wv-root="1" data-theme={String(v["themeAttr"])} dir={String(v["dir"])} lang={String(v["langCode"])} style={st(String(v["rootStyle"]))}>
       <div style={st(String(v["frameWrap"]))}>
         {AUDIENCE && app.persona === "audience" ? (
@@ -192,5 +201,6 @@ export function WaveRoot({ app }: { app: WaveApp }) {
         <div id="wv-said" className="wv-sr" role="status" aria-live="polite" />
       </div>
     </div>
+    </WornSkin.Provider>
   );
 }

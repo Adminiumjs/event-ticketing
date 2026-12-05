@@ -26,12 +26,27 @@ import { Fragment, type ReactNode } from "react";
 
 import { tr } from "../../i18n/tr.ts";
 import { Icon, st } from "../dom.tsx";
+import { useWorn } from "../skins/worn.ts";
 import { useShow, useValues } from "./context.ts";
 import type { HostId } from "./props.ts";
 
 function NavHost() {
   const v = useValues();
+  const skinned = useWorn() !== "venue";
   if (!v.wide) return null;
+  // Under a built-in skin: the same buttons, drawn with its classes (its sheet gives them its shape).
+  if (skinned)
+    return (
+      <nav aria-label={tr("Main")} className="sk-nav">
+        {(v.nav ?? []).map((n: { id?: string; go: () => void; cur?: "page"; label: string }, i_n: number) => (
+          <Fragment key={n.id ?? i_n}>
+            <button className="wv-gi sk-nav-a" onClick={n.go} aria-current={n.cur}>
+              {n.label}
+            </button>
+          </Fragment>
+        ))}
+      </nav>
+    );
   return (
     <nav aria-label={tr("Main")} style={st("display:flex; gap:2px; margin-inline-start:18px;")}>
       {(v.nav ?? []).map((n: { id?: string; go: () => void; cur?: "page"; style: string; label: string }, i_n: number) => (
@@ -47,6 +62,12 @@ function NavHost() {
 
 function ThemeHost() {
   const v = useValues();
+  if (useWorn() !== "venue")
+    return (
+      <button className="wv-gi sk-icon-btn" onClick={v.toggleTheme} aria-label={v.themeLabel} title={v.themeLabel}>
+        <Icon name={v.themeIcon} className="sk-i18" />
+      </button>
+    );
   return (
     <button className="wv-gi" onClick={v.toggleTheme} aria-label={v.themeLabel} title={v.themeLabel} style={st("width:38px; height:38px; border:0; border-radius:calc(var(--radius-control) - 2px); background:transparent; color:var(--fg-muted); display:flex; align-items:center; justify-content:center;")}>
       <Icon name={v.themeIcon} style={st("width:17px;height:17px;")} />
@@ -56,6 +77,22 @@ function ThemeHost() {
 
 function AccountHost() {
   const v = useValues();
+  if (useWorn() !== "venue")
+    return (
+      <>
+        {v.showSignIn ? (
+          <button className="wv-gi sk-signin" onClick={v.goSignIn}>
+            {v.signInLabel}
+          </button>
+        ) : null}
+        {/* The avatar keeps the buyer's own tint (their colour, from their address). */}
+        {v.signedIn ? (
+          <button className="wv-btn sk-avatar" onClick={v.toggleAcct} aria-haspopup="menu" aria-expanded={v.acctOpen} aria-label={tr("Your account")} style={st(v.avatarStyle)}>
+            {v.initials}
+          </button>
+        ) : null}
+      </>
+    );
   return (
     <>
       {v.showSignIn ? (
@@ -75,7 +112,15 @@ function AccountHost() {
 function RemindHost() {
   const v = useValues();
   const e = useShow();
+  const skinned = useWorn() !== "venue";
   if (e === null || typeof e.remind !== "function") return null;
+  if (skinned)
+    return (
+      <button className="wv-gi sk-btn2 sk-btn-s sk-show-act" onClick={e.remind}>
+        <Icon name={"bell"} className="sk-i14" />
+        {tr("Remind me")}
+      </button>
+    );
   return (
     <button className="wv-gi" onClick={e.remind} style={st(`${v.s.btnS}align-self:flex-start;`)}>
       <Icon name={"bell"} style={st("width:14px;height:14px;")} />

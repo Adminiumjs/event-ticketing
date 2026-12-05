@@ -10,12 +10,17 @@ import { BeforeContract, CancelScreen, LegalBand, LegalScreen } from "./legal.ts
 import { ValuesContext } from "./skin/context.ts";
 import { isRulesScreen, VenueSkin } from "./skin/kit.tsx";
 import { Slot } from "./skin/slot.tsx";
+import { FestBand, TabBar } from "./skins/family.tsx";
+import { useWorn } from "./skins/worn.ts";
 
 import "@adminiumjs/skin-kit/contract.css";
 import "./audience.css";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function AudienceView({ v }: { v: any }) {
+  // A built-in skin draws What's on's own blocks (the filters, the switches, the festival band) and the phone's tab
+  // bar with its classes: the same controls, words and order (`./skins/family.tsx`).
+  const skinned = useWorn() !== "venue";
   return (
     <ValuesContext.Provider value={v}>
     <VenueSkin view={v.view} language={v.langCode}>
@@ -55,10 +60,10 @@ export function AudienceView({ v }: { v: any }) {
             {" "}
             <div style={st(`max-width:1280px; width:100%; margin-inline:auto; padding-inline:${v.L.padX}; display:flex; flex-direction:column; gap:${v.L.gapBig};`)}>
               <div style={st("display:flex; flex-direction:column; gap:12px;")}>
-                <div role="group" aria-label={tr("Kind of night")} className="wv-hide" style={st("display:flex; gap:6px; overflow-x:auto; padding-block:2px;")}>
+                <div role="group" aria-label={tr("Kind of night")} className={skinned ? "wv-hide sk-kinds" : "wv-hide"} style={skinned ? undefined : st("display:flex; gap:6px; overflow-x:auto; padding-block:2px;")}>
                   {(v.filters ?? []).map((f: any, i_f: number) => (
                     <Fragment key={f.id ?? i_f}>
-                      <button className="wv-gi" onClick={f.go} aria-pressed={f.on} style={st(f.style)}>
+                      <button className={skinned ? "sk-kindf" : "wv-gi"} onClick={f.go} aria-pressed={f.on} style={skinned ? undefined : st(f.style)}>
                         {f.label}
                       </button>
                     </Fragment>
@@ -66,20 +71,20 @@ export function AudienceView({ v }: { v: any }) {
                 </div>
                 {" "}
                 <div style={st("display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center;")}>
-                  <div role="group" aria-label={tr("Room")} style={st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
+                  <div role="group" aria-label={tr("Room")} className={skinned ? "sk-seg" : undefined} style={skinned ? undefined : st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
                     {(v.rooms ?? []).map((r: any, i_r: number) => (
                       <Fragment key={r.id ?? i_r}>
-                        <button onClick={r.go} aria-pressed={r.on} style={st(r.style)}>
+                        <button onClick={r.go} aria-pressed={r.on} style={skinned ? undefined : st(r.style)}>
                           {r.label}
                         </button>
                       </Fragment>
                     ))}
                   </div>
                   {" "}
-                  <div role="group" aria-label={tr("View")} style={st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
+                  <div role="group" aria-label={tr("View")} className={skinned ? "sk-seg" : undefined} style={skinned ? undefined : st("display:flex; gap:3px; padding:3px; border-radius:var(--radius-control); background:var(--surface-2); border:1px solid var(--border);")}>
                     {(v.views ?? []).map((r: any, i_r: number) => (
                       <Fragment key={r.id ?? i_r}>
-                        <button onClick={r.go} aria-pressed={r.on} style={st(r.style)}>
+                        <button onClick={r.go} aria-pressed={r.on} style={skinned ? undefined : st(r.style)}>
                           <Icon name={r.icon} style={st("width:14px;height:14px;")} />
                           {r.label}
                         </button>
@@ -97,7 +102,8 @@ export function AudienceView({ v }: { v: any }) {
                     </>
                   ) : null}
                   {" "}
-                  {v.festBand ? (
+                  {v.festBand && skinned ? <FestBand fest={v.fest} cta={v.festCta} go={v.goFest} /> : null}
+                  {v.festBand && !skinned ? (
                     <>
                       <button className="wv-card" onClick={v.goFest} style={st(`position:relative; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; min-height:${v.L.bandH}; padding:${v.L.bandPad}; border:0; border-radius:calc(var(--radius-card) + 6px); overflow:hidden; text-align:start; container-type:inline-size; ${v.fest.p.bg}`)}>
                         <span style={st(v.fest.p.glyph)}>
@@ -2624,7 +2630,8 @@ export function AudienceView({ v }: { v: any }) {
     {" "}
     {/* The legal band: after the footer, above the phone's tab bar, outside every slot. */}
     <LegalBand band={v.band} />
-    {v.narrow ? (
+    {v.narrow && skinned ? <TabBar nav={v.nav ?? []} label={tr("Main")} /> : null}
+    {v.narrow && !skinned ? (
       <>
         <nav aria-label={tr("Main")} style={st(`position:sticky; inset-block-end:0; z-index:35; flex-shrink:0; display:grid; grid-template-columns:${v.navCols}; height:64px; background:var(--hdr); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-block-start:1px solid var(--border);`)}>
           {(v.nav ?? []).map((n: any, i_n: number) => (

@@ -63,9 +63,11 @@
   --mono: var(--app-font-mono);
 
   /* The contract button ("Order and pay"): the accent worn (the venue's, the owner's held one, a skin's); its face,
-     shape and words are the kit's lock, never a look's. */
+     shape and words are the kit's lock, never a look's: its corners are the venue's own 13 px under every skin (a
+     look's control corner never reaches it). */
   --app-contract-bg: var(--accent); --app-contract-fg: var(--accent-fg); --app-contract-edge: transparent;
-  --app-contract-ring: var(--accent); --app-contract-radius: calc(var(--radius-control) + 1px);
+  --app-contract-ring: var(--accent); --app-contract-radius: var(--wv-contract-radius);
+  --wv-contract-radius: 13px;
 
   /* The venue's own: the bars' glass and what is drawn over the page. */
   --hdr: rgba(246, 246, 248, 0.86);

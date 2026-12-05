@@ -15,24 +15,29 @@
  * the dark grounds. A colour that already reads is kept as it is; anything
  * that is no colour is ignored. The pair is written as `--wv-accent` (and its
  * words' colour, `--wv-accent-fg`), the venue's own name under `--accent`, so
- * the contract button (`--app-contract-*`) follows the owner's brand too (a
- * worn skin's accent wins over both). The box office and the door are staff:
+ * the contract button (`--app-contract-*`) follows the owner's brand too.
+ * Under a built-in skin (`../view/skins/`) the accent is held to that skin's
+ * grounds and tint instead, and still wins over the skin's own accent; a skin
+ * package's accent wins over both. The box office and the door are staff:
  * they keep the venue's own.
  */
 import { holdOwnerTheme, type HeldTheme } from "@adminiumjs/skin-kit";
 
-import { VENUE_ACCENT, VENUE_LOOK } from "./look.ts";
+import { LOOKS, type SkinId, type SkinLook } from "../view/skins/looks.ts";
+import { VENUE_ACCENT } from "./look.ts";
 
 type Owner = { accent: string | null; accentDark: string | null };
 
-/** The accent's share in its tint (`--accent-soft`), as a fraction per theme: what the hold keeps the accent readable on. */
-const ACCENT_SOFT = { light: 0.1, dark: 0.2 } as const;
-
-/** The owner's accent held over the venue: each theme's accent and its words' colour; null where the venue keeps its own. */
-export function heldAccent(owner: Owner | null): { light: { accent: string; fg: string }; dark: { accent: string; fg: string } } | null {
-  const held: HeldTheme = holdOwnerTheme(VENUE_LOOK, { accent: owner?.accent ?? null, accentDark: owner?.accentDark ?? null }, { accentSoft: ACCENT_SOFT });
+/**
+ * The owner's accent held over the worn look (the venue's own unless a built-in skin is worn): each theme's accent and
+ * its words' colour; null where the look keeps its own. The tint it is kept readable on is the look's own share
+ * (`--accent-soft`, as a fraction per theme: the venue's 10% light and 20% dark, a skin's 12%).
+ */
+export function heldAccent(owner: Owner | null, skin: SkinId = "venue"): { light: { accent: string; fg: string }; dark: { accent: string; fg: string } } | null {
+  const look: SkinLook = LOOKS[skin];
+  const held: HeldTheme = holdOwnerTheme(look, { accent: owner?.accent ?? null, accentDark: owner?.accentDark ?? null }, { accentSoft: look.accentSoft });
   if (held.accentPair === null) return null;
-  const fg = (theme: "light" | "dark") => held.tokens[theme]["--accent-fg"] ?? VENUE_LOOK.tokens[theme]["--accent-fg"]!;
+  const fg = (theme: "light" | "dark") => held.tokens[theme]["--accent-fg"] ?? look.tokens[theme]["--accent-fg"]!;
   return { light: { accent: held.accentPair.light, fg: fg("light") }, dark: { accent: held.accentPair.dark, fg: fg("dark") } };
 }
 
@@ -45,24 +50,25 @@ export function accentFor(owner: Owner | null, light: boolean): string {
 /**
  * The rule the venue's look sets on the page, or null when it has none of its
  * own. Every value is a colour the hold wrote, never what was typed, so nothing
- * but these properties can reach the page. Doubled so it outweighs
- * `tokens.css` on the page's root and on the venue's own root, which carries
- * the theme too.
+ * but these properties can reach the page. Written four times over so it
+ * outweighs `tokens.css` and a built-in skin's own blocks (`:root[data-skin]`,
+ * and its dark one with the theme) on the page's root, and on the venue's own
+ * root, which carries the theme too.
  */
-export function brandCss(owner: Owner | null): string | null {
-  const pair = heldAccent(owner);
+export function brandCss(owner: Owner | null, skin: SkinId = "venue"): string | null {
+  const pair = heldAccent(owner, skin);
   if (pair === null) return null;
   const one = (p: { accent: string; fg: string }) => `--wv-accent: ${p.accent}; --wv-accent-fg: ${p.fg};`;
   return [
-    `:root:root, [data-wv-root][data-wv-root] { ${one(pair.light)} }`,
-    `:root:root[data-theme="dark"], [data-wv-root][data-wv-root][data-theme="dark"] { ${one(pair.dark)} }`,
+    `:root:root:root:root, [data-wv-root][data-wv-root] { ${one(pair.light)} }`,
+    `:root:root:root:root[data-theme="dark"], [data-wv-root][data-wv-root][data-theme="dark"] { ${one(pair.dark)} }`,
   ].join("\n");
 }
 
-/** Set the venue's look on the page; gives back what puts the page as it was. */
-export function applyBrand(owner: Owner | null): () => void {
+/** Set the venue's look on the page (held over the worn built-in skin's grounds); gives back what puts the page as it was. */
+export function applyBrand(owner: Owner | null, skin: SkinId = "venue"): () => void {
   if (typeof document === "undefined") return () => {};
-  const css = brandCss(owner);
+  const css = brandCss(owner, skin);
   if (css === null) return () => {};
   const style = document.createElement("style");
   style.dataset["brand"] = "venue";

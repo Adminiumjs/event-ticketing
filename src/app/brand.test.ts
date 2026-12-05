@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { accentFor, brandCss, heldAccent } from "./brand.ts";
 import { settingsOf } from "./world.ts";
 import { VENUE_LOOK } from "./look.ts";
+import { LOOKS } from "../view/skins/looks.ts";
 
 const GROUNDS = ["--bg", "--surface", "--surface-2", "--surface-3"] as const;
 
@@ -52,6 +53,29 @@ describe("the settings row's look", () => {
 
   it("reads an install that serves none of them (one from before) as the site's own", () => {
     const s = settingsOf({ id: 1, venue_name: "The Loft", address: "2 Mill Street", contact_email: "hello@loft.example" });
-    expect([s.logo, s.tagline, s.accent, s.accentDark]).toEqual([null, null, null, null]);
+    expect([s.logo, s.tagline, s.accent, s.accentDark, s.skin]).toEqual([null, null, null, null, null]);
   });
+
+  it("reads the built-in skin the venue chose as stored", () => {
+    expect(settingsOf({ id: 1, venue_name: "The Loft", skin: "afterhours" }).skin).toBe("afterhours");
+  });
+});
+
+describe("the owner's accent over a built-in skin", () => {
+  for (const skin of ["poster", "editorial", "afterhours"] as const) {
+    it(`${skin}: holds it to the skin's own grounds in both themes, and writes it over the skin's own blocks`, () => {
+      const look = LOOKS[skin];
+      for (const typed of ["#ffd400", "#3366ff", "#f0f0f0", "#111111"]) {
+        const pair = heldAccent({ accent: typed, accentDark: null }, skin)!;
+        for (const theme of ["light", "dark"] as const) {
+          for (const g of GROUNDS) expect(contrast(pair[theme].accent, look.tokens[theme][g]!), `${typed} ${theme} ${g}`).toBeGreaterThanOrEqual(4.5);
+          expect(contrast(pair[theme].fg, pair[theme].accent), `${typed} ${theme} words`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+      const css = brandCss({ accent: "#0b5e8a", accentDark: null }, skin)!;
+      // One more step than a skin's dark block (`:root[data-skin][data-theme="dark"]`, three) in each theme.
+      expect(css).toContain(":root:root:root:root, ");
+      expect(css).toContain(':root:root:root:root[data-theme="dark"], ');
+    });
+  }
 });

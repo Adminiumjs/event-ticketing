@@ -5,7 +5,8 @@
  * The page gives a slot its props (`props.ts`) and the slot's own words in the
  * buyer's language (`t`, the venue's own messages), and the look draws it: a
  * skin package the venue wears, through the skin kit's slot (`makeSlot`), with
- * the venue's own look as the fallback; the venue's own look (`venue.tsx`)
+ * the venue's own look as the fallback; the built-in skin the venue wears
+ * (`../skins/`), which draws every slot; the venue's own look (`venue.tsx`)
  * otherwise. The wrapper is `display: contents` (`.wv-slot`, `audience.css`),
  * so it draws no box and the page lays out as it always did; it marks where a
  * slot's DOM begins and ends (`data-slot`).
@@ -14,6 +15,8 @@ import { makeSlot } from "@adminiumjs/skin-kit/react";
 import type { ComponentType } from "react";
 
 import { tr } from "../../i18n/tr.ts";
+import { skinFor } from "../skins/index.ts";
+import { useWorn } from "../skins/worn.ts";
 import type { SlotId, SlotProps } from "./props.ts";
 import { VENUE } from "./venue.tsx";
 
@@ -32,7 +35,11 @@ export const WORDS: { [K in SlotId]: (t: T) => SlotProps[K]["t"] } = {
 };
 
 const useT = (): T => tr;
-const useDrawing = <K extends SlotId>(id: K) => VENUE[id] as unknown as ComponentType<SlotProps[K]>;
+/** The worn built-in skin's drawing of a slot, where it draws one; the venue's otherwise. */
+const useDrawing = <K extends SlotId>(id: K): ComponentType<SlotProps[K]> => {
+  const worn = useWorn();
+  return (skinFor(worn).drawings[id] ?? VENUE[id]) as unknown as ComponentType<SlotProps[K]>;
+};
 
 /** `<Slot id="home.hero" props={…} />`: the look's drawing of the slot. */
 export const Slot = makeSlot<SlotProps, T>({ className: "wv-slot", words: WORDS, useT, useDrawing });

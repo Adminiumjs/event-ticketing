@@ -124,6 +124,11 @@ async function bootDemo(mount: HTMLElement): Promise<void> {
   await app.start();
   const { pathUnderBase, surfaceBase } = await import("./urlSync.ts");
   await app.arrive(pathUnderBase(window.location.pathname, surfaceBase(window.location.pathname, import.meta.env.BASE_URL)), window.location.hash);
+  // The built-in skin the sample venue wears (its own; `?skin=<id>` shows another), its sheet in before the first paint.
+  if (persona === "audience") {
+    const [{ wearSkin }, { skinOf }] = await Promise.all([import("./view/skins/index.ts"), import("./view/skins/choose.ts")]);
+    await wearSkin(skinOf(app.world()?.settings.skin ?? null));
+  }
   createRoot(mount).render(
     <StrictMode>
       <WaveRoot app={app} />
