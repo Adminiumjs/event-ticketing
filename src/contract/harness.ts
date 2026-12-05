@@ -315,19 +315,30 @@ export class Caller {
   }
 
   async send<T = unknown>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<Reply<T>> {
-    for (let attempt = 0; ; attempt += 1) {
-      const res = await fetch(`${this.base}${path}`, {
-        method,
-        headers: {
-          ...this.headers,
-          ...(this.cookie === "" ? {} : { cookie: this.cookie }),
-          // Node's fetch says `sec-fetch-mode`, so the server asks what a browser page is asked: the session's token.
-          ...(this.csrf === "" || method === "GET" ? {} : { "x-adminium-csrf": this.csrf }),
-          ...(body === undefined ? {} : Buffer.isBuffer(body) ? { "content-type": "application/octet-stream" } : { "content-type": "application/json" }),
-          ...extra,
-        },
-        ...(body === undefined ? {} : { body: Buffer.isBuffer(body) ? new Uint8Array(body) : JSON.stringify(body) }),
-      });
+    for (let attempt = 0, dropped = 0; ; attempt += 1) {
+      let res: Response;
+      try {
+        res = await fetch(`${this.base}${path}`, {
+          method,
+          headers: {
+            ...this.headers,
+            ...(this.cookie === "" ? {} : { cookie: this.cookie }),
+            // Node's fetch says `sec-fetch-mode`, so the server asks what a browser page is asked: the session's token.
+            ...(this.csrf === "" || method === "GET" ? {} : { "x-adminium-csrf": this.csrf }),
+            ...(body === undefined ? {} : Buffer.isBuffer(body) ? { "content-type": "application/octet-stream" } : { "content-type": "application/json" }),
+            ...extra,
+          },
+          ...(body === undefined ? {} : { body: Buffer.isBuffer(body) ? new Uint8Array(body) : JSON.stringify(body) }),
+        });
+      } catch (error) {
+        // A read dropped on its way (a server busy adding a sample has reset one now and then, on the PC): a read is
+        // asked again, twice at most; a write never, as it may have been made.
+        if (method !== "GET" || dropped >= 2) throw error;
+        dropped += 1;
+        attempt -= 1;
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+        continue;
+      }
       const set = res.headers.getSetCookie?.() ?? [];
       if (set.length > 0) this.cookie = set.map((c) => c.split(";")[0]).join("; ");
       // A burst the rate limit refused is the limit's, not the contract's: wait it out, as long as it asks
