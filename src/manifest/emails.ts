@@ -20,7 +20,8 @@
  * its buyer, the confirm link only in "Confirm your order", a ticket's own
  * link only to the friend it is sent to or held by.
  */
-import { receiptTemplate, RECEIPT_KIND, type IdentityVars } from "@adminiumjs/legal-kit/manifest";
+import { LEGAL_EMAIL_WORDS } from "@adminiumjs/legal-kit";
+import { receiptTemplate, RECEIPT_KIND, versionSource, type IdentityVars } from "@adminiumjs/legal-kit/manifest";
 
 import { EARLY_START, MODEL_FORM, NO_WITHDRAWAL, WITHDRAWAL_INFO, withTrader } from "../legal/texts.ts";
 import { EMAIL_AR, EMAIL_CS, EMAIL_DA, EMAIL_DE, EMAIL_FR, EMAIL_ZH_CN, EMAIL_ZH_TW } from "./email-words.ts";
@@ -67,7 +68,7 @@ const HOLDER = "{{ticket.order.buyer_name}} sent you this ticket. Any money back
 
 export const EMAIL_EN: EmailWords = {
   order: "Order",
-  address: "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  address: "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   bankTitle: "Pay by bank transfer",
   bankName: "Account name",
   bankBank: "Bank",
@@ -401,7 +402,8 @@ export const EMAIL_EN: EmailWords = {
   },
 };
 
-type Block = { block: string; id: string; data: Record<string, unknown> };
+/** A block of an email; `showWhen` sends it only while that value is there. */
+type Block = { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string } };
 
 /** An order's live tickets, each with its holder, type, code and QR, and what is owed on it. */
 const TICKET_ROWS: Block = {
@@ -421,8 +423,36 @@ const TICKET_ROWS: Block = {
  * A block shows only while the order's own column says it applies (`onlyWith`), so a free order carries neither.
  */
 const CONFIRMS_ORDER: ReadonlySet<Kind> = new Set(["tickets", "tickets-paid", "tickets-online", "transfer-waiting"]);
-/** The venue as the withdrawal information and the form name it: its name, address and e-mail. */
-const TRADER = "{{appName}}, {{practice.address|}}, {{practice.contact_email|}}";
+/**
+ * The venue as the withdrawal information and the form name it: its name, address and e-mail, as Adminium keeps the
+ * business for this install (Studio's, else the venue's own settings, never another install's).
+ */
+const TRADER = "{{appName}}, {{legal.business.address|}}, {{legal.business.email|}}";
+
+/** Where a confirmation reads the legal texts its order was placed under: that version's, never one published since. */
+const ORDER_TEXTS = versionSource("order.legal");
+
+/** The version of the venue's legal texts that applies, and when the buyer accepted them: each said only while the order holds it. */
+const VERSION_LINE: Record<Tag, [version: string, accepted: string]> = {
+  "en-US": ["The legal texts that apply are version {{order.legal.version}}.", "You accepted them on {{order.legal.accepted_at}}."],
+  "de-DE": ["Es gilt Version {{order.legal.version}} unserer Rechtstexte.", "Sie haben sie am {{order.legal.accepted_at}} angenommen."],
+  "fr-FR": ["La version {{order.legal.version}} de nos textes juridiques s'applique.", "Vous les avez acceptés le {{order.legal.accepted_at}}."],
+  "da-DK": ["Version {{order.legal.version}} af vores juridiske tekster gælder.", "Du accepterede dem den {{order.legal.accepted_at}}."],
+  "cs-CZ": ["Platí verze {{order.legal.version}} našich právních textů.", "Přijali jste je dne {{order.legal.accepted_at}}."],
+  "ar-EG": ["يسري الإصدار {{order.legal.version}} من نصوصنا القانونية.", "قبلتها في {{order.legal.accepted_at}}."],
+  "zh-CN": ["适用我们法律文本的第 {{order.legal.version}} 版。", "您于 {{order.legal.accepted_at}} 接受了这些文本。"],
+  "zh-TW": ["適用我們法律文本的第 {{order.legal.version}} 版。", "您於 {{order.legal.accepted_at}} 接受了這些文本。"],
+};
+
+/**
+ * The legal blocks every edited copy of an order's confirmation must keep (`mustCarry`): Adminium adds the app's own
+ * back to a copy that dropped one. The "keep this e-mail" line, the terms the order was placed under, the
+ * no-withdrawal line or the withdrawal information and the form, the buyer's early-start request, the version and
+ * its acceptance.
+ */
+export function mustCarry(tag: Tag): string[] {
+  return legalBlocks(tag).map((b) => b.id);
+}
 /** "Your request of …:" before the early-start ask the buyer ticked, quoted. */
 const EARLY_RECORD: Record<Tag, string> = {
   "en-US": "Your request of {{order.early_start_at.date}}, {{order.early_start_at.time}}:",
@@ -439,11 +469,23 @@ const only = (block: Block, onlyWith: string): Block => ({ ...block, data: { ...
 const text = (id: string, ...paras: string[]): Block => ({ block: "email.text", id, data: { paras } });
 const heading = (id: string, words: string): Block => ({ block: "email.heading", id, data: { text: words, level: 2 } });
 
+/** Under a confirmation's heading: keep this e-mail, it holds what was agreed and the terms (and how to withdraw, for a course). */
+function keepIt(tag: Tag): Block[] {
+  const w = LEGAL_EMAIL_WORDS[tag];
+  return [only(text("keep-it", w.keepIt), "order.withdrawal_right"), only(text("keep-it-no-withdrawal", w.keepItNoWithdrawal), "order.no_withdrawal")];
+}
+
 function legalBlocks(tag: Tag): Block[] {
   const info = withTrader(WITHDRAWAL_INFO[tag], TRADER);
   const form = MODEL_FORM[tag];
   const right = "order.withdrawal_right";
+  const w = LEGAL_EMAIL_WORDS[tag];
+  const [version, accepted] = VERSION_LINE[tag];
   return [
+    ...keepIt(tag),
+    // The venue's terms as published in the version the order was placed under (left out while there are none).
+    only({ block: "email.heading", id: "terms-title", data: { text: w.termsTitle, level: 2 } }, ORDER_TEXTS.terms),
+    only(text("terms", `{{${ORDER_TEXTS.terms}}}`), ORDER_TEXTS.terms),
     only(text("no-withdrawal", NO_WITHDRAWAL[tag]), "order.no_withdrawal"),
     only(heading("withdraw-title", info.title), right),
     ...(info.translation === null ? [] : [only(text("withdraw-translation", info.translation), right)]),
@@ -451,6 +493,8 @@ function legalBlocks(tag: Tag): Block[] {
     only(heading("form-title", form.title), right),
     only(text("form", form.translation === null ? form.intro : `${form.translation} ${form.intro}`, form.to.replace("{to}", TRADER), ...form.lines, form.note), right),
     only(text("early-start", EARLY_RECORD[tag], `“${EARLY_START[tag]}”`), "order.early_start_record"),
+    { ...text("legal-version", version), showWhen: { var: ORDER_TEXTS.version! } },
+    { ...text("legal-accepted", accepted), showWhen: { var: "order.legal.accepted_at" } },
   ];
 }
 
@@ -483,10 +527,13 @@ const BUTTON_URL: Partial<Record<Kind, string>> = {
 function layout(kind: TemplateKind, all: EmailWords, tag: Tag) {
   const w = all[kind];
   const blocks: Block[] = [{ block: "email.heading", id: "heading", data: { text: w.heading } }];
+  // Under a confirmation's heading: keep this e-mail, it confirms the contract.
+  if (CONFIRMS_ORDER.has(kind)) blocks.push(...keepIt(tag));
   blocks.push({ block: "email.text", id: "body", data: { paras: w.paras } });
   if (WITH_TICKETS.has(kind)) blocks.push(TICKET_ROWS);
   if (WITH_RECEIPT.has(kind)) blocks.push({ block: "email.text", id: "receipt", data: { paras: [all.receiptAttached], withAttachment: true } });
-  if (CONFIRMS_ORDER.has(kind)) blocks.push(...legalBlocks(tag));
+  // Below the order: the terms it was placed under, the law's lines and the version (the "keep it" line is under the heading).
+  if (CONFIRMS_ORDER.has(kind)) blocks.push(...legalBlocks(tag).filter((b) => !b.id.startsWith("keep-it")));
   if (WITH_BANK.has(kind)) {
     blocks.push({
       block: "email.stats",
@@ -561,6 +608,7 @@ function orderTemplates(kinds: readonly Kind[]): unknown[] {
     name: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w[kind].name])),
     vars: varsOf(kind),
     ...(WITH_RECEIPT.has(kind) ? { attach: RECEIPT } : {}),
+    ...(CONFIRMS_ORDER.has(kind) ? { mustCarry: mustCarry("en-US") } : {}),
     locales: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, layout(kind, w, tag as Tag)])),
   }));
 }

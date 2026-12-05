@@ -10,7 +10,9 @@ import { euOnFormula } from "@adminiumjs/legal-kit";
 import { RECEIPT_DAILY_CAP, withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 import { describe, expect, it } from "vitest";
 
+import { NO_WITHDRAWAL } from "../legal/texts.ts";
 import { buildManifest, LEGAL } from "./build.ts";
+import { mustCarry } from "./emails.ts";
 import { KINDS } from "./outbox.ts";
 import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
@@ -113,5 +115,43 @@ describe("Cancel a contract", () => {
     const keys = new Set(templates.map((t) => t.key));
     for (const kind of [...KINDS, "withdrawal-receipt"]) expect([kind, keys.has(outbox.kinds[kind]!)]).toEqual([kind, true]);
     expect(new Set(Object.values(outbox.kinds))).toEqual(keys);
+  });
+});
+
+describe("the order e-mails", () => {
+  type Tpl = { key: string; mustCarry?: string[]; locales: Record<string, { blocks: { id: string; data: Record<string, unknown>; showWhen?: { var: string } }[]; footer: string }> };
+  const templates = manifest["emailTemplates"] as Tpl[];
+
+  it("name the venue as Adminium keeps it for this install in every footer, never another's", () => {
+    for (const t of templates) for (const [tag, locale] of Object.entries(t.locales)) expect(locale.footer, `${t.key} ${tag}`).toContain("{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}");
+  });
+
+  it("print in each confirmation the terms its order was placed under, the law's lines, the version and its acceptance, kept in an edited copy", () => {
+    const confirmations = templates.filter((t) => t.mustCarry !== undefined).map((t) => t.key);
+    expect(confirmations).toEqual(["events-tickets", "events-tickets-paid", "events-tickets-online", "events-transfer-waiting"]);
+    for (const t of templates) {
+      for (const [tag, locale] of Object.entries(t.locales)) {
+        const ids = locale.blocks.map((b) => b.id);
+        if (!confirmations.includes(t.key)) {
+          expect(ids, t.key).not.toContain("terms");
+          continue;
+        }
+        expect(t.mustCarry).toEqual(mustCarry("en-US"));
+        for (const id of t.mustCarry!) expect(ids, `${t.key} ${tag}`).toContain(id);
+        const block = (id: string) => locale.blocks.find((b) => b.id === id)!;
+        // "Keep this e-mail" under the heading: the course's words for an order that keeps the right, else the others.
+        expect(ids.slice(0, 3)).toEqual(["heading", "keep-it", "keep-it-no-withdrawal"]);
+        expect(block("keep-it").data["onlyWith"]).toBe("order.withdrawal_right");
+        expect(block("keep-it-no-withdrawal").data["onlyWith"]).toBe("order.no_withdrawal");
+        expect(block("terms").data).toEqual({ paras: ["{{order.legal.terms}}"], onlyWith: "order.legal.terms" });
+        expect(block("no-withdrawal").data).toEqual({ paras: [NO_WITHDRAWAL[tag as keyof typeof NO_WITHDRAWAL]], onlyWith: "order.no_withdrawal" });
+        expect(block("legal-version").showWhen).toEqual({ var: "order.legal.version" });
+        expect(JSON.stringify(block("legal-version").data)).toContain("{{order.legal.version}}");
+        expect(block("legal-accepted").showWhen).toEqual({ var: "order.legal.accepted_at" });
+        // The legal parts come after the order's tickets; the model form names the business Adminium keeps.
+        expect(ids.indexOf("terms")).toBeGreaterThan(ids.indexOf("body"));
+        expect(JSON.stringify(block("form").data)).toContain("{{legal.business.address|}}");
+      }
+    }
   });
 });

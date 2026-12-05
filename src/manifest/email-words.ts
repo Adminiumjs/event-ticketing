@@ -13,7 +13,7 @@ import type { EmailWords } from "./emails.ts";
 // prettier-ignore
 export const EMAIL_DE: EmailWords = {
   "order": "Bestellung",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "Per Überweisung bezahlen",
   "bankName": "Kontoinhaber",
   "bankBank": "Bank",
@@ -385,7 +385,7 @@ export const EMAIL_DE: EmailWords = {
 // prettier-ignore
 export const EMAIL_FR: EmailWords = {
   "order": "Commande",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "Payer par virement bancaire",
   "bankName": "Titulaire du compte",
   "bankBank": "Banque",
@@ -757,7 +757,7 @@ export const EMAIL_FR: EmailWords = {
 // prettier-ignore
 export const EMAIL_DA: EmailWords = {
   "order": "Ordre",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "Betal via bankoverførsel",
   "bankName": "Kontonavn",
   "bankBank": "Bank",
@@ -1129,7 +1129,7 @@ export const EMAIL_DA: EmailWords = {
 // prettier-ignore
 export const EMAIL_CS: EmailWords = {
   "order": "Objednávka",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "Platba bankovním převodem",
   "bankName": "Název účtu",
   "bankBank": "Banka",
@@ -1501,7 +1501,7 @@ export const EMAIL_CS: EmailWords = {
 // prettier-ignore
 export const EMAIL_AR: EmailWords = {
   "order": "الطلب",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "الدفع بتحويل بنكي",
   "bankName": "اسم الحساب",
   "bankBank": "البنك",
@@ -1873,7 +1873,7 @@ export const EMAIL_AR: EmailWords = {
 // prettier-ignore
 export const EMAIL_ZH_CN: EmailWords = {
   "order": "订单",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "银行转账付款",
   "bankName": "户名",
   "bankBank": "银行",
@@ -2245,7 +2245,7 @@ export const EMAIL_ZH_CN: EmailWords = {
 // prettier-ignore
 export const EMAIL_ZH_TW: EmailWords = {
   "order": "訂單",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "以銀行轉帳付款",
   "bankName": "戶名",
   "bankBank": "銀行",
