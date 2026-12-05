@@ -536,6 +536,26 @@ describe("the faces' licences ship beside them", () => {
       for (const text of Object.values(FAMILY)) expect(readFileSync(join(out, "fonts", text), "utf8")).toContain("SIL Open Font License, Version 1.1");
     }
   });
+
+  // The built-in skins' faces, each skin's in its own folder with the licence of every family it ships beside them.
+  const SKIN_FAMILY: Record<string, Record<string, string>> = {
+    poster: { "bricolage-grotesque": "OFL-BricolageGrotesque.txt", "dm-sans": "OFL-DMSans.txt", changa: "OFL-Changa.txt" },
+    editorial: { fraunces: "OFL-Fraunces.txt", "libre-franklin": "OFL-LibreFranklin.txt", "markazi-text": "OFL-MarkaziText.txt" },
+    afterhours: { unbounded: "OFL-Unbounded.txt", "inter-tight": "OFL-InterTight.txt", alexandria: "OFL-Alexandria.txt" },
+  };
+  it("every build carries each built-in skin's faces with the licence of each", () => {
+    for (const out of outs) {
+      for (const [skin, family] of Object.entries(SKIN_FAMILY)) {
+        const fonts = readdirSync(join(out, "fonts", skin));
+        const faces = fonts.filter((f) => f.endsWith(".woff2"));
+        expect(faces.length, `${out} ${skin}`).toBeGreaterThan(0);
+        const owed = [...new Set(faces.map((f) => Object.keys(family).find((k) => f.startsWith(`${k}-`)) ?? `no licence named for ${f}`))];
+        expect(owed.filter((k) => !(k in family))).toEqual([]);
+        expect(Object.keys(family).filter((k) => !owed.includes(k))).toEqual([]);
+        for (const text of Object.values(family)) expect(readFileSync(join(out, "fonts", skin, text), "utf8")).toContain("SIL Open Font License, Version 1.1");
+      }
+    }
+  });
 });
 
 describe("what a hosted build must not carry", () => {
