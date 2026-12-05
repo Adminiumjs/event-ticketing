@@ -449,4 +449,11 @@ export const WORDS: Record<string, Translation> = {
   "comps included": {"de-DE": "Ehrenkarten eingeschlossen", "fr-FR": "invitations comprises", "da-DK": "billetter uden beregning medregnet", "cs-CZ": "včetně čestných vstupenek", "ar-EG": "تشمل الدعوات", "zh-CN": "含赠票", "zh-TW": "含公關票"},
   "paid, not yet given back": {"de-DE": "bezahlt, noch nicht zurückgezahlt", "fr-FR": "payé, pas encore remboursé", "da-DK": "betalt, endnu ikke tilbagebetalt", "cs-CZ": "zaplaceno, zatím nevráceno", "ar-EG": "مدفوع ولم يُرد بعد", "zh-CN": "已付款，尚未退还", "zh-TW": "已付款，尚未退還"},
   "people": {"de-DE": "Personen", "fr-FR": "personnes", "da-DK": "personer", "cs-CZ": "lidí", "ar-EG": "أشخاص", "zh-CN": "人", "zh-TW": "人"},
+  // Adminium's legal texts store (0.3.86): the version an order was placed under, and when it was accepted.
+  "Legal texts version": {"de-DE": "Version der Rechtstexte", "fr-FR": "Version des textes juridiques", "da-DK": "Version af de juridiske tekster", "cs-CZ": "Verze právních textů", "ar-EG": "إصدار النصوص القانونية", "zh-CN": "法律文本版本", "zh-TW": "法律文本版本"},
+  "Terms accepted": {"de-DE": "AGB angenommen", "fr-FR": "Conditions acceptées", "da-DK": "Betingelser accepteret", "cs-CZ": "Podmínky přijaty", "ar-EG": "تم قبول الشروط", "zh-CN": "已接受条款", "zh-TW": "已接受條款"},
+  "Legal texts version assumed": {"de-DE": "Version der Rechtstexte angenommen", "fr-FR": "Version des textes juridiques supposée", "da-DK": "Version af de juridiske tekster antaget", "cs-CZ": "Verze právních textů předpokládána", "ar-EG": "إصدار النصوص القانونية مفترض", "zh-CN": "法律文本版本为推定", "zh-TW": "法律文本版本為推定"},
+  // "Cancel a contract": the page of declarations and the receipt's kind (the legal kit's own words).
+  "Cancellations": {"de-DE": "Widerrufe", "fr-FR": "Rétractations", "da-DK": "Fortrydelser", "cs-CZ": "Odstoupení", "ar-EG": "طلبات الانسحاب", "zh-CN": "撤销", "zh-TW": "撤銷"},
+  "Cancellation received": {"de-DE": "Widerruf eingegangen", "fr-FR": "Rétractation reçue", "da-DK": "Fortrydelse modtaget", "cs-CZ": "Odstoupení přijato", "ar-EG": "تم استلام الانسحاب", "zh-CN": "已收到撤销", "zh-TW": "已收到撤銷"},
 };

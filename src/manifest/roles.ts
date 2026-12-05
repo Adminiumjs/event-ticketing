@@ -35,7 +35,7 @@ const view = (page: string) => `page:@${page}:view`;
 const pii = (table: string) => `table:@${table}:read_pii`;
 
 /** The records the box office never deletes: money, check-ins and what was sent. */
-const KEPT = new Set(["payments", "refunds", "door_collections", "messages", "check_ins", "orders", "tickets"]);
+const KEPT = new Set(["payments", "refunds", "door_collections", "messages", "check_ins", "orders", "tickets", "withdrawals"]);
 
 /** What the door reads to run a night. */
 const DOOR_READS = [
@@ -58,7 +58,7 @@ const BOX_OFFICE = [
   "app:@:staff",
   ...TABLE_REFS.flatMap((table) => (KEPT.has(table) ? grant(table, "read", "create", "update") : grant(table, "read", "create", "update", "delete"))),
   ...PAGE_REFS.flatMap((page) => [view(page), `page:@${page}:edit`]),
-  ...["orders", "customers", "tickets", "waitlist", "reminders", "messages", "guest_list"].map(pii),
+  ...["orders", "customers", "tickets", "waitlist", "reminders", "messages", "guest_list", "withdrawals"].map(pii),
 ];
 
 export const ROLES = [
@@ -70,8 +70,9 @@ export const ROLES = [
   {
     key: "box-office-manager",
     name: "Box office manager",
-    // The right to give back online payments, for this app's own payments only.
-    permissions: [...BOX_OFFICE, "payments:@:refund"],
+    // The right to give back online payments, for this app's own payments only; and the venue's own legal texts and
+    // business in Adminium's Studio (this install's, never another's).
+    permissions: [...BOX_OFFICE, "payments:@:refund", "legal:@:edit"],
   },
   {
     key: "door",

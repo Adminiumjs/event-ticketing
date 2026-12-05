@@ -1,5 +1,5 @@
 /**
- * The law's fixed lines are the legal kit's (V15): the "no right of withdrawal" line of an event on a set date, the
+ * The law's fixed lines are the legal kit's, locked per contract kind: the "no right of withdrawal" line of an event on a set date, the
  * early-start request and the contract button's words, in every language, never a translation file's. The model
  * withdrawal form stays the app's own (the Annex's French title, no 示範). Product research, not legal advice.
  */

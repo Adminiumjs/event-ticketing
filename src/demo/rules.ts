@@ -459,6 +459,30 @@ export const MANIFEST_RULES = {
         "set": "now",
         "on": "create"
       }
+    },
+    "withdrawals": {
+      "received_at": {
+        "set": "now",
+        "on": "create"
+      },
+      "checked_at": {
+        "set": "now",
+        "on": {
+          "column": "checked",
+          "values": [
+            true
+          ]
+        }
+      },
+      "checked_by": {
+        "set": "user-name",
+        "on": {
+          "column": "checked",
+          "values": [
+            true
+          ]
+        }
+      }
     }
   },
   "renewals": {
@@ -808,7 +832,8 @@ export const MANIFEST_RULES = {
         "tickets-cancelled",
         "refund-declined",
         "broadcast",
-        "broadcast-holder"
+        "broadcast-holder",
+        "withdrawal-receipt"
       ],
       "status": [
         "queued",
@@ -823,6 +848,12 @@ export const MANIFEST_RULES = {
         "void",
         "no-longer-needed",
         "by-hand"
+      ]
+    },
+    "withdrawals": {
+      "scope": [
+        "all",
+        "some"
       ]
     },
     "devices": {}
@@ -887,6 +918,14 @@ export const MANIFEST_RULES = {
         "event_id",
         "email",
         "target"
+      ]
+    ],
+    "withdrawals": [
+      [
+        "number"
+      ],
+      [
+        "client_key"
       ]
     ]
   },
@@ -2032,7 +2071,8 @@ export const MANIFEST_RULES = {
         "access_note",
         "language",
         "kept_at",
-        "early_start"
+        "early_start",
+        "legal_version"
       ],
       "writableValues": {
         "status": [
@@ -2576,7 +2616,8 @@ export const MANIFEST_RULES = {
         "accessibility",
         "policies",
         "faq",
-        "remind_lead_hours"
+        "remind_lead_hours",
+        "eu_on"
       ],
       "pictures": [
         "logo"
@@ -2908,7 +2949,8 @@ export const MANIFEST_RULES = {
         "opt_in",
         "answers",
         "access_note",
-        "language"
+        "language",
+        "legal_version"
       ],
       "requires": [
         "email",
@@ -3183,7 +3225,8 @@ export const MANIFEST_RULES = {
         "access_note",
         "language",
         "kept_at",
-        "early_start"
+        "early_start",
+        "legal_version"
       ],
       "writableValues": {
         "status": [
@@ -3648,7 +3691,8 @@ export const MANIFEST_RULES = {
         "training"
       ],
       "writable": [
-        "status"
+        "status",
+        "legal_version"
       ],
       "writableValues": {
         "status": [
@@ -3674,6 +3718,49 @@ export const MANIFEST_RULES = {
         "bank_account_number",
         "bank_routing"
       ]
+    },
+    {
+      "table": "withdrawals",
+      "methods": [
+        "POST"
+      ],
+      "humanCheck": true,
+      "everySurface": true,
+      "select": [
+        "id",
+        "number",
+        "scope",
+        "received_at"
+      ],
+      "writable": [
+        "name",
+        "order_ref",
+        "scope",
+        "which",
+        "email",
+        "language",
+        "client_key"
+      ],
+      "requires": [
+        "name",
+        "order_ref",
+        "scope",
+        "email"
+      ],
+      "anonymous": {
+        "perValue": {
+          "columns": [
+            "email"
+          ],
+          "n": 2
+        },
+        "perIpHour": 3,
+        "perKeyHour": 30,
+        "plainText": [
+          "name"
+        ]
+      },
+      "clientKey": "client_key"
     },
     {
       "table": "tickets",
@@ -3879,6 +3966,12 @@ export const MANIFEST_RULES = {
           "update",
           "read_pii"
         ],
+        "withdrawals": [
+          "read",
+          "create",
+          "update",
+          "read_pii"
+        ],
         "devices": [
           "read",
           "create",
@@ -4012,6 +4105,12 @@ export const MANIFEST_RULES = {
           "update",
           "read_pii"
         ],
+        "withdrawals": [
+          "read",
+          "create",
+          "update",
+          "read_pii"
+        ],
         "devices": [
           "read",
           "create",
@@ -4096,6 +4195,19 @@ export const MANIFEST_RULES = {
     }
   ],
   "producers": [
+    {
+      "kind": "withdrawal-receipt",
+      "link": "withdrawal_id",
+      "onCreate": {
+        "table": "withdrawals"
+      },
+      "recipient": {
+        "column": "email",
+        "name": "name",
+        "language": "language"
+      },
+      "dailyCap": 50
+    },
     {
       "kind": "tickets",
       "link": "order_id",
@@ -4604,13 +4716,14 @@ export const MANIFEST_RULES = {
     "tonight": "events-tonight",
     "tomorrow": "events-tomorrow",
     "tonight-holder": "events-tonight-holder",
-    "tomorrow-holder": "events-tomorrow-holder",
+    "tomorrow-holder": "events-tonight-holder",
     "refund-recorded": "events-refund-recorded",
     "refund-sent": "events-refund-sent",
     "tickets-cancelled": "events-tickets-cancelled",
     "refund-declined": "events-refund-declined",
     "broadcast": "events-broadcast",
-    "broadcast-holder": "events-broadcast-holder"
+    "broadcast-holder": "events-broadcast-holder",
+    "withdrawal-receipt": "events-withdrawal-receipt"
   },
   "payments": {
     "table": "orders",

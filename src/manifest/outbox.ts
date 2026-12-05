@@ -62,6 +62,10 @@
  * in Settings is off where it has one.
  */
 
+import { RECEIPT_KIND, RECEIPT_LINK, receiptProducer } from "@adminiumjs/legal-kit/manifest";
+
+import { templateOf } from "./emails.ts";
+
 export const KINDS = [
   "tickets",
   "tickets-paid",
@@ -150,6 +154,8 @@ export const OUTBOX = {
     reminder: "reminder_id",
     refund: "refund_id",
     broadcast: "broadcast_id",
+    // A cancellation's receipt ("Cancel a contract").
+    withdrawal: RECEIPT_LINK,
   },
   recipient: {
     via: "customer_id",
@@ -162,10 +168,15 @@ export const OUTBOX = {
   settings: { table: "settings", name: "venue_name" },
   // An order's own link opens it on the audience site; its code rides the fragment.
   pages: { manage: "/o", booking: "/" },
-  kinds: Object.fromEntries(KINDS.map((kind) => [kind, `events-${kind}`])),
-  // Every email is about a person's own order, ticket, place or show: none is stopped by the do-not-email list.
-  classes: Object.fromEntries(KINDS.map((kind) => [kind, "service"])),
+  // Each kind's template (the friend's reminder the evening before shares the one at noon: `emails.ts`).
+  kinds: { ...Object.fromEntries(KINDS.map((kind) => [kind, templateOf(kind)])), [RECEIPT_KIND]: `events-${RECEIPT_KIND}` },
+  // Every email is about a person's own order, ticket, place, show or cancellation: none is stopped by the
+  // do-not-email list.
+  classes: Object.fromEntries([...KINDS, RECEIPT_KIND].map((kind) => [kind, "service"])),
   producers: [
+    // "Cancel a contract": the receipt, at once, to the address typed, the same whether an order of that number exists
+    // or not; at most 50 a day per install, one past it held until the box office sends it (the legal kit's producer).
+    receiptProducer(),
     { kind: "tickets", ...byOrder, ...onOrder("status", ["door", "no_charge"]) },
     // Paid: the tickets, once, by what the buyer has not had yet (`paid_email`): an order that chose the door had them then.
     { kind: "tickets-paid", ...byOrder, ...onOrder("status", "paid", { column: "paid_email", eq: 1 }) },

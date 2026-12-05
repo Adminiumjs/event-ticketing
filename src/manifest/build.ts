@@ -56,6 +56,22 @@ export const MIN_ADMINIUM = "0.3.89";
  */
 export const SKIN_CONTRACT = "1.0";
 
+/**
+ * The legal texts the audience site shows, kept by Adminium per install (0.3.86+), written in Studio › Legal texts: a
+ * legal notice and a privacy notice, needed wherever the venue is, and the venue's terms, needed only while the site
+ * shows the EU's consumer parts (`eu_on`, worked out from the venue's "Sells to consumers in the EU"; owner
+ * 2026-12-04). The withdrawal information is the law's own text for a course or training (`../legal/texts.ts`), not
+ * one the venue writes. The business is the venue's own settings while the owner has named none in Studio, never
+ * another install's. 0.2.7 kept no legal text of its own (its "Good to know" is the venue's house rules), so there is
+ * nothing to import: an updated venue starts with no version, and Studio says what it still needs.
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy", "terms"],
+  whenEu: ["terms"],
+  eu: { table: "settings", column: "eu_on" },
+  identity: { table: "settings", name: "venue_name", address: ["address"], email: "contact_email" },
+};
+
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
   VITE_ADMINIUM_PUBLISHABLE_KEY: { required: false, example: "adm_pub_..." },
@@ -120,6 +136,9 @@ export function buildManifest(): Record<string, unknown> {
     people: PEOPLE,
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
+    // The venue's legal texts, kept by Adminium per install: shown on the site's band and pages, and the version a buyer
+    // was shown kept on their order (`tables.ts`).
+    legal: LEGAL,
     sampleData: { file: "seeds/events.sample.json" },
   };
 }

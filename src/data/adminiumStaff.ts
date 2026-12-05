@@ -40,7 +40,7 @@ const MONEY = new Set(["price", "subtotal", "discount", "adjusted", "total", "co
  * The app's yes/no columns (every `bool` in the manifest): MySQL and SQLite answer them as 0/1, read
  * here as false/true so no screen meets a number where it asks a yes.
  */
-export const BOOLS = new Set(["accounts_on", "active", "auto_refund", "admits_day1", "admits_day2", "admits_day3", "codes_on", "door_on", "early_start", "eve_email", "lapsed", "link_stopped", "opt_in", "pay_door", "pay_transfer", "questions_on", "required", "selling", "send_on", "sets_published", "timetable_on", "tonight_email_on", "training", "transfer_on", "voided", "waitlist_on"]);
+export const BOOLS = new Set(["accounts_on", "active", "auto_refund", "admits_day1", "admits_day2", "admits_day3", "checked", "codes_on", "door_on", "early_start", "eve_email", "lapsed", "legal_assumed", "link_stopped", "opt_in", "pay_door", "pay_transfer", "questions_on", "required", "selling", "sells_eu", "send_on", "sets_published", "timetable_on", "tonight_email_on", "training", "transfer_on", "voided", "waitlist_on"]);
 
 /** A time with no zone, as a database that keeps none answers it: `2026-07-29 01:59:17.183`. */
 const WALL = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?$/;

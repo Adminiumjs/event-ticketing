@@ -20,6 +20,8 @@
  * its buyer, the confirm link only in "Confirm your order", a ticket's own
  * link only to the friend it is sent to or held by.
  */
+import { receiptTemplate, RECEIPT_KIND, type IdentityVars } from "@adminiumjs/legal-kit/manifest";
+
 import { EARLY_START, MODEL_FORM, NO_WITHDRAWAL, WITHDRAWAL_INFO, withTrader } from "../legal/texts.ts";
 import { EMAIL_AR, EMAIL_CS, EMAIL_DA, EMAIL_DE, EMAIL_FR, EMAIL_ZH_CN, EMAIL_ZH_TW } from "./email-words.ts";
 import type { Tag } from "./labels.ts";
@@ -36,7 +38,17 @@ export interface Words {
   foot: string;
 }
 
-export type EmailWords = Record<Kind, Words> & {
+/**
+ * Kinds sent with another kind's template: Adminium takes 32 templates at most (one is the cancellation's receipt), so
+ * the friend's reminder the evening before shares the one at noon on the day, which writes the date out.
+ */
+export const SHARED_TEMPLATE: Partial<Record<Kind, Kind>> = { "tomorrow-holder": "tonight-holder" };
+/** The kinds with a template of their own. */
+export type TemplateKind = Exclude<Kind, "tomorrow-holder">;
+/** A kind's template key. */
+export const templateOf = (kind: Kind): string => `events-${SHARED_TEMPLATE[kind] ?? kind}`;
+
+export type EmailWords = Record<TemplateKind, Words> & {
   order: string;
   address: string;
   bankTitle: string;
@@ -320,21 +332,14 @@ export const EMAIL_EN: EmailWords = {
     button: "Show my tickets",
     foot: HAVE,
   },
+  // Before the show, to a friend holding a ticket: one template for the reminder at noon on the day and the one the
+  // evening before ("tomorrow-holder" is sent with it), so the date is written out.
   "tonight-holder": {
-    name: "See you tonight (a friend's ticket)",
-    subject: "Tonight: {{ticket.event.name}}, doors {{ticket.event.doors_at.time}}",
-    preheader: "Doors {{ticket.event.doors_at.time}}",
-    heading: "See you tonight",
-    paras: ["Doors {{ticket.event.doors_at.time}}. Show your ticket's code at the door.", HOLDER],
-    button: "See my ticket",
-    foot: "You hold a ticket for this show.",
-  },
-  "tomorrow-holder": {
-    name: "See you tomorrow (a friend's ticket)",
-    subject: "Tomorrow: {{ticket.event.name}}, doors {{ticket.event.doors_at.time}}",
-    preheader: "Doors {{ticket.event.doors_at.time}}",
-    heading: "See you tomorrow",
-    paras: ["Doors {{ticket.event.doors_at.time}}. Show your ticket's code at the door.", HOLDER],
+    name: "Before the show (a friend's ticket)",
+    subject: "{{ticket.event.name}}: doors {{ticket.event.doors_at.date}}, {{ticket.event.doors_at.time}}",
+    preheader: "Doors {{ticket.event.doors_at.date}}, {{ticket.event.doors_at.time}}",
+    heading: "See you at the show",
+    paras: ["Doors {{ticket.event.doors_at.date}}, {{ticket.event.doors_at.time}}. Show your ticket's code at the door.", HOLDER],
     button: "See my ticket",
     foot: "You hold a ticket for this show.",
   },
@@ -475,7 +480,7 @@ const BUTTON_URL: Partial<Record<Kind, string>> = {
   "on-sale-presale": "{{booking_url}}",
 };
 
-function layout(kind: Kind, all: EmailWords, tag: Tag) {
+function layout(kind: TemplateKind, all: EmailWords, tag: Tag) {
   const w = all[kind];
   const blocks: Block[] = [{ block: "email.heading", id: "heading", data: { text: w.heading } }];
   blocks.push({ block: "email.text", id: "body", data: { paras: w.paras } });
@@ -518,17 +523,40 @@ export function emailWords(): Record<Tag, EmailWords> {
 }
 
 /** The variables each template reads, for the template editor's list. */
-function varsOf(kind: Kind): string[] {
+function varsOf(kind: TemplateKind): string[] {
   const text = JSON.stringify(layout(kind, EMAIL_EN, "en-US"));
   const found = new Set<string>();
   for (const [, name] of text.matchAll(/\{\{([A-Za-z_.]+)\}\}/g)) found.add(name!);
   return [...found].filter((name) => /^[a-z_]+(\.[a-z_]+)*$/.test(name) && !name.startsWith("row.")).sort();
 }
 
-/** The manifest's `emailTemplates`: one per kind, in every language the words are in. */
-export function emailTemplates(kinds: readonly Kind[]): unknown[] {
+/**
+ * The venue behind an e-mail about no order (a cancellation's receipt), as Adminium keeps it for this install
+ * (Studio's business, else the venue's own settings, never another install's): its name is `appName`.
+ */
+export const BUSINESS: IdentityVars = { name: "{{appName}}", address: "{{legal.business.address|}}", email: "{{legal.business.email|}}" };
+
+/**
+ * "Cancel a contract": the receipt, the legal kit's template (what was sent, as typed, and when it came in; no link at
+ * all), naming the venue as Adminium keeps it, with each language's footer.
+ */
+function receipt(): unknown {
   const words = emailWords();
-  return kinds.map((kind) => ({
+  return receiptTemplate({
+    key: `events-${RECEIPT_KIND}`,
+    identity: BUSINESS,
+    footer: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w.address])),
+  });
+}
+
+/** The manifest's `emailTemplates`: one per kind, in every language the words are in, and the cancellation's receipt. */
+export function emailTemplates(kinds: readonly Kind[]): unknown[] {
+  return [...orderTemplates(kinds), receipt()];
+}
+
+function orderTemplates(kinds: readonly Kind[]): unknown[] {
+  const words = emailWords();
+  return kinds.filter((kind): kind is TemplateKind => SHARED_TEMPLATE[kind] === undefined).map((kind) => ({
     key: `events-${kind}`,
     name: Object.fromEntries(Object.entries(words).map(([tag, w]) => [tag, w[kind].name])),
     vars: varsOf(kind),

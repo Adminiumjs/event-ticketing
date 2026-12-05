@@ -35,6 +35,8 @@
  * the retry keys, who at the box office did what, why something was
  * cancelled. A ticket's code is shown only to its holder.
  */
+import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
+
 import { NEWS_TICK } from "./people.ts";
 import { LIVE_ORDER, setting } from "./tables.ts";
 
@@ -159,6 +161,9 @@ export const SETTINGS_SELECT = [
   "policies",
   "faq",
   "remind_lead_hours",
+  // Whether the EU's consumer parts show (Adminium works it out from the owner's switch): the withdrawal page's link
+  // and "Cancel a contract". An install that serves none reads as on, as every venue did before.
+  "eu_on",
 ];
 const BANK_SELECT = ["bank_account_name", "bank_name", "bank_account_number", "bank_routing"];
 
@@ -236,6 +241,9 @@ const SEND_AGAIN = {
   newLink: { column: "confirm_token", kind: "transfer-confirm", when: { where: [{ column: "status", eq: "confirming" }, { column: "offer_until", isNull: true }] } },
 };
 
+/** The order's column for the version of the legal texts its buyer was shown (`tables.ts`). */
+const LEGAL_VERSION = "legal_version";
+
 /** An order's own changes, through a signed-in session or its own link. */
 function orderEntry(keyed: Record<string, unknown>, who: Record<string, unknown>) {
   return {
@@ -248,8 +256,11 @@ function orderEntry(keyed: Record<string, unknown>, who: Record<string, unknown>
     methods: ["GET", "PATCH"],
     ...who,
     select: ORDER_SELECT,
-    // `early_start`: the buyer's ask to start a course within the 14 days, ticked at "Order and pay".
-    writable: ["status", "buyer_name", "opt_in", "answers", "access_note", "language", "kept_at", "early_start"],
+    // `early_start`: the buyer's ask to start a course within the 14 days, ticked at "Order and pay". `legal_version`:
+    // the version of the legal texts the page showed at that press (Adminium 0.3.89 takes a newer one than the hold's
+    // and stamps it again; the same one is dropped; an older one refused). The page sends it only where the install's
+    // config names the column for this door.
+    writable: ["status", "buyer_name", "opt_in", "answers", "access_note", "language", "kept_at", "early_start", LEGAL_VERSION],
     writableValues: { status: ["paying", "confirming", "door", "no_charge", "let_go"] },
     writableWhen: { status: LIVE_ORDER },
     documents: ["receipt"],
@@ -401,7 +412,9 @@ export const PUBLIC_ACCESS = [
     level: "verified",
     humanCheck: true,
     select: CREATED_SELECT,
-    writable: ["event_id", "room_id", "buyer_name", "email", "code_text", "client_key", "opt_in", "answers", "access_note", "language"],
+    // `legal_version`: the version of the legal texts the page showed at the hold, sent only where the install's config
+    // names the column (an install still on 0.2.7 takes none), and kept by Adminium.
+    writable: ["event_id", "room_id", "buyer_name", "email", "code_text", "client_key", "opt_in", "answers", "access_note", "language", LEGAL_VERSION],
     requires: ["email", "buyer_name"],
     claimedBy: { table: "customers", column: "customer_id", optional: true },
     identity: { table: "customers", email: "email", link: "customer_id", fill: { name: "buyer_name", language: "language" } },
@@ -468,11 +481,18 @@ export const PUBLIC_ACCESS = [
     methods: ["GET", "PATCH"],
     claim: { by: "token", column: "confirm_token", own: true, address: "email" },
     select: ["id", "number", "status", "event_id", "total", "ticket_count", "held_until", "offer_until", "pay_by", "training"],
-    writable: ["status"],
+    // The confirm page's "Order and pay" is a press that makes the duty to pay: it carries the version it showed.
+    writable: ["status", LEGAL_VERSION],
     writableValues: { status: ["awaiting_transfer"] },
     writableWhen: { status: ["confirming"] },
   },
   { table: "settings", key: "confirm", methods: ["GET"], level: "verified", select: BANK_SELECT },
+
+  // ── "Cancel a contract": anyone, signed in or not, on every surface ─────────
+  // The legal kit's entry: behind the person check, capped (2 a day per address, 3 an hour per visitor, 30 an hour),
+  // nothing read back but the reference and the time, so the answer is the same whether an order of that number
+  // exists or not.
+  withdrawEntry(),
 
   // ── one ticket a friend sent, by the link emailed to that friend ────────────
   {
