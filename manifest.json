@@ -19165,7 +19165,8 @@
       ],
       "pictures": [
         "logo"
-      ]
+      ],
+      "everySurface": true
     },
     {
       "table": "rooms",

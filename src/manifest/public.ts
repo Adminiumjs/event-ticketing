@@ -377,7 +377,9 @@ export const PUBLIC_ACCESS = [
   { table: "settings", methods: ["GET"], level: "verified", select: BANK_SELECT },
 
   // ── the venue and its shows ─────────────────────────────────────────────────
-  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo"] },
+  // Open on every customer surface, a closed one and one for invited guests too: the venue's name, address and own
+  // footer lines its gate, its legal pages and its footer say (Adminium 0.3.83+).
+  { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo"], everySurface: true },
   { table: "rooms", methods: ["GET"], select: ["id", "name", "kind", "note", "access_text", "position"] },
   {
     table: "events",
