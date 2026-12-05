@@ -20,6 +20,10 @@
  *     of the legal texts it showed goes to the updated install alone, whose
  *     config names the column on its doors (the update imports no text: 0.2.7
  *     kept none, and Studio says what is missing), never to the one behind;
+ *   - the box office's Skin pane writes only the columns each install's row
+ *     has: the updated venue's owner's theme reaches its site, the venue a
+ *     release behind takes none (a write of the look is refused) and its site
+ *     reads as its own;
  *   - a venue's own skin is worn only by the install whose build speaks the
  *     contract it was written for: attached to the one on 0.2.7, it is never
  *     handed out;
@@ -40,6 +44,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { settingsOf } from "../app/world.ts";
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { THEME_SETTINGS } from "../manifest/tables.ts";
+import { draftOf, saveOf, takes, withSkin } from "../app/skinDraft.ts";
+import { announcementOf, ownerThemeOf, THEME_COLUMNS } from "../app/theme.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
 import { ADMINIUM_REPO, appBundle, boot, Caller, ENGINES, LAST_TARBALL, missing, ok, PORTS_PER_ENGINE, releasedBundle, skinBundle, until, type Engine, type Server } from "./harness.ts";
 
@@ -238,7 +244,7 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         const own = await page("next", "");
         for (const which of ["next", "last"] as const) {
           expect(await page(which, ""), which).toBe(own);
-          expect((JSON.parse(await page(which, "skin-contract.json")) as Row)["contract"], which).toBe("1.1");
+          expect((JSON.parse(await page(which, "skin-contract.json")) as Row)["contract"], which).toBe("1.2");
         }
       });
 
@@ -267,6 +273,30 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         expect([old.venueName, old.logo, old.tagline, old.accent, old.accentDark]).toEqual(["Waveform", null, null, null, null]);
         expect(behind.events.length).toBe(fresh.events.length);
         expect(behind.types.length).toBe(fresh.types.length);
+      });
+
+      it("lets the Skin pane write only what each install's row has: the updated venue's look reaches its site, the one behind takes none", async () => {
+        const [nextRow, lastRow] = [(await rows("next", "settings"))[0]!, (await rows("last", "settings"))[0]!];
+        // The pane's own reading of each row: every column of the theme layer on the updated venue, none on the other.
+        expect([...takes(nextRow)].sort()).toEqual(["skin", "tagline", ...THEME_COLUMNS].sort());
+        expect([...takes(lastRow)]).toEqual([]);
+        const base = draftOf(nextRow);
+        const values = saveOf({ ...withSkin(base, "poster"), annText: "Summer passes are on sale", shape: "square" }, base, takes(nextRow));
+        expect(Object.keys(values).sort()).toEqual(["announcement_text", "shape", "skin"]);
+        const nextSettings = await data("next", "settings");
+        ok(await staff.patch(`${nextSettings}/${String(nextRow.id)}`, { values }));
+        const s = settingsOf((await (await doorOn("next")).venue()).settings);
+        expect([s.skin, announcementOf(s.look)?.text, ownerThemeOf(s.look).shape]).toEqual(["poster", "Summer passes are on sale", "square"]);
+        // On the install a release behind the pane writes nothing, a write of the look is refused, and its site reads
+        // as its own.
+        const old = draftOf(lastRow);
+        expect(saveOf({ ...withSkin(old, "poster"), annText: "Summer passes" }, old, takes(lastRow))).toEqual({});
+        const refused = await staff.patch(`${await data("last", "settings")}/${String(lastRow.id)}`, { values: { skin: "poster" } });
+        expect(refused.status, JSON.stringify(refused.body).slice(0, 300)).toBeGreaterThanOrEqual(400);
+        const behind = settingsOf((await (await doorOn("last")).venue()).settings);
+        expect([behind.skin, announcementOf(behind.look), ownerThemeOf(behind.look).shape]).toEqual([null, null, null]);
+        // The updated venue back as it was: the browser's walk below reads its skin package and its line.
+        ok(await staff.patch(`${nextSettings}/${String(nextRow.id)}`, { values: Object.fromEntries(Object.keys(values).map((k) => [k, nextRow[k] ?? null])) }));
       });
 
       it("keeps legal texts on the updated venue alone: nothing imported, Studio says what is missing, the one behind takes no version", async () => {
