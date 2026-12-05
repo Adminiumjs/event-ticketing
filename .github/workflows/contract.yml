@@ -75,7 +75,9 @@ jobs:
   contract:
     name: three-engine contract & drift
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # The whole suite on three engines took 79 to 88 minutes in 0.2.8's runs (the legal texts, skins, pages and
+    # surfaces proofs joined it): 90 cut one off in its last files.
+    timeout-minutes: 150
 
     services:
       postgres:
