@@ -13,6 +13,9 @@
 import type { Id } from "../data/wire.ts";
 import { appName } from "../i18n/ambient.ts";
 import { tr } from "../i18n/tr.ts";
+import { drawnScreen, gateNow } from "./gate.ts";
+import { cancelName, isLegalPage, pageName } from "./legal.ts";
+import { skinPageShown } from "./pages.ts";
 import type { WaveApp } from "./wave.ts";
 
 /** What a title reads of a venue: its name and its shows' — the audience's world, or the box office's. */
@@ -49,6 +52,8 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
         return tr("Messages");
       case "settings":
         return tr("Settings");
+      case "skin":
+        return tr("Skin");
       case "door":
         return tr("Door");
       default:
@@ -56,7 +61,9 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
     }
   }
   if (s.dm !== null) return tr("Your ticket");
-  switch (s.scr) {
+  // Behind a customer surface's gate, the screen drawn: the gate's own, or the sign-in (`./gate.ts`).
+  const gate = gateNow();
+  switch (drawnScreen(s.scr, gate, s.going?.via === "link")) {
     case "home":
       return tr("What's on");
     case "event":
@@ -75,6 +82,18 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
       return tr("The waitlist offer");
     case "confirm":
       return tr("Confirm your order");
+    case "legal":
+      return isLegalPage(s.page) ? pageName(s.page) : tr("This page doesn't exist");
+    case "cancel":
+      return cancelName();
+    case "page": {
+      // One of the venue's pages: a Landing page's own title, or the worn skin's page's; none there, the page nobody found.
+      const read = s.page === null ? null : app.landingPage(s.page);
+      if (read === undefined) return "";
+      return read?.title ?? skinPageShown.title ?? tr("This page doesn't exist");
+    }
+    case "gate":
+      return gate === "closed" ? tr("This site is closed") : tr("This site is for invited guests");
     case "404":
       return tr("This page doesn't exist");
     default:

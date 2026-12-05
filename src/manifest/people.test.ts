@@ -58,11 +58,15 @@ describe("the venue's people", () => {
           { table: "tickets", column: "sender_name", holds: "name" },
           { table: "waitlist", column: "email", holds: "email", via: "customer_id" },
           { table: "reminders", column: "email", holds: "email", via: "customer_id" },
+          // A cancellation ("Cancel a contract"): found by its address, kept with the row the law keeps.
+          { table: "withdrawals", column: "name", holds: "name" },
+          { table: "withdrawals", column: "email", holds: "email" },
         ],
         carry: [{ consent: { from: "orders", via: "customer_id", column: "opt_in", latest: "confirmed_at" } }],
       },
     ]);
-    expect(manifest.compatibility["minAdminiumVersion"]).toBe("0.3.62");
+    // 0.3.38 first read the venue's people; the floor has since moved on (0.3.89, the kits this build bundles).
+    expect(manifest.compatibility["minAdminiumVersion"]).toBe("0.3.89");
   });
 
   it("have one address: the outbox's and the one they sign in with", () => {
@@ -93,7 +97,7 @@ describe("the venue's people", () => {
 });
 
 describe("the tables the law keeps", () => {
-  it("are the sale's record — orders, tickets and the money — kept for tax, and no other", () => {
+  it("are the sale's record — orders, tickets and the money — kept for tax, and a cancellation for the contract's time", () => {
     const kept = manifest.requiredSchema.tables.filter((t) => t.keep !== undefined).map((t) => [t.ref, t.keep]);
     expect(kept).toEqual([
       ["orders", { law: "tax" }],
@@ -101,14 +105,15 @@ describe("the tables the law keeps", () => {
       ["door_collections", { law: "tax" }],
       ["payments", { law: "tax" }],
       ["refunds", { law: "tax" }],
+      ["withdrawals", { law: "contract" }],
     ]);
   });
 });
 
 describe("the venue's emails", () => {
   it("are every one service mail: the do-not-email list stops none", () => {
-    expect(Object.keys(manifest.outbox.classes).sort()).toEqual([...KINDS].sort());
-    for (const kind of KINDS) expect([kind, mailClassOf(manifest as never, { outboxKind: kind })]).toEqual([kind, "service"]);
+    expect(Object.keys(manifest.outbox.classes).sort()).toEqual([...KINDS, "withdrawal-receipt"].sort());
+    for (const kind of [...KINDS, "withdrawal-receipt"]) expect([kind, mailClassOf(manifest as never, { outboxKind: kind })]).toEqual([kind, "service"]);
   });
 });
 

@@ -9,6 +9,7 @@ import { wallTime } from "../lib/venueTime.ts";
 import type { Id } from "../data/wire.ts";
 import { Engine } from "./engine.ts";
 import { normalizeCode } from "./codes.ts";
+import { DemoLegal } from "./legal.ts";
 import { DemoAudience, DemoBoxOffice, DemoDoor } from "./sides.ts";
 import { DEMO_START, World } from "./world.ts";
 
@@ -19,6 +20,8 @@ export class DemoAdminium {
   readonly world: World;
   readonly engine: Engine;
   readonly audience: DemoAudience;
+  /** The venue's legal texts, as Adminium keeps them. */
+  readonly legal: DemoLegal;
   readonly boxOffice: DemoBoxOffice;
   /** The door, run by whoever is signed in to the box office (the demo's is Priya). */
   readonly door: DemoDoor;
@@ -27,8 +30,9 @@ export class DemoAdminium {
   constructor(opts: { now?: number } = {}) {
     this.world = new World(opts.now ?? DEMO_START);
     this.engine = new Engine(this.world);
-    this.audience = new DemoAudience(this.engine);
-    this.boxOffice = new DemoBoxOffice(this.engine);
+    this.legal = new DemoLegal(this.world.now);
+    this.audience = new DemoAudience(this.engine, this.legal);
+    this.boxOffice = new DemoBoxOffice(this.engine, undefined, this.legal);
     this.door = new DemoDoor(this.engine, { name: "Priya", roles: ["box-office-manager"], email: "priya@waveform.example" });
   }
 

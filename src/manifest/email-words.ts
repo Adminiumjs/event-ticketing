@@ -13,7 +13,7 @@ import type { EmailWords } from "./emails.ts";
 // prettier-ignore
 export const EMAIL_DE: EmailWords = {
   "order": "Bestellung",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "Per Überweisung bezahlen",
   "bankName": "Kontoinhaber",
   "bankBank": "Bank",
@@ -302,24 +302,12 @@ export const EMAIL_DE: EmailWords = {
     "foot": "Du hast Tickets für diese Show · Bestellung {{order.number}}."
   },
   "tonight-holder": {
-    "name": "Bis heute Abend (Ticket von Freunden)",
-    "subject": "Heute Abend: {{ticket.event.name}}, Einlass {{ticket.event.doors_at.time}}",
-    "preheader": "Einlass {{ticket.event.doors_at.time}}",
-    "heading": "Bis heute Abend",
+    "name": "Vor der Show (Ticket von Freunden)",
+    "subject": "{{ticket.event.name}}: Einlass {{ticket.event.doors_at.date}}, {{ticket.event.doors_at.time}}",
+    "preheader": "Einlass {{ticket.event.doors_at.date}}, {{ticket.event.doors_at.time}}",
+    "heading": "Bis bald bei der Show",
     "paras": [
-      "Einlass {{ticket.event.doors_at.time}}. Zeig den Code deines Tickets am Einlass.",
-      "{{ticket.order.buyer_name}} hat dir dieses Ticket geschickt. Geld zurück geht an die Person, die es gekauft hat."
-    ],
-    "button": "Mein Ticket ansehen",
-    "foot": "Du hast ein Ticket für diese Show."
-  },
-  "tomorrow-holder": {
-    "name": "Bis morgen (Ticket von Freunden)",
-    "subject": "Morgen: {{ticket.event.name}}, Einlass {{ticket.event.doors_at.time}}",
-    "preheader": "Einlass {{ticket.event.doors_at.time}}",
-    "heading": "Bis morgen",
-    "paras": [
-      "Einlass {{ticket.event.doors_at.time}}. Zeig den Code deines Tickets am Einlass.",
+      "Einlass {{ticket.event.doors_at.date}}, {{ticket.event.doors_at.time}}. Zeig den Code deines Tickets am Einlass.",
       "{{ticket.order.buyer_name}} hat dir dieses Ticket geschickt. Geld zurück geht an die Person, die es gekauft hat."
     ],
     "button": "Mein Ticket ansehen",
@@ -397,7 +385,7 @@ export const EMAIL_DE: EmailWords = {
 // prettier-ignore
 export const EMAIL_FR: EmailWords = {
   "order": "Commande",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "Payer par virement bancaire",
   "bankName": "Titulaire du compte",
   "bankBank": "Banque",
@@ -686,24 +674,12 @@ export const EMAIL_FR: EmailWords = {
     "foot": "Vous avez des billets pour ce spectacle · commande {{order.number}}."
   },
   "tonight-holder": {
-    "name": "À ce soir (billet d'un proche)",
-    "subject": "Ce soir : {{ticket.event.name}}, ouverture des portes à {{ticket.event.doors_at.time}}",
-    "preheader": "Ouverture des portes à {{ticket.event.doors_at.time}}",
-    "heading": "À ce soir",
+    "name": "Avant le spectacle (billet d'un proche)",
+    "subject": "{{ticket.event.name}} : ouverture des portes le {{ticket.event.doors_at.date}} à {{ticket.event.doors_at.time}}",
+    "preheader": "Ouverture des portes le {{ticket.event.doors_at.date}} à {{ticket.event.doors_at.time}}",
+    "heading": "À bientôt au spectacle",
     "paras": [
-      "Ouverture des portes à {{ticket.event.doors_at.time}}. Présentez le code de votre billet à l'entrée.",
-      "{{ticket.order.buyer_name}} vous a envoyé ce billet. Tout remboursement lui revient."
-    ],
-    "button": "Voir mon billet",
-    "foot": "Vous avez un billet pour ce spectacle."
-  },
-  "tomorrow-holder": {
-    "name": "À demain (billet d'un proche)",
-    "subject": "Demain : {{ticket.event.name}}, ouverture des portes à {{ticket.event.doors_at.time}}",
-    "preheader": "Ouverture des portes à {{ticket.event.doors_at.time}}",
-    "heading": "À demain",
-    "paras": [
-      "Ouverture des portes à {{ticket.event.doors_at.time}}. Présentez le code de votre billet à l'entrée.",
+      "Ouverture des portes le {{ticket.event.doors_at.date}} à {{ticket.event.doors_at.time}}. Présentez le code de votre billet à l'entrée.",
       "{{ticket.order.buyer_name}} vous a envoyé ce billet. Tout remboursement lui revient."
     ],
     "button": "Voir mon billet",
@@ -781,7 +757,7 @@ export const EMAIL_FR: EmailWords = {
 // prettier-ignore
 export const EMAIL_DA: EmailWords = {
   "order": "Ordre",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "Betal via bankoverførsel",
   "bankName": "Kontonavn",
   "bankBank": "Bank",
@@ -1070,24 +1046,12 @@ export const EMAIL_DA: EmailWords = {
     "foot": "Du har billetter til dette arrangement · ordre {{order.number}}."
   },
   "tonight-holder": {
-    "name": "Vi ses i aften (en vens billet)",
-    "subject": "I aften: {{ticket.event.name}}, dørene åbner {{ticket.event.doors_at.time}}",
-    "preheader": "Dørene åbner {{ticket.event.doors_at.time}}",
-    "heading": "Vi ses i aften",
+    "name": "Før arrangementet (en vens billet)",
+    "subject": "{{ticket.event.name}}: dørene åbner {{ticket.event.doors_at.date}} kl. {{ticket.event.doors_at.time}}",
+    "preheader": "Dørene åbner {{ticket.event.doors_at.date}} kl. {{ticket.event.doors_at.time}}",
+    "heading": "Vi ses til arrangementet",
     "paras": [
-      "Dørene åbner {{ticket.event.doors_at.time}}. Vis din billets kode ved døren.",
-      "{{ticket.order.buyer_name}} har sendt dig denne billet. Eventuelle penge tilbage går til køberen."
-    ],
-    "button": "Se min billet",
-    "foot": "Du har en billet til dette arrangement."
-  },
-  "tomorrow-holder": {
-    "name": "Vi ses i morgen (en vens billet)",
-    "subject": "I morgen: {{ticket.event.name}}, dørene åbner {{ticket.event.doors_at.time}}",
-    "preheader": "Dørene åbner {{ticket.event.doors_at.time}}",
-    "heading": "Vi ses i morgen",
-    "paras": [
-      "Dørene åbner {{ticket.event.doors_at.time}}. Vis din billets kode ved døren.",
+      "Dørene åbner {{ticket.event.doors_at.date}} kl. {{ticket.event.doors_at.time}}. Vis din billets kode ved døren.",
       "{{ticket.order.buyer_name}} har sendt dig denne billet. Eventuelle penge tilbage går til køberen."
     ],
     "button": "Se min billet",
@@ -1165,7 +1129,7 @@ export const EMAIL_DA: EmailWords = {
 // prettier-ignore
 export const EMAIL_CS: EmailWords = {
   "order": "Objednávka",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "Platba bankovním převodem",
   "bankName": "Název účtu",
   "bankBank": "Banka",
@@ -1454,24 +1418,12 @@ export const EMAIL_CS: EmailWords = {
     "foot": "Máte vstupenky na tuto akci · objednávka {{order.number}}."
   },
   "tonight-holder": {
-    "name": "Uvidíme se dnes večer (vstupenka od kamaráda)",
-    "subject": "Dnes večer: {{ticket.event.name}}, otevíráme v {{ticket.event.doors_at.time}}",
-    "preheader": "Otevíráme v {{ticket.event.doors_at.time}}",
-    "heading": "Uvidíme se dnes večer",
+    "name": "Před akcí (vstupenka od kamaráda)",
+    "subject": "{{ticket.event.name}}: otevíráme {{ticket.event.doors_at.date}} v {{ticket.event.doors_at.time}}",
+    "preheader": "Otevíráme {{ticket.event.doors_at.date}} v {{ticket.event.doors_at.time}}",
+    "heading": "Uvidíme se na akci",
     "paras": [
-      "Otevíráme v {{ticket.event.doors_at.time}}. U vchodu ukažte kód své vstupenky.",
-      "Tuto vstupenku vám poslal(a) {{ticket.order.buyer_name}}. Případné peníze vracíme kupujícímu."
-    ],
-    "button": "Zobrazit vstupenku",
-    "foot": "Máte vstupenku na tuto akci."
-  },
-  "tomorrow-holder": {
-    "name": "Uvidíme se zítra (vstupenka od kamaráda)",
-    "subject": "Zítra: {{ticket.event.name}}, otevíráme v {{ticket.event.doors_at.time}}",
-    "preheader": "Otevíráme v {{ticket.event.doors_at.time}}",
-    "heading": "Uvidíme se zítra",
-    "paras": [
-      "Otevíráme v {{ticket.event.doors_at.time}}. U vchodu ukažte kód své vstupenky.",
+      "Otevíráme {{ticket.event.doors_at.date}} v {{ticket.event.doors_at.time}}. U vchodu ukažte kód své vstupenky.",
       "Tuto vstupenku vám poslal(a) {{ticket.order.buyer_name}}. Případné peníze vracíme kupujícímu."
     ],
     "button": "Zobrazit vstupenku",
@@ -1549,7 +1501,7 @@ export const EMAIL_CS: EmailWords = {
 // prettier-ignore
 export const EMAIL_AR: EmailWords = {
   "order": "الطلب",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "الدفع بتحويل بنكي",
   "bankName": "اسم الحساب",
   "bankBank": "البنك",
@@ -1838,24 +1790,12 @@ export const EMAIL_AR: EmailWords = {
     "foot": "لديك تذاكر لهذا الحفل · الطلب {{order.number}}."
   },
   "tonight-holder": {
-    "name": "نراك الليلة (تذكرة من صديق)",
-    "subject": "الليلة: {{ticket.event.name}}، فتح الأبواب {{ticket.event.doors_at.time}}",
-    "preheader": "فتح الأبواب {{ticket.event.doors_at.time}}",
-    "heading": "نراك الليلة",
+    "name": "قبل الحفل (تذكرة من صديق)",
+    "subject": "{{ticket.event.name}}: فتح الأبواب {{ticket.event.doors_at.date}}، {{ticket.event.doors_at.time}}",
+    "preheader": "فتح الأبواب {{ticket.event.doors_at.date}}، {{ticket.event.doors_at.time}}",
+    "heading": "نراك في الحفل",
     "paras": [
-      "فتح الأبواب {{ticket.event.doors_at.time}}. اعرض رمز تذكرتك عند الباب.",
-      "أرسل إليك {{ticket.order.buyer_name}} هذه التذكرة. أي مبلغ يُرد يذهب إليه."
-    ],
-    "button": "عرض تذكرتي",
-    "foot": "لديك تذكرة لهذا الحفل."
-  },
-  "tomorrow-holder": {
-    "name": "نراك غدا (تذكرة من صديق)",
-    "subject": "غدا: {{ticket.event.name}}، فتح الأبواب {{ticket.event.doors_at.time}}",
-    "preheader": "فتح الأبواب {{ticket.event.doors_at.time}}",
-    "heading": "نراك غدا",
-    "paras": [
-      "فتح الأبواب {{ticket.event.doors_at.time}}. اعرض رمز تذكرتك عند الباب.",
+      "فتح الأبواب {{ticket.event.doors_at.date}}، {{ticket.event.doors_at.time}}. اعرض رمز تذكرتك عند الباب.",
       "أرسل إليك {{ticket.order.buyer_name}} هذه التذكرة. أي مبلغ يُرد يذهب إليه."
     ],
     "button": "عرض تذكرتي",
@@ -1933,7 +1873,7 @@ export const EMAIL_AR: EmailWords = {
 // prettier-ignore
 export const EMAIL_ZH_CN: EmailWords = {
   "order": "订单",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "银行转账付款",
   "bankName": "户名",
   "bankBank": "银行",
@@ -2222,24 +2162,12 @@ export const EMAIL_ZH_CN: EmailWords = {
     "foot": "你有这场演出的门票 · 订单 {{order.number}}。"
   },
   "tonight-holder": {
-    "name": "今晚见（朋友送的票）",
-    "subject": "今晚：{{ticket.event.name}}，{{ticket.event.doors_at.time}} 开门",
-    "preheader": "{{ticket.event.doors_at.time}} 开门",
-    "heading": "今晚见",
+    "name": "演出前（朋友送的票）",
+    "subject": "{{ticket.event.name}}：{{ticket.event.doors_at.date}} {{ticket.event.doors_at.time}} 开门",
+    "preheader": "{{ticket.event.doors_at.date}} {{ticket.event.doors_at.time}} 开门",
+    "heading": "演出见",
     "paras": [
-      "{{ticket.event.doors_at.time}} 开门。入场时请出示你的票码。",
-      "这张票是 {{ticket.order.buyer_name}} 送你的。如有退款，会退给对方。"
-    ],
-    "button": "查看我的票",
-    "foot": "你持有这场演出的门票。"
-  },
-  "tomorrow-holder": {
-    "name": "明天见（朋友送的票）",
-    "subject": "明天：{{ticket.event.name}}，{{ticket.event.doors_at.time}} 开门",
-    "preheader": "{{ticket.event.doors_at.time}} 开门",
-    "heading": "明天见",
-    "paras": [
-      "{{ticket.event.doors_at.time}} 开门。入场时请出示你的票码。",
+      "{{ticket.event.doors_at.date}} {{ticket.event.doors_at.time}} 开门。入场时请出示你的票码。",
       "这张票是 {{ticket.order.buyer_name}} 送你的。如有退款，会退给对方。"
     ],
     "button": "查看我的票",
@@ -2317,7 +2245,7 @@ export const EMAIL_ZH_CN: EmailWords = {
 // prettier-ignore
 export const EMAIL_ZH_TW: EmailWords = {
   "order": "訂單",
-  "address": "{{appName}} · {{practice.address}} · {{practice.contact_email}}",
+  "address": "{{appName}} · {{legal.business.address|}} · {{legal.business.email|}}",
   "bankTitle": "以銀行轉帳付款",
   "bankName": "戶名",
   "bankBank": "銀行",
@@ -2606,24 +2534,12 @@ export const EMAIL_ZH_TW: EmailWords = {
     "foot": "你持有這場演出的票 · 訂單 {{order.number}}。"
   },
   "tonight-holder": {
-    "name": "今晚見（朋友送的票）",
-    "subject": "今晚：{{ticket.event.name}}，{{ticket.event.doors_at.time}} 入場",
-    "preheader": "{{ticket.event.doors_at.time}} 入場",
-    "heading": "今晚見",
+    "name": "演出前（朋友送的票）",
+    "subject": "{{ticket.event.name}}：{{ticket.event.doors_at.date}} {{ticket.event.doors_at.time}} 入場",
+    "preheader": "{{ticket.event.doors_at.date}} {{ticket.event.doors_at.time}} 入場",
+    "heading": "演出見",
     "paras": [
-      "{{ticket.event.doors_at.time}} 入場。入場時請出示你的票券代碼。",
-      "這張票是 {{ticket.order.buyer_name}} 送你的，如有退款會退給對方。"
-    ],
-    "button": "查看我的票",
-    "foot": "你持有這場演出的票。"
-  },
-  "tomorrow-holder": {
-    "name": "明天見（朋友送的票）",
-    "subject": "明天：{{ticket.event.name}}，{{ticket.event.doors_at.time}} 入場",
-    "preheader": "{{ticket.event.doors_at.time}} 入場",
-    "heading": "明天見",
-    "paras": [
-      "{{ticket.event.doors_at.time}} 入場。入場時請出示你的票券代碼。",
+      "{{ticket.event.doors_at.date}} {{ticket.event.doors_at.time}} 入場。入場時請出示你的票券代碼。",
       "這張票是 {{ticket.order.buyer_name}} 送你的，如有退款會退給對方。"
     ],
     "button": "查看我的票",

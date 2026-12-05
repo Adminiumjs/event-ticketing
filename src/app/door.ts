@@ -17,6 +17,7 @@
  *
  * Only the box office's build carries this module (`sides.ts`).
  */
+import { browserKey, KEYS } from "../browser-keys.ts";
 import type { DoorPort } from "../data/ports.ts";
 import { ApiError, isApiError, type Id, type OrderReply, type Row } from "../data/wire.ts";
 import { tr } from "../i18n/tr.ts";
@@ -112,12 +113,13 @@ export function doorFresh(): DoorState {
   return { dayId: null, tab: "scan", q: "", verdict: null, recent: [], sellType: null, sellQ: 1, chk: {}, offline: false, lost: false, signedOut: false, queue: readQueue(), clash: [], camera: "off", busy: false, sellKey: null };
 }
 
-const QUEUE_KEY = "wv-door-queue";
-const DEVICE_KEY = "wv-door-device";
+/** This phone's unsent check-ins and which door device it is, per install (`../browser-keys.ts`). */
+export const QUEUE_KEY = (): string => browserKey(KEYS.doorQueue);
+const DEVICE_KEY = (): string => browserKey(KEYS.doorDevice);
 
 function readQueue(): Queued[] {
   try {
-    const v = JSON.parse(localStorage.getItem(QUEUE_KEY) ?? "[]") as unknown;
+    const v = JSON.parse(localStorage.getItem(QUEUE_KEY()) ?? "[]") as unknown;
     return Array.isArray(v) ? (v as Queued[]) : [];
   } catch {
     return [];
@@ -125,8 +127,8 @@ function readQueue(): Queued[] {
 }
 function saveQueue(q: Queued[]): void {
   try {
-    if (q.length === 0) localStorage.removeItem(QUEUE_KEY);
-    else localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+    if (q.length === 0) localStorage.removeItem(QUEUE_KEY());
+    else localStorage.setItem(QUEUE_KEY(), JSON.stringify(q));
   } catch {
     // A phone that keeps nothing: the queue lives as long as the page.
   }
@@ -310,7 +312,7 @@ export class Door {
     const all = this.devices();
     let chosen = this.chosenHere;
     try {
-      chosen ??= localStorage.getItem(DEVICE_KEY);
+      chosen ??= localStorage.getItem(DEVICE_KEY());
     } catch {
       // This page's own choice, if it made one.
     }
@@ -326,7 +328,7 @@ export class Door {
   chooseDevice(id: Id): void {
     this.chosenHere = String(id);
     try {
-      localStorage.setItem(DEVICE_KEY, String(id));
+      localStorage.setItem(DEVICE_KEY(), String(id));
     } catch {
       // Kept for this page only.
     }

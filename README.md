@@ -24,10 +24,11 @@ pay back.
 
 ## What it needs
 
-- Adminium **0.3.62** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.3.89** or later, on SQLite, Postgres or MySQL.
 - Nothing else. **Invoices & Receipts** is offered at install: with it, an
   order paid in full gets its receipt by email, and the buyer can open it from
-  their order.
+  their order. **Landing pages**, attached in Studio, puts your own pages
+  inside the audience site (see below).
 
 ## What it does
 
@@ -50,6 +51,12 @@ pay back.
   working), taking it back while it waits, claiming a returned place offered
   from the waitlist, asking for a refund, signing out on every device and
   deleting their details.
+- The venue's legal notice, privacy notice and terms, linked from the "Legal"
+  band under every page once written; for a show marked as a course or
+  training, the withdrawal information and "Cancel a contract" (see "Legal
+  texts" below).
+- The site in the venue's skin, colours and faces, with its own Landing pages
+  inside it (see "Skins, What's on and your pages" below).
 
 **For the box office** (the app's staff side):
 - Today: tonight's shows, what is taken and held of each room, what is owed at
@@ -62,6 +69,10 @@ pay back.
   unpaid tickets after the grace hours.
 - Guest lists, waitlists (offering returned places), a message to everyone
   going, postponing or cancelling a show (each order told why).
+- **Skin** (box office managers): the audience site's skin, colours, faces,
+  corners, What's on's sections, an announcement and the footer's own lines,
+  with a preview before it goes live. Today tells a box office manager which
+  legal texts are still missing.
 
 **At the door** (a phone or a tablet): scan a code or type it; one code scanned
 on two phones lets one person in, and a weekend pass lets its holder in once a
@@ -78,10 +89,11 @@ for coming shows, what is owed at the door, awaiting transfer, refunds to make,
 tonight's list, what needs you, the coming shows and the money by show), and
 every table the screens use — shows, ticket types, orders, tickets,
 check-ins, door payments, payments, refunds, guest lists, waitlists,
-reminders, codes, customers, messages — and the settings: the venue's name and
+reminders, codes, customers, messages, cancellations — and the settings: the venue's name and
 words, when its day starts, the ways to pay, a transfer's days and deadline,
 how long a checkout holds, an offer and a friend's hours, refunds, check-in
-and the emails.
+and the emails, whether the venue sells to consumers in the EU, and the
+site's look.
 
 ## Paying online
 
@@ -118,6 +130,66 @@ Once it is on:
   refunds it. Refunds of door and transfer money stay as they were: the box
   office records them.
 
+## Legal texts
+
+The venue writes its legal notice, privacy notice and terms in Adminium,
+**Studio → Legal texts** (the box office manager may), and publishes each as a
+numbered version. This is product research, not legal advice: the texts are
+the venue's own, and the app writes none of them. The legal notice and the
+privacy notice are needed wherever the venue is; the terms only while the
+audience site shows the EU's consumer parts, which it does unless the venue
+answers "no" to **Sells to consumers in the EU** (Settings).
+
+- The audience site shows the published texts on their own pages
+  (`legal/terms`, `legal/privacy`, `legal/legal-notice`), linked from the
+  "Legal" band under every page once written, and from "Before you order,
+  read: …" at checkout. "How your contract is made" is folded above the total
+  there and on the transfer's confirm page, and open on the terms page.
+- Each order keeps the version the buyer saw when they held their tickets,
+  and "Order and pay" sends the version the page shows then; its confirmation
+  e-mail prints that version's terms, its number and when it was accepted.
+  Texts published while a buyer orders are taken for two hours; after that
+  the buyer is shown the new ones and presses again, and nothing is held or
+  ordered meanwhile. An order taken at the box office takes the newest
+  version.
+- A ticket for a show on a set date carries no right of withdrawal: the line
+  "No right of withdrawal: an event on a set date" stands above the button and
+  in the order e-mails. A show marked **A course or training** (off by
+  default) gets the withdrawal information and the model withdrawal form
+  instead, and the early-start box when it starts within the 14 days.
+- **Cancel a contract.** While the site shows the EU's parts and lists a show
+  marked as a course, the band adds "Withdrawal information" and "Cancel a
+  contract": the buyer names the order and the tickets, checks it, presses
+  "Confirm the cancellation" and gets a receipt by e-mail. The box office
+  reads it on the **Cancellations** page.
+- The box office's Today tells a box office manager which texts are still
+  missing.
+
+## Skins, What's on and your pages
+
+- **Skins.** Settings › Skin, or the box office's **Skin** pane (a box office
+  manager's; Adminium's sidebar offers its row to people who may change the
+  venue's settings): **Venue** (the site's own), **Poster**, **Editorial** or
+  **Afterhours**. The pane also sets your colours (held so text stays
+  readable), faces, corners, What's on's sections in your order, an
+  announcement above the header and the footer's contact lines and links.
+  **Preview** opens the site with your unsaved changes in a new tab; nothing
+  changes for buyers until **Make it live**. The box office role keeps every
+  other setting.
+- **Your own skin package**, attached to the app in Studio › Apps, is worn in
+  place of the built-in skin for that copy of the app, if it fits the site's
+  skin contract (`public/skin-contract.json`, 1.2; `skins/fernlight/` is an
+  example). On every page that prices or orders it draws only the header and
+  footer: the button that orders, the total and the legal band stay the
+  site's own.
+- **Landing pages.** With the Landing pages add-on attached, each live page
+  shows at `/pages/<its address>` inside the site's header and footer, and is
+  named in the header and at the foot of every page.
+- **Customer surfaces.** The audience site on a domain of its own can be open
+  to everyone, to buyers who sign in, to the buyers you invite, or switched
+  off; the legal pages and "Cancel a contract" open behind every gate, and so
+  does an order, a friend's ticket or a confirm page opened by its own link.
+
 ## Installing it
 
 Install Event Ticketing from Adminium's app catalog and pick the database it
@@ -129,6 +201,20 @@ later from the app's settings.
 Once installed, the box office and the door are served at
 `/apps/events/staff/` and the audience site at `/apps/events/customer/`. A
 venue can also give the audience site a domain of its own.
+
+**Moving from 0.2.7.** 0.2.8 updates a 0.2.7 install in place: update
+Adminium to 0.3.89 first, then the app, and every copy of it on the same
+server back to back (Adminium hands every copy the newest audience site).
+There are no legal texts to carry over ("Good to know" stays the venue's
+house rules): Studio → Legal texts lists the legal notice, privacy and terms
+as missing, and the box office's Today says so to a box office manager. The
+site keeps its own look (skin Venue, every new setting empty). The update
+adds empty columns (the look and the EU answer on the settings; an order's
+legal version, when it was accepted and whether it was assumed), what paying
+online keeps, and a table of cancellations; it asks you to allow the box
+office manager to write the legal texts, the site to read the look and the
+venue's settings on every surface and to send the version, and buyers to send
+a cancellation. An earlier 0.2.x updates in place too. See `CHANGELOG.md`.
 
 **Coming from 0.1.x?** 0.2.0 is a different app on new tables, and it cannot
 update a 0.1.x install in place. Uninstall 0.1.x first (its tables stay unless
@@ -156,6 +242,7 @@ their own. `?side=box` opens the box office.
 | `npm run sample` | Write the sample (`seeds/events.sample.json`) from `src/sample/`. |
 | `npm test` | Run the suite. |
 | `npm run e2e` | Walk the demo in a browser: every screen in light, dark, Arabic and on a phone, swept by axe. |
+| `npm run visual` | Screenshot every audience state, each skin included, against the baselines in `e2e/visual/`, with axe. |
 
 `manifest.json` and the sample are written from the typed modules in
 `src/manifest/` and `src/sample/`; edit those and run the script. A test fails

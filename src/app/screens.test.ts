@@ -71,6 +71,26 @@ describe("arriving at an address", () => {
     await app.arrive("events/nobody-plays-here", "");
     expect(((await v())["scr"] as V)["404"]).toBe(true);
   });
+
+  it("keeps a page's address at pages/<address>: the page screen, holding it (the page nobody found while none is live)", async () => {
+    const { app, v } = await open();
+    await app.arrive("pages/our-story", "");
+    expect([app.state.scr, app.state.page]).toEqual(["page", "our-story"]);
+    expect(((await v())["scr"] as V)["page"]).toBe(true);
+    expect(((await v())["pg"] as V)["read"]).toBeNull();
+    // An address a link's own word reads as a page, never as a buyer's link: `pages/o` is no order.
+    await app.arrive("pages/o", "#abc");
+    expect([app.state.scr, app.state.page]).toEqual(["page", "o"]);
+    // Going anywhere lets the address go.
+    app.go("home");
+    expect(app.state.page).toBeNull();
+    // An address the Landing pages' rule refuses is no page: the site's What's on, as any unknown path.
+    for (const bad of ["pages/Our-Story", "pages/a/b", "pages/..", "pages/%2e%2e", "pages/%zz", "pages/", "pages/-x"]) {
+      app.go("home");
+      await app.arrive(bad, "");
+      expect([bad, app.state.scr, app.state.page]).toEqual([bad, "home", null]);
+    }
+  });
 });
 
 describe("a show's page and its ticket panel", () => {

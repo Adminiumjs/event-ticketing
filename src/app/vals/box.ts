@@ -5,9 +5,13 @@
  * show's pools, its own money totals, exact counts of the orders and tickets
  * a line is about — and every date and time is the venue's.
  */
+import { legalNeedLines } from "@adminiumjs/legal-kit";
+
+import { kitLocale } from "../legal.ts";
 import { yes, type Id, type Row, type Where } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { svgData, wave, hsh } from "../art.ts";
+import { skinPaneVals } from "../skinPaneVals.ts";
 import { boxOf, LIVE, LIVE_TICKET, plural, unsentScans, type Box } from "../box.ts";
 import { doorOf } from "../door.ts";
 export { plural };
@@ -15,7 +19,8 @@ import type { BoxWorld } from "../boxWorld.ts";
 import { dur, fD, fT, fsi, iso, money, ms, num, sameDay } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
 import { posterOf, stStyle } from "./audience.ts";
-import { palette, S, type V } from "./base.ts";
+import { VENUE_ACCENT } from "../look.ts";
+import { S, type V } from "./base.ts";
 import { boxMoreVals } from "./boxMore.ts";
 import { boxOrderVals } from "./boxOrders.ts";
 import { doorVals } from "./door.ts";
@@ -70,7 +75,7 @@ export const dayTime = (t: unknown): string => `${fD(t)} · ${fT(t)}`;
 export const when = (t: unknown): string => `${fD(t)} ${fT(t)}`;
 
 /** The box office's screens, each drawn when it is the one open. */
-const BOX_SCREENS = ["refunds", "today", "events", "editor", "sales", "orders", "guests", "waits", "codes", "msgs", "pc", "settings", "door"];
+const BOX_SCREENS = ["refunds", "today", "events", "editor", "sales", "orders", "guests", "waits", "codes", "msgs", "pc", "settings", "skin", "door"];
 
 export function boxVals(app: WaveApp, v: V): V {
   const box = boxOf(app);
@@ -106,6 +111,8 @@ export function boxVals(app: WaveApp, v: V): V {
         ["msgs", tr("Messages"), "send"],
         ["door", tr("Door"), "scan-line"],
         ["settings", tr("Settings"), "settings"],
+        // The site's look: a box office manager's (the box office's own nav offers it to nobody else).
+        ...(box.mayStyle() ? ([["skin", tr("Skin"), "wand-sparkles"]] as [string, string, string][]) : []),
       ];
   const evScr = ["editor", "sales", "pc"];
   const curNav = evScr.includes(bx) || (bx === "orders" && s.ord.tab) ? "events" : bx;
@@ -207,6 +214,8 @@ export function boxVals(app: WaveApp, v: V): V {
     toEvents: () => box.go("events"),
     ehOn: (evScr.includes(bx) || (bx === "orders" && s.ord.tab) || bx === "guests") && !(bx === "editor" && isNewDraft(s.ed)) && !(bx === "guests" && s.gl.ev === null),
     s: Object.fromEntries(BOX_SCREENS.map((k) => [k, bx === k])),
+    // The Skin pane's props, while it is the screen open.
+    skinPane: bx === "skin" ? skinPaneVals(box) : null,
   };
 
   const out: V = {
@@ -345,7 +354,7 @@ function todayVals(app: WaveApp, box: Box, w: BoxWorld): V {
     const opens = (day?.doors ?? e.doors) - checkMin * 60_000;
     const inN = day === undefined ? 0 : (box.count("check_ins", [{ column: "event_day_id", eq: day.id }]) ?? 0);
     const closes = e.guestCloses;
-    const pace = wave(260, 18, () => Math.max(0.05, sold === null || sold.size === 0 ? 0.5 : ((sold.size - sold.taken) / sold.size) * 2.2), hsh(e.slug), palette(light)["accent"]!, 1.5);
+    const pace = wave(260, 18, () => Math.max(0.05, sold === null || sold.size === 0 ? 0.5 : ((sold.size - sold.taken) / sold.size) * 2.2), hsh(e.slug), VENUE_ACCENT(light), 1.5);
     const soldSub = [
       plural(sold?.left ?? 0, "{n} left", "{n} left"),
       plural(sold?.held ?? 0, "{n} held", "{n} held"),
@@ -516,6 +525,21 @@ function todayVals(app: WaveApp, box: Box, w: BoxWorld): V {
       sub: tr("Check the page before it goes live."),
       items: [],
       acts: [act("ck", tr("Check the page"), () => box.openPublic(e))],
+    });
+  }
+  // The legal texts the site still needs, as Adminium tells a person who may write them (the box office manager), in
+  // the legal kit's words (Studio's own card's, every language), then where they are written. Never a pause: tickets
+  // sell all the same. Nothing for anyone else, or an install Adminium reads no texts of.
+  const legal = legalNeedLines(box.legalNeeds(), kitLocale());
+  if (legal !== null) {
+    needs.push({
+      id: "legal",
+      icon: "shield-alert",
+      tone: "warn",
+      title: legal.title,
+      sub: legal.where,
+      items: legal.lines.map((line) => ({ no: "", txt: line.text, remindedOn: false, reminded: "", acts: [] })),
+      acts: [],
     });
   }
   const tones: Record<string, [string, string]> = { danger: ["var(--danger-soft)", "var(--danger)"], warn: ["var(--warn-soft)", "var(--warn)"], accent: ["var(--accent-soft)", "var(--accent)"] };
@@ -753,7 +777,7 @@ function salesVals(app: WaveApp, box: Box, w: BoxWorld): V {
     }
   }
   const line = (p: [number, number][]) => p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const accent = palette(light)["accent"]!;
+  const accent = VENUE_ACCENT(light);
   const chart = svgData(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M 0 ${(200 - 0.5 * 190).toFixed(0)} H 600 M 0 10 H 600" stroke="${light ? "#e2e2e8" : "#2a2a33"}" stroke-width="1" vector-effect="non-scaling-stroke"/>${
       peersOn ? `<polyline points="${line(peerPts)}" fill="none" stroke="${light ? "#8a8a95" : "#7a7a86"}" stroke-width="1.6" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>` : ""

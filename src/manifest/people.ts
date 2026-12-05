@@ -29,6 +29,8 @@ import de from "../i18n/strings/wave/de-DE.json" with { type: "json" };
 import fr from "../i18n/strings/wave/fr-FR.json" with { type: "json" };
 import zhCN from "../i18n/strings/wave/zh-CN.json" with { type: "json" };
 import zhTW from "../i18n/strings/wave/zh-TW.json" with { type: "json" };
+import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
+
 import { LOCALES, type Tag } from "./labels.ts";
 
 /** The tick, and the line under it: what a buyer is shown at checkout, as the screens say it. */
@@ -86,6 +88,8 @@ export const PEOPLE = [
       { table: "tickets", column: "sender_name", holds: "name" },
       { table: "waitlist", column: "email", holds: "email", via: "customer_id" },
       { table: "reminders", column: "email", holds: "email", via: "customer_id" },
+      // A cancellation's name and address, found by the address (a declaration names nobody's account).
+      ...withdrawalPeopleCopies(),
     ],
     // Once, on the update that brings it: each customer's newest confirmed order's tick.
     carry: [{ consent: { from: "orders", via: "customer_id", column: "opt_in", latest: "confirmed_at" } }],

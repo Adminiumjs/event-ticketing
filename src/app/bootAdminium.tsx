@@ -20,6 +20,15 @@ import { WaveApp, type BoxScreen, type Screen } from "./wave.ts";
 
 export type StartupFailure = (detail: string, code: string | null) => void;
 
+/** An address's origin, read against the page's own (`""` is this same origin). */
+function originOf(url: string): string {
+  try {
+    return new URL(url, window.location.href).origin;
+  } catch {
+    return window.location.origin;
+  }
+}
+
 export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Promise<void> {
   const lang = resolveLocale(typeof navigator === "undefined" ? [] : navigator.languages);
   const theme = window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -56,6 +65,19 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
       );
       return;
     }
+    // Adminium closed this surface with nothing to read by (its key taken back, its host's surface gone): the site says
+    // so, in the visitor's language, and draws nothing else.
+    if (served === "closed") {
+      const { showClosedAlone } = await import("../view/ClosedAlone.tsx");
+      await showClosedAlone(mount, lang, theme);
+      return;
+    }
+    // The customer surface the site was served for (`./gate.ts`): one the owner switched off is behind its gate from
+    // the start, and only what every surface keeps open is read.
+    if (served.surface?.open === false) {
+      const { setGate } = await import("./gate.ts");
+      setGate("closed");
+    }
     // Receipts come from an add-on: the hosted page's configuration says whether one is attached.
     // This install's own: a later install's page is served under its own mount, with its own add-ons.
     const attached = await loadAttachedAddOns();
@@ -63,18 +85,41 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
     app = new WaveApp({ audience: port }, "audience", { lang, theme });
     // Signed out on another device, or the details deleted: this tab lets go too, and says so.
     port.onSessionEnded(() => app.buyer.sessionEnded());
+    // A tab the box office's Skin pane opened as its preview takes the unsaved skin from it, and only from it: the
+    // site's own origin and the Adminium's it talks to, from the served config (`./skinPreview.ts`). Never inside
+    // Adminium's frame.
+    if (window.parent === window) {
+      const { startSkinPreview } = await import("./skinPreview.ts");
+      startSkinPreview([window.location.origin, originOf(served.baseUrl)]);
+    }
+    // The install's own skin, when it has one: loaded within the kit's budget or not at all, before the first paint.
+    // An open tab asks the config again when it is shown: a skin taken away drops at once.
+    if (served.skin !== undefined) {
+      const { bootSkin } = await import("../view/skin/kit.tsx");
+      await bootSkin(served.skin, async () => {
+        const again = await resolveSurfaceConfig();
+        return again === null || again === "closed" ? null : (again.skin ?? null);
+      });
+    }
   }
 
   await app.start();
   const path = window.location.pathname;
   const hash = window.location.hash;
   // A link's code leaves the address bar at once: a reload must not spend it again.
-  if (app.persona === "audience" && hash !== "" && /\/(o|t|c|confirm)\/?$/.test(path)) window.history.replaceState(window.history.state, "", path.replace(/\/(o|t|c|confirm)\/?$/, "/"));
+  // A page of the venue's (`…/pages/<address>`) is no link, whatever its address says.
+  if (app.persona === "audience" && hash !== "" && /\/(o|t|c|confirm)\/?$/.test(path) && !/\/pages\/[^/]+\/?$/.test(path)) window.history.replaceState(window.history.state, "", path.replace(/\/(o|t|c|confirm)\/?$/, "/"));
   // The address bar's screen first, then where a link takes the reader: the link wins.
   if (HOSTED) await attachToHost(app);
   if (app.persona === "audience") {
     const { pathUnderBase, surfaceBase } = await import("../urlSync.ts");
     await app.arrive(pathUnderBase(path, surfaceBase(path, import.meta.env.BASE_URL)), hash);
+    // The built-in skin the venue chose, its sheet in before the first paint; an install's own skin package is the look instead.
+    const { SKIN } = await import("../view/skin/kit.tsx");
+    if (SKIN.getState().skin === null) {
+      const [{ wearSkin }, { skinOf }, { lookNow }] = await Promise.all([import("../view/skins/index.ts"), import("../view/skins/choose.ts"), import("./skinPreview.ts")]);
+      await wearSkin(skinOf(lookNow(app.world()?.settings.look)["skin"] ?? null));
+    }
   }
 
   createRoot(mount).render(
@@ -94,7 +139,7 @@ function viewOf(app: WaveApp): View {
  * dashboard's frame — its theme, its language, its sidebar — drives the app.
  */
 async function attachToHost(app: WaveApp): Promise<void> {
-  const [{ attachUrlSync }, { connectToHost }, { SURFACE_NAV, APP_KEY }] = await Promise.all([import("../urlSync.ts"), import("../embed.ts"), import("../surface-nav.ts")]);
+  const [{ attachUrlSync }, { connectToHost }, { SURFACE_NAV, APP_KEY, PAGES_PREFIX }] = await Promise.all([import("../urlSync.ts"), import("../embed.ts"), import("../surface-nav.ts")]);
   // The box office's own screens change through its controller; only the staff build loads it.
   const staffGo = HOSTED && SURFACE_SIDE === "staff" ? (await import("./box.ts")).boxOf(app) : null;
   let bridge: { navigated: (path: string) => void } | null = null;
@@ -112,14 +157,25 @@ async function attachToHost(app: WaveApp): Promise<void> {
   });
   let last = viewOf(app);
   // A show's own page keeps its own address (`events/{slug}`), as the link to it reads: a reload, or the
-  // address copied from the bar, opens that show. The screens with a menu entry keep theirs (`sync`).
+  // address copied from the bar, opens that show; a page of the venue's keeps `pages/{address}` the same way.
+  // The screens with a menu entry keep theirs (`sync`).
   let showPath: string | null = null;
   app.subscribe(() => {
     if (app.persona === "audience") {
       const s = app.state;
       const w = app.world();
       const show = s.scr !== "event" || w === null ? undefined : s.evId !== null ? w.byId.get(s.evId) : s.pendingSlug !== null ? w.bySlug.get(s.pendingSlug) : undefined;
-      const want = show === undefined ? null : `events/${show.slug}`;
+      // A legal page keeps `legal/{page}`, and "Cancel a contract" `cancel`, the same way.
+      const want =
+        show !== undefined
+          ? `events/${show.slug}`
+          : (s.scr === "page" || s.scr === "404") && s.page !== null
+            ? `${PAGES_PREFIX}/${encodeURIComponent(s.page)}`
+            : s.scr === "legal" && s.page !== null
+              ? `legal/${s.page}`
+              : s.scr === "cancel"
+                ? "cancel"
+                : null;
       if (want !== showPath) {
         showPath = want;
         const path = want ?? sync.path();

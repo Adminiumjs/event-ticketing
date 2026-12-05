@@ -15,11 +15,14 @@
  * price from its dry run, an order's number and total from its reply. A
  * refusal reaches the screens as an `ApiError` with the public API's code.
  */
-import { createPublicClient, PublicApiError, type HeldSession, type PublicClient, type Row as ClientRow } from "@adminiumjs/public-client";
+import { browserKey, KEYS } from "../browser-keys.ts";
+import { createPublicClient, pictureUrl, PublicApiError, type HeldSession, type PublicClient, type Row as ClientRow } from "@adminiumjs/public-client";
 
+import { EARS, isSurfaceRefusal, listenForSurface, type SurfaceEars } from "../app/gate.ts";
+import { readPages, type PageEntry, type PagesAt, type ServedPage } from "../app/pages.ts";
 import type { AudiencePort, BankDoor, OrderChange, OrderWithTickets, Person, Venue } from "./ports.ts";
 import { publicRefs, type Refs } from "./publicRefs.ts";
-import { ApiError, type ClaimReply, type Config, type Id, type OrderBody, type OrderReply, type QuoteReply, type Row, type TypeLeft, ticketRows } from "./wire.ts";
+import { ApiError, NO_LEGAL, type ClaimReply, type Config, type Id, type LegalKind, type LegalTexts, type OrderBody, type OrderReply, type QuoteReply, type Row, type TypeLeft, ticketRows, type WithdrawalBody, type WithdrawalReply } from "./wire.ts";
 
 export interface AudienceConfig {
   /** Where the public API is: `""` for this same origin. */
@@ -34,11 +37,15 @@ export interface AudienceConfig {
   receipts?: boolean;
   /** Someone who manages payments rehearsing the checkout: their staff session's token, carried on every write. */
   rehearsal?: { csrfToken: string };
+  /** Where this install's live Landing pages are read, while it serves any (the served config's `pages`). */
+  pages?: PagesAt;
 }
 
 export interface AudienceOptions {
   fetch?: typeof fetch;
   storage?: Storage | null;
+  /** What hears the customer surface's refusals (tests); the site's own gate by default (`../app/gate.ts`). */
+  ears?: SurfaceEars;
 }
 
 type Key = "customer" | "link" | "confirm" | "ticket";
@@ -63,10 +70,58 @@ export function rowOf(row: ClientRow): Row {
   return out as Row;
 }
 
-/** The public client's refusal as the screens read one. */
+/**
+ * The public client's refusal as the screens read one. A moved legal version (`LEGAL_VERSION_MOVED`) carries the
+ * newest number as `params.latest`, read through the client's own reading of it.
+ */
 export function asApiError(error: unknown): unknown {
-  if (error instanceof PublicApiError) return new ApiError(error.status, error.code, { ...(error.params ?? {}) }, error.message);
+  if (error instanceof PublicApiError) {
+    const moved = error.legalVersionMoved;
+    // A sign-in link (or its code) for another customer surface: where it opens, as the client reads it (`home`).
+    const elsewhere = error.code === "SURFACE_ELSEWHERE" ? error.elsewhere : null;
+    return new ApiError(error.status, error.code, { ...(error.params ?? {}), ...(moved === null ? {} : { latest: moved.latest }), ...(elsewhere === null ? {} : { home: elsewhere.home }) }, error.message);
+  }
   return error;
+}
+
+/** The order's column for the version of the legal texts the buyer was shown. */
+const LEGAL_COLUMN = "legal_version";
+
+/**
+ * The version to send through a door: the number the page showed, only where this install's own config names the
+ * order's column for that door's ref (`config().legal.legalVersion`), else nothing. One customer build serves every
+ * install of the app: an install on 0.2.7 names none, and takes none.
+ */
+export async function versionToSend(client: Pick<PublicClient, "config">, ref: string, shown: number | null | undefined): Promise<Record<string, string>> {
+  if (shown === null || shown === undefined) return {};
+  try {
+    const column = (await client.config()).legal?.legalVersion?.[ref];
+    return column === LEGAL_COLUMN ? { [LEGAL_COLUMN]: String(shown) } : {};
+  } catch {
+    return {};
+  }
+}
+
+const LEGAL_KINDS: readonly LegalKind[] = ["legal_notice", "privacy", "terms"];
+
+/** The venue's legal texts through a key: the kinds with words, the business; any refusal (an older install) reads as none. */
+export async function legalOf(client: Pick<PublicClient, "legal">): Promise<LegalTexts> {
+  try {
+    const got = await client.legal();
+    const texts: LegalTexts["texts"] = {};
+    for (const kind of LEGAL_KINDS) {
+      const body = got.texts[kind]?.body ?? "";
+      if (body.trim() !== "") texts[kind] = body;
+    }
+    const id = got.identity;
+    return {
+      version: got.version,
+      texts,
+      business: id === null ? null : { ...(id.name === undefined ? {} : { name: id.name }), ...(id.address === undefined ? {} : { address: id.address }), ...(id.email === undefined ? {} : { email: id.email }), ...(id.phone === undefined ? {} : { phone: id.phone }) },
+    };
+  } catch {
+    return NO_LEGAL;
+  }
 }
 
 async function answer<T>(run: () => Promise<T>): Promise<T> {
@@ -74,6 +129,19 @@ async function answer<T>(run: () => Promise<T>): Promise<T> {
     return await run();
   } catch (error) {
     throw asApiError(error);
+  }
+}
+
+/**
+ * A list the customer surface keeps from this visitor (`SURFACE_*`), read as none: behind its gate the site still draws
+ * the venue's name and address (the settings are open on every surface) and the gate's own screen.
+ */
+async function gated(rows: Promise<Row[]>): Promise<Row[]> {
+  try {
+    return await rows;
+  } catch (error) {
+    if (isSurfaceRefusal(error)) return [];
+    throw error;
   }
 }
 
@@ -110,9 +178,12 @@ function tabStorage(): Storage | null {
   }
 }
 
+/** A door's kept session, per install (`../browser-keys.ts`). */
+const sessionKey = (key: Key): string => browserKey(`${KEYS.session}.${key}`);
+
 function keptSession(storage: Storage | null, key: Key): HeldSession | undefined {
   try {
-    const raw = storage?.getItem(`wv.session.${key}`);
+    const raw = storage?.getItem(sessionKey(key));
     if (raw === null || raw === undefined) return undefined;
     const s = JSON.parse(raw) as Partial<HeldSession>;
     return typeof s.token === "string" && typeof s.expiresAt === "number" && s.expiresAt > Date.now() ? (s as HeldSession) : undefined;
@@ -122,8 +193,8 @@ function keptSession(storage: Storage | null, key: Key): HeldSession | undefined
 }
 function keepSession(storage: Storage | null, key: Key, session: HeldSession | null): void {
   try {
-    if (session === null) storage?.removeItem(`wv.session.${key}`);
-    else storage?.setItem(`wv.session.${key}`, JSON.stringify(session));
+    if (session === null) storage?.removeItem(sessionKey(key));
+    else storage?.setItem(sessionKey(key), JSON.stringify(session));
   } catch {
     // storage refused: the session lasts as long as the page
   }
@@ -132,6 +203,8 @@ function keepSession(storage: Storage | null, key: Key, session: HeldSession | n
 export class AdminiumAudience implements AudiencePort {
   private readonly clients: Partial<Record<Key, PublicClient>> = {};
   private readonly refs: Refs;
+  /** Adminium's address, for the address of a picture a row serves (the venue's logo). */
+  private readonly baseUrl: string;
   /** The order this tab's own link (or a checkout it made) opened. */
   private openedId: Id | null = null;
   /** Each ticket's order, as last read: which door a change to it goes through. */
@@ -143,11 +216,17 @@ export class AdminiumAudience implements AudiencePort {
   private readonly keys: Partial<Record<Key, string>> = {};
   private readonly fetchImpl: typeof fetch;
   private readonly receiptsOn: boolean;
+  /** The venue's Landing pages, read where the config says; none while it names no place. */
+  private readonly pages: ReturnType<typeof readPages> | null;
 
   constructor(config: AudienceConfig, options: AudienceOptions = {}) {
     this.refs = publicRefs(config.tables);
-    this.fetchImpl = options.fetch ?? ((input, init) => fetch(input, init));
+    // Every answer heard for the customer surface's own reasons (`../app/gate.ts`): a refusal moves the gate. The
+    // answer reaches the client untouched.
+    this.fetchImpl = listenForSurface(options.fetch ?? ((input, init) => fetch(input, init)), options.ears ?? EARS);
     this.receiptsOn = config.receipts === true;
+    this.baseUrl = config.baseUrl;
+    this.pages = config.pages === undefined ? null : readPages(config.pages, this.fetchImpl);
     const storage = options.storage === undefined ? tabStorage() : options.storage;
     const keys: Record<Key, string | undefined> = {
       customer: config.publishableKey,
@@ -162,7 +241,7 @@ export class AdminiumAudience implements AudiencePort {
       const client = createPublicClient({
         baseUrl: config.baseUrl,
         publishableKey,
-        ...(options.fetch === undefined ? {} : { fetch: options.fetch }),
+        fetch: this.fetchImpl,
         ...(kept === undefined ? {} : { session: kept }),
         // A rehearsal's writes are the staff member's own, on the staff address: they carry their session's token.
         ...(config.rehearsal === undefined ? {} : { csrfToken: config.rehearsal.csrfToken }),
@@ -171,7 +250,7 @@ export class AdminiumAudience implements AudiencePort {
           for (const listener of this.endedListeners) listener(String(reason));
         },
         // The customer key's writes ask a person check: solved before sending rather than after a refusal.
-        ...(key === "customer" ? { humanCheck: { refs: [this.refs.buy, this.refs.join, this.refs.remind], claim: true } } : {}),
+        ...(key === "customer" ? { humanCheck: { refs: [this.refs.buy, this.refs.join, this.refs.remind, this.refs.withdraw], claim: true } } : {}),
       });
       if (client !== null) {
         this.clients[key] = client;
@@ -207,7 +286,11 @@ export class AdminiumAudience implements AudiencePort {
 
   config(): Promise<Config> {
     return answer(async () => {
-      const c = await this.customer.config();
+      // Behind a closed surface's gate the config may be refused: the site then draws the gate, in the zone-free defaults.
+      const c = await this.customer.config().catch((error: unknown) => {
+        if (isSurfaceRefusal(error)) return { timezone: "UTC", currency: null } as Partial<Awaited<ReturnType<PublicClient["config"]>>> as Awaited<ReturnType<PublicClient["config"]>>;
+        throw error;
+      });
       return { timezone: c.timezone, currency: c.currency ?? "", ...(c.now === undefined ? {} : { now: c.now }), receipts: this.receiptsOn };
     });
   }
@@ -216,10 +299,30 @@ export class AdminiumAudience implements AudiencePort {
     return answer(async () => {
       const r = this.refs;
       const c = this.customer;
-      const [settings, rooms, events, days, acts, times, types, questions] = await Promise.all([all(c, r.settings), all(c, r.rooms), all(c, r.events), all(c, r.days), all(c, r.acts), all(c, r.actTimes), all(c, r.types), all(c, r.questions)]);
+      // The legal texts with the venue: the band is drawn with the first paint, never after it.
+      // The settings are open on every surface; the rest is the surface's to give: behind its gate a list it keeps from
+      // this visitor is none, and the site draws the gate in the venue's name.
+      const [settings, rooms, events, days, acts, times, types, questions, legal] = await Promise.all([
+        // (An install whose manifest predates that, behind a gate: none, and the site says the app's own name.)
+        gated(all(c, r.settings)),
+        gated(all(c, r.rooms)),
+        gated(all(c, r.events)),
+        gated(all(c, r.days)),
+        gated(all(c, r.acts)),
+        gated(all(c, r.actTimes)),
+        gated(all(c, r.types)),
+        gated(all(c, r.questions)),
+        legalOf(c),
+      ]);
       const timed = new Map(times.map((a) => [a.id, a]));
+      const row = settings[0] ?? ({ id: 0 } as Row);
+      // The logo is a picture served with the row: its address, from the key's own config (an install that serves no
+      // logo has none, and the site draws its waveform).
+      const logo = row["logo"];
+      const logoUrl = logo === null || logo === undefined || logo === "" ? null : await c.config().then((config) => pictureUrl(this.baseUrl, config, r.settings, String(row.id), "logo", logo), () => null);
       return {
-        settings: settings[0] ?? ({ id: 0 } as Row),
+        settings: row,
+        logoUrl,
         rooms,
         events,
         days,
@@ -227,7 +330,30 @@ export class AdminiumAudience implements AudiencePort {
         acts: acts.map((a) => ({ ...a, starts_at: timed.get(a.id)?.["starts_at"] ?? null, ends_at: timed.get(a.id)?.["ends_at"] ?? null, sets_published: timed.has(a.id) })),
         types,
         questions,
+        legal,
       };
+    });
+  }
+
+  /** The legal texts as published now (never cached: a publish shows on the next read). */
+  /** The venue's live Landing pages (none while the install serves none). */
+  landingPages(): Promise<PageEntry[]> {
+    return this.pages?.list() ?? Promise.resolve([]);
+  }
+  /** One live Landing page by its address; null for a draft, a page switched off, a page nobody made, or no pages at all. */
+  landingPage(address: string): Promise<ServedPage | null> {
+    return this.pages?.page(address) ?? Promise.resolve(null);
+  }
+
+  legal(): Promise<LegalTexts> {
+    return legalOf(this.customer);
+  }
+
+  /** "Cancel a contract": the declaration as typed, through the customer key on every surface. */
+  withdraw(body: WithdrawalBody, clientKey: string): Promise<WithdrawalReply> {
+    return answer(async () => {
+      const row = await this.customer.create(this.refs.withdraw, { ...body, client_key: clientKey } as unknown as ClientRow);
+      return { number: String(row["number"] ?? ""), receivedAt: typeof row["received_at"] === "string" ? row["received_at"] : null };
     });
   }
 
@@ -290,8 +416,10 @@ export class AdminiumAudience implements AudiencePort {
   buy(body: OrderBody, clientKey: string): Promise<OrderReply> {
     return answer(async () => {
       const write = this.tree(body);
+      // The version of the legal texts the page showed, where this install takes it.
+      const legal = await versionToSend(this.customer, this.refs.buy, body.legalVersion);
       const got = await this.customer.createTree(this.refs.buy, {
-        values: { ...write.values, client_key: clientKey },
+        values: { ...write.values, ...legal, client_key: clientKey },
         children: write.children,
         ...(body.expect === undefined ? {} : { expect: { total: String(body.expect.total) } }),
       });
@@ -386,13 +514,15 @@ export class AdminiumAudience implements AudiencePort {
     });
   }
 
-  confirmTransfer(token: string): Promise<Row> {
+  confirmTransfer(token: string, legalVersion?: number | null): Promise<Row> {
     return answer(async () => {
       const confirm = this.client("confirm");
       await this.open("confirm", token);
       const order = (await all(confirm, this.refs.confirmOrder))[0];
       if (order === undefined || order["status"] !== "confirming") throw new ApiError(404, "PUBLIC_REF_NOT_FOUND");
-      return rowOf(await confirm.update(this.refs.confirmOrder, String(order.id), { status: "awaiting_transfer" }));
+      // The confirm page's "Order and pay" makes the duty to pay: it carries the version the page showed, where taken.
+      const legal = await versionToSend(confirm, this.refs.confirmOrder, legalVersion);
+      return rowOf(await confirm.update(this.refs.confirmOrder, String(order.id), { status: "awaiting_transfer", ...legal }));
     });
   }
 
@@ -468,11 +598,13 @@ export class AdminiumAudience implements AudiencePort {
       if (id === null) throw new ApiError(404, "PUBLIC_REF_NOT_FOUND");
       const client = viaLink ? this.client("link") : this.customer;
       const ref = viaLink ? this.refs.linkOrder : this.refs.myOrders;
-      const send: OrderChange = { ...values };
+      const { legalVersion, ...send } = values;
       // The early-start ask goes only to an install whose own order entry takes it: one built before the column
       // existed refuses an unknown column, and its checkout must not break on a newer page.
       if (send.early_start !== undefined && !(await takes(client, ref, "early_start"))) delete send.early_start;
-      return rowOf(await client.update(ref, String(id), send as ClientRow));
+      // "Order and pay" carries the version of the legal texts the page showed, where this install takes it on this door.
+      const legal = await versionToSend(client, ref, legalVersion);
+      return rowOf(await client.update(ref, String(id), { ...send, ...legal } as ClientRow));
     });
   }
 

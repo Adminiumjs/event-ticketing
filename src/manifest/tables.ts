@@ -24,6 +24,8 @@
  * The venue's own words — the shows, the ticket types, the notes — are the
  * venue's, shown as typed.
  */
+import { euSettingsColumns, receiptLinkColumn, withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
+
 import { l, type Labels } from "./labels.ts";
 
 type Tone = "pos" | "warn" | "danger" | "info" | "neutral" | "accent";
@@ -290,6 +292,7 @@ export const EMAIL_KINDS: Record<string, string> = {
   "refund-declined": "Refund request declined",
   broadcast: "A message about your show",
   "broadcast-holder": "A message about your show (a friend's ticket)",
+  "withdrawal-receipt": "Cancellation received",
 };
 
 // ── the rules the tables keep ───────────────────────────────────────────────
@@ -526,6 +529,54 @@ const ORDER_TOTAL = {
 
 // ── the tables ──────────────────────────────────────────────────────────────
 
+/** Every face an owner may choose over a skin (`src/view/skins/looks.ts`), by its id: a skin offers some of them. */
+const FACE_CHOICES: Record<string, string> = {
+  manrope: "Manrope",
+  system: "The device's own",
+  serif: "Serif",
+  rounded: "Rounded",
+  bricolage: "Bricolage Grotesque",
+  "dm-sans": "DM Sans",
+  fraunces: "Fraunces",
+  "libre-franklin": "Libre Franklin",
+  unbounded: "Unbounded",
+  "inter-tight": "Inter Tight",
+};
+
+/**
+ * The owner's theme over the chosen skin (the box office's Skin pane; `src/app/theme.ts` reads them), each empty until
+ * set, so the skin decides and nothing a buyer sees changes on an update. The colours are `#rrggbb`, a light value
+ * and an optional dark one, each held to AA by the audience site against the worn skin's own text before it is drawn;
+ * the faces one of the worn skin's list; the corners a shape; What's on's sections in the owner's order (`-` =
+ * hidden); the announcement one line of the owner's words and a link (a page of the venue's by its route id, or an
+ * `https:` or `mailto:` address); the footer's own contact lines (in place of the © line) and links elsewhere. Not on
+ * the Venue settings page: the Skin pane edits them, and checks them.
+ */
+export const THEME_SETTINGS: Column[] = [
+  text("accent_2", 7, "Second accent", opt),
+  text("accent_2_dark", 7, "Second accent, dark theme", opt),
+  text("page_bg", 7, "Page background", opt),
+  text("page_bg_dark", 7, "Page background, dark theme", opt),
+  text("surface_bg", 7, "Surface colour", opt),
+  text("surface_bg_dark", 7, "Surface colour, dark theme", opt),
+  choice("heading_face", "Heading face", FACE_CHOICES, opt),
+  choice("text_face", "Text face", FACE_CHOICES, opt),
+  choice("shape", "Corners", { square: "Square", soft: "Slightly rounded", round: "Round" }, opt),
+  text("home_sections", 120, "Home page sections", opt),
+  { ref: "announcement_on", type: "bool", nullable: true, label: l("Announcement shown") },
+  text("announcement_text", 160, "Announcement", { ...opt, rules: { personal: false } }),
+  text("announcement_link", 300, "Announcement link", { ...opt, rules: { personal: false } }),
+  text("announcement_link_label", 40, "Announcement link label", { ...opt, rules: { personal: false } }),
+  text("footer_contact", 400, "Footer contact lines", { ...opt, rules: { personal: false } }),
+  text("footer_links", 1000, "Footer links", { ...opt, rules: { personal: false } }),
+];
+
+/**
+ * The settings columns only a box office manager writes: the site's look (its logo, line, accent pair, skin and the
+ * owner's theme over it), set in the Skin pane. The box office keeps every other setting (`roles.ts`).
+ */
+export const LOOK_COLUMNS = ["logo", "tagline", "accent", "accent_dark", "skin", ...THEME_SETTINGS.map((c) => c.ref)];
+
 export const TABLES: Table[] = [
   {
     ref: "settings",
@@ -538,6 +589,24 @@ export const TABLES: Table[] = [
       // A venue's own address and email, shown on its site and its emails: not a person's.
       text("address", 160, "Address", { rules: { personal: false } }),
       text("contact_email", 254, "Contact email", { semantic: "email", rules: { personal: false, validation: { format: "email" } } }),
+      // The venue's own look on its site (`src/app/brand.ts`): its logo, the line under its name, its accent in each
+      // theme. Each empty keeps the site's own (the waveform, no line, the magenta); an accent is held to AA whatever
+      // is typed, and a value that is no colour is ignored.
+      text("logo", 400, "Logo", { ...opt, semantic: "image" }),
+      text("tagline", 60, "Tagline", opt),
+      text("accent", 7, "Accent colour", opt),
+      text("accent_dark", 7, "Accent colour, dark theme", opt),
+      // The built-in skin the site wears (`src/view/skins/`): empty is the venue's own ("Venue"). A skin package the
+      // venue attaches in Adminium is worn over any of them.
+      choice("skin", "Skin", { venue: "Venue", poster: "Poster", editorial: "Editorial", afterhours: "Afterhours" }, opt),
+      // The owner's theme over the skin (`THEME_SETTINGS`), set in the box office's Skin pane.
+      ...THEME_SETTINGS,
+      // Whether the venue sells to consumers in the EU (the owner's yes or no, left unsaid by default), and `eu_on`,
+      // worked out by Adminium on every write of the row: 1 while the EU's consumer parts show, empty while they do
+      // not. The venue keeps no country, so an unsaid switch shows them (the legal kit's rule: a venue that has said
+      // nothing never loses a duty it may have). They are: the terms counted as needed, the withdrawal information's
+      // page and "Cancel a contract" (a course or training keeps the right). Product research, not legal advice.
+      ...(euSettingsColumns({ switch: "sells_eu", country: null }) as Column[]),
       // The venue's day starts here: a show running past midnight stays on tonight's door.
       clock("day_starts_at", "The venue day starts at", "06:00"),
       bool("door_on", "Pay at the door", true),
@@ -1005,6 +1074,15 @@ export const TABLES: Table[] = [
       worked("early_start_missing", "Early start not asked", { formula: { if: [eq("early_start_needed", 1), { if: [eq("early_start", true), 0, 1] }, 0] } }),
       // 1 when the e-mail repeats the buyer's ask: an order that carries the right and was asked for, empty otherwise.
       worked("early_start_record", "Early start asked", { formula: { if: [{ and: [eq("withdrawal_right", 1), eq("early_start", true)] }, 1, { div: [0, 0] }] } }),
+      // ── the legal texts (Adminium 0.3.86+) ──
+      // The version of the venue's legal texts the buyer was shown: the page sends its number with the hold and again
+      // at "Order and pay" (and on the confirm page of a transfer), and Adminium keeps that version's own id here (only
+      // the newest, or the one before it for two hours after a publish), stamps when the buyer accepted it and marks
+      // an order sent with none as assumed. Written by nobody but Adminium; a box-office order takes the newest, never
+      // accepted. A buyer's own change may name a newer version only (0.3.89).
+      { ref: "legal_version", type: "text", nullable: true, maxLength: 30, label: l("Legal texts version"), rules: { personal: false, legalVersion: { acceptedAt: "terms_accepted_at", assumed: "legal_assumed" } } },
+      { ref: "terms_accepted_at", type: "timestamptz", nullable: true, label: l("Terms accepted") },
+      { ref: "legal_assumed", type: "bool", nullable: true, label: l("Legal texts version assumed") },
       // What a buyer says they need to get in and around: personal, read only where a role reads a buyer's details.
       text("access_note", 500, "Access needs", { ...opt, rules: { personal: true } }),
       bool("opt_in", "News from the venue", false),
@@ -1384,6 +1462,8 @@ export const TABLES: Table[] = [
       fk("reminder_id", "reminders", "Reminder", opt),
       fk("refund_id", "refunds", "Refund", opt),
       fk("broadcast_id", "broadcasts", "Message to buyers", opt),
+      // The cancellation a receipt is for ("Cancel a contract").
+      receiptLinkColumn() as Column,
       at("due", "Due", opt),
       at("created_at", "Created", { ...opt, rules: stamp("now", onCreate) }),
       at("sent_at", "Sent", opt),
@@ -1402,6 +1482,13 @@ export const TABLES: Table[] = [
       text("repeat_key", 64, "Which send", opt),
     ],
   },
+  /*
+   * "Cancel a contract" (section 356a BGB): a buyer of a course or training keeps the 14-day right of withdrawal, and
+   * the site offers a way to use it while the EU's parts show. What they type is kept as typed (the legal kit's table:
+   * the order number at most 8 digits, "which tickets" at most 6), answered alike whether an order of that number
+   * exists or not, with a receipt to the address typed. The box office links it to the order and marks it checked.
+   */
+  withdrawalsTable() as Table,
   {
     ref: "devices",
     label: l("Door"),

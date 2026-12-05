@@ -173,7 +173,7 @@ export async function runShortcut(id: string, app: WaveApp, demo: DemoAdminium):
       const neon = w.all("events").find((e) => e["name"] === "Neon Circuit");
       const bal = w.all("ticket_types").find((t) => t["event_id"] === neon?.id && String(t["name"]).startsWith("Balcony"));
       if (neon === undefined || bal === undefined) return;
-      const other = new DemoAudience(demo.engine);
+      const other = new DemoAudience(demo.engine, demo.legal);
       const left = () => demo.engine.typeLeft(neon.id).find((l) => l.ticket_type_id === bal.id)?.left ?? 0;
       const max = Math.max(1, Number(bal["max_per_order"] ?? 8));
       for (let guard = 0; left() > 1 && guard < 20; guard += 1) {
@@ -212,6 +212,16 @@ export async function runShortcut(id: string, app: WaveApp, demo: DemoAdminium):
       const code = w.all("codes").find((c) => c["code"] === "STUDENT10");
       if (code !== undefined) await demo.boxOffice.update("codes", code.id, { valid_until: new Date(demo.now - 60_000).toISOString() });
       say(app, "demo.toast.code-ended", {}, "ticket-x");
+      await app.buyer.hold();
+      return;
+    }
+
+    case "terms-moved": {
+      // The checkout's details in; the venue publishes new legal texts three hours back (past Adminium's two hours for
+      // the version the page showed), and the hold is pressed: nothing is held, the texts are read again and the page
+      // says so above the button, the pages linked.
+      if (!(await checkout(app, "Neon Circuit", "Standard", 2, { hold: false }))) return;
+      demo.legal.publish(demo.now - 3 * 3_600_000);
       await app.buyer.hold();
       return;
     }
@@ -390,7 +400,15 @@ export async function prepareScreen(id: string, app: WaveApp, demo: DemoAdminium
       if (s.dm === null) {
         app.goTickets();
         await app.idle();
-        app.setState({ dm: { orderId: -1, i: 0, via: "me" } });
+        // Mia's first order for a show still to come with a ticket that gets in: its first ticket, for the door.
+        // Her orders are asked for as My tickets opens: wait for them.
+        for (let i = 0; i < 6 && app.buyer.mine() === undefined; i += 1) await app.idle();
+        const w = app.world();
+        const o = (app.buyer.mine()?.orders ?? []).find((x) => {
+          const show = w?.byId.get(x.order["event_id"] as Id);
+          return show !== undefined && app.now <= show.curfew && x.tickets.some((t) => (t["status"] === "valid" || t["status"] === "offered") && typeof t["code"] === "string");
+        });
+        if (o !== undefined) app.setState({ dm: { orderId: o.order.id, i: 0, via: "me" } });
       }
       return;
     default:

@@ -9,6 +9,9 @@
  * Only the box office's build carries this module (the audience site's
  * leaves it out, `sides.ts`).
  */
+import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
+
+import { QUEUE_KEY } from "./door.ts";
 import { createElement, type ReactNode } from "react";
 
 import type { BoxOfficePort, EventChildren, StaffPayments, StaffPerson } from "../data/ports.ts";
@@ -160,7 +163,7 @@ const TOUCHES: Record<string, readonly string[]> = {
 export function readsOf(key: string): string[] {
   const m = /^box:(rows|list|count|history):([^:]+)/.exec(key);
   if (m !== null) return [m[2]!];
-  if (key === "box:me" || key === "box:payments") return [];
+  if (key === "box:me" || key === "box:payments" || key === "box:legal") return [];
   if (key.startsWith("box:pools:")) return [POOLS];
   if (key.startsWith("box:quote:") || key.startsWith("box:dquote:")) return [QUOTES];
   return ["*"];
@@ -224,6 +227,13 @@ export class Box {
   payments(): StaffPayments | null {
     return this.app.get("box:payments", async () => (await this.port.payments?.()) ?? null) ?? null;
   }
+  /**
+   * What the venue's legal texts still need, as Adminium tells a person who may write them (Studio › Legal texts):
+   * null while it has not said, says nothing to this person, reads none of this install, or cannot be asked.
+   */
+  legalNeeds(): LegalNeedsFacts | null {
+    return this.app.get("box:legal", async () => (await this.port.legalNeeds?.()) ?? null) ?? null;
+  }
   /** Buyers can pay online now (or this person rehearses): a pay link may be copied. */
   payOnline(): boolean {
     const p = this.payments();
@@ -232,6 +242,22 @@ export class Box {
   /** This person may send money back online. */
   mayRefund(): boolean {
     return this.payments()?.refund === true && this.port.refundOnline !== undefined;
+  }
+  /**
+   * Whether this person may set the site's look (the Skin pane): a box office manager, or someone with no role of the
+   * app's (Adminium's own admin), where Adminium lets them write the settings. The box office writes the venue's other
+   * settings, never its look: Adminium refuses that write whatever a screen shows (`../manifest/roles.ts`).
+   */
+  mayStyle(): boolean {
+    const me = this.me();
+    if (me === undefined || !this.can("settings", "update")) return false;
+    return me.roles.includes("box-office-manager") || !me.roles.some((r) => r === "box-office" || r === "door");
+  }
+  /** The Skin pane's "Make it live": only the look's columns that changed, on the venue's settings row. */
+  async saveLook(values: Record<string, string | boolean | null>): Promise<boolean> {
+    const w = this.world();
+    if (w === null || w.settingsRow.id === 0) return false;
+    return this.write(() => this.port.update("settings", w.settingsRow.id, values), tr("Live. Buyers see it now."), "check", { tables: ["settings"] });
   }
   /** Someone who works the door and not the box office: the door is all they see. */
   doorOnly(): boolean {
@@ -1120,7 +1146,7 @@ export class Box {
     for (const forget of this.onSignOut) forget();
     this.app.setState({ door: null });
     try {
-      localStorage.removeItem("wv-door-queue");
+      localStorage.removeItem(QUEUE_KEY());
     } catch {
       // Nothing kept.
     }
@@ -1343,7 +1369,7 @@ export function refusalOf(error: unknown): string {
 /** The door's check-ins and payments this phone has not sent yet (kept in the browser, so counted even before the door is opened). */
 export function unsentScans(): number {
   try {
-    const v = JSON.parse(localStorage.getItem("wv-door-queue") ?? "[]") as unknown;
+    const v = JSON.parse(localStorage.getItem(QUEUE_KEY()) ?? "[]") as unknown;
     return Array.isArray(v) ? v.length : 0;
   } catch {
     return 0;

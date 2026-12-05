@@ -13,6 +13,9 @@
  * balance from the row after the write, a show's pools from its counts. A write
  * that Adminium refuses reaches the screens with its code and what it said.
  */
+import { pagesOf, readPages, type PageEntry } from "../app/pages.ts";
+import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
+
 import { broadcastKind } from "./messageKinds.ts";
 import type { BoxOfficePort, DoorPort, EventChildren, StaffPayments, StaffPerson } from "./ports.ts";
 import { cancelShowOrders, offerPlan, recipientKey } from "./boxSteps.ts";
@@ -40,7 +43,7 @@ const MONEY = new Set(["price", "subtotal", "discount", "adjusted", "total", "co
  * The app's yes/no columns (every `bool` in the manifest): MySQL and SQLite answer them as 0/1, read
  * here as false/true so no screen meets a number where it asks a yes.
  */
-export const BOOLS = new Set(["accounts_on", "active", "auto_refund", "admits_day1", "admits_day2", "admits_day3", "codes_on", "door_on", "early_start", "eve_email", "lapsed", "link_stopped", "opt_in", "pay_door", "pay_transfer", "questions_on", "required", "selling", "send_on", "sets_published", "timetable_on", "tonight_email_on", "training", "transfer_on", "voided", "waitlist_on"]);
+export const BOOLS = new Set(["accounts_on", "active", "admits_day1", "admits_day2", "admits_day3", "announcement_on", "auto_refund", "checked", "codes_on", "door_on", "early_start", "eve_email", "lapsed", "legal_assumed", "link_stopped", "opt_in", "pay_door", "pay_transfer", "questions_on", "required", "selling", "sells_eu", "send_on", "sets_published", "timetable_on", "tonight_email_on", "training", "transfer_on", "voided", "waitlist_on"]);
 
 /** A time with no zone, as a database that keeps none answers it: `2026-07-29 01:59:17.183`. */
 const WALL = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?$/;
@@ -257,6 +260,46 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
   private found: Promise<string> | null = null;
 
   // ── who, and the venue ────────────────────────────────────────────────────
+
+  /** The audience site beside the box office: Adminium serves an app's two sides as `/apps/<key>[/<slug>]/staff/` and `…/customer/`. */
+  customerAddress(): string | null {
+    if (typeof window === "undefined") return null;
+    const m = /^(\/apps\/[^/]+\/(?:[^/]+\/)?)staff\//.exec(window.location.pathname);
+    return m === null ? null : `${window.location.origin}${m[1]!}customer/`;
+  }
+
+  /** The install's own skin package the audience site wears, by its name: what a buyer's page reads (`surface-config.json`). */
+  async skinPackage(): Promise<string | null> {
+    const at = this.customerAddress();
+    if (at === null) return null;
+    try {
+      const res = await fetch(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) return null;
+      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown } | null }).skin;
+      const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
+      return typeof name === "string" && name !== "" ? name : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The venue's live Landing pages as a buyer's page reads them (the customer `surface-config.json`'s `pages`, then
+   * its list): null while the install serves none (no Landing pages add-on attached to it), an empty list for none
+   * live. Drafts are the add-on's own to list, in Adminium.
+   */
+  async landingPages(): Promise<PageEntry[] | null> {
+    const at = this.customerAddress();
+    if (at === null) return null;
+    try {
+      const res = await fetch(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
+      if (!res.ok) return null;
+      const pages = pagesOf(((await res.json()) as { pages?: unknown }).pages);
+      return pages === null ? null : await readPages(pages, fetch).list();
+    } catch {
+      return null;
+    }
+  }
 
   async me(): Promise<StaffPerson> {
     const prefix = `${APP_KEY}-`;
@@ -488,6 +531,27 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
 
   recordRefund(orderId: Id, amount: number, method: "bank_transfer" | "card" | "cash", kind: "cancelled_tickets" | "goodwill", key?: string): Promise<Row> {
     return answer(() => this.keyed("refunds", { order_id: orderId, amount: amount.toFixed(2), method, kind }, key));
+  }
+
+  // ── the legal texts ───────────────────────────────────────────────────────
+
+  /**
+   * What this install's legal texts still need, as Adminium tells whoever may write them (`GET /legal/apps/events`,
+   * 0.3.86+, Studio › Legal texts): the needed texts with none published, whether a business is named. Null where
+   * Adminium says this install reads no texts of it (one still on 0.2.7, served this build), tells this person
+   * nothing, or does not answer: Today then warns of nothing.
+   */
+  async legalNeeds(): Promise<LegalNeedsFacts | null> {
+    try {
+      type Needs = { missing?: string[]; identityMissing?: boolean; importFailed?: boolean };
+      const conn = this.cfg.connectionId ?? (await this.t.connection());
+      const reply = await this.t.get<{ data?: { reads?: boolean; needs?: Needs | null } }>(`/api/v1/legal/apps/${APP_KEY}?connectionId=${encodeURIComponent(conn)}`);
+      const needs = reply.data?.needs;
+      if (reply.data?.reads !== true || needs === undefined || needs === null) return null;
+      return { missing: needs.missing ?? [], identityMissing: needs.identityMissing === true, importFailed: needs.importFailed === true };
+    } catch {
+      return null;
+    }
   }
 
   // ── payments online ───────────────────────────────────────────────────────

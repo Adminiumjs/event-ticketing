@@ -46,6 +46,8 @@ export const PUBLIC_REFS = {
   confirmBank: ["settings", "_verified_3"],
   // The `ticket` key: a ticket sent to a friend.
   ticket: ["tickets", "_claimed"],
+  // The customer key, on every surface: "Cancel a contract".
+  withdraw: ["withdrawals", ""],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type RefName = keyof typeof PUBLIC_REFS;

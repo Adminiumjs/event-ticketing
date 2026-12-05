@@ -237,6 +237,7 @@ export function PreviewPane({ box, draft, phone, full }: { box: Box; draft: Draf
       >
         <div
           data-wv-root="1"
+          data-theme={String(v["themeAttr"])}
           dir={String(v["dir"])}
           lang={String(v["langCode"])}
           style={st(`${String(v["rootStyle"])}position:absolute; inset-block-start:0; inset-inline-start:0; width:${String(W)}px; height:${full ? `${String(Math.ceil(100 / sc))}%` : `${String(Math.ceil((phone ? 844 : avail * 1.3) / sc))}px`}; transform:scale(${sc.toFixed(4)}); transform-origin:top ${String(v["dir"]) === "rtl" ? "right" : "left"}; overflow:hidden;`)}

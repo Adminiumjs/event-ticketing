@@ -122,6 +122,8 @@ const SPECS: PageSpec[] = [
       [f("code_text"), ref("code_id"), money("subtotal"), money("discount"), money("adjusted"), money("total"), money("collected"), money("paid_in"), money("refunded"), money("balance")],
       [when("offer_until"), when("pay_by"), when("confirmed_at"), when("paid_at"), f("paid_method", { control: "select" }), when("released_at")],
       [when("cancelled_at"), f("cancel_cause", { control: "select" }), wide("cancel_reason", "text"), ref("waitlist_id"), when("kept_at"), wide("note")],
+      // The legal texts the buyer was shown, and when they accepted them: Adminium's, never typed.
+      [f("legal_version"), when("terms_accepted_at")],
     ),
   },
   {
@@ -256,6 +258,22 @@ const SPECS: PageSpec[] = [
     config: form([ref("event_id"), f("audience", { control: "segmented" }), ref("ticket_type_id"), f("template", { control: "select" }), wide("subject", "text"), wide("body")], [f("status", { control: "segmented" }), f("people"), f("order_count"), when("sent_at"), f("sent_by")]),
   },
 
+  {
+    // "Cancel a contract": what a buyer sent, as typed, and when it came in; the box office links the order and checks it.
+    ref: "events-cancellations",
+    template: "page-crud",
+    title: "Cancellations",
+    group: "records",
+    icon: "file-x",
+    order: 16,
+    table: "withdrawals",
+    config: form(
+      [title("number"), when("received_at"), f("name"), f("email", { control: "email" }), f("language")],
+      [f("order_ref"), f("scope", { control: "segmented" }), wide("which", "text")],
+      [ref("order_id"), toggle("checked"), when("checked_at"), f("checked_by"), wide("staff_note")],
+    ),
+  },
+
   // ── the venue ────────────────────────────────────────────────────────────────
   {
     ref: "events-settings",
@@ -267,6 +285,10 @@ const SPECS: PageSpec[] = [
     table: "settings",
     config: form(
       [title("venue_name"), f("contact_email", { control: "email" }), wide("address", "text"), f("day_starts_at"), f("number_start", { control: "number" })],
+      // The venue's own look on its site: empty keeps the site's own.
+      [f("logo", { control: "image" }), f("tagline"), f("accent", { control: "mono" }), f("accent_dark", { control: "mono" }), f("skin", { control: "select" })],
+      // The EU's consumer parts: the owner's yes or no; unsaid, they show.
+      [toggle("sells_eu")],
       [toggle("door_on"), toggle("transfer_on"), f("bank_account_name"), f("bank_name"), f("bank_account_number"), f("bank_routing")],
       [f("transfer_days", { control: "stepper" }), f("transfer_time"), f("transfer_cutoff_days", { control: "stepper" }), f("release_after_hours", { control: "stepper" })],
       [f("hold_minutes", { control: "stepper" }), f("offer_hours", { control: "stepper" }), f("send_hours", { control: "stepper" }), f("refund_days", { control: "stepper" }), f("refund_payback_text"), f("check_in_minutes", { control: "stepper" }), f("remind_lead_hours", { control: "stepper" })],

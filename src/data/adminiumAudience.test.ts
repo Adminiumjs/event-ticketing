@@ -5,8 +5,10 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { AdminiumAudience } from "./adminiumAudience.ts";
-import { ApiError } from "./wire.ts";
+import { PublicApiError } from "@adminiumjs/public-client";
+
+import { AdminiumAudience, asApiError, legalOf, versionToSend } from "./adminiumAudience.ts";
+import { ApiError, NO_LEGAL } from "./wire.ts";
 
 function tab(): { storage: Storage; store: Map<string, string> } {
   const store = new Map<string, string>();
@@ -147,5 +149,34 @@ describe("the early-start ask, on an install that takes it and one that does not
     await door.openOrder("A".repeat(16));
     await door.updateOrder({ opt_in: true, early_start: true });
     expect(sent).toEqual([{ values: { opt_in: true } }]);
+  });
+});
+
+describe("the legal texts through the real door", () => {
+  const config = (legalVersion?: Record<string, string>) => ({
+    config: async () => ({ ...(legalVersion === undefined ? {} : { legal: { scope: "s1", version: 1, legalVersion } }) }) as never,
+  });
+
+  it("sends the version shown only where this install's config names the order's column for that door", async () => {
+    expect(await versionToSend(config({ events_orders_verified_2: "legal_version" }), "events_orders_verified_2", 3)).toEqual({ legal_version: "3" });
+    // Another door, an install that keeps no texts (one on 0.2.7), nothing shown, or no config at all: nothing.
+    expect(await versionToSend(config({ events_orders_claimed: "legal_version" }), "events_orders_verified_2", 3)).toEqual({});
+    expect(await versionToSend(config(), "events_orders_verified_2", 3)).toEqual({});
+    expect(await versionToSend(config({ events_orders_verified_2: "legal_version" }), "events_orders_verified_2", null)).toEqual({});
+    expect(await versionToSend({ config: async () => Promise.reject(new Error("down")) }, "events_orders_verified_2", 3)).toEqual({});
+  });
+
+  it("reads the kinds with words and the business, and any refusal as none", async () => {
+    const read = await legalOf({
+      legal: async () => ({ version: 2, publishedAt: null, texts: { terms: { body: "# Ours", source: "own" }, privacy: { body: "  ", source: "own" }, withdrawal_info: { body: "x", source: "own" } }, identity: { name: "Waveform", email: "hi@example.com" } }),
+    });
+    expect(read).toEqual({ version: 2, texts: { terms: "# Ours" }, business: { name: "Waveform", email: "hi@example.com" } });
+    expect(await legalOf({ legal: async () => Promise.reject(new Error("404")) })).toEqual(NO_LEGAL);
+  });
+
+  it("hands a moved version on with the newest number", () => {
+    const moved = asApiError(new PublicApiError("LEGAL_VERSION_MOVED" as never, 409, "moved", undefined, { latest: 4 }));
+    expect(moved).toBeInstanceOf(ApiError);
+    expect([(moved as ApiError).code, (moved as ApiError).params["latest"]]).toEqual(["LEGAL_VERSION_MOVED", 4]);
   });
 });

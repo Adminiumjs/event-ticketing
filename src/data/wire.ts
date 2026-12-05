@@ -72,6 +72,51 @@ export interface OrderBody {
   tickets: TicketLine[];
   /** The total the buyer was shown: a different one writes nothing. */
   expect?: { total: number };
+  /**
+   * The version of the venue's legal texts the page showed (none while nothing is published). The door sends it only
+   * where the install's own config names the order's column for that door (an install on 0.2.7 takes none).
+   */
+  legalVersion?: number | null;
+}
+
+/** The kinds of legal text the venue writes in Adminium's Studio. */
+export type LegalKind = "legal_notice" | "privacy" | "terms";
+
+/** The business the venue's legal texts name (Studio's, else the venue's own settings); every field optional. */
+export interface LegalBusiness {
+  name?: string;
+  address?: string;
+  email?: string;
+  phone?: string;
+}
+
+/**
+ * The venue's legal texts as its buyers read them: the published version's number (null while nothing is published),
+ * its texts by kind (only those with words), and the business. Read on every surface, never cached across a publish.
+ */
+export interface LegalTexts {
+  version: number | null;
+  texts: Partial<Record<LegalKind, string>>;
+  business: LegalBusiness | null;
+}
+
+/** No legal texts: an install that keeps none with Adminium, an older one, or no answer. */
+export const NO_LEGAL: LegalTexts = { version: null, texts: {}, business: null };
+
+/** "Cancel a contract": what the buyer typed, as typed (the legal kit's fields), and the page's language. */
+export interface WithdrawalBody {
+  name: string;
+  order_ref: string;
+  scope: "all" | "some";
+  which: string | null;
+  email: string;
+  language: string;
+}
+
+/** What Adminium answers a cancellation: its reference and when it came in, the same whether such an order exists or not. */
+export interface WithdrawalReply {
+  number: string;
+  receivedAt: string | null;
 }
 
 /**
