@@ -128,6 +128,7 @@ function Hero(p: SlotProps["home.hero"]) {
           <span style={st(h.p.glyph)}>
             {h.p.letter}
           </span>
+          <span aria-hidden="true" style={st(h.p.shade)}></span>
           {" "}
           <span style={st("position:absolute; inset-block-start:6cqw; inset-inline-end:6cqw; display:inline-flex; align-items:center; min-height:28px; padding:0 11px; border-radius:var(--radius-chip); background:var(--scrim-photo); color:var(--scrim-fg); font-family:var(--font-mono); font-size:max(var(--text-xs), 3.4cqw); font-weight:var(--weight-bold); letter-spacing:.06em;")}>
             {p.date.short}
@@ -270,6 +271,7 @@ function ShowCard({ item, list, t }: SlotProps["show.card"]) {
           <span style={st(p.glyph)}>
             {p.letter}
           </span>
+          <span aria-hidden="true" style={st(p.shade)}></span>
           {" "}
           <span style={st("position:absolute; inset-block-start:10px; inset-inline-end:10px; display:inline-flex; align-items:center; gap:5px; height:26px; padding-inline:9px; border-radius:var(--radius-chip); background:var(--scrim-photo); color:var(--scrim-fg); font-family:var(--font-mono); font-size:calc(var(--text-2xs) + 0.5px); font-weight:var(--weight-bold);")}>
             <Icon name={"clock"} style={st("width:12px;height:12px;")} />
@@ -302,6 +304,7 @@ function ShowCard({ item, list, t }: SlotProps["show.card"]) {
         <span style={st(p.glyph)}>
           {p.letter}
         </span>
+        <span aria-hidden="true" style={st(p.shade)}></span>
         <span style={st(p.title)}>
           {item.name}
         </span>

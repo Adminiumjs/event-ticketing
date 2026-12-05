@@ -117,3 +117,39 @@ baselines remade (section 2's and section 3's states that moved on Linux).
 Not taken: `checkout-refused--light-1280-en-US` (10 pixels at 1/255, raster
 noise). Declared on the Mac but identical on Linux: `checkout-refused--light-390-ar-EG`
 and `signin-refused--light-1280-en-US`.
+
+## 7. The skin contract and the skin start-up: no move
+
+The audience side speaks the skin contract 1.0 (`public/skin-contract.json`)
+and wears an install's own skin through the kit's start-up when its served
+config hands one (the demo never does). With none worn nothing is drawn
+differently: the main gains an id and, on a rules screen, the kit's mark; the
+page's scroller is the container the contract names (`venue`); the dark
+theme's tokens are set on the page root only (no longer re-set on the venue's
+inner root, where they outweighed a skin's), before the first paint; the
+contract button reads the accent worn (the venue's own here); "Remind me"
+belongs to an on-sale-soon card's entry only (the venue placed it there
+alone). Mac run against section 6's baselines: 123 of 123 at the run's
+tolerance. No baseline remade for it.
+
+## 8. Words on the venue's pictures read at AA: four states remade
+
+A new check in this spec (`words on pictures read at AA`) shoots every
+element whose words sit over a picture twice, drawn and hidden, and measures
+the ground under the words themselves (and 2px around them) against their
+colour, the worst pixel too: what axe leaves "incomplete". It found two
+failures in the default look; both are fixed by shading the art under the
+words, and `PICTURE_ALLOWED` is empty, so every word on a picture must read
+at AA from now on.
+
+| Where | Was | Now | Ratio (Mac, worst pixel) |
+|---|---|---|---|
+| A poster's own title (What's on's hero and its on-sale-soon and just-announced cards, a show's "Other nights", the box office's posters): white-ish ink over the art and its big letter | the art's foot faded into its base colour, the big letter drawn above it | a shade laid over the art and its big letter, under the title: the base colour from the foot, at least 55% up to 46% of the height, clear at 72% (`Poster.shade`, `src/app/art.ts`) | "Low Ceiling: new material night" on a show's Other nights: 2.52 → 8.60 (large words, 3:1); every other titled poster 7.55+ |
+| The festival band on What's on (its eyebrow, name and line reach the band's top on a phone) | over the dots, the fade covering the left only | the band's art veiled in its base colour, half over it all (`Poster.veil`) | at 390: eyebrow 2.62 → 5.78, name 2.52 → 5.62 (large), line 4.05 → 7.32; at 1280: 7.81, 6.78, 10.46 |
+
+Moved at the run's tolerance, and remade in the Playwright image (Linux) and
+on the Mac: `home` (light and dark 1280: the hero's poster, the band, the
+cards, shot whole) and `event-low-stock` (1280 and 390: Cinder's Other
+nights). The other home and event shots draw the same posters lower down,
+outside the viewport, or move under the tolerance. The box office's posters
+(the day's shows, the editor's) wear the same shade: no staff baselines.

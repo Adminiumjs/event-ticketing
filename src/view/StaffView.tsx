@@ -195,6 +195,7 @@ export function StaffView({ v }: { v: any }) {
                             <span style={st(sh.p.glyph)}>
                               {sh.p.letter}
                             </span>
+                            <span aria-hidden="true" style={st(sh.p.shade)}></span>
                             <span style={st(sh.p.title)}>
                               {sh.name}
                             </span>
@@ -766,6 +767,7 @@ export function StaffView({ v }: { v: any }) {
                               </span>
                               {v.ed.genOn ? (
                                 <>
+                                  <span aria-hidden="true" style={st(v.ed.p.shade)}></span>
                                   <span style={st(v.ed.p.title)}>
                                     {v.ed.name.v}
                                   </span>

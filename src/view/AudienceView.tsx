@@ -102,6 +102,7 @@ export function AudienceView({ v }: { v: any }) {
                         <span style={st(v.fest.p.glyph)}>
                           {v.fest.p.letter}
                         </span>
+                        <span aria-hidden="true" style={st(v.fest.p.veil)}></span>
                         {" "}
                         <span style={st(`position:relative; font-family:var(--font-mono); font-size:var(--text-sm); font-weight:var(--weight-bold); letter-spacing:.08em; text-transform:uppercase; color:${v.fest.p.ink};`)}>
                           {v.fest.eyebrow}
@@ -659,6 +660,7 @@ export function AudienceView({ v }: { v: any }) {
                             <span style={st(e.p.glyph)}>
                               {e.p.letter}
                             </span>
+                            <span aria-hidden="true" style={st(e.p.shade)}></span>
                             <span style={st(e.p.title)}>
                               {e.name}
                             </span>

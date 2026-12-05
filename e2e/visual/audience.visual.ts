@@ -925,3 +925,167 @@ for (const state of STATES) {
     }
   });
 }
+
+// ── words on pictures ───────────────────────────────────────────────────────
+
+/**
+ * Words drawn over a picture (a show's poster art, the festival band, the
+ * event page's crop and its pills) are measured here, which axe cannot do (it
+ * leaves text over a gradient "incomplete"). Each such element is shot twice,
+ * its words drawn and hidden: the pixels that change are its words, and the
+ * hidden shot under them (and 2px around them) is the ground they sit on. The
+ * words' colour laid over each of those ground pixels must read at AA (4.5:1,
+ * 3:1 for large words), the worst one too. Only what a visitor sees is
+ * measured: words on top at their centre, cut to the viewport and to every box
+ * above them that clips (a poster, a scroller); a poster's round corner or a
+ * band's empty width is no ground any word sits on.
+ *
+ * `PICTURE_ALLOWED`: what may read under AA, each with its measured ratio as a
+ * floor (a change that makes it worse fails) and why. Never add one to let a
+ * new failure through.
+ */
+interface PictureAllowed {
+  shot: string;
+  width?: 390 | 1280;
+  words: RegExp;
+  floor: number;
+  why: string;
+}
+const PICTURE_ALLOWED: PictureAllowed[] = [];
+const PICTURED: { id: string; drive: (page: Page) => Promise<void>; proof: string }[] = [
+  { id: "home", drive: async () => undefined, proof: "main h1" },
+  { id: "event", drive: (p) => openShow(p, "Neon Circuit"), proof: H1 },
+  { id: "festival", drive: (p) => go(p, "festival"), proof: "#tt-h" },
+  { id: "going", drive: (p) => go(p, "going"), proof: H1 },
+];
+
+for (const shot of PICTURED) {
+  for (const l of [BASE, PHONE]) {
+    test(`words on pictures read at AA--${shot.id}-${String(l.width)}`, async ({ page }) => {
+      await open(page, l, false);
+      await shot.drive(page);
+      await expect(page.locator(shot.proof).first()).toBeVisible({ timeout: 15_000 });
+      await still(page, "top");
+      const count = await page.evaluate(() => {
+        let n = 0;
+        const painted = (el: Element): boolean => {
+          for (let at: Element | null = el; at !== null; at = at.parentElement) {
+            const cs = getComputedStyle(at);
+            if (cs.backgroundImage.includes("gradient")) return true;
+            const m = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor);
+            const alpha = m === null ? 0 : Number(m[1]!.split(",")[3] ?? 1);
+            if (alpha >= 1) return false;
+          }
+          return false;
+        };
+        for (const el of Array.from(document.querySelectorAll("[data-wv-scroll] *"))) {
+          const own = Array.from(el.childNodes).some((c) => c.nodeType === Node.TEXT_NODE && (c.textContent ?? "").trim() !== "");
+          if (!own || (el as HTMLElement).offsetParent === null || !painted(el)) continue;
+          el.setAttribute("data-visual-pic", String(n));
+          n += 1;
+        }
+        return n;
+      });
+      expect(count, "no words on a picture").toBeGreaterThan(0);
+      const low: string[] = [];
+      for (let i = 0; i < count; i += 1) {
+        const el = page.locator(`[data-visual-pic="${String(i)}"]`);
+        // In the middle of the page, never under the phone's tab bar at its foot.
+        await el.evaluate((n) => n.scrollIntoView({ block: "center", inline: "nearest" }));
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        // Its box, cut to the viewport and to every box above it that clips; and whether it is on top at its centre.
+        const at = await el.evaluate((n) => {
+          const r = n.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          const seen = r.width > 4 && r.height > 4 && hit !== null && (hit === n || n.contains(hit));
+          let c = { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.min(window.innerWidth, r.right), b: Math.min(window.innerHeight, r.bottom) };
+          for (let up = n.parentElement; up !== null; up = up.parentElement) {
+            const cs = getComputedStyle(up);
+            if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+            const b = up.getBoundingClientRect();
+            c = { l: Math.max(c.l, b.left), t: Math.max(c.t, b.top), r: Math.min(c.r, b.right), b: Math.min(c.b, b.bottom) };
+          }
+          const x = Math.ceil(c.l);
+          const y = Math.ceil(c.t);
+          return { seen, clip: { x, y, width: Math.floor(c.r) - x, height: Math.floor(c.b) - y } };
+        });
+        if (!at.seen || at.clip.width < 4 || at.clip.height < 4) continue;
+        const shown = await page.screenshot({ clip: at.clip });
+        const { colour, large } = await el.evaluate((n) => {
+          // Read before the words are hidden: a computed style is live.
+          const cs = getComputedStyle(n as HTMLElement);
+          const [colour, px, bold] = [cs.color, parseFloat(cs.fontSize), Number(cs.fontWeight) >= 700];
+          (n as HTMLElement).style.setProperty("transition", "none", "important");
+          (n as HTMLElement).style.setProperty("color", "transparent", "important");
+          return { colour, large: px >= 24 || (bold && px >= 18.66) };
+        });
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const hidden = await page.screenshot({ clip: at.clip });
+        await el.evaluate((n) => {
+          (n as HTMLElement).style.removeProperty("color");
+          (n as HTMLElement).style.removeProperty("transition");
+        });
+        if (process.env["VISUAL_PIC_DUMP"] !== undefined) {
+          writeFileSync(join(process.env["VISUAL_PIC_DUMP"], `${shot.id}-${String(l.width)}-${String(i)}.png`), hidden);
+          writeFileSync(join(process.env["VISUAL_PIC_DUMP"], `${shot.id}-${String(l.width)}-${String(i)}-words.png`), shown);
+        }
+        const worst = await page.evaluate(
+          async ([shown, hidden, colour]) => {
+            const read = async (b64: string) => {
+              const img = new Image();
+              img.src = `data:image/png;base64,${b64}`;
+              await img.decode();
+              const canvas = document.createElement("canvas");
+              [canvas.width, canvas.height] = [img.width, img.height];
+              const ctx = canvas.getContext("2d")!;
+              ctx.drawImage(img, 0, 0);
+              return { w: img.width, h: img.height, px: ctx.getImageData(0, 0, img.width, img.height).data };
+            };
+            const [a, b] = [await read(shown), await read(hidden)];
+            // The words: the pixels the hidden shot changed, and 2px around each (the ground at a glyph's edge).
+            const words = new Uint8Array(a.w * a.h);
+            for (let y = 0; y < a.h; y++) {
+              for (let x = 0; x < a.w; x++) {
+                const i = (y * a.w + x) * 4;
+                const d = Math.abs(a.px[i]! - b.px[i]!) + Math.abs(a.px[i + 1]! - b.px[i + 1]!) + Math.abs(a.px[i + 2]! - b.px[i + 2]!);
+                // Under that, a corner's anti-aliasing drawn a shade differently between two shots, not a word.
+                if (d < 48) continue;
+                for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+                  const [xx, yy] = [x + dx, y + dy];
+                  if (xx >= 0 && yy >= 0 && xx < a.w && yy < a.h) words[yy * a.w + xx] = 1;
+                }
+              }
+            }
+            // The words' colour as the browser computed it, in whatever syntax: painted once on a clear pixel and read back.
+            const probe = document.createElement("canvas").getContext("2d")!;
+            probe.fillStyle = colour;
+            probe.fillRect(0, 0, 1, 1);
+            const [r, g, bl, alpha] = probe.getImageData(0, 0, 1, 1).data;
+            const al = alpha! / 255;
+            const lum = (c: number[]) => {
+              const f = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+              return 0.2126 * f(c[0]!) + 0.7152 * f(c[1]!) + 0.0722 * f(c[2]!);
+            };
+            let low = 99;
+            for (let p = 0; p < words.length; p++) {
+              if (words[p] === 0) continue;
+              const i = p * 4;
+              const under = [b.px[i]!, b.px[i + 1]!, b.px[i + 2]!];
+              const over = [r! * al + under[0]! * (1 - al), g! * al + under[1]! * (1 - al), bl! * al + under[2]! * (1 - al)];
+              const [hi, lo] = [lum(over), lum(under)].sort((p, q) => q - p);
+              low = Math.min(low, (hi! + 0.05) / (lo! + 0.05));
+            }
+            return low;
+          },
+          [shown.toString("base64"), hidden.toString("base64"), colour] as const,
+        );
+        const need = large ? 3 : 4.5;
+        const words = ((await el.textContent()) ?? "").trim().slice(0, 40);
+        const known = PICTURE_ALLOWED.find((a) => a.shot === shot.id && (a.width === undefined || a.width === l.width) && a.words.test(words));
+        if (worst < need && (known === undefined || worst < known.floor)) low.push(`"${words}" ${worst.toFixed(2)} (needs ${String(need)})`);
+        if (process.env["VISUAL_PIC_DUMP"] !== undefined) console.log(`${shot.id}-${String(l.width)} #${String(i)} "${words}" ${worst.toFixed(2)} / ${String(need)} ${colour} ${JSON.stringify(at.clip)}`);
+      }
+      expect(low, "words under AA on a picture").toEqual([]);
+    });
+  }
+}
