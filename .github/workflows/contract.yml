@@ -44,6 +44,12 @@
 #                  its source.
 #   the builds     both hosted sides and the website's demo (`demo.json`).
 #
+# The contract runs as one job per database (`CONTRACT_ENGINES` picks the leg,
+# and only that leg's URL is set), as Online Ordering's does: the three
+# engines in one job took 79 to 110 minutes. SQLite's job also runs the rest of
+# the suite (the manifest, the units); the copies and the builds are a job of
+# their own.
+#
 # The product checkouts are moved out of the workspace before the suite
 # runs: vitest collects every `*.test.ts` under the repo root, and the
 # products' own suites are not this repo's to run.
@@ -73,11 +79,28 @@ env:
 
 jobs:
   contract:
-    name: three-engine contract & drift
+    name: contract on ${{ matrix.engine }}
     runs-on: ubuntu-latest
-    # The whole suite on three engines took 79 to 88 minutes in 0.2.8's runs (the legal texts, skins, pages and
-    # surfaces proofs joined it): 90 cut one off in its last files.
-    timeout-minutes: 150
+    # The whole suite on three engines took 79 to 110 minutes in one job in 0.2.8's runs (the legal texts, skins,
+    # pages and surfaces proofs joined it); one engine's leg is about a third of that, plus the builds of Adminium
+    # (twice) and the add-ons.
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: sqlite
+            postgres: ""
+            mysql: ""
+            files: ""
+          - engine: postgres
+            postgres: postgres://postgres:postgres@127.0.0.1:5432/postgres
+            mysql: ""
+            files: src/contract/
+          - engine: mysql
+            postgres: ""
+            mysql: mysql://root@127.0.0.1:3306
+            files: src/contract/
 
     services:
       postgres:
@@ -180,7 +203,7 @@ jobs:
           npm run build:surface
           npx playwright install --with-deps chromium
 
-      - name: The suite, with the contract on three engines
+      - name: The contract on ${{ matrix.engine }}${{ matrix.files == '' && ', and the rest of the suite' || '' }}
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
           ADD_ONS_REPO: ${{ runner.temp }}/add-ons
@@ -189,29 +212,56 @@ jobs:
           CONTRACT_FROM_ADMINIUM: ${{ runner.temp }}/adminium-from
           CONTRACT_FROM_TARBALL: ${{ runner.temp }}/events-${{ env.FROM_VERSION }}.tgz
           CONTRACT_LAST_TARBALL: ${{ runner.temp }}/events-${{ env.LAST_VERSION }}.tgz
-          TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
-          TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
-        # One file at a time: each boots a server on every engine.
-        run: npx vitest run --no-file-parallelism
+          # Only this job's database: the others' legs are left out, not skipped quietly.
+          CONTRACT_ENGINES: ${{ matrix.engine }}
+          TEST_POSTGRES_URL: ${{ matrix.postgres }}
+          TEST_MYSQL_URL: ${{ matrix.mysql }}
+        # One file at a time: each boots a server on this engine.
+        run: npx vitest run --no-file-parallelism ${{ matrix.files }}
 
-      # The validator copy follows the product as it is now, not the release this app
-      # floors on: the contract above runs on the floor, and a copy held to the floor
-      # would check this app's manifest with an older validator than the product has.
-      - name: Check out the two packages the validator is copied from, as they are now
+  drift:
+    name: the copies of other repos' files, and the builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: The Adminium pin is the manifest's floor
+        run: |
+          floor=$(node -p "require('./manifest.json').compatibility.minAdminiumVersion")
+          test "v$floor" = "$ADMINIUM_REF" || { echo "manifest.json floors on $floor, the contract pins $ADMINIUM_REF" >&2; exit 1; }
+
+      # The validator copy is held to the release this app floors on (`ADMINIUM_REF`), not to Adminium's moving
+      # main: a change to the engine's validator after the floor must not turn this app's checks red; the copy
+      # moves with the floor, in the commit that raises it. Only the sources are read, so nothing is built.
+      - name: Check out Adminium, at the floor
         uses: actions/checkout@v4
         with:
           repository: MoSofi/Adminium
-          ref: main
-          path: .adminium-current
+          ref: ${{ env.ADMINIUM_REF }}
+          path: .adminium-product
           sparse-checkout: |
             packages/manifest/src
             packages/add-on-contracts/src
 
       - name: The copies of other repos' files
         run: |
-          mv .adminium-current "$RUNNER_TEMP/adminium-current"
-          ADMINIUM_REPO="$RUNNER_TEMP/adminium-current" node scripts/sync-manifest-validator.mjs --check
+          mv .adminium-product "$RUNNER_TEMP/adminium-product"
+          ADMINIUM_REPO="$RUNNER_TEMP/adminium-product" node scripts/sync-manifest-validator.mjs --check
           ADMINIUM_REPO="$RUNNER_TEMP/adminium-product" node scripts/untranslated.mjs --check
+
+      - name: Types
+        run: npx tsc -b
 
       - name: Both hosted sides, and the website's demo
         run: |
