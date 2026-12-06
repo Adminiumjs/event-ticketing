@@ -46,7 +46,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
-import { TABLES } from "../manifest/tables.ts";
+import { TABLES, THEME_SETTINGS } from "../manifest/tables.ts";
 import { appBundle, boot, Caller, ENGINES, FROM_ADMINIUM, missing, ok, PORTS_PER_ENGINE, rawTables, releasedBundle, releasedMissing, until, type Engine, type RawTable, type Server } from "./harness.ts";
 
 type Row = Record<string, unknown> & { id: number };
@@ -66,14 +66,15 @@ const PREFIX = "events_";
  * a payment's reference, service and currency, the payment a refund sends back and where it stands, and the
  * venue's switch for automatic refunds).
  */
-const NEW_TABLES: string[] = [];
+/** 0.2.8's "Cancel a contract" (Adminium 0.3.89, the legal kit): a course or training's buyers keep the right. */
+const NEW_TABLES: string[] = ["withdrawals"];
 /** The values paying online adds to 0.2.4's lists (an order paying online, paid online, its tickets email): only added, never taken away. */
 const NEW_VALUES: Record<string, Record<string, string[]>> = {
   orders: { status: ["paying"], paid_method: ["online"] },
   tickets: { order_status: ["paying"] },
   payments: { method: ["online"] },
   refunds: { method: ["online"] },
-  messages: { kind: ["cancelled-online", "refund-sent", "tickets-online"] },
+  messages: { kind: ["cancelled-online", "refund-sent", "tickets-online", "withdrawal-receipt"] },
 };
 /**
  * The added columns Adminium works out (a rollup, a formula) or fills with their default on the rows that were
@@ -93,14 +94,23 @@ const WORKED_OUT: Record<string, (row: Record<string, string | null>, column: st
   early_start_needed: (row, c) => row[c] === null || Number(row[c]) === 0,
   early_start_missing: (row, c) => row[c] === null || Number(row[c]) === 0,
   no_withdrawal: (row, c) => row[c] === null || (Number(row[c]) === 1 && Number(row["total"] ?? 0) > 0),
+  // 0.2.8's EU switch: left unsaid, the EU's parts show (worked out on the settings row's next write, empty until then).
+  eu_on: (row, c) => row[c] === null || Number(row[c]) === 1,
 };
 const NEW_COLUMNS: Record<string, string[]> = {
   customers: ["language"],
   events: ["training"],
-  orders: ["back_elsewhere", "early_start", "early_start_at", "early_start_missing", "early_start_needed", "early_start_record", "no_withdrawal", "online_in", "training", "withdrawal_right"],
+  // And 0.2.8's legal texts (Adminium 0.3.89): the version an order was placed under, when it was accepted and whether
+  // it was assumed, empty on every older order.
+  orders: ["back_elsewhere", "early_start", "early_start_at", "early_start_missing", "early_start_needed", "early_start_record", "legal_assumed", "legal_version", "no_withdrawal", "online_in", "terms_accepted_at", "training", "withdrawal_right"],
+  // A cancellation's receipt links its declaration.
+  messages: ["withdrawal_id"],
   payments: ["currency", "payment_ref", "provider", "refunded_elsewhere"],
   refunds: ["counted", "payment_id", "provider_ref", "refund_email", "refund_state"],
-  settings: ["auto_refund"],
+  // 0.2.8's own look on the site: the logo, the line under the name and the accent pair (all empty: the site's own).
+  // And the EU switch, the owner's yes or no and what Adminium works out of it (both empty: unsaid). And the owner's
+  // theme over the skin, the Skin pane's (all empty: the skin's own).
+  settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "sells_eu", "skin", "tagline", ...THEME_SETTINGS.map((c) => c.ref)].sort(),
 };
 
 const yesNoColumns = (ref: string): string[] => (TABLES.find((t) => t.ref === ref)?.columns ?? []).filter((c) => c.type === "bool").map((c) => c.ref);
@@ -386,7 +396,7 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} venue to ${TO}${why 
         const updated = reply.body;
         console.info(`[update reply, ${engine}] ${JSON.stringify({ from: updated.from, to: updated.to, schema: updated.app.schema, rulesSkipped: updated.app.rules?.skipped })}`);
         expect([updated.from, updated.to, updated.app.version]).toEqual([FROM, TO, TO]);
-        expect([...(updated.app.schema?.created ?? [])]).toEqual([]);
+        expect([...(updated.app.schema?.created ?? [])].sort()).toEqual(NEW_TABLES.map((ref) => `${PREFIX}${ref}`).sort());
         expect(JSON.stringify(updated.app.rules?.skipped ?? [])).toBe("[]");
         await learnTables();
       }, 240_000);

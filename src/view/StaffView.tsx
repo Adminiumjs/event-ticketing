@@ -4,6 +4,7 @@ import { Fragment } from "react";
 
 import { tr } from "../i18n/tr.ts";
 import { DoorView } from "./DoorView.tsx";
+import { SkinPane } from "./SkinPane.tsx";
 import { Icon, st } from "./dom.tsx";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -195,6 +196,7 @@ export function StaffView({ v }: { v: any }) {
                             <span style={st(sh.p.glyph)}>
                               {sh.p.letter}
                             </span>
+                            <span aria-hidden="true" style={st(sh.p.shade)}></span>
                             <span style={st(sh.p.title)}>
                               {sh.name}
                             </span>
@@ -766,6 +768,7 @@ export function StaffView({ v }: { v: any }) {
                               </span>
                               {v.ed.genOn ? (
                                 <>
+                                  <span aria-hidden="true" style={st(v.ed.p.shade)}></span>
                                   <span style={st(v.ed.p.title)}>
                                     {v.ed.name.v}
                                   </span>
@@ -3173,6 +3176,16 @@ export function StaffView({ v }: { v: any }) {
                     ) : null}
                   </div>
                 </>
+              ) : null}
+              {" "}
+              {v.bo.s.skin && v.bo.skinPane !== null ? (
+                <div className="wv-screen" style={st(`${v.bo.page}max-width:1020px;`)}>
+                  <h1 style={st(v.bo.h1)}>
+                    {tr("Skin")}
+                  </h1>
+                  {" "}
+                  <SkinPane {...v.bo.skinPane} />
+                </div>
               ) : null}
               {" "}
               {v.bo.s.door ? <DoorView d={v.dd} s={v.s} bo={v.bo} /> : null}

@@ -2,8 +2,8 @@
  * The contract's Adminium: the BUILT server of an Adminium checkout
  * (`ADMINIUM_REPO`), booted by its own e2e script on one engine, with — once
  * an add-ons checkout is beside it (`ADD_ONS_REPO`) — the Invoices & Receipts
- * add-on packed from it, and this repo's own `manifest.json` and sample packed
- * as an operator would upload them.
+ * and Landing pages add-ons packed from it, and this repo's own `manifest.json`
+ * and sample packed as an operator would upload them.
  *
  * Everything is spoken over HTTP, as the dashboard and a guest's page speak
  * it: nothing here reaches into the server's modules.
@@ -29,7 +29,9 @@ const read = (path: string) => readFileSync(path, "utf8");
 export const ADMINIUM_REPO = process.env["ADMINIUM_REPO"] ?? "";
 export const ADD_ONS_REPO = process.env["ADD_ONS_REPO"] ?? join(REPO, "..", "add-ons");
 const E2E_SERVER = join(ADMINIUM_REPO, "apps", "e2e", "scripts", "e2e-server.mjs");
-const INVOICES = join(ADD_ONS_REPO, "packages", "invoices");
+/** An add-on's package in the add-ons checkout, by its key. */
+const addOnDir = (key: string) => join(ADD_ONS_REPO, "packages", key);
+const INVOICES = addOnDir("invoices");
 
 /**
  * Why the contract cannot run here, or null when it can. It boots a server on
@@ -48,6 +50,19 @@ export function missing(): string | null {
 
 /** Whether a built Invoices & Receipts is beside the checkout: the receipts feature is tried only then. */
 export const withInvoices = (): boolean => existsSync(join(INVOICES, "dist", "server.js"));
+
+/**
+ * Why the checks that need another add-on (the Landing pages, `pages`) cannot run here, or null when they can: its
+ * package is in the add-ons checkout and built (every page's client its manifest names is there).
+ */
+export function missingAddOn(key: string): string | null {
+  const dir = addOnDir(key);
+  if (!existsSync(join(dir, "manifest.json"))) return `no ${key} add-on in ${ADD_ONS_REPO}`;
+  const manifest = JSON.parse(read(join(dir, "manifest.json"))) as { addOn?: { pages?: { client?: string }[]; slots?: { client?: string }[] } };
+  const built = [...(manifest.addOn?.pages ?? []), ...(manifest.addOn?.slots ?? [])].map((p) => p.client).filter((f): f is string => typeof f === "string");
+  const absent = built.find((file) => !existsSync(join(dir, file)));
+  return absent === undefined && existsSync(join(dir, "dist")) ? null : `no built ${key} add-on in ${ADD_ONS_REPO}`;
+}
 
 /** `CONTRACT_ENGINES=postgres,mysql` runs only those (a machine with few free ports runs them one at a time). */
 const ONLY = (process.env["CONTRACT_ENGINES"] ?? "").split(",").map((e) => e.trim()).filter((e) => e !== "");
@@ -101,11 +116,11 @@ const bundle = (files: Record<string, Buffer>): Bundle => {
  * The version the app asks of the add-on (`addOns.requires[].range` `>=x.y.z`), and the
  * version the checkout carries.
  */
-export function addOnVersions(): { floor: string | null; checkout: string } {
+export function addOnVersions(key = "invoices"): { floor: string | null; checkout: string } {
   const app = JSON.parse(read(join(REPO, "manifest.json"))) as { addOns?: { requires?: { key: string; range: string }[]; suggests?: { key: string; range: string }[] } };
-  const range = [...(app.addOns?.requires ?? []), ...(app.addOns?.suggests ?? [])].find((r) => r.key === "invoices")?.range ?? "";
+  const range = [...(app.addOns?.requires ?? []), ...(app.addOns?.suggests ?? [])].find((r) => r.key === key)?.range ?? "";
   const floor = /^>=\s*(\d+\.\d+\.\d+)$/.exec(range.trim())?.[1] ?? null;
-  const checkout = (JSON.parse(read(join(INVOICES, "manifest.json"))) as { version: string }).version;
+  const checkout = (JSON.parse(read(join(addOnDir(key), "manifest.json"))) as { version: string }).version;
   return { floor, checkout };
 }
 
@@ -122,30 +137,31 @@ const newer = (a: string, b: string) => {
  * checkout is packed as it — a rehearsal of the release, said in the test's
  * name — rather than failing on a number nobody has stamped yet.
  */
-export function packedAddOnVersion(): { version: string; rehearsed: boolean } {
-  const { floor, checkout } = addOnVersions();
+export function packedAddOnVersion(key = "invoices"): { version: string; rehearsed: boolean } {
+  const { floor, checkout } = addOnVersions(key);
   if (floor !== null && newer(floor, checkout)) return { version: floor, rehearsed: true };
   return { version: checkout, rehearsed: false };
 }
 
-/** The add-on, packed as its release packs it: `files[]`, the name rewritten, no dev-only fields. */
-export function addOnBundle(): Bundle & { key: string; version: string } {
-  const pkg = JSON.parse(read(join(INVOICES, "package.json"))) as Record<string, unknown> & { name: string; version: string; files: string[] };
+/** An add-on (Invoices & Receipts unless named), packed as its release packs it: `files[]`, the name rewritten, no dev-only fields. */
+export function addOnBundle(key = "invoices"): Bundle & { key: string; version: string } {
+  const dir = addOnDir(key);
+  const pkg = JSON.parse(read(join(dir, "package.json"))) as Record<string, unknown> & { name: string; version: string; files: string[] };
   const files: Record<string, Buffer> = {};
   const add = (path: string) => {
-    const absolute = join(INVOICES, path);
+    const absolute = join(dir, path);
     if (!existsSync(absolute)) return;
     if (statSync(absolute).isDirectory()) {
       for (const name of readdirSync(absolute)) add(join(path, name));
       return;
     }
-    files[relative(INVOICES, absolute).split("\\").join("/")] = readFileSync(absolute);
+    files[relative(dir, absolute).split("\\").join("/")] = readFileSync(absolute);
   };
   for (const entry of pkg.files) add(entry);
-  const { version } = packedAddOnVersion();
+  const { version } = packedAddOnVersion(key);
   const { devDependencies: _dev, scripts: _scripts, ...shipped } = pkg;
   files["package.json"] = Buffer.from(JSON.stringify({ ...shipped, name: pkg.name.replace(/^@adminium\//, "@adminiumjs/"), version }));
-  const manifest = JSON.parse(read(join(INVOICES, "manifest.json"))) as { key: string; version: string };
+  const manifest = JSON.parse(read(join(dir, "manifest.json"))) as { key: string; version: string };
   files["manifest.json"] = Buffer.from(JSON.stringify({ ...manifest, version }));
   return { ...bundle(files), key: manifest.key, version };
 }
@@ -157,6 +173,19 @@ function filesUnder(root: string, into: string, files: Record<string, Buffer>): 
     if (statSync(absolute).isDirectory()) filesUnder(absolute, `${into}${name}/`, files);
     else files[`${into}${name}`] = readFileSync(absolute);
   }
+}
+
+/**
+ * A venue's own skin package from a folder of this repo (`skins/fernlight`),
+ * as an owner uploads it: every file under it, changed by `change` first (a
+ * hostile copy, another venue's renamed one).
+ */
+export function skinBundle(dir: string, change: (files: Record<string, Buffer>) => void = () => undefined): Bundle & { key: string; version: string } {
+  const files: Record<string, Buffer> = {};
+  filesUnder(join(REPO, dir), "", files);
+  change(files);
+  const manifest = JSON.parse((files["manifest.json"] ?? Buffer.from("{}")).toString("utf8")) as { key: string; version: string };
+  return { ...bundle(files), key: manifest.key, version: manifest.version };
 }
 
 /**
@@ -221,6 +250,11 @@ export async function boot(engine: Engine, port: number, now: number, options: B
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     ...(options.keep === undefined ? {} : { STUDIO_ADMINIUM: checkout, STUDIO_DIR: options.keep }),
+    // An add-on packed from a checkout has no catalogue to vouch for its bytes (0.3.66), and an upload under
+    // Adminium's own name is taken only when vouched (0.3.82): a developer's server runs it by name. Read only on
+    // a test or development server (0.3.67: a server with it and no NODE_ENV refuses to start); ignored elsewhere.
+    ADMINIUM_ADD_ON_DEV_TRUST: "invoices,pages",
+    NODE_ENV: process.env["NODE_ENV"] ?? "test",
     E2E_ENGINE: engine,
     E2E_PORT: String(port),
     E2E_SMTP_PORT: String(port + 1),
@@ -297,19 +331,31 @@ export class Caller {
   }
 
   async send<T = unknown>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<Reply<T>> {
-    for (let attempt = 0; ; attempt += 1) {
-      const res = await fetch(`${this.base}${path}`, {
-        method,
-        headers: {
-          ...this.headers,
-          ...(this.cookie === "" ? {} : { cookie: this.cookie }),
-          // Node's fetch says `sec-fetch-mode`, so the server asks what a browser page is asked: the session's token.
-          ...(this.csrf === "" || method === "GET" ? {} : { "x-adminium-csrf": this.csrf }),
-          ...(body === undefined ? {} : Buffer.isBuffer(body) ? { "content-type": "application/octet-stream" } : { "content-type": "application/json" }),
-          ...extra,
-        },
-        ...(body === undefined ? {} : { body: Buffer.isBuffer(body) ? new Uint8Array(body) : JSON.stringify(body) }),
-      });
+    for (let attempt = 0, dropped = 0; ; attempt += 1) {
+      let res: Response;
+      try {
+        res = await fetch(`${this.base}${path}`, {
+          method,
+          headers: {
+            ...this.headers,
+            ...(this.cookie === "" ? {} : { cookie: this.cookie }),
+            // Node's fetch says `sec-fetch-mode`, so the server asks what a browser page is asked: the session's token.
+            ...(this.csrf === "" || method === "GET" ? {} : { "x-adminium-csrf": this.csrf }),
+            ...(body === undefined ? {} : Buffer.isBuffer(body) ? { "content-type": "application/octet-stream" } : { "content-type": "application/json" }),
+            ...extra,
+          },
+          ...(body === undefined ? {} : { body: Buffer.isBuffer(body) ? new Uint8Array(body) : JSON.stringify(body) }),
+        });
+      } catch (error) {
+        // A read dropped on its way (a server busy adding a sample has reset one now and then, on the PC): a read is
+        // asked again, twice at most; a write never, as it may have been made.
+        if (method !== "GET" || dropped >= 2) throw error;
+        dropped += 1;
+        attempt -= 1;
+        console.warn(`[harness] ${method} ${path.split("?")[0]!} dropped (${String((error as { cause?: { code?: string } }).cause?.code ?? error)}), asked again`);
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
+        continue;
+      }
       const set = res.headers.getSetCookie?.() ?? [];
       if (set.length > 0) this.cookie = set.map((c) => c.split(";")[0]).join("; ");
       // A burst the rate limit refused is the limit's, not the contract's: wait it out, as long as it asks
@@ -450,14 +496,22 @@ export function releasedMissing(): string | null {
   return null;
 }
 
-export function releasedBundle(): Bundle & { key: string; version: string; files: Record<string, Buffer>; manifest: Record<string, unknown> } {
-  const buffer = readFileSync(FROM_TARBALL);
+/**
+ * THE LAST RELEASE, as it shipped (`CONTRACT_LAST_TARBALL`: the 0.2.7 package
+ * fetched from downloads.adminium.dev, held to RELEASES.json's integrity): the
+ * two-install proof keeps one install on it while the other takes this build.
+ */
+export const LAST_TARBALL = process.env["CONTRACT_LAST_TARBALL"] ?? "";
+
+/** A released package's own bytes (the one the update starts from, unless another is named), refused unless RELEASES.json recorded them. */
+export function releasedBundle(path: string = FROM_TARBALL): Bundle & { key: string; version: string; files: Record<string, Buffer>; manifest: Record<string, unknown> } {
+  const buffer = readFileSync(path);
   const integrity = `sha512-${createHash("sha512").update(buffer).digest("base64")}`;
   const files = untar(buffer);
   const pkg = JSON.parse(files["package.json"]!.toString("utf8")) as { version: string };
   const recorded = recordedRelease(pkg.version);
   if (recorded === null) throw new Error(`RELEASES.json records no ${pkg.version}`);
-  if (recorded.integrity !== integrity) throw new Error(`${FROM_TARBALL} is not the published ${pkg.version}: ${integrity} ≠ ${recorded.integrity}`);
+  if (recorded.integrity !== integrity) throw new Error(`${path} is not the published ${pkg.version}: ${integrity} ≠ ${recorded.integrity}`);
   const manifest = JSON.parse(files["manifest.json"]!.toString("utf8")) as Record<string, unknown> & { key: string; version: string };
   return { buffer, integrity, key: manifest.key, version: manifest.version, files, manifest };
 }

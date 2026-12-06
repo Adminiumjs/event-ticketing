@@ -11,6 +11,7 @@ import type { OrderWithTickets } from "../../data/ports.ts";
 import type { Id, Row } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { cssUrl, poster, svgData, wave } from "../art.ts";
+import { WAVE_INK } from "../look.ts";
 import { earlyNeeded, masked, refusalWords, transferDeadline } from "../buyer.ts";
 import { codeFace, dur, fD, fT, money, ms, places, sameDay, strip, tickets as ticketsW } from "../fmt.ts";
 import type { WaveApp } from "../wave.ts";
@@ -19,8 +20,8 @@ import { ageWords, stStyle, type Status } from "./audience.ts";
 import { readable, savePdf, ticketPdf, type PdfLine } from "../pdf.ts";
 import { S, type V } from "./base.ts";
 import { isWorkshop, refundSentence } from "./event.ts";
-import { keepsRight, legalVals } from "./legal.ts";
-import { EARLY_START } from "../../legal/texts.ts";
+import { beforeContract, keepsRight, legalVals } from "./legal.ts";
+import { EARLY_START, orderAndPay } from "../../legal/texts.ts";
 import { locale } from "../../i18n/tr.ts";
 import type { SheetKit } from "./sheets.ts";
 
@@ -145,14 +146,14 @@ function checkoutVals(app: WaveApp, w: World): V {
     return {
       label,
       cur: cur ? "step" : undefined,
-      bar: `display:block; height:4px; border-radius:2px; background:${on ? "var(--accent)" : "var(--surface-3)"};`,
-      lbl: `font-size:12.5px; font-weight:${cur ? 800 : 700}; color:${cur ? "var(--fg)" : "var(--fg-subtle)"};`,
+      bar: `display:block; height:4px; border-radius:calc(var(--radius-control) - 10px); background:${on ? "var(--accent)" : "var(--surface-3)"};`,
+      lbl: `font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-${cur ? "heavy" : "bold"}); color:${cur ? "var(--fg)" : "var(--fg-subtle)"};`,
     };
   });
   const segSt = (on: boolean) =>
-    `min-height:36px; padding:0 13px; border-radius:10px; cursor:pointer; font-size:13px; font-weight:700; border:1px solid ${on ? "var(--accent)" : "var(--border-strong)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"}; color:${on ? "var(--accent)" : "var(--fg-muted)"};`;
+    `min-height:36px; padding:0 13px; border-radius:calc(var(--radius-control) - 2px); cursor:pointer; font-size:var(--text-sm); font-weight:var(--weight-bold); border:1px solid ${on ? "var(--accent)" : "var(--border-control)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"}; color:${on ? "var(--accent)" : "var(--fg-muted)"};`;
   const seg2 = (on: boolean) =>
-    `min-height:32px; padding:0 14px; border-radius:8px; border:0; cursor:pointer; font-size:13px; font-weight:700; background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "0 1px 3px rgba(0,0,0,.12)" : "none"};`;
+    `min-height:32px; padding:0 14px; border-radius:calc(var(--radius-control) - 4px); border:0; cursor:pointer; font-size:var(--text-sm); font-weight:var(--weight-bold); background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "var(--wv-seg-shadow)" : "none"};`;
   const questions = w.settings.questionsOn ? w.questions.filter((q) => q["event_id"] === show.id).sort((a, c) => n(a["position"]) - n(c["position"])) : [];
   const qVals = (q: Row, key: string, value: string, set: (v: string) => void, err: string | null) => {
     const kind = String(q["kind"] ?? "text");
@@ -214,8 +215,8 @@ function checkoutVals(app: WaveApp, w: World): V {
       id,
       on,
       go: () => b.setCoField({ pay: id }),
-      style: `display:flex; align-items:flex-start; gap:12px; width:100%; padding:14px 16px; border-radius:14px; text-align:start; cursor:pointer; border:${on ? "2px solid var(--accent)" : "1px solid var(--border-strong)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"}; color:var(--fg);`,
-      dot: `width:18px; height:18px; flex-shrink:0; margin-block-start:1px; border-radius:50%; border:${on ? "5px solid var(--accent)" : "2px solid var(--border-strong)"}; background:var(--surface);`,
+      style: `display:flex; align-items:flex-start; gap:12px; width:100%; padding:14px 16px; border-radius:calc(var(--radius-control) + 2px); text-align:start; cursor:pointer; border:${on ? "2px solid var(--accent)" : "1px solid var(--border-control)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"}; color:var(--fg);`,
+      dot: `width:18px; height:18px; flex-shrink:0; margin-block-start:1px; border-radius:50%; border:${on ? "5px solid var(--accent)" : "2px solid var(--border-control)"}; background:var(--surface);`,
       ...PD[id],
     };
   });
@@ -225,7 +226,7 @@ function checkoutVals(app: WaveApp, w: World): V {
   // A priced order is a contract to pay, online now, at the door or by transfer: its button says so in the law's
   // words, the same for every way to pay, and never carries the amount (the total stands just above it). Free keeps
   // its words.
-  const cta = free ? (count > 1 ? tr("Get my tickets") : tr("Get my ticket")) : tr("Order and pay");
+  const cta = free ? (count > 1 ? tr("Get my tickets") : tr("Get my ticket")) : orderAndPay();
   const online = b.paysOnline();
   const step = co.payStep;
   const training = keepsRight(co.order, show.training);
@@ -350,7 +351,7 @@ function checkoutVals(app: WaveApp, w: World): V {
     optLabel: tr("Email me about new shows at {venue}", { venue: w.settings.venueName }),
     optNote: tr("Every email has a link to stop them."),
     toggleOpt: () => b.setCoField({ optIn: !co.optIn }),
-    boxStyle: `width:20px; height:20px; flex-shrink:0; border-radius:6px; display:flex; align-items:center; justify-content:center; border:${co.optIn ? "0" : "2px solid var(--border-strong)"}; background:${co.optIn ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
+    boxStyle: `width:20px; height:20px; flex-shrink:0; border-radius:calc(var(--radius-control) - 6px); display:flex; align-items:center; justify-content:center; border:${co.optIn ? "0" : "2px solid var(--border-control)"}; background:${co.optIn ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
     payOn: opts.length > 0,
     pays,
     xferNoteOn: xNote !== "",
@@ -364,7 +365,11 @@ function checkoutVals(app: WaveApp, w: World): V {
     checkOk: co.check === "ok",
     checkTxt: co.check === "ok" ? tr("You're a person. Thanks.") : co.check === "fail" ? tr("We couldn't check that this browser is a person.") : tr("Checking you're a person…"),
     cta,
+    // A priced order's press is the contract button (`../../view/ContractButton.tsx`, the law's locked words); a free one keeps the app's own.
+    contractOn: !free,
     legal: legalVals(w, training, !free),
+    // Above the total: how the contract is made (folded), the pages to read, and a moved version said.
+    before: beforeContract(app, w, "checkout", co.errs["legal"] === "moved", ph === "details" ? tr("Hold my tickets — {what}", { what: holdWhat }) : orderAndPay()),
     // The total, in mono, directly above the contract button (the button never carries it).
     totalOn: !free && total !== null,
     totalTxt: total === null ? "" : money(total),
@@ -374,7 +379,7 @@ function checkoutVals(app: WaveApp, w: World): V {
     toggleEarly: () => b.toggleEarly(),
     earlyErrOn: earlyErr !== null,
     earlyErr: earlyErr ?? "",
-    earlyBox: `width:20px; height:20px; flex-shrink:0; margin-block-start:2px; border-radius:6px; display:flex; align-items:center; justify-content:center; border:${co.early ? "0" : `2px solid ${earlyErr !== null ? "var(--danger)" : "var(--border-strong)"}`}; background:${co.early ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
+    earlyBox: `width:20px; height:20px; flex-shrink:0; margin-block-start:2px; border-radius:calc(var(--radius-control) - 6px); display:flex; align-items:center; justify-content:center; border:${co.early ? "0" : `2px solid ${earlyErr !== null ? "var(--danger)" : "var(--border-control)"}`}; background:${co.early ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
     masked: masked(email),
     confirmBy: co.heldUntil === null ? "" : `${fD(co.heldUntil)}, ${fT(co.heldUntil)}`,
     otherPay: () => void b.payOtherWay(),
@@ -400,8 +405,8 @@ function checkoutVals(app: WaveApp, w: World): V {
     sendAgain: () => void b.sendAgain(),
     checkAgain: () => b.checkAgain(),
     asideStyle: nar
-      ? "order:-1; position:sticky; inset-block-start:60px; z-index:15; border-radius:16px; border:1px solid var(--border); background:var(--surface); box-shadow:0 12px 30px -20px rgba(0,0,0,.5);"
-      : "position:sticky; inset-block-start:84px; border-radius:20px; border:1px solid var(--border); background:var(--surface);",
+      ? "order:-1; position:sticky; inset-block-start:60px; z-index:15; border-radius:calc(var(--radius-card) - 2px); border:1px solid var(--border); background:var(--surface); box-shadow:var(--wv-strip-shadow);"
+      : "position:sticky; inset-block-start:84px; border-radius:calc(var(--radius-card) + 2px); border:1px solid var(--border); background:var(--surface);",
     sumOpen: !nar || co.sumOpen,
     sumPad: nar ? "4px 14px 16px" : "20px",
     toggleSum: () => b.setCoField({ sumOpen: !co.sumOpen }),
@@ -423,7 +428,7 @@ function checkoutVals(app: WaveApp, w: World): V {
     claimTxt: co.heldUntil === null ? "" : `${fD(co.heldUntil)}, ${fT(co.heldUntil)}`,
     hold2: `${String(mm)}:${String(ss).padStart(2, "0")}`,
     holdLabel: tr("Held for {m} minutes {s} seconds", { m: mm, s: ss }),
-    holdStyle: `font-family:var(--mono); font-size:12.5px; font-weight:700; padding:2px 7px; border-radius:6px; background:${warn ? "var(--warn-soft)" : "var(--surface-2)"}; color:${warn ? "var(--warn)" : "var(--fg)"};`,
+    holdStyle: `font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); padding:2px 7px; border-radius:calc(var(--radius-control) - 6px); background:${warn ? "var(--warn-soft)" : "var(--surface-2)"}; color:${warn ? "var(--warn)" : "var(--fg)"};`,
     letGo: () => void b.letGo(),
   };
 }
@@ -441,8 +446,8 @@ function goingVals(app: WaveApp, w: World): V {
   const p = poster(show.name, show.short, show.posterStyle, light, show.posterHue);
   const os = String(order["status"]);
   const tear = nar
-    ? `height:14px; background:${cssUrl(wave(160, 12, () => 0.9, 3, light ? "#c9c9d2" : "#3a3a44", 1.3))} repeat-x center / 160px 12px;`
-    : `width:14px; background:${cssUrl(wave(12, 160, () => 0.9, 3, light ? "#c9c9d2" : "#3a3a44", 1.3, true))} repeat-y center / 12px 160px;`;
+    ? `height:14px; background:${cssUrl(wave(160, 12, () => 0.9, 3, WAVE_INK(light), 1.3))} repeat-x center / 160px 12px;`
+    : `width:14px; background:${cssUrl(wave(12, 160, () => 0.9, 3, WAVE_INK(light), 1.3, true))} repeat-y center / 12px 160px;`;
   const waiting = os === "awaiting_transfer" || os === "overdue";
   const rel = os === "released";
   const gone = os === "let_go" || os === "expired" || os === "held" || os === "confirming";
@@ -570,7 +575,7 @@ function goingVals(app: WaveApp, w: World): V {
     paidDate: fD(order["paid_at"]),
     receiptOn: paid && app.receipts,
     receipt: () => void app.receipt(order),
-    dueChip: `display:inline-flex; align-items:center; min-height:26px; padding:0 10px; border-radius:999px; background:${overdue ? "var(--danger-soft)" : "var(--warn-soft)"}; color:${overdue ? "var(--danger)" : "var(--warn)"}; font-family:var(--mono); font-size:12px; font-weight:700;`,
+    dueChip: `display:inline-flex; align-items:center; min-height:26px; padding:0 10px; border-radius:var(--radius-pill); background:${overdue ? "var(--danger-soft)" : "var(--warn-soft)"}; color:${overdue ? "var(--danger)" : "var(--warn)"}; font-family:var(--app-font-mono); font-size:var(--text-xs); font-weight:var(--weight-bold);`,
     dlCols: nar ? "1fr" : "repeat(3,minmax(0,1fr))",
     bank: [
       { k: tr("Account name"), v: String(bankRows?.["bank_account_name"] ?? "") },
@@ -711,7 +716,7 @@ function signinVals(app: WaveApp): V {
     masked: masked(si.email.trim()),
     boxes,
     boxOff: locked,
-    boxStyle: `width:100%; height:58px; padding:0; border-radius:12px; border:1.5px solid ${bad ? "var(--danger)" : "var(--border-strong)"}; background:${locked ? "var(--surface-2)" : "var(--surface)"}; color:${bad ? "var(--danger)" : "var(--fg)"}; text-align:center; font-family:var(--mono); font-size:24px; font-weight:700;`,
+    boxStyle: `width:100%; height:58px; padding:0; border-radius:var(--radius-control); border:1.5px solid ${bad ? "var(--danger)" : "var(--border-control)"}; background:${locked ? "var(--surface-2)" : "var(--surface)"}; color:${bad ? "var(--danger)" : "var(--fg)"}; text-align:center; font-family:var(--app-font-mono); font-size:var(--text-2xl); font-weight:var(--weight-bold);`,
     errOn: si.err !== null,
     err: si.err === null ? "" : errs[si.err],
     expOn: si.err === "expired",
@@ -732,7 +737,7 @@ function ticketsVals(app: WaveApp, w: World): V {
   const light = app.light();
   const me = app.signedIn();
   const tabSt = (on: boolean) =>
-    `min-height:36px; padding:0 14px; border-radius:9px; border:0; cursor:pointer; font-size:13.5px; font-weight:700; background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "0 1px 3px rgba(0,0,0,.12)" : "none"};`;
+    `min-height:36px; padding:0 14px; border-radius:calc(var(--radius-control) - 3px); border:0; cursor:pointer; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-bold); background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "var(--wv-seg-shadow)" : "none"};`;
   const base = {
     pad: nar ? "24px 16px 48px" : "40px 32px 72px",
     out: me === null,
@@ -829,7 +834,8 @@ function ticketsVals(app: WaveApp, w: World): V {
         st: tr("Valid"),
         stStyle: pill({ txt: "", k: "pos", icon: "" }),
         showOn: code !== "" && !isPast(show),
-        show: () => app.setState({ dm: { orderId: -1, i: 0, via: "me" } }),
+        // A friend's ticket is in no order of the buyer's: shown from the show's held tickets.
+        show: () => app.setState({ dm: { orderId: -1, i: Math.max(0, heldOf(mine.held, show.id).findIndex((x) => x.id === t.id)), via: "held", eventId: show.id } }),
         moreOn: !isPast(show) && !show.cancelled,
         more: () => app.openSheet("tMenu", { ticket: t.id, order: null, held: true }),
         moreLabel: tr("More for {name}'s ticket", { name: String(t["holder_name"] ?? "") }),
@@ -910,13 +916,23 @@ function ticketsVals(app: WaveApp, w: World): V {
 /** A ticket that gets in: shown on the phone. */
 const dmOk = (t: Row) => t["status"] === "valid" || t["status"] === "offered";
 
+/** The tickets a friend sent the buyer for a show that get in, as the door screen lists them. */
+const heldOf = (held: Row[], eventId: Id): Row[] => held.filter((t) => t["event_id"] === eventId && dmOk(t) && t["code"] !== null && t["code"] !== undefined);
+
 function dmVals(app: WaveApp, w: World): V {
   const s = app.state;
   if (s.dm === null) return { on: false, tickets: [], dots: [] };
+  const held = s.dm.via === "held";
+  // A friend's tickets belong to no order of the buyer's: drawn as valid, as their tiles on My tickets say.
+  const heldEvent = s.dm.eventId;
   const o =
-    s.dm.via === "link"
-      ? app.buyer.going()
-      : (app.buyer.mine()?.orders.find((x) => x.order.id === s.dm!.orderId) ?? app.get(`aud:me:order:${String(s.dm.orderId)}`, () => app.ports.audience!.myOrder(s.dm!.orderId)));
+    held
+      ? heldEvent === undefined
+        ? undefined
+        : { order: { id: -1, event_id: heldEvent, status: "paid" } as Row, tickets: heldOf(app.buyer.mine()?.held ?? [], heldEvent) }
+      : s.dm.via === "link"
+        ? app.buyer.going()
+        : (app.buyer.mine()?.orders.find((x) => x.order.id === s.dm!.orderId) ?? app.get(`aud:me:order:${String(s.dm.orderId)}`, () => app.ports.audience!.myOrder(s.dm!.orderId)));
   if (o === undefined) return { on: false, tickets: [], dots: [] };
   const show = w.byId.get(o.order["event_id"] as Id);
   if (show === undefined) return { on: false, tickets: [], dots: [] };
@@ -945,9 +961,9 @@ function dmVals(app: WaveApp, w: World): V {
       const k = Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth));
       if (k !== s.dm!.i && list[k] !== undefined) app.setState({ dm: { ...s.dm!, i: k } });
     },
-    dots: list.map((_, k) => ({ k: `d${String(k)}`, style: `width:${k === idx ? "18" : "7"}px; height:7px; border-radius:4px; background:${k === idx ? "var(--accent)" : "var(--border-strong)"}; transition:width .2s;` })),
+    dots: list.map((_, k) => ({ k: `d${String(k)}`, style: `width:${k === idx ? "18" : "7"}px; height:7px; border-radius:calc(var(--radius-control) - 8px); background:${k === idx ? "var(--accent)" : "var(--border-strong)"}; transition:width .2s;` })),
     tickets: list.map((t) => {
-      const st = ticketStatus(app, show, o.order, t);
+      const st: Status = held ? { txt: tr("Valid"), k: "pos", icon: "circle-check" } : ticketStatus(app, show, o.order, t);
       const code = codeFace(String(t["code"] ?? ""));
       return {
         code,
@@ -1042,7 +1058,7 @@ function offerVals(app: WaveApp, w: World): V {
   const wn = o.tickets.length;
   const q = Math.max(1, Math.min(s.offerQ, wn));
   const seg = (on: boolean) =>
-    `min-height:34px; padding:0 16px; border-radius:9px; border:0; cursor:pointer; font-family:var(--mono); font-size:14px; font-weight:700; background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "0 1px 3px rgba(0,0,0,.12)" : "none"};`;
+    `min-height:34px; padding:0 16px; border-radius:calc(var(--radius-control) - 3px); border:0; cursor:pointer; font-family:var(--app-font-mono); font-size:var(--text-md); font-weight:var(--weight-bold); background:${on ? "var(--surface)" : "transparent"}; color:${on ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${on ? "var(--wv-seg-shadow)" : "none"};`;
   const each = n(o.tickets[0]?.["due"] ?? 0);
   const type = String(o.tickets[0]?.["name"] ?? "");
   return {
@@ -1098,11 +1114,11 @@ function confirmVals(app: WaveApp, w: World): V {
     doneTxt: tr("Send {amount} by bank transfer with the reference below. Your tickets appear once we've seen the payment.", { amount: money(n(o["total"])) }),
     dueTxt: o["pay_by"] ? tr("Pay by {date}", { date: `${fD(o["pay_by"])}, ${fT(o["pay_by"])}` }) : "",
     busy: c.busy,
-    // The press that makes the transfer order: the law's words, as at checkout, never the amount.
-    btn: tr("Confirm and pay"),
+    // The press that makes the transfer order is the contract button: the law's words, as at checkout, never the amount.
     totalOn: n(o["total"]) > 0,
     totalTxt: money(n(o["total"])),
     legal: legalVals(w, keepsRight(o, show?.training ?? false), n(o["total"]) > 0),
+    before: beforeContract(app, w, "confirm", c.moved),
     press: () => void app.buyer.confirmByEmail(),
     bank: [
       { k: tr("Account name"), v: String(settings?.["bank_account_name"] ?? "") },
@@ -1125,7 +1141,7 @@ function acctVals(app: WaveApp): V {
     label,
     icon,
     go,
-    style: `display:flex; align-items:center; gap:10px; min-height:40px; padding:0 10px; border-radius:10px; border:0; background:transparent; font-size:13.5px; font-weight:700; text-align:start; color:${id === "del" ? "var(--danger)" : "var(--fg)"};`,
+    style: `display:flex; align-items:center; gap:10px; min-height:40px; padding:0 10px; border-radius:calc(var(--radius-control) - 2px); border:0; background:transparent; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-bold); text-align:start; color:${id === "del" ? "var(--danger)" : "var(--fg)"};`,
   });
   return {
     name: me?.name ?? "",

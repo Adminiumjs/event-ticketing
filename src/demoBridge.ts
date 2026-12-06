@@ -124,6 +124,11 @@ export function goToScreen(app: WaveApp, id: string): void {
     case "doormode":
       if (s.dm === null) app.goTickets();
       return;
+    // The venue's terms, with how the contract is made; and "Cancel a contract" at its first step.
+    case "legal":
+      return app.openLegal("terms");
+    case "cancel":
+      return app.withdraw.open();
     default:
       return;
   }

@@ -40,6 +40,7 @@ import {
   Copy,
   CreditCard,
   Disc,
+  DoorClosed,
   DoorOpen,
   Download,
   Ellipsis,
@@ -168,6 +169,7 @@ export const ICONS: Record<string, LucideIcon> = {
   "copy": Copy,
   "credit-card": CreditCard,
   "disc": Disc,
+  "door-closed": DoorClosed,
   "door-open": DoorOpen,
   "download": Download,
   "ellipsis": Ellipsis,
@@ -256,3 +258,6 @@ export const ICONS: Record<string, LucideIcon> = {
   "x": X,
   "zap": Zap,
 };
+
+/** Every icon the screens draw, by name: what the skin contract lists, and all a slot is ever given. */
+export const ICON_NAMES: readonly string[] = Object.keys(ICONS);

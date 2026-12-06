@@ -1,0 +1,195 @@
+/*
+ * AFTERHOURS: THE SKIN'S FACES AND RULES, Event Ticketing's own, loaded only
+ * while the audience site wears it.
+ *
+ * Near-black rooms and a paper ticket in the hand (comp `WaveformShop`, its
+ * `[data-skin=afterhours]` rules): every show a ticket stub with a perforated
+ * edge and a big mono date block, a bar line of the venue's waveform over each
+ * list, the hero a stub of its own (the date block, its perforation, the show
+ * over its picture behind a scrim), the state of each show as a word in mono
+ * capitals, lime chips, "Next up" in the footer. Unbounded for the headings,
+ * Inter Tight for text, Alexandria for Arabic letters only, every figure in
+ * the venue's mono face.
+ *
+ * Two rules the comp missed, kept here: the hero's date and times stay a line
+ * a reader hears (hidden from sight, never from a screen reader: the date
+ * block is decoration), and the chosen kind of night keeps a ring at 3:1 or
+ * more (lime on the page alone reads 1.05:1, so its edge is the words'
+ * colour). Every rule is scoped to `:root[data-skin="afterhours"]`: the slots
+ * Afterhours draws (`family.tsx`) by their `sk-` classes, and What's on's own
+ * blocks and the tab bar as the skins draw them. Logical properties only;
+ * every radius, size, weight, face and colour reads a token
+ * (`src/app/sheets.test.ts` scans this file). Never a rule on the contract
+ * button, the legal band, pages and steps or a rules screen's main
+ * (`skins.test.ts`).
+ */
+@import "./tokens.css";
+@import "../base.css";
+
+/* ── faces (OFL 1.1; each licence beside its files in /fonts/afterhours/), from fontsource 5.3.0 ── */
+/* Unbounded, variable weight; Latin and Latin Extended. */
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("/fonts/afterhours/unbounded-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("/fonts/afterhours/unbounded-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Inter Tight, variable weight; Latin and Latin Extended. */
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/afterhours/inter-tight-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/afterhours/inter-tight-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* The Arabic companion: only Arabic's range, so Latin stays in the two faces above. */
+@font-face {
+  font-family: "Alexandria";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/afterhours/alexandria-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+/* ── the header: on the page, the name in capitals over a bar line in the accent ── */
+:root[data-skin="afterhours"] .sk-hdr { background: var(--bg); border-block-end: 1px solid var(--border); }
+:root[data-skin="afterhours"] .sk-hdr-in { min-block-size: 52px; }
+:root[data-skin="afterhours"] .sk-name { font-size: var(--text-lg); font-weight: var(--weight-heavy); letter-spacing: -0.02em; text-transform: uppercase; }
+:root[data-skin="afterhours"] .sk-mark-bars { display: flex; align-items: flex-end; gap: 2px; block-size: 8px; }
+:root[data-skin="afterhours"] .sk-mark-bars i { inline-size: 3px; block-size: 100%; background: var(--accent); }
+:root[data-skin="afterhours"] .sk-mark-bars i:nth-child(2n) { block-size: 50%; }
+:root[data-skin="afterhours"] .sk-mark-bars i:nth-child(3n) { block-size: 75%; }
+:root[data-skin="afterhours"] .sk-nav-a { font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-semibold); border-radius: var(--radius-pill); }
+:root[data-skin="afterhours"] .sk-nav-a[aria-current="page"] { background: var(--fg); color: var(--bg); }
+:root[data-skin="afterhours"] .sk-btn { font-weight: var(--weight-bold); letter-spacing: 0.01em; }
+:root[data-skin="afterhours"] .sk-h2 { font-weight: var(--weight-bold); letter-spacing: -0.02em; }
+
+/* ── the hero: a stub of its own, the date block, its perforation, the show over its picture ── */
+:root[data-skin="afterhours"] .sk-heroband { border-block-end: 0; }
+:root[data-skin="afterhours"] .sk-hero { display: grid; grid-template-columns: 200px 22px minmax(0, 1fr); background: var(--surface); border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--border); }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero { grid-template-columns: minmax(0, 1fr); }
+:root[data-skin="afterhours"] .sk-hero-date { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 28px 24px; line-height: 0.9; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero-date { flex-direction: row; align-items: baseline; gap: 12px; padding: 16px 18px; }
+:root[data-skin="afterhours"] .sk-hero-date b { font-size: var(--sk-hero-date); font-weight: var(--weight-semibold); letter-spacing: -0.06em; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero-date b { font-size: var(--sk-hero-date-narrow); }
+:root[data-skin="afterhours"] .sk-hero-date > span { font-size: calc(var(--text-2xl) + 4px); font-weight: var(--weight-semibold); text-transform: uppercase; }
+:root[data-skin="afterhours"] .sk-hero-date small { font-size: var(--text-base); font-weight: var(--weight-semibold); color: var(--fg-muted); margin-block-start: 10px; }
+:root[data-skin="afterhours"] .sk-perf { display: block; position: relative; border-inline-start: 2px dashed var(--border-strong); }
+:root[data-skin="afterhours"] .sk-perf::before,
+:root[data-skin="afterhours"] .sk-perf::after { content: ""; position: absolute; inset-inline-start: -12px; inline-size: 22px; block-size: 22px; border-radius: 50%; background: var(--bg); }
+:root[data-skin="afterhours"] .sk-perf::before { inset-block-start: -11px; }
+:root[data-skin="afterhours"] .sk-perf::after { inset-block-end: -11px; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero .sk-perf { block-size: 0; border-inline-start: 0; border-block-start: 2px dashed var(--border-strong); }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero .sk-perf::before { inset-block-start: -11px; inset-inline-start: -11px; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero .sk-perf::after { inset-block: -11px auto; inset-inline: auto -11px; }
+:root[data-skin="afterhours"] .sk-hero-main { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; min-block-size: 440px; align-items: stretch; gap: 0; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero-main { min-block-size: 420px; }
+:root[data-skin="afterhours"] .sk-hero-pic-wrap,
+:root[data-skin="afterhours"] .sk-scrim,
+:root[data-skin="afterhours"] .sk-hero-body { grid-area: 1 / 1; }
+:root[data-skin="afterhours"] .sk-hero-pic-wrap { display: flex; }
+:root[data-skin="afterhours"] .sk-hero-pic,
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero-pic { aspect-ratio: auto; block-size: 100%; border-radius: 0; max-inline-size: none; }
+:root[data-skin="afterhours"] .sk-scrim { display: block; position: relative; background: var(--scrim-photo); }
+:root[data-skin="afterhours"] .sk-hero-body { position: relative; justify-content: flex-end; padding: 32px; color: var(--scrim-fg); }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero-body { padding: 20px; }
+:root[data-skin="afterhours"] .sk-hero-body .sk-eyebrow,
+:root[data-skin="afterhours"] .sk-hero-body .sk-hero-sup,
+:root[data-skin="afterhours"] .sk-hero-body .sk-avail,
+:root[data-skin="afterhours"] .sk-hero-body .sk-avail strong,
+:root[data-skin="afterhours"] .sk-hero-body .sk-avail strong[data-tone] { color: var(--scrim-fg); }
+:root[data-skin="afterhours"] .sk-hero-body .sk-live,
+:root[data-skin="afterhours"] .sk-hero-body .sk-chip { background: transparent; color: var(--scrim-fg); border-color: var(--scrim-fg); }
+:root[data-skin="afterhours"] .sk-hero-body .sk-avail { background: transparent; border: 1px solid var(--scrim-fg); }
+:root[data-skin="afterhours"] .sk-hero-body .sk-btn2 { background: transparent; color: var(--scrim-fg); border-color: var(--scrim-fg); }
+:root[data-skin="afterhours"] .sk-hero-body .sk-btn { background: var(--accent-2); color: var(--accent-2-fg); }
+/* Over the scrim the page's focus ring (the accent on its tint) would not read: a ring in the scrim's words' colour. */
+:root[data-skin="afterhours"] .sk-hero-body button:focus-visible { box-shadow: 0 0 0 2px var(--scrim-fg) !important; }
+:root[data-skin="afterhours"] .sk-hero-h { font-size: var(--sk-hero-t); font-weight: var(--weight-heavy); letter-spacing: -0.03em; line-height: 1; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-hero-h { font-size: var(--sk-hero-t-narrow); }
+/* The date and times: hidden from sight (the date block says them), kept for a reader. */
+:root[data-skin="afterhours"] .sk-hero-when { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:root[data-skin="afterhours"] .sk-pic { border-radius: 0; }
+
+/* ── What's on: the kinds of night as pills, the chosen one lime with a ring in the words' colour ── */
+:root[data-skin="afterhours"] .sk-kindf { border-radius: var(--radius-pill); border-color: var(--border-control); }
+:root[data-skin="afterhours"] .sk-kindf[aria-pressed="true"] { background: var(--accent-2); border-color: var(--fg); color: var(--accent-2-fg); }
+:root[data-skin="afterhours"] .sk-seg,
+:root[data-skin="afterhours"] .sk-seg button { border-radius: var(--radius-pill); }
+
+/* ── the lists: a bar line over each, every show a stub ── */
+:root[data-skin="afterhours"] .sk-sec-h { border-block-end: 0; padding-block-end: 14px; }
+:root[data-skin="afterhours"] .sk-sec-h .sk-h2 { font-size: calc(var(--text-2xl) + 2px); font-weight: var(--weight-bold); letter-spacing: -0.02em; }
+:root[data-skin="afterhours"] .sk-wave { display: flex; align-items: center; justify-content: space-between; gap: 3px; block-size: 34px; margin-block-end: 14px; overflow: hidden; }
+:root[data-skin="afterhours"] .sk-wave i { flex: 0 0 3px; block-size: 30%; background: var(--accent); border-radius: calc(var(--radius-control) - 6px); }
+:root[data-skin="afterhours"] .sk-wave i:nth-child(3n) { block-size: 62%; }
+:root[data-skin="afterhours"] .sk-wave i:nth-child(4n + 1) { block-size: 88%; }
+:root[data-skin="afterhours"] .sk-wave i:nth-child(5n + 2) { block-size: 46%; }
+:root[data-skin="afterhours"] .sk-wave i:nth-child(7n) { block-size: 100%; }
+:root[data-skin="afterhours"] .sk-wave i:nth-child(11n + 3) { block-size: 18%; }
+:root[data-skin="afterhours"] .sk-list { gap: 12px; }
+:root[data-skin="afterhours"] .sk-show { grid-template-columns: 104px 18px minmax(0, 1fr) auto; grid-template-areas: "date perf body st"; gap: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); align-items: stretch; }
+:root[data-skin="afterhours"] .sk-show:hover { background: var(--surface-2); }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-show { grid-template-columns: 84px 16px minmax(0, 1fr); grid-template-areas: "date perf body" "date perf st"; }
+:root[data-skin="afterhours"] .sk-list[data-list="soon"] .sk-show { grid-template-areas: "date perf body act"; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-list[data-list="soon"] .sk-show { grid-template-areas: "date perf body" "date perf act"; }
+:root[data-skin="afterhours"] .sk-show-pic,
+:root[data-skin="afterhours"] .sk-show-st { display: none; }
+:root[data-skin="afterhours"] .sk-show .sk-perf { grid-area: perf; border-inline-start: 2px dashed var(--border-strong); margin-inline-start: 8px; }
+:root[data-skin="afterhours"] .sk-show .sk-perf::before,
+:root[data-skin="afterhours"] .sk-show .sk-perf::after { inline-size: 16px; block-size: 16px; inset-inline-start: -9px; }
+:root[data-skin="afterhours"] .sk-show .sk-perf::before { inset-block-start: -9px; }
+:root[data-skin="afterhours"] .sk-show .sk-perf::after { inset-block-end: -9px; }
+:root[data-skin="afterhours"] .sk-show-date { align-items: center; justify-content: center; padding: 16px 8px; gap: 2px; }
+:root[data-skin="afterhours"] .sk-dnum { font-size: var(--sk-stub-date); line-height: 0.9; letter-spacing: -0.06em; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-dnum { font-size: var(--sk-stub-date-narrow); }
+:root[data-skin="afterhours"] .sk-mon { font-size: var(--text-base); font-weight: var(--weight-semibold); text-transform: uppercase; color: var(--fg); }
+:root[data-skin="afterhours"] .sk-dow { color: var(--fg-subtle); font-weight: var(--weight-semibold); }
+:root[data-skin="afterhours"] .sk-time { display: block; margin-block-start: 6px; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--accent); }
+:root[data-skin="afterhours"] .sk-show-body { padding-block: 14px; padding-inline: 8px 16px; gap: 5px; }
+:root[data-skin="afterhours"] .sk-show-a { font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: -0.02em; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-show-a { font-size: calc(var(--text-base) + 1px); }
+:root[data-skin="afterhours"] .sk-kind { background: var(--accent-2); color: var(--accent-2-fg); border: 0; font-weight: var(--weight-bold); text-transform: lowercase; }
+/* Each show's state as a word in mono capitals, coloured by its tone (the status chip is not drawn). */
+:root[data-skin="afterhours"] .sk-word { display: inline-flex; font-size: calc(var(--text-xs) + 0.5px); font-weight: var(--weight-semibold); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg); }
+:root[data-skin="afterhours"] .sk-show[data-word="few-left"] .sk-word { color: var(--warn); }
+:root[data-skin="afterhours"] .sk-show[data-word="sold-out"] .sk-word,
+:root[data-skin="afterhours"] .sk-show[data-word="cancelled"] .sk-word { color: var(--danger); }
+:root[data-skin="afterhours"] .sk-show[data-word="soon"] .sk-word { color: var(--info); }
+:root[data-skin="afterhours"] .sk-show-act { align-self: center; justify-self: start; margin-inline-end: 14px; }
+:root[data-skin="afterhours"][data-narrow="true"] .sk-show-act { margin-block: 0 12px; margin-inline: 8px 0; }
+:root[data-skin="afterhours"][data-theme="dark"] .sk-show:focus-within { box-shadow: 0 0 0 4px var(--bg), 0 0 0 6px var(--accent), 0 0 28px 6px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+/* ── the festival band: a stub with a lime edge ── */
+:root[data-skin="afterhours"] .sk-fest { background: var(--surface); border: 1px solid var(--border); border-inline-start: 8px solid var(--accent-2); border-radius: var(--radius-card); }
+:root[data-skin="afterhours"] .sk-fest-t { font-weight: var(--weight-heavy); letter-spacing: -0.03em; }
+:root[data-skin="afterhours"] .sk-fest-cta { background: var(--accent-2); color: var(--accent-2-fg); }
+
+/* ── the footer on the page, "Next up" in mono; the current tab in the words' colour, its icon in the accent ── */
+:root[data-skin="afterhours"] .sk-foot { background: var(--bg); }
+:root[data-skin="afterhours"] .sk-next { display: block; font-family: var(--font-mono); font-weight: var(--weight-semibold); color: var(--fg); }
+:root[data-skin="afterhours"] .sk-tab[aria-current="page"] { color: var(--fg); }
+:root[data-skin="afterhours"] .sk-tab[aria-current="page"] svg { color: var(--accent); }
+
+/* ── the owner's one line on the lime, in mono capitals as the stubs' words ── */
+:root[data-skin="afterhours"] .sk-ann-in { font-family: var(--font-mono); font-weight: var(--weight-semibold); letter-spacing: 0.04em; text-transform: uppercase; }

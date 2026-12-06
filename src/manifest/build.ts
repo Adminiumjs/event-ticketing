@@ -24,7 +24,9 @@ import { TABLES } from "./tables.ts";
  * This release, a patch over 0.2.x (the version moved 0.1.3 → 0.2.0 once: its tables were new). 0.2.7 added a
  * show's course-or-training switch and an order's early-start ask: the contract button's words, the "no right of
  * withdrawal" line and a course's withdrawal information. 0.2.8 takes payments online, with the same words on its
- * "Pay now" press.
+ * "Pay now" press; keeps the venue's legal texts in Adminium per install (a version on each order, "Cancel a
+ * contract" for a course); and lets the venue dress its audience site (built-in skins, the owner's theme over them, a
+ * skin package, Landing pages inside the site and the customer surfaces' gate).
  */
 export const VERSION = "0.2.8";
 
@@ -41,10 +43,38 @@ export const VERSION = "0.2.8";
  * app's own; and (0.3.61) where an order's payment stands, read by the buyer
  * back from the pay page; and (0.3.62) "Online" written with the move to paid,
  * no move off paying while a payment lands, more emails, and a refund's
- * stamp announced. Written from the version actually released, never
+ * stamp announced; and (0.3.82) the audience side's skin contract
+ * (`frontends[].skin`); and (0.3.89) the skin and legal kits this build bundles
+ * at their 0.3.89 (the contract button's icon kept whole, the owner's soft
+ * fill as a fraction). Written from the version actually released, never
  * guessed.
  */
-export const MIN_ADMINIUM = "0.3.62";
+export const MIN_ADMINIUM = "0.3.89";
+
+/**
+ * The skin contract the audience side speaks (`public/skin-contract.json`,
+ * served beside its `index.html`): a venue's own skin package written for it
+ * is served to this install's audience site. Adminium reads it from 0.3.82.
+ * 1.1 adds the legal pages, "Cancel a contract" and the guarded legal band (a
+ * skin written for 1.0 fits as it is).
+ */
+export const SKIN_CONTRACT = "1.2";
+
+/**
+ * The legal texts the audience site shows, kept by Adminium per install (0.3.86+), written in Studio › Legal texts: a
+ * legal notice and a privacy notice, needed wherever the venue is, and the venue's terms, needed only while the site
+ * shows the EU's consumer parts (`eu_on`, worked out from the venue's "Sells to consumers in the EU"; owner
+ * 2026-12-04). The withdrawal information is the law's own text for a course or training (`../legal/texts.ts`), not
+ * one the venue writes. The business is the venue's own settings while the owner has named none in Studio, never
+ * another install's. 0.2.7 kept no legal text of its own (its "Good to know" is the venue's house rules), so there is
+ * nothing to import: an updated venue starts with no version, and Studio says what it still needs.
+ */
+export const LEGAL = {
+  kinds: ["legal_notice", "privacy", "terms"],
+  whenEu: ["terms"],
+  eu: { table: "settings", column: "eu_on" },
+  identity: { table: "settings", name: "venue_name", address: ["address"], email: "contact_email" },
+};
 
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },
@@ -96,7 +126,7 @@ export function buildManifest(): Record<string, unknown> {
     frontends: [
       // Both sides can be installed once per database, each at its own mount.
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "external", routes: STAFF_ROUTES, instances: true },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: CUSTOMER_ROUTES, instances: true, skin: { contract: SKIN_CONTRACT } },
     ],
     addOns: ADD_ONS,
     documents: DOCUMENTS,
@@ -110,6 +140,9 @@ export function buildManifest(): Record<string, unknown> {
     people: PEOPLE,
     emailTemplates: emailTemplates(KINDS),
     payments: PAYMENTS,
+    // The venue's legal texts, kept by Adminium per install: shown on the site's band and pages, and the version a buyer
+    // was shown kept on their order (`tables.ts`).
+    legal: LEGAL,
     sampleData: { file: "seeds/events.sample.json" },
   };
 }

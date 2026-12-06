@@ -43,7 +43,7 @@ describe("the tab's title", () => {
     const seen = new Map<string, string>();
     const audience = [...SURFACE_NAV.filter((e) => e.side === "customer").map((e) => e.view), ...SURFACE_EXTRAS.customer] as Screen[];
     for (const scr of audience) {
-      app.setState({ scr, evId: show.id });
+      app.setState({ scr, evId: show.id, page: scr === "legal" ? "terms" : null });
       const t = docTitle(app);
       expect(t, scr).toMatch(new RegExp(`^.+ · ${venue}$`));
       seen.set(`aud:${scr}`, t);

@@ -51,8 +51,8 @@ async function play(id: string) {
 
 describe("the card's shortcuts, each on a fresh demo", () => {
   it("covers every shortcut the card declares", () => {
-    expect(DEMO_SHORTCUT_IDS).toHaveLength(28);
-    expect(new Set(DEMO_SHORTCUT_IDS).size).toBe(28);
+    expect(DEMO_SHORTCUT_IDS).toHaveLength(29);
+    expect(new Set(DEMO_SHORTCUT_IDS).size).toBe(29);
   });
 
   it("opens the sold-out night, the presale and the postponed show", async () => {
@@ -142,7 +142,7 @@ describe("demo.json", () => {
       messages: DEMO_CARD_MESSAGES,
     });
     expect(demoJsonIssues(doc, { appKey: "events", dir: "event-ticketing" })).toEqual([]);
-    expect([doc.screens.length, doc.screens.flatMap((s) => s.shortcuts ?? []).length, doc.base]).toEqual([24, 28, "/demo/event-ticketing/app/"]);
+    expect([doc.screens.length, doc.screens.flatMap((s) => s.shortcuts ?? []).length, doc.base]).toEqual([26, 29, "/demo/event-ticketing/app/"]);
   });
 
   it("has the same words in every language, placeholders kept", () => {

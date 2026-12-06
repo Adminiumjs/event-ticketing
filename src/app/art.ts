@@ -53,6 +53,13 @@ export interface Poster {
   letter: string;
   bg: string;
   glyph: string;
+  /**
+   * Laid over the art and its big letter, under a poster's own title (up to four lines from its foot): the base
+   * colour at least half over them up to the title's top, so the title reads at AA over any art.
+   */
+  shade: string;
+  /** Laid over the festival band's art, whose words reach its top on a phone: the base colour half over it all. */
+  veil: string;
   title: string;
   wash: string;
   glow: string;
@@ -95,6 +102,8 @@ export function poster(name: string, short: string | null, style: string | null,
       style === "glyph"
         ? `position:absolute; inset-block-start:-26cqw; inset-inline-end:-16cqw; font-size:132cqw; font-weight:800; line-height:1; letter-spacing:-.08em; color:${mid}; pointer-events:none;`
         : "display:none;",
+    shade: `position:absolute; inset:0; pointer-events:none; background:linear-gradient(to top, ${base} 6%, color-mix(in srgb, ${base} 55%, transparent) 46%, transparent 72%);`,
+    veil: `position:absolute; inset:0; pointer-events:none; background:color-mix(in srgb, ${base} 50%, transparent);`,
     title: `position:absolute; inset-inline:7cqw; inset-block-end:7cqw; font-size:12.5cqw; font-weight:800; letter-spacing:-.055em; line-height:.9; color:${ink}; text-transform:uppercase; text-wrap:balance; text-align:start;`,
     wash: light
       ? `radial-gradient(900px 420px at 12% -10%, oklch(0.7 0.16 ${String(a)} / .20), transparent 70%), radial-gradient(700px 380px at 92% 0%, oklch(0.72 0.15 ${String(b)} / .16), transparent 70%)`

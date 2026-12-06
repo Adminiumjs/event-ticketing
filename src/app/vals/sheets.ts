@@ -52,7 +52,7 @@ export function sheetVals(app: WaveApp, v: V): V {
       eid: `${id}-e`,
       ac: "off",
       im: type === "email" ? "email" : "text",
-      style: (err !== null ? S.fldErr : S.fld) + (type === "email" ? "font-family:var(--mono); font-size:14.5px; unicode-bidi:plaintext;" : "unicode-bidi:plaintext;"),
+      style: (err !== null ? S.fldErr : S.fld) + (type === "email" ? "font-family:var(--app-font-mono); font-size:calc(var(--text-md) + 0.5px); unicode-bidi:plaintext;" : "unicode-bidi:plaintext;"),
       ...opt,
     };
   };
@@ -60,7 +60,7 @@ export function sheetVals(app: WaveApp, v: V): V {
     id: label,
     label,
     go,
-    style: kind === "g" ? `${S.btnG}flex:1;` : kind === "d" ? `${S.btnP}flex:1; background:var(--danger); color:#fff;` : `${S.btnP}flex:1;`,
+    style: kind === "g" ? `${S.btnG}flex:1;` : kind === "d" ? `${S.btnP}flex:1; background:var(--danger); color:var(--wv-on-danger);` : `${S.btnP}flex:1;`,
   });
   const o: V & { fields: Field[]; btns: unknown[]; list: unknown[]; rows: unknown[]; secs: unknown[]; qs: unknown[]; groups: unknown[] } = {
     on: true,
@@ -130,7 +130,7 @@ export function sheetVals(app: WaveApp, v: V): V {
           on: n === q,
           checked: n === q ? "true" : "false",
           go: () => set({ n: q }),
-          style: `min-height:34px; padding:0 14px; border-radius:9px; border:0; cursor:pointer; font-family:var(--mono); font-size:14px; font-weight:700; background:${n === q ? "var(--surface)" : "transparent"}; color:${n === q ? "var(--fg)" : "var(--fg-muted)"};`,
+          style: `min-height:34px; padding:0 14px; border-radius:calc(var(--radius-control) - 3px); border:0; cursor:pointer; font-family:var(--app-font-mono); font-size:var(--text-md); font-weight:var(--weight-bold); background:${n === q ? "var(--surface)" : "transparent"}; color:${n === q ? "var(--fg)" : "var(--fg-muted)"};`,
         })),
         fields: [fld("wl-email", tr("Email"), "email", "email", { ac: "email" })],
         ...check,
@@ -184,7 +184,7 @@ export function sheetVals(app: WaveApp, v: V): V {
     danger: ["var(--danger-soft)", "var(--danger)"],
   };
   const tone = tones[String(o["tone"])] ?? tones["accent"]!;
-  o["iconWrap"] = `width:38px; height:38px; flex-shrink:0; border-radius:11px; display:flex; align-items:center; justify-content:center; background:${tone[0]}; color:${tone[1]};`;
+  o["iconWrap"] = `width:38px; height:38px; flex-shrink:0; border-radius:calc(var(--radius-control) - 1px); display:flex; align-items:center; justify-content:center; background:${tone[0]}; color:${tone[1]};`;
   o["subOn"] = o["sub"] !== "";
   o["fieldsOn"] = o.fields.length > 0 || o["qtyOn"] === true || o.groups.length > 0 || o["areaOn"] === true;
   o["groupsAfter"] = o["groupsAfter"] ?? [];
@@ -206,8 +206,8 @@ export function sheetVals(app: WaveApp, v: V): V {
   o["align"] = nar ? "flex-end" : "center";
   o["pad"] = nar ? "0" : "24px";
   o["box"] =
-    (nar ? "width:100%; max-height:90%; border-radius:22px 22px 0 0; padding:18px 18px 26px;" : "width:min(470px,100%); max-height:calc(100% - 48px); border-radius:20px; padding:22px;") +
-    " overflow-y:auto; display:flex; flex-direction:column; gap:16px; background:var(--surface); color:var(--fg); border:1px solid var(--border); box-shadow:0 40px 90px -30px rgba(0,0,0,.6);";
+    (nar ? "width:100%; max-height:90%; border-radius:calc(var(--radius-card) + 4px) calc(var(--radius-card) + 4px) 0 0; padding:18px 18px 26px;" : "width:min(470px,100%); max-height:calc(100% - 48px); border-radius:calc(var(--radius-card) + 2px); padding:22px;") +
+    " overflow-y:auto; display:flex; flex-direction:column; gap:16px; background:var(--surface); color:var(--fg); border:1px solid var(--border); box-shadow:var(--wv-sheet-shadow);";
   return { ...closed, sh: o };
 }
 

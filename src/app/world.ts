@@ -7,8 +7,10 @@
  * states the page draws ("soon" or "sales closed" for a type not on sale,
  * from its own sales window).
  */
+import { euOn } from "@adminiumjs/legal-kit";
+
 import type { Venue } from "../data/ports.ts";
-import type { Id, Row, TypeLeft } from "../data/wire.ts";
+import { NO_LEGAL, type Id, type LegalTexts, type Row, type TypeLeft } from "../data/wire.ts";
 import { ms } from "./fmt.ts";
 
 export interface Room {
@@ -106,6 +108,22 @@ export interface Show {
 
 export interface Settings {
   venueName: string;
+  /**
+   * The venue's own look (`brand.ts`), each null where the site keeps its own: its logo's address, the line under its
+   * name, its accent (#rrggbb, or anything typed: the hold ignores what is no colour) in light and dark. An install
+   * that serves none of them (one from before) reads as the site's own.
+   */
+  logo: string | null;
+  tagline: string | null;
+  accent: string | null;
+  accentDark: string | null;
+  /** The built-in skin it chose (`../view/skins/`): its id as stored, null for none (the venue's own). */
+  skin: string | null;
+  /**
+   * The row as served: the owner's theme over the skin is read from it (`theme.ts`, through a Skin preview's values
+   * when the tab is one, `skinPreview.ts`). An install that serves none of its columns reads as the skin's own.
+   */
+  look: Readonly<Record<string, unknown>>;
   address: string;
   contactEmail: string;
   gettingThere: string[];
@@ -128,6 +146,12 @@ export interface Settings {
   questionsOn: boolean;
   doorOn: boolean;
   transferOn: boolean;
+  /**
+   * Whether the site shows the EU's consumer parts (the withdrawal page's link and "Cancel a contract"): the owner's
+   * "Sells to consumers in the EU", unsaid showing them (the legal kit's rule; the venue keeps no country). An install
+   * that serves no answer (one on 0.2.7) reads as on.
+   */
+  euOn: boolean;
 }
 
 export interface World {
@@ -137,6 +161,8 @@ export interface World {
   byId: Map<Id, Show>;
   bySlug: Map<string, Show>;
   questions: Row[];
+  /** The venue's legal texts as read with it (none written: `NO_LEGAL`). */
+  legal: LegalTexts;
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
@@ -151,10 +177,16 @@ const n = (v: unknown, fallback: number): number => (typeof v === "number" && Nu
 /** The words of a type's name up to its dash. */
 export const shortOf = (name: string): string => name.split(/\s+[—–-]\s+/)[0] ?? name;
 
-export function settingsOf(row: Row | undefined): Settings {
+export function settingsOf(row: Row | undefined, logoUrl: string | null = null): Settings {
   const r = row ?? ({ id: 0 } as Row);
   return {
     venueName: str(r["venue_name"]) ?? "",
+    logo: str(r["logo"]) === null ? null : logoUrl,
+    tagline: str(r["tagline"])?.trim() ?? null,
+    accent: str(r["accent"])?.trim() ?? null,
+    accentDark: str(r["accent_dark"])?.trim() ?? null,
+    skin: str(r["skin"]),
+    look: r,
     address: str(r["address"]) ?? "",
     contactEmail: str(r["contact_email"]) ?? "",
     gettingThere: lines(r["getting_there"]),
@@ -184,6 +216,7 @@ export function settingsOf(row: Row | undefined): Settings {
     questionsOn: bool(r["questions_on"], true),
     doorOn: bool(r["door_on"], true),
     transferOn: bool(r["transfer_on"], true),
+    euOn: euOn(r["sells_eu"] === true || r["sells_eu"] === 1 || r["sells_eu"] === "1" ? true : r["sells_eu"] === false || r["sells_eu"] === 0 || r["sells_eu"] === "0" ? false : null, null),
   };
 }
 
@@ -215,7 +248,7 @@ export function typeOf(r: Row, unlocked: string | null = null): Type {
 }
 
 export function worldOf(venue: Venue, unlocked: Map<Id, { code: string; types: Row[] }>): World {
-  const settings = settingsOf(venue.settings);
+  const settings = settingsOf(venue.settings, venue.logoUrl ?? null);
   const rooms = venue.rooms.map(roomOf);
   const roomById = new Map(rooms.map((r) => [r.id, r]));
   const shows: Show[] = venue.events.map((e) => {
@@ -280,6 +313,7 @@ export function worldOf(venue: Venue, unlocked: Map<Id, { code: string; types: R
     byId: new Map(shows.map((s) => [s.id, s])),
     bySlug: new Map(shows.map((s) => [s.slug, s])),
     questions: venue.questions,
+    legal: venue.legal ?? NO_LEGAL,
   };
 }
 

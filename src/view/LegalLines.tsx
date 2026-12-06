@@ -5,9 +5,9 @@ import { Fragment } from "react";
 
 import { Icon, st } from "./dom.tsx";
 
-const LINE = "margin:0; display:flex; gap:8px; align-items:flex-start; font-size:13.5px; font-weight:600; line-height:1.55; color:var(--fg); text-wrap:pretty;";
-const PARA = "margin:0; font-size:13.5px; font-weight:500; line-height:1.6; color:var(--fg-muted); text-wrap:pretty;";
-const HEAD = "margin:6px 0 0; font-size:13.5px; font-weight:800; line-height:1.4; color:var(--fg);";
+const LINE = "margin:0; display:flex; gap:8px; align-items:flex-start; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-semibold); line-height:1.55; color:var(--fg); text-wrap:pretty;";
+const PARA = "margin:0; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-medium); line-height:1.6; color:var(--fg-muted); text-wrap:pretty;";
+const HEAD = "margin:6px 0 0; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-heavy); line-height:1.4; color:var(--fg);";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function LegalLines({ l }: { l: any }) {
@@ -26,12 +26,12 @@ export function LegalLines({ l }: { l: any }) {
             <Icon name={"info"} style={st("width:15px;height:15px;flex-shrink:0;margin-block-start:3px;color:var(--fg-muted);")} />
             <span>{l.wdLead}</span>
           </p>
-          <details style={st("border-radius:12px; border:1px solid var(--border); background:var(--surface); padding:10px 12px;")}>
-            <summary className="wv-gi" style={st("cursor:pointer; font-size:13.5px; font-weight:800; color:var(--accent);")}>
+          <details style={st("border-radius:var(--radius-control); border:1px solid var(--border); background:var(--surface); padding:10px 12px;")}>
+            <summary className="wv-gi" style={st("cursor:pointer; font-size:calc(var(--text-sm) + 0.5px); font-weight:var(--weight-heavy); color:var(--accent);")}>
               {l.wdOpen}
             </summary>
             <div style={st("display:flex; flex-direction:column; gap:8px; padding-block-start:10px;")}>
-              <p style={st(`${HEAD}margin:0; font-size:14.5px;`)}>{l.wdTitle}</p>
+              <p style={st(`${HEAD}margin:0; font-size:calc(var(--text-md) + 0.5px);`)}>{l.wdTitle}</p>
               {l.wdNoteOn ? <p style={st(PARA)}>{l.wdNote}</p> : null}
               {(l.sections ?? []).map((s: any) => (
                 <Fragment key={s.k}>

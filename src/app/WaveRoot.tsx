@@ -3,19 +3,28 @@
  * change, and the design's screens drawn from them — the audience site or
  * the box office and door, the sheets over either, and the toast.
  */
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 
 import { AudienceView } from "../view/AudienceView.tsx";
 import { BoxLayersView } from "../view/BoxLayersView.tsx";
 import { OverlaysView } from "../view/OverlaysView.tsx";
 import { StaffView } from "../view/StaffView.tsx";
+import { isRulesScreen, SKIN } from "../view/skin/kit.tsx";
+import { useWornSkin, WornSkin } from "../view/skins/index.ts";
+import { LOOKS } from "../view/skins/looks.ts";
+import { skinOf } from "../view/skins/choose.ts";
 import { st } from "../view/dom.tsx";
 import { boxOf } from "./box.ts";
+import { applyBrandCss, brandCss, packageLook } from "./brand.ts";
+import { useGate } from "./gate.ts";
+import { lookNow, usePreview } from "./skinPreview.ts";
+import { ownerThemeOf } from "./theme.ts";
 import { AUDIENCE, STAFF } from "./sides.ts";
 import { docTitle } from "./title.ts";
 import { renderVals } from "./vals/base.ts";
 import type { WaveApp } from "./wave.ts";
 
+import "./tokens.css";
 import "./wave.css";
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -147,18 +156,43 @@ export function WaveRoot({ app }: { app: WaveApp }) {
       window.removeEventListener("beforeunload", onLeave);
     };
   }, [app]);
+  // A Skin preview's values (a tab the box office's Skin pane opened): the page is drawn again as they come.
+  usePreview();
+  // Behind a customer surface's gate the site draws the gate's screen, and again as the gate moves (`./gate.ts`).
+  useGate();
   const v = renderVals(app);
-  useEffect(() => {
+  const audience = AUDIENCE && app.persona === "audience";
+  // The owner's theme on the audience side (`theme.ts`, a Skin preview's values over the saved row while this tab is
+  // one), held to AA over the skin worn (`brand.ts`); the box office and the door keep the venue's own.
+  const look = audience ? lookNow(app.world()?.settings.look) : null;
+  // The built-in skin the venue chose (`../view/skins/`), on the audience side only: a skin package the install wears
+  // is the look instead (the built-in one comes off), and the box office and the door are staff, which no skin reaches.
+  const loaded = SKIN.useSkin();
+  const skinned = loaded !== null;
+  const worn = audience && !skinned ? skinOf(look?.["skin"] ?? null) : "venue";
+  useWornSkin(worn);
+  const brand = look === null ? null : brandCss(ownerThemeOf(look), loaded === null ? LOOKS[worn] : packageLook(LOOKS.venue, loaded.tokens), { packageWorn: loaded !== null });
+  useLayoutEffect(() => applyBrandCss(brand), [brand]);
+  // Before the paint: the theme's tokens are set on `<html>` (`tokens.css`), where a skin's sit too, never on the
+  // venue's own root, so the first frame is drawn in the theme it was asked in and a skin's dark values win.
+  useLayoutEffect(() => {
     document.documentElement.lang = String(v["langCode"]);
     document.documentElement.dir = String(v["dir"]);
     document.documentElement.dataset["theme"] = String(v["themeAttr"]);
+    // A phone's width or wider, as the screens lay themselves out (a built-in skin's sheet reads it).
+    document.documentElement.dataset["narrow"] = String(v["narrow"] === true);
     document.documentElement.style.background = "var(--bg)";
     // Every screen names itself in the tab (and to a screen reader's page change).
     const title = tabTitle(app);
     if (title !== "" && document.title !== title) document.title = title;
   });
+  // Under a skin, the buyer's sheets and menus over a rules screen (the account menu, sending a ticket, the phone's
+  // ticket panel) are part of it: they keep the venue's own faces too, in a layer that draws no box of its own.
+  const overlays = <OverlaysView v={v} />;
+  const rulesLayer = skinned && AUDIENCE && app.persona === "audience" && isRulesScreen(String(v["view"]));
   return (
-    <div data-wv-root="1" dir={String(v["dir"])} lang={String(v["langCode"])} style={st(String(v["rootStyle"]))}>
+    <WornSkin.Provider value={worn}>
+    <div data-wv-root="1" data-theme={String(v["themeAttr"])} dir={String(v["dir"])} lang={String(v["langCode"])} style={st(String(v["rootStyle"]))}>
       <div style={st(String(v["frameWrap"]))}>
         {AUDIENCE && app.persona === "audience" ? (
           <div data-wv-scroll="1" style={st(String(v["scrollStyle"]))}>
@@ -167,9 +201,16 @@ export function WaveRoot({ app }: { app: WaveApp }) {
         ) : null}
         {STAFF && app.persona === "box" ? <StaffView v={v} /> : null}
         {STAFF && app.persona === "box" ? <BoxLayersView v={v} /> : null}
-        <OverlaysView v={v} />
+        {rulesLayer ? (
+          <div className="wv-rules-layer" data-kit-rules-main="">
+            {overlays}
+          </div>
+        ) : (
+          overlays
+        )}
         <div id="wv-said" className="wv-sr" role="status" aria-live="polite" />
       </div>
     </div>
+    </WornSkin.Provider>
   );
 }

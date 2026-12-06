@@ -37,10 +37,10 @@ afterEach(() => {
 });
 
 describe("the card's screens", () => {
-  it("lists the design's 24: eleven for the audience, thirteen for the box office", () => {
-    expect(DEMO_SCREENS).toHaveLength(24);
-    expect(new Set(DEMO_SCREENS.map((s) => s.id)).size).toBe(24);
-    expect(DEMO_SCREENS.filter((s) => s.persona === "aud" && s.side === "customer")).toHaveLength(11);
+  it("lists the design's 24 and the legal pages' two: thirteen for the audience, thirteen for the box office", () => {
+    expect(DEMO_SCREENS).toHaveLength(26);
+    expect(new Set(DEMO_SCREENS.map((s) => s.id)).size).toBe(26);
+    expect(DEMO_SCREENS.filter((s) => s.persona === "aud" && s.side === "customer")).toHaveLength(13);
     expect(DEMO_SCREENS.filter((s) => s.persona === "box" && s.side === "staff")).toHaveLength(13);
   });
 });

@@ -9,6 +9,7 @@
  * answer. The one thing it works out is when to ask: a hold's end is the
  * order's `held_until`, read against the venue's clock.
  */
+import { browserKey, KEYS } from "../browser-keys.ts";
 import type { OrderWithTickets, Person } from "../data/ports.ts";
 import { isApiError, type Id, type Row } from "../data/wire.ts";
 import { tr } from "../i18n/tr.ts";
@@ -18,6 +19,21 @@ import { pays } from "./vals/event.ts";
 import type { WaveApp } from "./wave.ts";
 import type { Show } from "./world.ts";
 import { focusLater } from "./focus.ts";
+import { gateNow, leaveForHome, setGate } from "./gate.ts";
+
+/**
+ * A sign-in link (or its code) for another of the venue's customer surfaces, refused here having spent nothing
+ * (`409 SURFACE_ELSEWHERE`, Adminium 0.3.83+): the site goes to that surface's address, `path` after it (`c#<token>`,
+ * where the same link opens; `my-tickets`, where the same code is typed). True when it is leaving.
+ */
+function elsewhere(error: unknown, path: string): boolean {
+  if (!isApiError(error) || error.code !== "SURFACE_ELSEWHERE") return false;
+  const home = error.params["home"];
+  return leaveForHome(typeof home === "string" ? home : null, path);
+}
+
+/** Signed in, and not on the list of the surface for invited guests: the gate says so (`./gate.ts`). */
+const notInvited = (error: unknown): boolean => isApiError(error) && error.code === "SURFACE_NOT_MEMBER";
 
 /** How the buyer pays: online now (on Adminium's pay page), at the door, or by bank transfer. */
 export type PayWay = "now" | "door" | "transfer";
@@ -29,7 +45,8 @@ export type PayWay = "now" | "door" | "transfer";
 export type PayStep = "taking" | "checking" | "confirming" | "unfinished";
 
 /** Where a tab going to the pay page keeps which order it is paying: the pay page sends it back to `/o`, bare. */
-const PAY_MARK = "wv.paying";
+/** An order on its way through the pay page, per install (`../browser-keys.ts`). */
+const PAY_MARK = (): string => browserKey(KEYS.paying);
 /** A mark older than this is from another visit: nothing to come back to. */
 const PAY_MARK_MS = 3 * 3_600_000;
 /**
@@ -56,14 +73,14 @@ function tabStore(): Storage | null {
 }
 function keepPayMark(mark: PayMark): void {
   try {
-    tabStore()?.setItem(PAY_MARK, JSON.stringify(mark));
+    tabStore()?.setItem(PAY_MARK(), JSON.stringify(mark));
   } catch {
     // Storage refused: coming back opens the venue's front page.
   }
 }
 function readPayMark(now: number): PayMark | null {
   try {
-    const raw = tabStore()?.getItem(PAY_MARK);
+    const raw = tabStore()?.getItem(PAY_MARK());
     if (raw === null || raw === undefined) return null;
     const m = JSON.parse(raw) as Partial<PayMark>;
     if ((typeof m.orderId !== "number" && typeof m.orderId !== "string") || (m.via !== "link" && m.via !== "me") || typeof m.at !== "number" || now - m.at > PAY_MARK_MS) return null;
@@ -74,7 +91,7 @@ function readPayMark(now: number): PayMark | null {
 }
 function dropPayMark(): void {
   try {
-    tabStore()?.removeItem(PAY_MARK);
+    tabStore()?.removeItem(PAY_MARK());
   } catch {
     // Nothing kept.
   }
@@ -165,6 +182,11 @@ export class Buyer {
   private readonly app: WaveApp;
   private person: Person | null = null;
   private personAsked = false;
+  /**
+   * The address a sign-in on this page was made with, while the surface (for invited guests) keeps it out: the gate
+   * says who is signed in. Null when it is not known (a link opened here names nobody until it is read).
+   */
+  outsider: string | null = null;
 
   constructor(app: WaveApp) {
     this.app = app;
@@ -306,7 +328,8 @@ export class Buyer {
     try {
       // The price the buyer saw, asked again for exactly this order: the create refuses another one.
       const quote = await this.port.quote(body);
-      const made = await this.port.buy({ ...body, expect: { total: Number(quote.data["total"] ?? 0) } }, co.clientKey);
+      // The version of the venue's legal texts the page shows goes with the hold (where the install takes one).
+      const made = await this.port.buy({ ...body, expect: { total: Number(quote.data["total"] ?? 0) }, legalVersion: w.legal.version }, co.clientKey);
       if (made.link !== undefined) await this.port.openOrder(made.link.token);
       const order = made.data;
       const opts = this.payOptions(show, lines);
@@ -340,6 +363,7 @@ export class Buyer {
       this.setCo({ busy: false, errs: { hold: tr("We couldn't reach the box office just now. Try again.") } });
       return;
     }
+    if (error.code === "LEGAL_VERSION_MOVED") return this.legalMoved();
     const p = error.params;
     if (error.code === "PUBLIC_SOLD_OUT" || error.code === "CAPACITY_FULL") {
       // Which type ran short: the refusal names the line; what is left of it is the public count, when little is.
@@ -470,6 +494,9 @@ export class Buyer {
         ...(Object.keys(co.orderAnswers).length > 0 ? { answers: co.orderAnswers } : {}),
         // Sent only when ticked: an order that needs no ask gets nothing new, and an older install nothing it can't take.
         ...(co.early ? { early_start: true } : {}),
+        // "Order and pay" accepts the legal texts the page shows now (a newer version than the hold's is taken and
+        // stamped again; the door sends it only where the install takes it).
+        legalVersion: w.legal.version,
       }, via);
       // Adminium works the need out again on every write: a course that came to need the ask since the hold says so.
       if (earlyNeeded(kept) && !co.early) return this.askEarly(kept);
@@ -485,6 +512,8 @@ export class Buyer {
       this.after(moved, co);
     } catch (error) {
       const c = isApiError(error) ? error.code : null;
+      // The venue published new legal texts while the buyer was ordering: nothing moved on, the texts are read again.
+      if (c === "LEGAL_VERSION_MOVED") return this.legalMoved();
       // Refused for want of the early-start ask (Adminium's own rule): said on the box, never as a lost hold. The
       // public door names no rule, so the order is read again to tell.
       if (c === "STATE_MOVE_REFUSED" && isApiError(error) && (error.params["requires"] === "early_start_missing" || error.params["column"] === "early_start_missing")) return this.askEarly({ early_start_needed: 1 });
@@ -498,6 +527,17 @@ export class Buyer {
       }
       this.setCo({ busy: false, errs: { confirm: tr("We couldn't confirm that just now. Try again.") } });
     }
+  }
+
+  /**
+   * Adminium said the legal texts the page showed have moved on (the venue published a newer version, and the one
+   * shown is past its two hours): nothing is ordered yet. The texts are read again while the button stays busy, then
+   * the page says so above the button, with the pages linked, and the next press sends the new number.
+   */
+  private async legalMoved(): Promise<void> {
+    await this.app.rereadLegal();
+    this.setCo({ busy: false, errs: { legal: "moved" } });
+    focusLater("co-moved", 40);
   }
 
   /** The order needs the early-start ask the box did not give: the box shows, with its error, and takes the focus. */
@@ -931,6 +971,10 @@ export class Buyer {
       const p = await this.port.verify(si.email.trim(), code);
       this.signedInAs(p);
     } catch (error) {
+      // The code of a link for another of the venue's surfaces: typed again there.
+      if (elsewhere(error, "my-tickets")) return;
+      // Signed in, but the surface is for invited guests and this address is not on its list: the gate says so.
+      if (notInvited(error)) return this.keptOut(si.email.trim());
       const c = isApiError(error) ? error.code : null;
       const tries = isApiError(error) && typeof error.params["tries"] === "number" ? error.params["tries"] : null;
       const err: Si["err"] = c === "PUBLIC_CODE_EXPIRED" ? "expired" : c === "PUBLIC_CLAIM_LOCKED" ? "many" : c === "PUBLIC_CODE_LOCKED" ? (tries === 0 ? "many" : "locked") : tries === 0 ? "many" : "wrong";
@@ -942,14 +986,43 @@ export class Buyer {
     try {
       const p = await this.port.openSignIn(token);
       this.signedInAs(p);
-    } catch {
+    } catch (error) {
+      // A link for another of the venue's surfaces: opened there, still unspent.
+      if (elsewhere(error, `c#${token}`)) return;
+      if (notInvited(error)) return this.keptOut(null);
       this.app.go("signin", { si: { ...blankSi(), step: "code", err: "expired" } });
     }
   }
+  /** Signed in on a surface for invited guests that does not have this address: its gate, saying who. */
+  private keptOut(email: string | null): void {
+    this.outsider = email === "" ? null : email;
+    setGate("not-member");
+    this.app.go("home", { si: blankSi() });
+  }
+  /**
+   * "Sign in with another address", from the gate of a surface for invited guests: signed out here, the surface's
+   * sign-in asked for again (and the page read again once someone is signed in).
+   */
+  async signInAgain(): Promise<void> {
+    await this.port.signOut().catch(() => undefined);
+    this.outsider = null;
+    this.setPerson(null);
+    setGate("sign-in");
+    this.app.goSignIn();
+  }
   private signedInAs(p: Person): void {
     const then = this.s.si.then;
+    // Signed in behind the sign-in gate: the gate is lifted and the site read again as this person may see it (one
+    // the surface's list does not have is told so by the next refusal).
+    const lifted = gateNow() === "sign-in";
+    if (lifted) {
+      setGate(null);
+      this.app.refresh("aud:");
+    }
+    this.outsider = null;
     this.setPerson(p);
-    this.app.go("tickets", { si: blankSi() });
+    // Let in past the gate: the site they asked for, What's on; else their tickets, as always.
+    this.app.go(lifted ? "home" : "tickets", { si: blankSi() });
     this.app.toast(tr("Signed in as {email}", { email: p.email }), "log-in");
     if (then === "forget") setTimeout(() => this.app.openSheet("delAcct"), 120);
   }
@@ -1126,10 +1199,17 @@ export class Buyer {
     if (c.token === null || c.busy) return;
     this.app.setState({ confirm: { ...c, busy: true } });
     try {
-      await this.port.confirmTransfer(c.token);
-      this.app.setState({ confirm: { ...this.s.confirm, busy: false, done: true } });
+      // "Order and pay" here makes the duty to pay: it accepts the legal texts this page shows.
+      await this.port.confirmTransfer(c.token, this.app.world()?.legal.version ?? null);
+      this.app.setState({ confirm: { ...this.s.confirm, busy: false, done: true, moved: false } });
       this.app.refresh("aud:");
-    } catch {
+    } catch (error) {
+      if (isApiError(error) && error.code === "LEGAL_VERSION_MOVED") {
+        await this.app.rereadLegal();
+        this.app.setState({ confirm: { ...this.s.confirm, busy: false, moved: true } });
+        focusLater("cf-moved", 40);
+        return;
+      }
       this.app.setState({ confirm: { ...this.s.confirm, busy: false } });
       this.app.refresh("aud:confirm:");
     }

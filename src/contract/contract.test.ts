@@ -33,6 +33,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { COLUMNS, resolveSample } from "../data/sampleRows.ts";
 import { DEMO_BUNDLE, DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
+import { DemoAdminium } from "../demo/adminium.ts";
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { AdminiumStaff } from "../data/adminiumStaff.ts";
 import { cancelLeft, cancelRun } from "../data/boxSteps.ts";
@@ -52,6 +53,18 @@ const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", p
 
 /** The sample as the demo's loader resolves it: what every engine must hold. */
 const SAMPLE = resolveSample(DEMO_BUNDLE, { now: DEMO_START, zone: DEMO_ZONE, locale: "en-US", currency: DEMO_CURRENCY });
+/**
+ * The one checkout the sample holds for minutes, not hours (`WV-S8815`, held 4 minutes from the add), as the demo has
+ * it once its hold has run out: the totals it held go back to nothing. Adding the sample takes longer than 4 minutes
+ * on a loaded Postgres or MySQL, so every engine reads it after its hold (the clock moved past it), never in a race.
+ */
+const RUN_OUT = (() => {
+  const demo = new DemoAdminium();
+  const number = "WV-S8815";
+  const end = Date.parse(String(demo.world.all("orders").find((o) => o["number"] === number)!["held_until"]));
+  demo.advanceTo(end + 60_000);
+  return demo.world.all("orders").find((o) => o["number"] === number)!;
+})();
 
 describe.skipIf(why !== null)(`the contract with a built Adminium${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
@@ -134,6 +147,15 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         ok(added, added.status === 202 ? 202 : 200);
         // Postgres and MySQL take several minutes over the 4,500 rows and their rules.
         await until(async () => (ok(await staff.get<{ loaded: boolean }>("/api/v1/apps/events/sample-data")).loaded ? true : undefined), "the sample to be added", 900_000);
+        // WV-S8815's hold ends 4 minutes after the add; whether its timed move had run by now was a race with the
+        // engine's speed. Move the clock a minute past it (never back) and read on once the move has run (Adminium
+        // makes the moves come due once a minute). Asked by its number alone, as the box office asks, and a dropped
+        // connection is asked again.
+        const end = (await rows("orders")).find((o) => o["number"] === RUN_OUT["number"])!["held_until"];
+        await moveClock(Date.parse(String(end).replace(" ", "T").replace(/(?<!Z|[+-]\d\d:?\d\d)$/, "Z")) + 60_000);
+        const box = await staffPort(ADMIN);
+        const shortHold = async () => (await box.list("orders", { where: [{ column: "number", eq: RUN_OUT["number"] }] })).rows[0]?.["status"];
+        await until(async () => ((await shortHold().catch(() => undefined)) === "expired" ? true : undefined), "WV-S8815's hold to run out", 240_000);
         const events = await rows("events");
         for (const expected of SAMPLE["events"]!) {
           const event = events.find((e) => e["name"] === expected["name"])!;
@@ -142,7 +164,8 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           }
         }
         const orders = await rows("orders");
-        for (const expected of SAMPLE["orders"]!) {
+        for (const sampled of SAMPLE["orders"]!) {
+          const expected = sampled["number"] === RUN_OUT["number"] ? RUN_OUT : sampled;
           const order = orders.find((o) => o["number"] === expected["number"])!;
           expect(order["status"], String(expected["number"])).toBe(expected["status"]);
           for (const column of ["subtotal", "discount", "total", "paid_in", "collected", "refunded", "balance"]) {
@@ -157,9 +180,9 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         });
         expect(wrong.map((t) => t["code"])).toEqual([]);
         expect(SAMPLE["tickets"]!.filter((t) => t["doors_at"] === null || t["show_id"] !== t["event_id"])).toEqual([]);
-      }, 1_000_000);
+      }, 1_200_000);
 
-      it("counts Neon Circuit's pools for the box office: Standard 14 left, 3 held", async (ctx) => {
+      it("counts Neon Circuit's pools for the box office: Standard 17 left, none held", async (ctx) => {
         needsWrites(() => ctx.skip());
         const events = await rows("events");
         const neon = events.find((e) => e["name"] === "Neon Circuit")!;
@@ -167,13 +190,8 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const types = await rows("ticket_types");
         const standard = String(types.find((t) => t["event_id"] === neon.id && t["name"] === "Standard")!.id);
         const pool = answer.find((c) => c.id === standard)!;
-        // For the box office, taken includes what checkouts hold. WV-S8815's hold is 10 minutes from 16:30:
-        // an engine that took longer to add the sample has let it go already.
-        const hold = (await rows("orders")).find((o) => o["number"] === "WV-S8815")!;
-        // A hold counts until its end, whether or not its timed move has run yet: judged on the server's clock.
-        const serverNow = Date.parse(ok(await staff.get<{ now: string }>("/apps/events/staff/surface-config.json")).now);
-        const held = hold["status"] === "held" && Date.parse(String(hold["held_until"])) > serverNow ? 3 : 0;
-        expect([pool.size, pool.taken - (pool.held ?? 0), pool.held ?? 0]).toEqual([260, 243, held]);
+        // For the box office, taken includes what checkouts hold; WV-S8815's 3 went back when its hold ran out (above).
+        expect([pool.size, pool.taken - (pool.held ?? 0), pool.held ?? 0]).toEqual([260, 243, 0]);
       }, 60_000);
 
       it("draws the Overview at 16:30 as the dashboard asks for it: every card's figures from the sample", async (ctx) => {
@@ -202,12 +220,9 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const counts = (row: Json) => row["sold"] as { taken: number; held: number; size: number };
         // The season's four figures.
         expect([value("sold"), money(value("owed-door")), money(value("awaiting")), money(value("refunds"))]).toEqual([1572, "6391.00", "1172.00", "2376.00"]);
-        // Tonight: Neon Circuit, 388 of 414 (and WV-S8815's 3 held while its hold runs), $336.00 at the door, 22 on the guest list.
-        const hold = (await rows("orders")).find((o) => o["number"] === "WV-S8815")!;
-        const serverNow = Date.parse(ok(await staff.get<{ now: string }>("/apps/events/staff/surface-config.json")).now);
-        const held = hold["status"] === "held" && Date.parse(String(hold["held_until"])) > serverNow ? 3 : 0;
+        // Tonight: Neon Circuit, 388 of 414 (WV-S8815's hold has run out), $336.00 at the door, 22 on the guest list.
         const tonight = listOf("tonight");
-        expect(tonight.map((r) => [r["name"], counts(r).taken - counts(r).held, counts(r).held, counts(r).size])).toEqual([["Neon Circuit", 388, held, 414]]);
+        expect(tonight.map((r) => [r["name"], counts(r).taken - counts(r).held, counts(r).held, counts(r).size])).toEqual([["Neon Circuit", 388, 0, 414]]);
         expect([money(value("tonight-door")), value("tonight-guests")]).toEqual(["336.00", 22]);
         // What needs a person.
         expect(listOf("overdue").map((r) => [r["number"], money(r["balance"])])).toEqual([["WV-S8793", "72.00"], ["WV-S8795", "72.00"], ["WV-S8797", "60.00"]]);
@@ -316,6 +331,21 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
       // ── the evening, through the app's own doors (the ports the screens use) ──────────────
 
       const venueAt = (local: string) => Date.parse(`${local}:00-04:00`);
+      /**
+       * A burst Adminium's public limits refused is the limit's, not the contract's: the audience's door waits it out
+       * as long as the answer asks (its buckets are a minute's, per address, and every step before shares them; a
+       * runner faster than the PC spends a write or link budget before a minute is out), as the harness's own calls
+       * do. A refused request was not made, so asking again is the same request. No limit is raised.
+       */
+      const patient = async (send: () => Promise<Response>): Promise<Response> => {
+        for (let attempt = 0; ; attempt += 1) {
+          const res = await send();
+          if (res.status !== 429 || attempt >= 4) return res;
+          const asked = Number(res.headers.get("retry-after"));
+          console.info(`[contract, ${engine}] the public limit asked to wait ${Number.isFinite(asked) ? String(asked) : "?"} s`);
+          await new Promise((resolve) => setTimeout(resolve, Number.isFinite(asked) && asked > 0 ? Math.min(asked, 70) * 1_000 + 250 : 5_000));
+        }
+      };
       /** The audience's own door, as a page on the server's origin opens it. */
       const audience = async (sent?: Map<string, string>) => {
         const served = ok(await new Caller(server.base).get<{ publishableKey: string; publicKeys: Record<string, string>; tables: Record<string, string>; addOns?: Record<string, unknown> }>("/apps/events/customer/surface-config.json"));
@@ -326,7 +356,7 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           // The session each key carried, for a test to send again by hand.
           const session = headers.get("x-adminium-public-session");
           if (sent !== undefined && session !== null) sent.set(headers.get("authorization") ?? "", session);
-          return fetch(input, { ...init, headers });
+          return patient(() => fetch(input, { ...init, headers }));
         }) as typeof fetch;
         return new AdminiumAudience({ baseUrl: server.base, publishableKey: served.publishableKey, publicKeys: served.publicKeys, tables: served.tables, receipts: served.addOns?.["invoices"] !== undefined }, { storage: null, fetch: originFetch });
       };
@@ -1611,9 +1641,20 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
           const both = await Promise.allSettled([box.sendBroadcast(waiting.id, {}, to), box.sendBroadcast(waiting.id, {}, to)]);
           expect(both.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
           // Adminium answers the second claim that the message is going out already; the box office says someone else is sending it.
-          const second = (both.find((r) => r.status === "rejected") as PromiseRejectedResult).reason as unknown;
-          expect(second).toMatchObject({ code: "STATE_UNCHANGED", params: { column: "status", state: "sending" } });
-          expect(sentByAnother(second)).toBe(true);
+          const second = (both.find((r) => r.status === "rejected") as PromiseRejectedResult).reason as { code?: string; params?: Record<string, unknown> };
+          // Which way the second loses is the runner's timing: it reads the row before the first claims it and its own
+          // claim is refused while the row is sending; or it reads the row once claimed, takes the stopped-part-way
+          // path and is refused at the end, the row sent; or it meets the first's emails mid-write and its read of
+          // them stops (`TOO_MANY_ROWS`). Each way the message goes out once, to each person once (below).
+          expect(["STATE_UNCHANGED", "TOO_MANY_ROWS"]).toContain(second.code);
+          if (second.code === "STATE_UNCHANGED") {
+            expect(second.params).toMatchObject({ column: "status" });
+            expect(["sending", "sent"]).toContain(second.params?.["state"]);
+            expect(sentByAnother(second)).toBe(true);
+          }
+          expect((await box.list("broadcasts", { where: [{ column: "id", eq: waiting.id }] })).rows[0]?.["status"]).toBe("sent");
+          const reached = (await box.list("messages", { where: [{ column: "broadcast_id", eq: waiting.id }] })).rows.map((m) => String(m["to_address"]));
+          expect(new Set(reached).size).toBe(reached.length);
           expect((await box.list("messages", { where: [{ column: "broadcast_id", eq: waiting.id }] })).total).toBe(3);
           // One that stopped part-way (claimed, one email written): finishing it writes the other two.
           const part = await box.broadcast({ event_id: show.id, audience: "everyone", template: "other", subject: "Set times", body: "Up.", people: 3, order_count: 3 }, [], false);

@@ -68,13 +68,13 @@ function panelVals(app: WaveApp, w: World, r: Reading): V {
     const noWay = t.price > 0 && p.length === 0 && st === "on";
     const low = st === "on" && typeof l === "number";
     let stateTxt = "";
-    let stateStyle = "font-size:13px; font-weight:800; color:var(--fg-muted);";
+    let stateStyle = "font-size:var(--text-sm); font-weight:var(--weight-heavy); color:var(--fg-muted);";
     let note = "";
-    let noteStyle = "font-size:12.5px; font-weight:700; color:var(--fg-subtle); line-height:1.45;";
-    const info = "font-size:12.5px; font-weight:800; color:var(--info); line-height:1.45;";
+    let noteStyle = "font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--fg-subtle); line-height:1.45;";
+    const info = "font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-heavy); color:var(--info); line-height:1.45;";
     if (st === "soldout") {
       stateTxt = tr("Sold out");
-      stateStyle = "font-size:13px; font-weight:800; color:var(--danger);";
+      stateStyle = "font-size:var(--text-sm); font-weight:var(--weight-heavy); color:var(--danger);";
     }
     if (st === "soon") {
       const opens = t.salesStart ?? ev.onSaleAt ?? n;
@@ -83,7 +83,7 @@ function panelVals(app: WaveApp, w: World, r: Reading): V {
       else {
         note = tr("On sale {date} {time}", { date: fD(opens), time: fT(opens) });
         stateTxt = tr("in {span}", { span: dur(opens - n) });
-        stateStyle = "font-family:var(--mono); font-size:12.5px; font-weight:700; color:var(--info);";
+        stateStyle = "font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); color:var(--info);";
       }
     }
     if (note === "" && t.admits.length > 1) note = t.admits.length === 2 ? tr("One ticket, in both days") : tr("One ticket, every day");
@@ -268,8 +268,8 @@ function panelVals(app: WaveApp, w: World, r: Reading): V {
         : "display:none;"
       : "position:sticky; inset-block-start:84px; align-self:start;",
     box: nar
-      ? "display:flex; flex-direction:column; gap:14px; padding:12px 18px 22px; background:var(--surface); border-radius:22px 22px 0 0; border-block-start:1px solid var(--border-strong); box-shadow:0 -20px 50px -20px rgba(0,0,0,.5);"
-      : "display:flex; flex-direction:column; gap:14px; padding:20px; background:var(--surface); border:1px solid var(--border); border-radius:20px; box-shadow:0 24px 50px -30px rgba(10,10,25,.45);",
+      ? "display:flex; flex-direction:column; gap:14px; padding:12px 18px 22px; background:var(--surface); border-radius:calc(var(--radius-card) + 4px) calc(var(--radius-card) + 4px) 0 0; border-block-start:1px solid var(--border-strong); box-shadow:var(--wv-panel-sheet-shadow);"
+      : "display:flex; flex-direction:column; gap:14px; padding:20px; background:var(--surface); border:1px solid var(--border); border-radius:calc(var(--radius-card) + 2px); box-shadow:var(--wv-panel-shadow);",
   };
 }
 
@@ -307,8 +307,8 @@ function timetableVals(app: WaveApp, w: World, fest: Show): V {
         ? tr("Unstar {act} — {room}, {day} {from} to {to}", { act: a.name, room: roomName(a.roomId), day: fD(a.start), from: fT(a.start), to: fT(a.end) })
         : tr("Star {act} — {room}, {day} {from} to {to}", { act: a.name, room: roomName(a.roomId), day: fD(a.start), from: fT(a.start), to: fT(a.end) }),
       star: () => app.toggleStar(actKey(a.id)),
-      starStyle: `width:30px; height:30px; flex-shrink:0; border-radius:8px; border:0; display:flex; align-items:center; justify-content:center; background:transparent; color:${on ? "var(--accent)" : "var(--fg-subtle)"};${on ? "fill:currentColor;" : ""}`,
-      style: `position:absolute; inset-inline:4px; inset-block-start:${String(top + 2)}px; height:${String(h)}px; overflow:hidden; display:flex; flex-direction:column; gap:4px; padding-block:7px; padding-inline:10px 6px; border-radius:11px; border:1px solid ${c !== undefined ? "var(--warn)" : on ? "var(--accent)" : "var(--border-strong)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"};`,
+      starStyle: `width:30px; height:30px; flex-shrink:0; border-radius:calc(var(--radius-control) - 4px); border:0; display:flex; align-items:center; justify-content:center; background:transparent; color:${on ? "var(--accent)" : "var(--fg-subtle)"};${on ? "fill:currentColor;" : ""}`,
+      style: `position:absolute; inset-inline:4px; inset-block-start:${String(top + 2)}px; height:${String(h)}px; overflow:hidden; display:flex; flex-direction:column; gap:4px; padding-block:7px; padding-inline:10px 6px; border-radius:calc(var(--radius-control) - 1px); border:1px solid ${c !== undefined ? "var(--warn)" : on ? "var(--accent)" : "var(--border-strong)"}; background:${on ? "var(--accent-soft)" : "var(--surface)"};`,
     };
   };
   const dayNums = [...new Set(timed.map((a) => a.day))].sort();
@@ -320,13 +320,13 @@ function timetableVals(app: WaveApp, w: World, fest: Show): V {
     on: cur === d,
     pressed: cur === d ? "true" : "false",
     go: () => app.setState({ festDay: d }),
-    style: `min-height:34px; padding:0 14px; border-radius:9px; border:0; cursor:pointer; font-family:var(--mono); font-size:12.5px; font-weight:700; background:${cur === d ? "var(--surface)" : "transparent"}; color:${cur === d ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${cur === d ? "0 1px 3px rgba(0,0,0,.12)" : "none"};`,
+    style: `min-height:34px; padding:0 14px; border-radius:calc(var(--radius-control) - 3px); border:0; cursor:pointer; font-family:var(--app-font-mono); font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-bold); background:${cur === d ? "var(--surface)" : "transparent"}; color:${cur === d ? "var(--fg)" : "var(--fg-muted)"}; box-shadow:${cur === d ? "var(--wv-seg-shadow)" : "none"};`,
   }));
   const nowMins = localMins(n);
   const nowOn = sameDay(n, dayAt(cur)) && nowMins >= from && nowMins <= to;
   const hours = [];
   for (let h = from / 60; h <= to / 60; h += 1) {
-    hours.push({ k: `${String(h).padStart(2, "0")}:00`, style: `position:absolute; inset-inline-start:0; inset-block-start:${String(((h * 60 - from) / 60) * px - 7)}px; font-family:var(--mono); font-size:11px; font-weight:600; color:var(--fg-subtle);` });
+    hours.push({ k: `${String(h).padStart(2, "0")}:00`, style: `position:absolute; inset-inline-start:0; inset-block-start:${String(((h * 60 - from) / 60) * px - 7)}px; font-family:var(--app-font-mono); font-size:var(--text-2xs); font-weight:var(--weight-semibold); color:var(--fg-subtle);` });
   }
   const roomIds = [...new Set(timed.map((a) => a.roomId))].filter((x): x is Id => x !== null);
   const columns = roomIds.map((id) => ({ id, name: roomName(id), acts: timed.filter((a) => a.day === cur && a.roomId === id).map(block) }));
@@ -430,7 +430,7 @@ export function eventVals(app: WaveApp, w: World, show: Show | null, _v: V): V {
     name: a.name,
     short: a.name,
     time: `${fT(a.start)}–${fT(a.end)}`,
-    style: `position:absolute; inset-block:4px; inset-inline-start:calc(${(((a.start! - t0) / (t1 - t0)) * 100).toFixed(2)}% + 2px); width:calc(${(((a.end! - a.start!) / (t1 - t0)) * 100).toFixed(2)}% - 4px); border-radius:9px; display:flex; align-items:center; padding-inline:10px; overflow:hidden; white-space:nowrap; font-size:12.5px; font-weight:800; background:${i === timed.length - 1 ? "var(--accent)" : "var(--surface-3)"}; color:${i === timed.length - 1 ? "var(--accent-fg)" : "var(--fg)"};`,
+    style: `position:absolute; inset-block:4px; inset-inline-start:calc(${(((a.start! - t0) / (t1 - t0)) * 100).toFixed(2)}% + 2px); width:calc(${(((a.end! - a.start!) / (t1 - t0)) * 100).toFixed(2)}% - 4px); border-radius:calc(var(--radius-control) - 3px); display:flex; align-items:center; padding-inline:10px; overflow:hidden; white-space:nowrap; font-size:calc(var(--text-xs) + 0.5px); font-weight:var(--weight-heavy); background:${i === timed.length - 1 ? "var(--accent)" : "var(--surface-3)"}; color:${i === timed.length - 1 ? "var(--accent-fg)" : "var(--fg)"};`,
   }));
   const acts = show.acts.length > 0 ? show.acts.map((a) => a.name) : [show.name];
   const kindSame = w.shows

@@ -1,0 +1,140 @@
+/*
+ * The audience side's own classes, on the venue's tokens (`../app/tokens.css`):
+ * the slots' wrapper and the contract button's layout and states. The
+ * contract button's face, colours and corners are the skin kit's
+ * (`@adminiumjs/skin-kit/contract.css`, imported before this), read through
+ * the venue's own `--app-contract-*`; these lay it out as the venue's main
+ * press was drawn (`btnP`), without its letter-spacing, which the kit's lock
+ * sets to normal.
+ */
+.wv-slot { display: contents; }
+
+.wv-contract { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 0; font-size: calc(var(--text-md) + 0.5px); font-weight: var(--weight-heavy); cursor: pointer; transition: filter .13s ease; }
+.wv-contract--full { width: 100%; min-height: 54px; font-size: calc(var(--text-base) + 1px); }
+.wv-contract--start { align-self: flex-start; }
+.wv-contract .kit-contract-icon { display: inline-flex; }
+.wv-contract:hover:not([aria-disabled="true"]) { filter: brightness(1.1); }
+/* Pressed, checked or confirming: dimmed as the venue dimmed a pressed button, and still in the tab order. */
+.wv-contract[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
+/* The kit's own ring (an outline in the button's colour) is the contract button's focus, not the page's. */
+.wv-contract:focus-visible { box-shadow: none !important; }
+
+/*
+ * Under a skin. What's on, the header, the footer and the phone's tab bar sit in the page's scroller: it is the
+ * container the skin contract names (`venue`), the only one a skin's `@container` rule may ask for its width. The
+ * sheets, menus and the toast are drawn beside it (`OverlaysView`), so they never scroll with the page.
+ */
+[data-wv-scroll] { container: venue / inline-size; }
+/* The buyer's sheets and menus over a rules screen sit in one layer that draws no box of its own. */
+.wv-rules-layer { display: contents; }
+/* A skin's icon: the venue's own, sized to the words beside it. In a layer before the skin's, so its own class wins. */
+@layer wv-skin-base {
+  .wv-skin-icon { display: inline-flex; inline-size: 1.15em; block-size: 1.15em; vertical-align: -0.15em; }
+}
+
+/*
+ * The venue's legal parts (`legal.tsx`), outside every slot: the band after the footer (above the phone's tab bar),
+ * a legal page and "Cancel a contract" (rules screens, in the locked faces), "How your contract is made" and the
+ * lines just above a contract button. A built-in look may restyle these classes; a skin's own rules never reach them.
+ */
+.wv-band { flex-shrink: 0; border-block-start: 1px solid var(--border); background: var(--surface-2); }
+.wv-band-in { max-width: 1280px; margin-inline: auto; padding: 12px 32px 14px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.wv-band-link { display: inline-flex; align-items: center; min-height: 32px; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-bold); color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-control); }
+.wv-band-link:hover { text-decoration-color: currentColor; }
+.wv-band-link[aria-current="page"] { color: var(--accent); text-decoration-color: currentColor; }
+@container venue (max-width: 759px) {
+  .wv-band-in { padding: 10px 16px 12px; }
+  .wv-legal-page { padding: 32px 16px 56px; }
+}
+
+.wv-legal-page { width: 100%; max-width: 760px; margin-inline: auto; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 18px; font-family: var(--app-font-text); }
+.wv-legal-title { margin: 0; font-size: calc(var(--text-3xl) + 2px); font-weight: var(--weight-heavy); letter-spacing: -.04em; line-height: 1.05; text-wrap: balance; }
+.wv-legal-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-bold); cursor: pointer; }
+.wv-legal-text { display: flex; flex-direction: column; gap: 10px; font-size: var(--text-base); font-weight: var(--weight-medium); line-height: 1.65; color: var(--fg-muted); text-wrap: pretty; overflow-wrap: anywhere; }
+.wv-legal-text p, .wv-legal-text ul, .wv-legal-text ol { margin: 0; }
+.wv-legal-text ul, .wv-legal-text ol { padding-inline-start: 22px; display: flex; flex-direction: column; gap: 4px; }
+.wv-legal-h { margin: 10px 0 0; font-size: calc(var(--text-lg) + 1px); font-weight: var(--weight-heavy); letter-spacing: -.02em; line-height: 1.25; color: var(--fg); }
+.wv-legal-a { color: var(--accent); font-weight: var(--weight-bold); text-decoration: underline; text-underline-offset: 2px; }
+.wv-legal-none, .wv-legal-lead { margin: 0; font-size: var(--text-base); font-weight: var(--weight-semibold); line-height: 1.6; color: var(--fg); }
+.wv-legal-note { margin: 0; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-medium); color: var(--fg-muted); }
+.wv-legal-form { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: var(--radius-control); border: 1px solid var(--border); background: var(--surface); font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-medium); line-height: 1.6; color: var(--fg-muted); }
+.wv-legal-form p { margin: 0; }
+.wv-legal-form .wv-legal-h { margin: 0; }
+.wv-legal-read { margin: 0; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-medium); line-height: 1.55; color: var(--fg-muted); }
+
+.wv-steps { display: flex; flex-direction: column; gap: 10px; }
+.wv-steps-title { margin: 12px 0 0; font-size: calc(var(--text-xl) + 1px); font-weight: var(--weight-heavy); letter-spacing: -.025em; line-height: 1.2; color: var(--fg); }
+.wv-steps .wv-legal-text { font-size: calc(var(--text-sm) + 0.5px); }
+.wv-steps--fold { gap: 0; border-radius: var(--radius-control); border: 1px solid var(--border); background: var(--surface); padding: 10px 12px; }
+.wv-steps--fold[open] { gap: 10px; }
+.wv-steps-sum { cursor: pointer; min-height: 24px; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-heavy); color: var(--accent); }
+.wv-before { display: flex; flex-direction: column; gap: 10px; }
+.wv-terms-moved { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: calc(var(--radius-control) + 2px); background: var(--warn-soft); color: var(--fg); font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-semibold); line-height: 1.55; }
+
+.wv-cx { display: flex; flex-direction: column; gap: 16px; max-width: 560px; }
+.wv-cx-field { display: flex; flex-direction: column; gap: 6px; }
+.wv-cx-scope { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+.wv-cx-scope legend { padding: 0; margin-block-end: 6px; }
+.wv-cx-radio { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: var(--text-base); font-weight: var(--weight-semibold); color: var(--fg); cursor: pointer; }
+.wv-cx-radio input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--accent); }
+.wv-cx-rows { margin: 0; display: grid; gap: 1px; border-radius: calc(var(--radius-control) + 2px); overflow: hidden; border: 1px solid var(--border); background: var(--border); }
+.wv-cx-row { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px; background: var(--surface-2); }
+.wv-cx-row dt { font-size: calc(var(--text-2xs) + 0.5px); font-weight: var(--weight-heavy); letter-spacing: .1em; text-transform: uppercase; color: var(--fg-subtle); }
+.wv-cx-row dd { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--fg); overflow-wrap: anywhere; }
+.wv-cx-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/*
+ * The owner's own parts of the chrome (contract 1.2; `skin/owner.tsx`), as the venue draws them: the announcement above
+ * the header on the accent (its words and its link in the accent's own words, the focus ring too), the footer's own
+ * lines in the © line's place and the pages elsewhere under them.
+ */
+.wv-ann { flex-shrink: 0; background: var(--accent); color: var(--accent-fg); }
+.wv-ann-in { max-width: 1280px; margin: 0 auto; padding: 8px 32px; font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-semibold); line-height: 1.5; text-align: center; }
+.wv-ann-link { color: inherit; font-weight: var(--weight-heavy); text-decoration: underline; text-underline-offset: 3px; }
+@container venue (max-width: 759px) { .wv-ann-in { padding: 8px 16px; } }
+[data-on="accent"] :focus-visible { box-shadow: 0 0 0 2px var(--accent-fg) !important; }
+[data-on="accent-2"] :focus-visible { box-shadow: 0 0 0 2px var(--accent-2-fg) !important; }
+.wv-own-lines { display: flex; flex-direction: column; gap: 2px; font-size: calc(var(--text-xs) + 0.5px); font-weight: var(--weight-semibold); color: var(--fg-muted); line-height: 1.5; }
+.wv-social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.wv-social-link { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-control); }
+
+/* A Skin preview's band (`PreviewBand.tsx`): across the top of a tab the box office's Skin pane opened, never live. */
+.wv-preview { flex-shrink: 0; background: var(--fg); color: var(--bg); padding: 10px 16px; }
+.wv-preview-in { max-width: 1280px; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: var(--text-sm); }
+.wv-preview-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: var(--weight-heavy); }
+.wv-preview-icon { inline-size: 15px; block-size: 15px; }
+.wv-preview-line { flex: 1 1 240px; min-width: 0; }
+.wv-preview-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wv-preview-btn { min-height: 36px; padding: 7px 14px; border: 1px solid var(--bg); border-radius: var(--radius-control); background: transparent; color: var(--bg); font: inherit; font-weight: var(--weight-bold); cursor: pointer; }
+.wv-preview-btn[data-primary] { background: var(--bg); color: var(--fg); }
+.wv-preview-btn:disabled { cursor: default; opacity: 0.7; }
+.wv-preview :focus-visible { box-shadow: 0 0 0 2px var(--bg) !important; }
+
+/* The owner's heading face (the Skin pane), where the venue's own look draws a heading in a slot; the venue's own face until one is chosen. */
+:root:not([data-skin]):not([data-kit-skin]) .wv-slot :is(h1, h2, h3) { font-family: var(--font-heading); }
+
+/* One of the venue's pages (`/pages/<address>`, `OwnerPage.tsx`): the kit's page in the site's width, between the header and the footer. */
+.wv-owner-page { width: 100%; max-inline-size: 920px; margin-inline: auto; padding: 36px 20px 64px; box-sizing: border-box; }
+.wv-owner-page-wait { block-size: 220px; border-radius: var(--radius-card); background: var(--surface-2); }
+
+/* A surface Adminium closed with nothing to serve (`ClosedAlone.tsx`): the title and one line, nothing else. */
+html:has([data-wv-closed]) { background: var(--bg); }
+.wv-closed { max-inline-size: 34rem; margin: 16vh auto 0; padding-inline: 20px; color: var(--fg); font-family: var(--font-text); }
+.wv-closed h1 { margin: 0 0 10px; font-size: var(--text-2xl); font-weight: var(--weight-heavy); letter-spacing: -0.02em; }
+.wv-closed p { margin: 0; color: var(--fg-muted); font-size: var(--text-md); line-height: 1.6; }
+
+/*
+ * The customer surface's gate (`../app/gate.ts`, a rules screen): closed, or for invited guests only; and, behind the
+ * sign-in gate, the word of why above the venue's own sign-in. On the tokens, so a built-in skin's reach it.
+ */
+.wv-gate { width: 100%; max-inline-size: 560px; margin-inline: auto; padding: 56px 20px 64px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.wv-gate-icon { display: inline-grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--fg-muted); }
+.wv-gate-icon svg { inline-size: 24px; block-size: 24px; }
+.wv-gate h1 { margin: 16px 0 0; font-size: calc(var(--text-3xl) - 2px); font-weight: var(--weight-heavy); letter-spacing: -.045em; line-height: 1.1; text-wrap: balance; }
+.wv-gate p { margin: 12px 0 0; font-size: calc(var(--text-md) + 0.5px); font-weight: var(--weight-medium); line-height: 1.6; color: var(--fg-muted); text-wrap: pretty; overflow-wrap: anywhere; }
+.wv-gate-acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-block-start: 22px; }
+.wv-gate-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 1px solid var(--border-control); border-radius: calc(var(--radius-control) + 1px); background: var(--surface); color: var(--fg); font: inherit; font-size: calc(var(--text-md) + 0.5px); font-weight: var(--weight-bold); text-decoration: none; cursor: pointer; }
+.wv-gate-btn[data-primary] { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); font-weight: var(--weight-heavy); }
+.wv-gate-btn svg { inline-size: 16px; block-size: 16px; }
+.wv-gate-why { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: calc(var(--radius-control) + 2px); background: var(--info-soft); color: var(--fg); font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-semibold); line-height: 1.55; }
+.wv-gate-why svg { inline-size: 17px; block-size: 17px; flex-shrink: 0; margin-block-start: 2px; color: var(--info); }

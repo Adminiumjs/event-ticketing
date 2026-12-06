@@ -16,17 +16,25 @@
  * carrying Adminium's code, so a screen has one path whoever answers: the
  * real server, or the demo's stand-in, which plays the same rules.
  */
-import type { ClaimReply, Config, HistoryEntry, Id, ListQuery, ListReply, OrderBody, OrderReply, PoolCount, QuoteReply, Row, TypeLeft, Where } from "./wire.ts";
+import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
+
+import type { PageEntry, ServedPage } from "../app/pages.ts";
+
+import type { ClaimReply, Config, HistoryEntry, Id, LegalTexts, ListQuery, ListReply, OrderBody, OrderReply, PoolCount, QuoteReply, Row, TypeLeft, Where, WithdrawalBody, WithdrawalReply } from "./wire.ts";
 
 /** The venue and its shows, as the audience site reads them. */
 export interface Venue {
   settings: Row;
+  /** The address of the venue's logo, a picture its settings row serves; null or absent while it has none. */
+  logoUrl?: string | null;
   rooms: Row[];
   events: Row[];
   days: Row[];
   acts: Row[];
   types: Row[];
   questions: Row[];
+  /** The venue's legal texts, read with the venue (absent from a port that keeps none: none written). */
+  legal?: LegalTexts;
 }
 
 /** An order with its tickets, as its own page reads it. */
@@ -45,11 +53,33 @@ export interface OrderChange {
   access_note?: string | null;
   opt_in?: boolean;
   early_start?: boolean;
+  /**
+   * The version of the legal texts the page showed at "Order and pay" (not a column: the door sends it as the order's
+   * `legal_version` only where the install's config names the column for its door).
+   */
+  legalVersion?: number | null;
 }
 
 export interface AudiencePort {
   config(): Promise<Config>;
   venue(): Promise<Venue>;
+  /**
+   * The venue's legal texts read again, as published now (after a moved version): never cached. Absent from a port
+   * that keeps none. Any refusal reads as none.
+   */
+  legal?(): Promise<LegalTexts>;
+  /**
+   * "Cancel a contract": the declaration as typed, answered alike whether an order of that number exists or not.
+   * `clientKey` makes a retry land on the same declaration. Absent from a port that takes none.
+   */
+  withdraw?(body: WithdrawalBody, clientKey: string): Promise<WithdrawalReply>;
+  /**
+   * The venue's live Landing pages, by address and title, in Adminium's order (the Landing pages add-on attached to
+   * this install). Absent from a port that serves none; none is an empty list, whatever went wrong.
+   */
+  landingPages?(): Promise<PageEntry[]>;
+  /** One live Landing page's document by its address; null for a draft, a page switched off and a page nobody made alike. */
+  landingPage?(address: string): Promise<ServedPage | null>;
   /** What is left of each type of a show (said only when little is). */
   left(eventId: Id): Promise<TypeLeft[]>;
   /** The same for several shows in one ask (Adminium 0.3.9): each show's types, in one list. Absent from a port that asks one show at a time. */
@@ -101,8 +131,11 @@ export interface AudiencePort {
    * (nothing taken). Absent from a port that cannot say.
    */
   payState?(orderId?: Id): Promise<{ state: "none" | "open" | "confirming" | "paid" | "failed" | "expired"; test: boolean }>;
-  /** The emailed confirm link: the transfer checkout goes on to waiting for the transfer. */
-  confirmTransfer(token: string): Promise<Row>;
+  /**
+   * The emailed confirm link: the transfer checkout goes on to waiting for the transfer. `legalVersion` is the version
+   * of the legal texts the confirm page showed, sent where the install's config names the column for that door.
+   */
+  confirmTransfer(token: string, legalVersion?: number | null): Promise<Row>;
   /**
    * "Send it again": the confirm email of the order the link opened, made again with a new confirm link (the
    * one in the earlier email opens nothing from then on). Adminium answers a second ask within the minute as
@@ -210,6 +243,12 @@ export interface EventChildren {
 
 export interface BoxOfficePort {
   /**
+   * What this install's legal texts still need, as Adminium tells a person who may write them (Studio › Legal
+   * texts); null where it tells this person nothing, the install reads none (one still on 0.2.7), or no answer.
+   * Absent from a port that cannot ask.
+   */
+  legalNeeds?(): Promise<LegalNeedsFacts | null>;
+  /**
    * Hear when a request waits out the person's rate limit, and until when (null: going again) — a long run
    * says so while it waits. Returns how to stop hearing. A port that never waits need not have it.
    */
@@ -258,6 +297,15 @@ export interface BoxOfficePort {
   uploadPoster?(file: File, eventId: Id | null): Promise<string>;
   /** Ends the box office's session (Adminium's own sign-out); the demo has none. */
   signOut?(): Promise<void>;
+  /** The audience site beside the box office, where the Skin pane's Preview opens; absent or null where it can't be told. */
+  customerAddress?(): string | null;
+  /** The install's own skin package the audience site wears, by its name; null for none. Absent from a port that cannot ask. */
+  skinPackage?(): Promise<string | null>;
+  /**
+   * The venue's live Landing pages as the audience site reads them (its served config's `pages`), for the Skin pane;
+   * null while the install serves none (no Landing pages add-on attached). Absent from a port that cannot ask.
+   */
+  landingPages?(): Promise<PageEntry[] | null>;
   /** A box-office order priced by Adminium, written nowhere. */
   quote(body: OrderBody): Promise<QuoteReply>;
   /** A phone order or comps: made held; `clientKey` makes a retry land on the same order. */

@@ -20,6 +20,25 @@
 #                  a second build), that Adminium upgraded in place to the one
 #                  above, and then this build applied: every row that was
 #                  there, byte for byte, but the newsletter answers it carries.
+#   the skins      `skins.test.ts`: two venues' own skin packages on one
+#                  server, each served only its own files, the hostile ones
+#                  refused, the audience site drawn in Chromium with a skin on;
+#                  `multi-install.test.ts`: two installs, one on the last
+#                  release as it shipped (`LAST_VERSION`, fetched from the
+#                  downloads host and held to RELEASES.json), each offered
+#                  only what its install can take.
+#   the pages      `pages.test.ts`: the Landing pages add-on (built with the
+#                  other add-ons below) attached to the venue, a live page
+#                  drawn at /pages/<address> inside the site in Chromium, a
+#                  draft, a reserved and a taken address never shown, the
+#                  announcement linking to the page, the manager's Skin pane
+#                  listing it and the box office's write refused.
+#   the surfaces   `surfaces.test.ts`: a members' surface and a switched-off
+#                  one beside the venue's own, each on a domain of its own:
+#                  the gate each draws in Chromium, the settings, the legal
+#                  pages and "Cancel a contract" open behind it, a sign-in
+#                  link for another surface sent there unspent, and the
+#                  config closed once the key is revoked.
 #   drift          the manifest validator this repo keeps a copy of, and the
 #                  untranslated ledger — each fails when it no longer matches
 #                  its source.
@@ -29,14 +48,12 @@
 # runs: vitest collects every `*.test.ts` under the repo root, and the
 # products' own suites are not this repo's to run.
 #
-# WHICH ADMINIUM. The contract runs against a NAMED Adminium, never whatever
-# its default branch is that day: by default the release tag this app's
-# manifest floors on (`compatibility.minAdminiumVersion` → `v<floor>`), so a
-# pull request proves the floor it ships and a core commit cannot turn this
-# check red or green on its own. A manual run may name another ref (a release
-# candidate, a branch) through the `adminium_ref` input, or the repository
-# variable `ADMINIUM_REF` may hold one for every run; the add-ons likewise
-# (`add_ons_ref` / `ADD_ONS_REF`, their default branch when unset).
+# WHICH ADMINIUM. The contract runs against NAMED releases, written in this
+# file, never whatever a default branch is that day: the Adminium release this
+# version asks for (`ADMINIUM_REF`, the manifest's floor) and the add-ons
+# release it was proved with (`ADD_ONS_REF`). A pull request proves the floor
+# it ships, and a core or add-ons commit cannot turn this check red or green
+# on its own. Moving either is a commit here, beside the floor it goes with.
 
 name: contract
 
@@ -45,26 +62,22 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      adminium_ref:
-        description: "Adminium ref to prove against (default: v<the manifest's minAdminiumVersion>)"
-        required: false
-        default: ""
-      add_ons_ref:
-        description: "add-ons ref (default: its default branch)"
-        required: false
-        default: ""
 
 env:
-  # The release this version updates, and the Adminium it was released for.
+  # The Adminium release this version asks for, the add-ons release it was proved with, and the release it updates.
+  ADMINIUM_REF: v0.3.89
+  ADD_ONS_REF: v1.0.37
   FROM_VERSION: 0.2.4
   FROM_REF: v0.3.9
+  LAST_VERSION: 0.2.7
 
 jobs:
   contract:
     name: three-engine contract & drift
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # The whole suite on three engines took 79 to 88 minutes in 0.2.8's runs (the legal texts, skins, pages and
+    # surfaces proofs joined it): 90 cut one off in its last files.
+    timeout-minutes: 150
 
     services:
       postgres:
@@ -97,24 +110,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # The input, else the repository variable, else the release this app floors on.
-      - name: Which Adminium
-        id: refs
-        env:
-          INPUT_ADMINIUM: ${{ github.event.inputs.adminium_ref || vars.ADMINIUM_REF || '' }}
-          INPUT_ADD_ONS: ${{ github.event.inputs.add_ons_ref || vars.ADD_ONS_REF || '' }}
+      # The pin is the floor: a pull request that raises one and not the other fails here.
+      - name: The Adminium pin is the manifest's floor
         run: |
           floor=$(node -p "require('./manifest.json').compatibility.minAdminiumVersion")
-          case "$floor" in ''|undefined) echo "manifest.json names no minAdminiumVersion" >&2; exit 1 ;; esac
-          echo "adminium=${INPUT_ADMINIUM:-v$floor}" >> "$GITHUB_OUTPUT"
-          echo "add_ons=$INPUT_ADD_ONS" >> "$GITHUB_OUTPUT"
-          echo "Adminium: ${INPUT_ADMINIUM:-v$floor} · add-ons: ${INPUT_ADD_ONS:-default branch}"
+          test "v$floor" = "$ADMINIUM_REF" || { echo "manifest.json floors on $floor, the contract pins $ADMINIUM_REF" >&2; exit 1; }
 
       - name: Check out Adminium
         uses: actions/checkout@v4
         with:
           repository: MoSofi/Adminium
-          ref: ${{ steps.refs.outputs.adminium }}
+          ref: ${{ env.ADMINIUM_REF }}
           path: .adminium-product
 
       - name: Check out the Adminium the released version was made for
@@ -128,7 +134,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Adminiumjs/add-ons
-          ref: ${{ steps.refs.outputs.add_ons }}
+          ref: ${{ env.ADD_ONS_REF }}
           path: .add-ons
 
       # The e2e boot script serves the built server and the built dashboard, on
@@ -147,8 +153,10 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm turbo run build --filter="@adminium/e2e..."
 
-      - name: Fetch the released package this version updates
-        run: curl -fsSL "https://downloads.adminium.dev/apps/events/events-${FROM_VERSION}.tgz" -o "$RUNNER_TEMP/events-${FROM_VERSION}.tgz"
+      - name: Fetch the released packages this version updates, and the last one
+        run: |
+          curl -fsSL "https://downloads.adminium.dev/apps/events/events-${FROM_VERSION}.tgz" -o "$RUNNER_TEMP/events-${FROM_VERSION}.tgz"
+          curl -fsSL "https://downloads.adminium.dev/apps/events/events-${LAST_VERSION}.tgz" -o "$RUNNER_TEMP/events-${LAST_VERSION}.tgz"
 
       - name: Build the add-ons
         run: |
@@ -165,6 +173,13 @@ jobs:
       - name: Types
         run: npx tsc -b
 
+      # The skins and two-install contracts pack the built audience site (it carries the skin contract and the kit) and
+      # draw it in Chromium.
+      - name: Both hosted sides, and a browser for the contract
+        run: |
+          npm run build:surface
+          npx playwright install --with-deps chromium
+
       - name: The suite, with the contract on three engines
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
@@ -173,6 +188,7 @@ jobs:
           ADMINIUM_REQUIRE_VALIDATOR: "true"
           CONTRACT_FROM_ADMINIUM: ${{ runner.temp }}/adminium-from
           CONTRACT_FROM_TARBALL: ${{ runner.temp }}/events-${{ env.FROM_VERSION }}.tgz
+          CONTRACT_LAST_TARBALL: ${{ runner.temp }}/events-${{ env.LAST_VERSION }}.tgz
           TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
           TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
         # One file at a time: each boots a server on every engine.
