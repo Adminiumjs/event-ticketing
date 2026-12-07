@@ -80,7 +80,7 @@ describe("the audience site's skin contract", () => {
   it("is a contract the kit reads", () => {
     expect(contractProblems(contract)).toEqual([]);
     const parsed = parseContract(contract);
-    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["events", "1.2", "1.1", "venue"]);
+    expect([parsed.app, parsed.contract, parsed.kit, parsed.container]).toEqual(["events", "1.3", "1.2", "venue"]);
   });
 
   it("names what the site's own code draws (the kit's conformance check)", () => {
@@ -238,11 +238,15 @@ describe("the audience site's skin contract", () => {
     const tokens = readFileSync(join(root, "src", "app", "tokens.css"), "utf8");
     const named = [...tokens.matchAll(/--app-font-(?:text|mono):\s*([^;]+);/g)].flatMap((m) => [...m[1]!.matchAll(/"([^"]+)"/g)].map((f) => f[1]!));
     expect([...new Set(named)].sort()).toEqual([...contract.reservedFaces].sort());
-    // The venue's tint is the accent at 10% (light) and 20% (dark) over its ground: measured at the darker share.
+    // The venue's tint is the accent at 10% (light) and 20% (dark) over its ground: a package's is the same share in
+    // each theme (1.3, kit 1.2; 1.2 measured the darker share in both).
     expect(tokens).toMatch(/--accent-soft:\s*color-mix\(in srgb, var\(--wv-accent\) 10%, transparent\)/);
     expect(tokens).toMatch(/--accent-soft:\s*color-mix\(in srgb, var\(--wv-accent\) 20%, transparent\)/);
-    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", 20] });
+    expect(contract.derived).toEqual({ "--accent-soft": ["--accent", "--surface", { light: 10, dark: 20 }] });
     expect(contract.aaPairs).toEqual([{ fg: "--accent", on: "--accent-soft", need: 4.5 }]);
+    // 1.3 pins the contract button's corner at the venue's own, whatever a package's controls take.
+    expect(tokens).toMatch(/--wv-contract-radius:\s*13px;/);
+    expect(contract.contractRadius).toBe("13px");
   });
 
   it("shows pages at /pages/, the audience router's one parameter path, held to the kit's address rule", () => {
@@ -259,7 +263,7 @@ describe("the audience site's skin contract", () => {
     const manifest = read("skins/fernlight/manifest.json") as { key: string; addOn: { attaches: { app: string }[]; skin: { of: unknown; data: string; assets: string[] } } };
     expect(manifest.key).toMatch(/^local-/);
     expect(manifest.addOn.attaches).toEqual([{ app: "events" }]);
-    // Written for 1.0, it fits 1.2 as it is: a minor only adds.
+    // Written for 1.0, it fits 1.3 as it is: a minor only adds.
     expect(manifest.addOn.skin.of).toEqual({ app: "events", contract: "1.0" });
     const files = manifest.addOn.skin.assets;
     expect(checkSkin(contract, fern, files)).toEqual({ ok: true, problems: [] });
@@ -301,6 +305,6 @@ describe("the audience site's skin contract", () => {
     expect(SKIN_CONTRACT).toBe(contract.contract);
     expect(manifest.frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: contract.contract });
     expect(manifest.frontends.find((f) => f.side === "staff")?.skin).toBeUndefined();
-    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.2" });
+    expect((read("manifest.json") as typeof manifest).frontends.find((f) => f.side === "customer")?.skin).toEqual({ contract: "1.3" });
   });
 });

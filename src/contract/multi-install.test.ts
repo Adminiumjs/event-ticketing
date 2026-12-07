@@ -252,7 +252,7 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         const own = await page("next", "");
         for (const which of ["next", "last"] as const) {
           expect(await page(which, ""), which).toBe(own);
-          expect((JSON.parse(await page(which, "skin-contract.json")) as Row)["contract"], which).toBe("1.2");
+          expect((JSON.parse(await page(which, "skin-contract.json")) as Row)["contract"], which).toBe("1.3");
         }
       });
 

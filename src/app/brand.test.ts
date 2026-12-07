@@ -109,7 +109,7 @@ describe("the owner's theme over the venue's own look and every built-in skin, i
     const css = brandCss(TYPED.at(-1)![1], LOOKS.poster)!;
     const declared = [...css.matchAll(/\{([^{}]*)\}/g)].flatMap((b) => [...b[1]!.matchAll(/([\w-]+)\s*:/g)].map((d) => d[1]!));
     expect(declared.length).toBeGreaterThan(0);
-    for (const name of declared) expect(name).toMatch(/^--(wv-accent(-fg)?|accent-(2|2-fg)|bg|surface(-2|-3)?|hdr|font-(display|heading|text)|radius-(card|control|chip|pill))$/);
+    for (const name of declared) expect(name).toMatch(/^--(wv-accent(-fg)?|accent-(2|2-fg)|bg|surface(-2|-3)?|hdr|font-(display|heading|text)|radius-(card|control|chip|pill|block))$/);
     expect(css).not.toMatch(/url\(|expression|javascript|@import|--app-/i);
     // The contract button's own corners are the venue's lock, which no theme writes.
     expect(css).not.toMatch(/--wv-contract-radius|--app-contract/);

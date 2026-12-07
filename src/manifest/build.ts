@@ -46,10 +46,13 @@ export const VERSION = "0.2.8";
  * stamp announced; and (0.3.82) the audience side's skin contract
  * (`frontends[].skin`); and (0.3.89) the skin and legal kits this build bundles
  * at their 0.3.89 (the contract button's icon kept whole, the owner's soft
- * fill as a fraction). Written from the version actually released, never
+ * fill as a fraction); and (0.3.93) the skin kit 1.2 contract this build
+ * serves (`skin-contracts/1.3.json`: the accent's tint per theme, the contract
+ * button's corner pinned) and the served skin entry's `set: "server"` the
+ * Skin pane names. Written from the version actually released, never
  * guessed.
  */
-export const MIN_ADMINIUM = "0.3.89";
+export const MIN_ADMINIUM = "0.3.93";
 
 /**
  * The skin contract the audience side speaks (`public/skin-contract.json`,
@@ -58,7 +61,7 @@ export const MIN_ADMINIUM = "0.3.89";
  * 1.1 adds the legal pages, "Cancel a contract" and the guarded legal band (a
  * skin written for 1.0 fits as it is).
  */
-export const SKIN_CONTRACT = "1.2";
+export const SKIN_CONTRACT = "1.3";
 
 /**
  * The legal texts the audience site shows, kept by Adminium per install (0.3.86+), written in Studio › Legal texts: a

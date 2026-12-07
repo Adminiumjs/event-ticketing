@@ -55,10 +55,11 @@
  * A slot's own words come as `t`, each already in the buyer's language.
  *
  * A show's card (`show.card`) is no reusable slot: it places the page's own
- * "Remind me" (a reusable slot places no host). The venue's lists draw a card
- * slot for each show, so a skin may dress the cards alone; a skin that draws
- * a list itself draws its cards from `items` and offers no "Remind me" there
- * (the show's own page still does).
+ * "Remind me", and it is handed which list it is in (a reusable slot has one
+ * prop, `item`, so kit 1.2's hosts in a reusable slot can't reach it without
+ * a new slot). The venue's lists draw a card slot for each show, so a skin may
+ * dress the cards alone; a skin that draws a list itself draws its cards from
+ * `items` and offers no "Remind me" there (the show's own page still does).
  */
 import type { Figure, Image, Link as KitLink } from "@adminiumjs/skin-kit";
 
