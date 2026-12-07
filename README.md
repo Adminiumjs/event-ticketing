@@ -262,6 +262,8 @@ ADMINIUM_CONTRACT=1 ADMINIUM_REPO=../adminium npx vitest run src/contract
 ## License
 
 AGPL-3.0-only.
+Skins that use only the published skin contract may be under any licence (an additional permission under AGPL § 7,
+in [LICENSE](LICENSE)); each built-in skin's token, face-list and word files are MIT.
 
 ## Building on this app with a coding agent
 
