@@ -24,7 +24,7 @@ pay back.
 
 ## What it needs
 
-- Adminium **0.3.89** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.3.93** or later, on SQLite, Postgres or MySQL.
 - Nothing else. **Invoices & Receipts** is offered at install: with it, an
   order paid in full gets its receipt by email, and the buyer can open it from
   their order. **Landing pages**, attached in Studio, puts your own pages
@@ -262,7 +262,7 @@ ADMINIUM_CONTRACT=1 ADMINIUM_REPO=../adminium npx vitest run src/contract
 ## License
 
 AGPL-3.0-only.
-Skins that use only the published skin contract may be under any licence (an additional permission under AGPL § 7,
+Skins that use only the published skin contract may be under any licence (an additional permission under AGPL section 7,
 in [LICENSE](LICENSE)); each built-in skin's token, face-list and word files are MIT.
 
 ## Building on this app with a coding agent
