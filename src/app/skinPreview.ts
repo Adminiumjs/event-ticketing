@@ -22,6 +22,7 @@
 import { startPreview, type PreviewTab, type PreviewWindow } from "@adminiumjs/skin-kit/preview";
 import { useSyncExternalStore } from "react";
 
+import { servedLook } from "../view/skins/choose.ts";
 import { PREVIEW_SHAPE } from "./theme.ts";
 
 export interface Preview {
@@ -121,5 +122,12 @@ export function previewed(look: Readonly<Record<string, unknown>>, preview: Prev
   return preview === null ? { ...look } : { ...look, ...preview.settings };
 }
 
-/** The look the audience site draws now: the saved row's, or a preview's over it. */
-export const lookNow = (look: Readonly<Record<string, unknown>> | undefined): Record<string, unknown> => previewed(look ?? {}, current);
+/**
+ * The look the audience site draws now: the saved row's, or a preview's over it. A served config's `look` (a preview
+ * or throwaway server's, `../view/skins/choose.ts`) stands in for the row's skin for this page load; a preview's
+ * unsaved skin still wins over it.
+ */
+export function lookNow(look: Readonly<Record<string, unknown>> | undefined): Record<string, unknown> {
+  const skin = servedLook();
+  return previewed(skin === null ? (look ?? {}) : { ...look, skin }, current);
+}

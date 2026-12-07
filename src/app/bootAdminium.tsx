@@ -92,6 +92,8 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
       const { startSkinPreview } = await import("./skinPreview.ts");
       startSkinPreview([window.location.origin, originOf(served.baseUrl)]);
     }
+    // A preview or throwaway server's built-in skin, worn for this page load only (stored nowhere); a package draws over it.
+    if (served.look !== undefined) (await import("../view/skins/choose.ts")).takeServedLook(served.look);
     // The install's own skin, when it has one: loaded within the kit's budget or not at all, before the first paint.
     // An open tab asks the config again when it is shown: a skin taken away drops at once.
     if (served.skin !== undefined) {
