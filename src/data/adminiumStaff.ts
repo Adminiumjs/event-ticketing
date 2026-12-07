@@ -17,7 +17,7 @@ import { pagesOf, readPages, type PageEntry } from "../app/pages.ts";
 import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
 
 import { broadcastKind } from "./messageKinds.ts";
-import type { BoxOfficePort, DoorPort, EventChildren, StaffPayments, StaffPerson } from "./ports.ts";
+import type { BoxOfficePort, DoorPort, EventChildren, SkinPackage, StaffPayments, StaffPerson } from "./ports.ts";
 import { cancelShowOrders, offerPlan, recipientKey } from "./boxSteps.ts";
 import { SessionPortError, type CallOptions, type SessionTransport } from "./sessionSource.ts";
 import type { StaffConfig } from "../staffConnection.ts";
@@ -268,18 +268,35 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
     return m === null ? null : `${window.location.origin}${m[1]!}customer/`;
   }
 
-  /** The install's own skin package the audience site wears, by its name: what a buyer's page reads (`surface-config.json`). */
-  async skinPackage(): Promise<string | null> {
+  /**
+   * The install's own skin package the audience site wears, by its name: what a buyer's page reads
+   * (`surface-config.json`), and whether the server's admin chose it for every venue (its skin entry's `set: "server"`).
+   */
+  async skinPackage(): Promise<SkinPackage | null> {
     const at = this.customerAddress();
     if (at === null) return null;
     try {
       const res = await fetch(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
       if (!res.ok) return null;
-      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown } | null }).skin;
+      const skin = ((await res.json()) as { skin?: { key?: unknown; name?: unknown; set?: unknown } | null }).skin;
       const name = typeof skin?.name === "string" && skin.name !== "" ? skin.name : skin?.key;
-      return typeof name === "string" && name !== "" ? name : null;
+      return typeof name === "string" && name !== "" ? { name, server: skin?.set === "server" } : null;
     } catch {
       return null;
+    }
+  }
+
+  /**
+   * Whether this person may open Studio's Skins: Adminium's bootstrap lists `manifests.manage` in their system actions.
+   * A screens-only session can't read the bootstrap, and anything unread is no. Discovery only.
+   */
+  async mayManageStudio(): Promise<boolean> {
+    try {
+      const boot = await this.t.get<{ data?: { systemActions?: unknown } }>("/api/v1/bootstrap");
+      const actions = boot.data?.systemActions;
+      return Array.isArray(actions) && actions.includes("manifests.manage");
+    } catch {
+      return false;
     }
   }
 

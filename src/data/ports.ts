@@ -22,6 +22,12 @@ import type { PageEntry, ServedPage } from "../app/pages.ts";
 
 import type { ClaimReply, Config, HistoryEntry, Id, LegalTexts, ListQuery, ListReply, OrderBody, OrderReply, PoolCount, QuoteReply, Row, TypeLeft, Where, WithdrawalBody, WithdrawalReply } from "./wire.ts";
 
+/** The skin package an install wears: its name, and whether the server's admin chose it for every venue. */
+export interface SkinPackage {
+  name: string;
+  server: boolean;
+}
+
 /** The venue and its shows, as the audience site reads them. */
 export interface Venue {
   settings: Row;
@@ -299,8 +305,17 @@ export interface BoxOfficePort {
   signOut?(): Promise<void>;
   /** The audience site beside the box office, where the Skin pane's Preview opens; absent or null where it can't be told. */
   customerAddress?(): string | null;
-  /** The install's own skin package the audience site wears, by its name; null for none. Absent from a port that cannot ask. */
-  skinPackage?(): Promise<string | null>;
+  /**
+   * The install's own skin package the audience site wears, by its name, and whether the server's admin chose it for
+   * every venue (Studio's every-install switch: the served skin entry's `set: "server"`); null for none. Absent from a
+   * port that cannot ask.
+   */
+  skinPackage?(): Promise<SkinPackage | null>;
+  /**
+   * Whether this person may open Studio's Skins (Adminium's bootstrap lists `manifests.manage` in their system
+   * actions); false where it can't be read (a screens-only session). Discovery only: Adminium checks every write.
+   */
+  mayManageStudio?(): Promise<boolean>;
   /**
    * The venue's live Landing pages as the audience site reads them (its served config's `pages`), for the Skin pane;
    * null while the install serves none (no Landing pages add-on attached). Absent from a port that cannot ask.

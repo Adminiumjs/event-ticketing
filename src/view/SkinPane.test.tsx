@@ -49,6 +49,7 @@ async function draw(props: Partial<SkinPaneProps> = {}): Promise<{ saved: Record
     },
     customerAt: null,
     skinPackage: () => Promise.resolve(null),
+    mayOpenStudio: () => Promise.resolve(false),
     landingPages: () => Promise.resolve(null),
     ...props,
   };
@@ -122,10 +123,54 @@ describe("the skin pane", () => {
     expect(bar()).toBe("Not live yet: home page. Buyers still see the live site.");
   });
 
-  it("names a skin package worn instead of the skin", async () => {
-    await draw({ skinPackage: () => Promise.resolve("Fernlight") });
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
-    expect(q(".wv-sk-note").textContent).toContain("Your own skin package is worn instead of Venue: Fernlight.");
+  describe("the skin package's note", () => {
+    const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+    const note = () => host.querySelector(".wv-sk-pkg");
+
+    it("says nothing while no package is worn, and doesn't ask about Studio", async () => {
+      let asked = false;
+      await draw({
+        mayOpenStudio: () => {
+          asked = true;
+          return Promise.resolve(true);
+        },
+      });
+      await settle();
+      expect(note()).toBeNull();
+      expect(asked).toBe(false);
+    });
+
+    it("names a package worn instead of the skin, chosen in Studio › Skins, without a link for someone who can't open it", async () => {
+      await draw({ skinPackage: () => Promise.resolve({ name: "Fernlight", server: false }) });
+      await settle();
+      expect(note()!.textContent).toBe("Your own skin package is worn instead of Venue: Fernlight. Its layout, accent and faces are the package's; your other colours and corners still apply. It is chosen in Studio › Skins.");
+      expect(note()!.querySelector("a")).toBeNull();
+    });
+
+    it("links to Studio's Skins, in a new tab, for someone who manages Studio", async () => {
+      await draw({ skinPackage: () => Promise.resolve({ name: "Fernlight", server: false }), mayOpenStudio: () => Promise.resolve(true) });
+      await settle();
+      const link = note()!.querySelector<HTMLAnchorElement>("a")!;
+      expect(link.getAttribute("href")).toBe("/studio/add-ons#skins");
+      expect(link.target).toBe("_blank");
+      expect(link.rel).toBe("noopener");
+      expect(link.textContent).toBe("Open Studio › Skins (opens in a new tab)");
+    });
+
+    it("says the server's admin chose it for every venue, and who can change it", async () => {
+      await draw({ skinPackage: () => Promise.resolve({ name: "Fernlight", server: true }) });
+      await settle();
+      expect(note()!.getAttribute("data-set")).toBe("server");
+      expect(note()!.textContent).toBe("Fernlight was chosen by the server's admin for every venue, over Venue. Its layout, accent and faces are the package's; your other colours and corners still apply. Only someone who manages Studio can change it.");
+      expect(note()!.querySelector("a")).toBeNull();
+    });
+
+    it("keeps the link beside the server's choice for someone who manages Studio", async () => {
+      await draw({ skinPackage: () => Promise.resolve({ name: "Fernlight", server: true }), mayOpenStudio: () => Promise.resolve(true) });
+      await settle();
+      expect(note()!.textContent).toContain("Only someone who manages Studio can change it. Open Studio › Skins");
+      expect(note()!.querySelector("a")!.getAttribute("href")).toBe("/studio/add-ons#skins");
+    });
   });
 
   it("tells an install a release behind to update, and draws only the fields its row has", async () => {

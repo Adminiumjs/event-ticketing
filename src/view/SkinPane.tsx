@@ -4,7 +4,10 @@
  *
  *   - The skin (Venue, Poster, Editorial, Afterhours), each thumbnail drawn
  *     in the owner's own colours and corners, and the skin package worn
- *     instead, when one is (it is attached in Studio › Apps).
+ *     instead, when one is: chosen in Studio › Skins, by the venue or by the
+ *     server's admin for every venue (then only someone who manages Studio
+ *     can change it), with a link to Studio's Skins for someone who may open
+ *     it.
  *   - The line under the venue's name (the logo is uploaded with the venue's
  *     settings in Adminium, where a picture can be).
  *   - The colours: the accent, a second accent, the page background and the
@@ -46,6 +49,7 @@ import { holdTheme } from "../app/brand.ts";
 import type { PageEntry } from "../app/pages.ts";
 import { changedParts, draftOf, hasProblems, ownerOf, previewOf, problemsOf, saveOf, takes, withSkin, type Part, type SkinDraft } from "../app/skinDraft.ts";
 import { ANNOUNCEMENT_ROUTES, COLOUR_COLUMNS, COLOURS, hexOf, MAX, NETWORKS, PREVIEW_SHAPE, type Colour, type HomeSection, type Theme } from "../app/theme.ts";
+import type { SkinPackage } from "../data/ports.ts";
 import { tr } from "../i18n/tr.ts";
 import { FACE_CATALOGUE, FACES, LOOKS, SKIN_IDS, type FaceId, type SkinId } from "./skins/looks.ts";
 
@@ -61,8 +65,10 @@ export interface SkinPaneProps {
   save: (values: Record<string, string | boolean | null>) => Promise<boolean>;
   /** The audience site beside the box office, where Preview opens; null where it can't be told. */
   customerAt: string | null;
-  /** The install's own skin package, by its name; null for none. */
-  skinPackage: () => Promise<string | null>;
+  /** The install's own skin package, by its name, and whether the server's admin chose it for every venue; null for none. */
+  skinPackage: () => Promise<SkinPackage | null>;
+  /** Whether this person may open Studio's Skins (Adminium's `manifests.manage`); false where it can't be told. */
+  mayOpenStudio: () => Promise<boolean>;
   /** The venue's live Landing pages, as the site reads them; null while the install serves none (no Landing pages add-on). */
   landingPages: () => Promise<PageEntry[] | null>;
   /** The demo only: its own audience side shows the unsaved skin, with "Make it live" saving it here. */
@@ -284,7 +290,7 @@ export function SkinPane(props: SkinPaneProps) {
   );
 }
 
-function SkinForm({ settings, save, customerAt, skinPackage, landingPages, previewHere }: SkinPaneProps & { settings: Readonly<Record<string, unknown>> }) {
+function SkinForm({ settings, save, customerAt, skinPackage, mayOpenStudio, landingPages, previewHere }: SkinPaneProps & { settings: Readonly<Record<string, unknown>> }) {
   const focusAfter = useFocusAfterMove();
   const columns = useMemo(() => takes(settings), [settings]);
   const saved = useMemo(() => draftOf(settings), [settings]);
@@ -310,14 +316,24 @@ function SkinForm({ settings, save, customerAt, skinPackage, landingPages, previ
     };
   }, [landingPages]);
 
-  const [pkg, setPkg] = useState<string | null>(null);
+  const [pkg, setPkg] = useState<SkinPackage | null>(null);
   useEffect(() => {
     let on = true;
-    void skinPackage().then((name) => on && setPkg(name));
+    void skinPackage().then((worn) => on && setPkg(worn));
     return () => {
       on = false;
     };
   }, [skinPackage]);
+  // Whether to link to Studio's Skins, asked only once a package is worn.
+  const [studio, setStudio] = useState(false);
+  useEffect(() => {
+    if (pkg === null) return;
+    let on = true;
+    void mayOpenStudio().then((may) => on && setStudio(may));
+    return () => {
+      on = false;
+    };
+  }, [pkg, mayOpenStudio]);
 
   const makeLive = async (): Promise<boolean> => {
     const { draft: d, base: b } = live.current;
@@ -435,9 +451,23 @@ function SkinForm({ settings, save, customerAt, skinPackage, landingPages, previ
           ))}
         </div>
         {pkg === null ? null : (
-          <p className="wv-sk-note">
+          <p className="wv-sk-note wv-sk-pkg" data-set={pkg.server ? "server" : undefined}>
             <Package size={16} aria-hidden="true" />
-            <span>{tr("Your own skin package is worn instead of {skin}: {name}. Its layout, accent and faces are the package's; your other colours and corners still apply. It is attached in Studio › Apps.", { skin: NAME[draft.skin](), name: pkg })}</span>
+            <span>
+              {pkg.server
+                ? tr("{name} was chosen by the server's admin for every venue, over {skin}. Its layout, accent and faces are the package's; your other colours and corners still apply. Only someone who manages Studio can change it.", { skin: NAME[draft.skin](), name: pkg.name })
+                : tr("Your own skin package is worn instead of {skin}: {name}. Its layout, accent and faces are the package's; your other colours and corners still apply. It is chosen in Studio › Skins.", { skin: NAME[draft.skin](), name: pkg.name })}
+              {studio ? (
+                <>
+                  {" "}
+                  <a className="wv-sk-studio" href="/studio/add-ons#skins" target="_blank" rel="noopener">
+                    {tr("Open Studio › Skins")}
+                    <ExternalLink size={12} aria-hidden="true" />
+                    <span className="wv-sr"> {tr("(opens in a new tab)")}</span>
+                  </a>
+                </>
+              ) : null}
+            </span>
           </p>
         )}
       </div>
