@@ -13,6 +13,28 @@
     "Microsoft YaHei",
     "JetBrains Mono"
   ],
+  "looks": [
+    {
+      "id": "venue",
+      "name": "Venue",
+      "author": "the Event Ticketing authors"
+    },
+    {
+      "id": "poster",
+      "name": "Poster",
+      "author": "the Event Ticketing authors"
+    },
+    {
+      "id": "editorial",
+      "name": "Editorial",
+      "author": "the Event Ticketing authors"
+    },
+    {
+      "id": "afterhours",
+      "name": "Afterhours",
+      "author": "the Event Ticketing authors"
+    }
+  ],
   "derived": {
     "--accent-soft": [
       "--accent",
