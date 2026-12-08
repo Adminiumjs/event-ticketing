@@ -202,6 +202,9 @@ Once installed, the box office and the door are served at
 `/apps/events/staff/` and the audience site at `/apps/events/customer/`. A
 venue can also give the audience site a domain of its own.
 
+**Moving from 0.2.8.** 0.2.9 needs Adminium 0.3.93 or later: update
+Adminium first, then the app. It changes no table.
+
 **Moving from 0.2.7.** 0.2.8 updates a 0.2.7 install in place: update
 Adminium to 0.3.89 first, then the app, and every copy of it on the same
 server back to back (Adminium hands every copy the newest audience site).

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.9
+
+The audience site's skins, made easier to write and easier to see. It needs **Adminium 0.3.93 or later** (0.2.8 needed
+0.3.89): update Adminium first. It updates a venue on 0.2.8 in place and changes no table.
+
+- **Any licence for a skin.** A skin that uses only the published skin contract may be under any licence: the licence
+  carries an AGPL section 7 permission for it. The built-in skins' token files (Venue, Poster, Editorial, Afterhours)
+  are MIT.
+- **The Skin pane says who chose the package.** When a skin package is worn, or the server's admin chose it, the pane
+  says so and links Studio's Skins tab.
+- **Skin contract 1.3.** The contract minor adds the accent's tint per theme and pins the contract button's corner
+  (13px), and lists the built-in looks, so a skin package written for a copy can name them. A skin written for 1.2
+  fits as it is.
+- **A built-in look named by the server.** When the server's configuration names a built-in look, the audience site
+  wears it for that load.
+
 ## 0.2.8
 
 Paying online, your legal texts kept **in Adminium** for this venue as numbered versions, "Cancel a contract" for a
