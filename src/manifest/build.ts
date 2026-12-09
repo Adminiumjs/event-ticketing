@@ -49,10 +49,13 @@ export const VERSION = "0.2.9";
  * fill as a fraction); and (0.3.93) the skin kit 1.2 contract this build
  * serves (`skin-contracts/1.3.json`: the accent's tint per theme, the contract
  * button's corner pinned) and the served skin entry's `set: "server"` the
- * Skin pane names. Written from the version actually released, never
- * guessed.
+ * Skin pane names; and (0.3.96) the skin kit 1.3 the audience site's contract
+ * 1.4 needs, which on a server with sites serves the owner's Landing pages in
+ * the site page format to a site that asks for it (`?pages=2`; an older one
+ * refuses a kit 1.3 contract). Written from the version actually released,
+ * never guessed.
  */
-export const MIN_ADMINIUM = "0.3.93";
+export const MIN_ADMINIUM = "0.3.96";
 
 /**
  * The skin contract the audience side speaks (`public/skin-contract.json`,
