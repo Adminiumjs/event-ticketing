@@ -28,7 +28,7 @@ import { TABLES } from "./tables.ts";
  * contract" for a course); and lets the venue dress its audience site (built-in skins, the owner's theme over them, a
  * skin package, Landing pages inside the site and the customer surfaces' gate).
  */
-export const VERSION = "0.2.9";
+export const VERSION = "0.2.10";
 
 /**
  * The Adminium release that first reads everything below: places counted by

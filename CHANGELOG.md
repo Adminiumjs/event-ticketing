@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.10
+
+The venue's own pages in the new site page format. It needs **Adminium 0.3.96 or later** (0.2.9 needed 0.3.93): update
+Adminium first. It updates a venue on 0.2.9 in place and changes no table; orders, tickets, the venue's pages and its
+look stay as they were.
+
+- **Landing pages in the site page format.** The audience site asks Adminium for the pages the venue makes with Landing
+  pages in the new site page format, and draws them with the renderer Adminium draws its own pages with. A server that
+  still sends the older page format is drawn as before, so the pages keep showing whichever one Adminium serves.
+- **Skin contract 1.4** only says the site takes its pages in the site format (kit 1.3). A skin written for 1.0 to 1.3
+  works unchanged, and a skin's own pages may now be written in the site format too.
+- A page may show any of the site format's icons, the arrows, menu, search, bag, cutlery, coffee, scissors, camera,
+  music, gift, home and info among them.
+
 ## 0.2.9
 
 The audience site's skins, made easier to write and easier to see. It needs **Adminium 0.3.93 or later** (0.2.8 needed
