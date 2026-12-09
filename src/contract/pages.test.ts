@@ -33,7 +33,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { pageProblems } from "@adminiumjs/skin-kit";
+import { pageProblems, shopPageHead } from "@adminiumjs/skin-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { servedPage } from "../app/pages.ts";
@@ -175,12 +175,12 @@ describe.skipIf(why !== null)(`the venue's Landing pages inside the audience sit
         const body = (await live.json()) as unknown;
         expect(live.status, JSON.stringify(body).slice(0, 1500)).toBe(200);
         const read = servedPage(body);
-        expect(read?.title, JSON.stringify(body).slice(0, 1500)).toBe("Our story");
+        expect(shopPageHead(read)?.title, JSON.stringify(body).slice(0, 1500)).toBe("Our story");
         expect(pageProblems(read, { kind: "served" }), JSON.stringify(body).slice(0, 1500)).toEqual([]);
         // The reserved address and the clash were refused on their way to live, and the live page is still its own.
         expect(refused["sign-in"], "a page at sign-in went live").toBeGreaterThanOrEqual(400);
         expect(refused["our-story"], "a second page at our-story went live").toBeGreaterThanOrEqual(400);
-        expect(read?.description).toBe("Our story: how Waveform began.");
+        expect(shopPageHead(read)?.description).toBe("Our story: how Waveform began.");
         const [draft, nobody, reserved] = await Promise.all(["private-hire", "nobody-made-this", "sign-in"].map((a) => fetch(`${server.base}${MOUNT}_pages/${a}`)));
         expect([draft!.status, nobody!.status, reserved!.status]).toEqual([404, 404, 404]);
         // The same answer either way, but for the request's own id.

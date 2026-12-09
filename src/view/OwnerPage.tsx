@@ -5,7 +5,8 @@
  *
  * A Landing page the owner made with Adminium's Landing pages and switched
  * live, as Adminium serves it to this install (`_pages/`, the add-on
- * attached and switched on; `../app/pages.ts`), drawn by the skin kit's page
+ * attached and switched on; `../app/pages.ts`) in the site page format, or
+ * version 1 from a server without sites, drawn by the skin kit's page
  * renderer; where there is none at that address, the worn skin package's own
  * page of that address; else the site's own "This page doesn't exist". A
  * draft, a page switched off and a page nobody made are the same answer. The
@@ -18,9 +19,46 @@
  * While it shows, the tab names the page (`../app/title.ts`) and the
  * document's description is the page's own.
  */
+import { shopPageHead } from "@adminiumjs/skin-kit";
 import { PageView, SkinPage } from "@adminiumjs/skin-kit/react";
 import "@adminiumjs/skin-kit/page.css";
-import { Calendar, Check, Clock, Heart, Leaf, Lock, Mail, MapPin, Move, Phone, ShieldCheck, Sparkles, Star, ThumbsUp, Truck, Users, VolumeX, Wind, Wrench, Zap, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  Camera,
+  Check,
+  ChevronRight,
+  Clock,
+  Coffee,
+  Gift,
+  Heart,
+  House,
+  Info,
+  Leaf,
+  Lock,
+  Mail,
+  MapPin,
+  Menu,
+  Move,
+  Music,
+  Phone,
+  Scissors,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  ThumbsUp,
+  Truck,
+  Users,
+  Utensils,
+  VolumeX,
+  Wind,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, type ReactNode } from "react";
 
 import { describePage, ownerPages, skinPageShown, type PageEntry, type ServedPage } from "../app/pages.ts";
@@ -30,7 +68,7 @@ import { OwnPagesContext } from "./skin/context.ts";
 import { SKIN, SkinLink } from "./skin/kit.tsx";
 import { pageRoute } from "./skin/routes.ts";
 
-/** A page's feature icons: the kit's closed list, each one of Lucide's. */
+/** A page's icons: the site format's closed list (the Landing pages' twenty and its own), each one of Lucide's. */
 const PAGE_ICONS: Readonly<Record<string, LucideIcon>> = {
   check: Check,
   star: Star,
@@ -52,6 +90,21 @@ const PAGE_ICONS: Readonly<Record<string, LucideIcon>> = {
   wrench: Wrench,
   "thumbs-up": ThumbsUp,
   lock: Lock,
+  // The site format's own, after the Landing pages' twenty.
+  "arrow-right": ArrowRight,
+  "arrow-left": ArrowLeft,
+  "chevron-right": ChevronRight,
+  menu: Menu,
+  search: Search,
+  "shopping-bag": ShoppingBag,
+  utensils: Utensils,
+  coffee: Coffee,
+  scissors: Scissors,
+  camera: Camera,
+  music: Music,
+  gift: Gift,
+  home: House,
+  info: Info,
 };
 
 function pageIcon(name: string, className: string | undefined): ReactNode {
@@ -88,7 +141,7 @@ export function OwnerPage({ address, read, notFound }: { address: string; read: 
     };
   }, [skinPage]);
   // The page's own description while it shows (a Landing page's; a skin's page carries one too, the kit reads it).
-  const description = read === undefined || read === null ? null : read.description;
+  const description = read === undefined || read === null ? null : (shopPageHead(read)?.description ?? null);
   useEffect(() => (description === null || description === "" ? undefined : describePage(document, description)), [description]);
 
   if (read === undefined) {

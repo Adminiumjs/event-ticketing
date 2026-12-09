@@ -309,7 +309,8 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
     const at = this.customerAddress();
     if (at === null) return null;
     try {
-      const res = await fetch(`${at}surface-config.json`, { credentials: "same-origin", cache: "no-store" });
+      // `?pages=2`: asked as the buyer's page asks (the site format), so a server with sites names them.
+      const res = await fetch(`${at}surface-config.json?pages=2`, { credentials: "same-origin", cache: "no-store" });
       if (!res.ok) return null;
       const pages = pagesOf(((await res.json()) as { pages?: unknown }).pages);
       return pages === null ? null : await readPages(pages, fetch).list();

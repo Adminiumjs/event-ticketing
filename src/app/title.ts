@@ -10,6 +10,8 @@
  * audience port to ask (`bootAdminium`): their venue is the box office's own
  * read of it, handed in by whoever draws them (`WaveRoot`).
  */
+import { shopPageHead } from "@adminiumjs/skin-kit";
+
 import type { Id } from "../data/wire.ts";
 import { appName } from "../i18n/ambient.ts";
 import { tr } from "../i18n/tr.ts";
@@ -90,7 +92,7 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
       // One of the venue's pages: a Landing page's own title, or the worn skin's page's; none there, the page nobody found.
       const read = s.page === null ? null : app.landingPage(s.page);
       if (read === undefined) return "";
-      return read?.title ?? skinPageShown.title ?? tr("This page doesn't exist");
+      return (read === null ? null : shopPageHead(read)?.title) ?? skinPageShown.title ?? tr("This page doesn't exist");
     }
     case "gate":
       return gate === "closed" ? tr("This site is closed") : tr("This site is for invited guests");
