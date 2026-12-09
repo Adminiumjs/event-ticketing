@@ -178,7 +178,7 @@ answers "no" to **Sells to consumers in the EU** (Settings).
   other setting.
 - **Your own skin package**, attached to the app in Studio › Apps, is worn in
   place of the built-in skin for that copy of the app, if it fits the site's
-  skin contract (`public/skin-contract.json`, 1.2; `skins/fernlight/` is an
+  skin contract (`public/skin-contract.json`, 1.4; `skins/fernlight/` is an
   example). On every page that prices or orders it draws only the header and
   footer: the button that orders, the total and the legal band stay the
   site's own.
