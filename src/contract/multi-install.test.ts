@@ -27,9 +27,12 @@
  *   - a venue's own skin is worn only by the install whose build speaks the
  *     contract it was written for: attached to the one on 0.2.7, it is never
  *     handed out;
- *   - Landing pages attached to the updated venue alone are named in its
- *     config only: this build's site on the venue behind names no page, reads
- *     no pages folder, and its `/pages/<address>` is its own not-found page;
+ *   - on a server with sites (the e2e boot's `E2E_EXPERIMENTAL_SITES`),
+ *     Landing pages attached to the updated venue alone are named in its
+ *     config only, and only when asked in the site page format (`?pages=2`,
+ *     as this build asks; 0.2.7's build never asks, so it is named none): this
+ *     build's site on the venue behind names no page, reads no pages folder,
+ *     and its `/pages/<address>` is its own not-found page;
  *   - the venue's settings are open on every customer surface only where the
  *     updated install's manifest says so: the venue behind keeps its settings
  *     to its surfaces as 0.2.7 did, neither is served a gate (one surface, open
@@ -182,7 +185,7 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
       };
 
       beforeAll(async () => {
-        server = await boot(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, DEMO_START, { database: `events_multi_${engine}${SUFFIX}` });
+        server = await boot(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, DEMO_START, { database: `events_multi_${engine}${SUFFIX}`, env: { E2E_EXPERIMENTAL_SITES: "true" } });
         staff = new Caller(server.base, { origin: server.base });
         await staff.signIn(ADMIN.email, ADMIN.password);
         // Two databases of this engine: the server's own and one more (SQLite: two files).
@@ -429,13 +432,20 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
         const story = { v: 1, title: "Our story", description: "How Waveform began.", blocks: [{ id: "h", kind: "hero", heading: "Our story", text: "Two rooms of live music." }] };
         const added = ok(await staff.post<{ data: Row }>(`/api/v1/data/${db.next}/${table}`, { values: { name: "Our story", slug: "our-story", language: "en-US", draft: JSON.stringify(story) } }), 201).data;
         ok(await staff.patch(`/api/v1/data/${db.next}/${table}/${String(added.id)}`, { values: { state: "live", published: JSON.stringify(story), published_at: "2026-07-14 09:00:00" }, from: "draft" }));
-        // Only the updated venue's config names pages; the one behind names none, and has no pages folder to read.
-        const [nextConfig, lastConfig] = [(await served("next")) as Served & { pages?: { base: string; list: string } }, (await served("last")) as Served & { pages?: unknown }];
-        expect(nextConfig.pages).toEqual({ base: `${mount.next}_pages/`, list: `${mount.next}_pages/index.json` });
-        expect(lastConfig.pages).toBeUndefined();
+        // Only the updated venue's config names pages, and only asked in the site format (as this build asks); the one
+        // behind names none either way, and has no pages folder to read.
+        const asked = async (which: Which, pages: boolean) => ok(await new Caller(server.base).get<{ pages?: { base: string; list: string } }>(`${mount[which]}surface-config.json${pages ? "?pages=2" : ""}`));
+        const nextConfig = await asked("next", true);
+        expect(nextConfig.pages).toEqual({ base: `${mount.next}_pages/`, list: `${mount.next}_pages/index.json?v=2` });
+        expect((await asked("next", false)).pages, "asked as 0.2.7's build asks").toBeUndefined();
+        expect([(await asked("last", true)).pages, (await asked("last", false)).pages]).toEqual([undefined, undefined]);
         const list = ok(await new Caller(server.base).get<{ pages: { address: string }[] }>(nextConfig.pages!.list));
         expect(list.pages.map((p) => p.address)).toEqual(["our-story"]);
-        expect((await fetch(`${server.base}${mount.last}_pages/our-story`)).status).not.toBe(200);
+        const live = await fetch(`${server.base}${mount.next}_pages/our-story?v=2`);
+        expect(live.status).toBe(200);
+        expect(((await live.json()) as { v?: unknown }).v).toBe(2);
+        expect((await fetch(`${server.base}${mount.next}_pages/our-story`)).status, "read as 0.2.7's build reads it").toBe(404);
+        for (const path of ["_pages/our-story", "_pages/our-story?v=2"]) expect((await fetch(`${server.base}${mount.last}${path}`)).status, path).not.toBe(200);
         // In a browser, this build's site on the venue behind names no page, reads no pages folder, and its
         // `/pages/our-story` is its own not-found page; the updated venue's draws the page.
         const { chromium } = await import("@playwright/test");
@@ -452,6 +462,7 @@ describe.skipIf(why !== null)(`two venues on one server, one a release behind${w
           await page.goto(`${server.base}${mount.next}pages/our-story`);
           await page.waitForSelector("main#wv-main .kit-page h1", { timeout: 30_000 });
           expect(await page.locator("main#wv-main .kit-page h1").textContent()).toBe("Our story");
+          expect(await page.locator("main#wv-main .kit-page").getAttribute("data-format")).toBe("2");
         } finally {
           await browser.close();
         }

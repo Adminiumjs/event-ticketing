@@ -5,17 +5,24 @@
  * Event Ticketing installed with its built sides; then the Landing pages
  * add-on uploaded and attached to it, the privacy notice set (the pages
  * door's rule), and pages made as the add-on's editor makes them: "Our story"
- * published and live, "Private hire" a draft. On each engine:
+ * published and live, "Private hire" a draft. On each engine, on a server
+ * with sites (the e2e boot's `E2E_EXPERIMENTAL_SITES`), where the site asks
+ * for the site page format:
  *
  *  - before the add-on, the config names no pages: the site needs none, and
  *    `/pages/our-story` is its own not-found page;
- *  - with it, the config names the install's `_pages/` folder, whose list
- *    names only the live page; the draft's document is the same 404 as an
- *    address nobody made; an address Adminium keeps for itself (`sign-in`)
- *    and a second page at a live page's address (a clash) never go live, so
- *    the site never names nor draws them;
- *  - in a real browser, `/pages/our-story` draws the page inside the site's
- *    header and footer, the tab and the description its own, the nav naming
+ *  - with it, the config asked with `?pages=2` names the install's `_pages/`
+ *    folder and a list in that format (`?v=2`), which names only the live
+ *    page; asked as an older build asks, it names no pages at all;
+ *  - a page read with `?v=2` is a one-page site document; read as an older
+ *    build reads it, it is the one same 404; the draft's document is the same
+ *    404 as an address nobody made; an address Adminium keeps for itself
+ *    (`sign-in`) and a second page at a live page's address (a clash) never go
+ *    live, so the site never names nor draws them;
+ *  - the page's address carries its title in the document's own `<head>`
+ *    (the skin contract's `pages.format: 2` asks for it);
+ *  - in a real browser, `/pages/our-story` draws the site-format page inside
+ *    the site's header and footer, the tab and the description its own, the nav naming
  *    it after the venue's places as the page showing and the footer linking
  *    it; What's on's nav opens it; the draft's address is the site's own
  *    "This page doesn't exist";
@@ -25,15 +32,19 @@
  *    link is refused (403), and its pane names no pages (the skin is the
  *    manager's).
  *
- * It runs with `ADMINIUM_CONTRACT=1` where a built Adminium (0.3.83 or later
- * serves an app its pages) and a built add-ons checkout are, after
+ * And on a server without sites, with a Landing pages that writes version 1
+ * pages (skipped where the checkout's writes the site format, which needs
+ * sites), the same site shows the same page from version 1, as before.
+ *
+ * It runs with `ADMINIUM_CONTRACT=1` where a built Adminium (one that serves
+ * the site format, 0.3.96) and a built add-ons checkout are, after
  * `npm run build:surface`.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { pageProblems, shopPageHead } from "@adminiumjs/skin-kit";
+import { readShopPage, shopPageHead } from "@adminiumjs/skin-kit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { servedPage } from "../app/pages.ts";
@@ -41,19 +52,37 @@ import { AdminiumStaff } from "../data/adminiumStaff.ts";
 import { createSessionTransport } from "../data/sessionSource.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
 import type { StaffConfig } from "../staffConnection.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
+import { ADD_ONS_REPO, ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
 
 type Row = Record<string, unknown>;
 type Who = "manager" | "box";
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const built = existsSync(join(REPO, "dist-surface", "events", "customer", "index.html")) && existsSync(join(REPO, "dist-surface", "events", "staff", "index.html"));
-const why = missing() ?? missingAddOn("pages") ?? (built ? null : "no built sides (npm run build:surface)");
+/** Whether the Adminium under test is 0.3.96 or later, as its server's own package says: the first to serve the site format. */
+const sitesServed = (() => {
+  try {
+    const version = (JSON.parse(readFileSync(join(ADMINIUM_REPO, "apps", "server", "package.json"), "utf8")) as { version?: string }).version ?? "";
+    const [major = 0, minor = 0, patch = 0] = version.split(/[.-]/).map(Number);
+    return major > 0 || minor > 3 || (minor === 3 && patch >= 96);
+  } catch {
+    return false;
+  }
+})();
+const why = missing() ?? missingAddOn("pages") ?? (built ? null : "no built sides (npm run build:surface)") ?? (sitesServed ? null : "an Adminium before the site page format (0.3.96)");
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the pages contract must run here, and cannot: ${why}`);
 // Files run one at a time, each server stopped before the next boots: every file takes the same ports.
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 8670);
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 const MOUNT = "/apps/events/customer/";
+/** Whether the checkout's Landing pages writes its pages in the site format (`addOn.landing.format: 2`), which needs sites. */
+const pagesWritesSites = (() => {
+  try {
+    return (JSON.parse(readFileSync(join(ADD_ONS_REPO, "packages", "pages", "manifest.json"), "utf8")) as { addOn?: { landing?: { format?: unknown } } }).addOn?.landing?.format === 2;
+  } catch {
+    return false;
+  }
+})();
 
 /** A Landing page's published document. */
 const doc = (title: string, text: string) => ({
@@ -66,9 +95,10 @@ const doc = (title: string, text: string) => ({
   ],
 });
 
-describe.skipIf(why !== null)(`the venue's Landing pages inside the audience site on a built Adminium${why === null ? "" : ` — skipped: ${why}`}`, () => {
+/** One server, with sites or without: the same venue and pages on each. */
+function onAServer(sites: boolean, slot: number) {
   ENGINES.forEach(([engine, available], index) => {
-    describe.skipIf(!available)(`on ${engine}`, () => {
+    describe.skipIf(!available || (!sites && pagesWritesSites))(`on ${engine}${!sites && pagesWritesSites ? " — skipped: the checkout's Landing pages writes the site format, which needs sites" : ""}`, () => {
       let server: Server;
       let staff: Caller;
       let before: { pages?: unknown } = {};
@@ -120,7 +150,7 @@ describe.skipIf(why !== null)(`the venue's Landing pages inside the audience sit
       }
 
       beforeAll(async () => {
-        server = await boot(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, DEMO_START, { database: `events_pages_${engine}${SUFFIX}` });
+        server = await boot(engine as Engine, PORT_BASE + (slot * ENGINES.length + index) * PORTS_PER_ENGINE, DEMO_START, { database: `events_pages_${sites ? "sites" : "v1"}_${engine}${SUFFIX}`, env: { E2E_EXPERIMENTAL_SITES: sites ? "true" : "false" } });
         staff = new Caller(server.base, { origin: server.base });
         await staff.signIn(ADMIN.email, ADMIN.password);
         const connections = ok(await staff.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections"));
@@ -136,7 +166,7 @@ describe.skipIf(why !== null)(`the venue's Landing pages inside the audience sit
         ok(await staff.put("/api/v1/public-api", { enabled: true }));
         // The venue's one settings row, as the box office's first save of its settings makes it.
         await (await doorOf("admin")).create("settings", { venue_name: "Waveform", address: "14 Foundry Lane", contact_email: "hello@waveform.example" });
-        before = ok(await new Caller(server.base).get<{ pages?: unknown }>(`${MOUNT}surface-config.json`));
+        before = ok(await new Caller(server.base).get<{ pages?: unknown }>(`${MOUNT}surface-config.json?pages=2`));
         // The Landing pages add-on, on the venue's database and attached to Event Ticketing; the privacy notice its pages need.
         const pages = addOnBundle("pages");
         const upload = await staff.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(pages.integrity)}`, pages.buffer);
@@ -166,26 +196,41 @@ describe.skipIf(why !== null)(`the venue's Landing pages inside the audience sit
       });
 
       it("names its pages folder in the config once attached, lists the live page only, and keeps a reserved or taken address off", async () => {
-        const config = ok(await new Caller(server.base).get<{ pages?: { base: string; list: string } }>(`${MOUNT}surface-config.json`));
-        expect(config.pages).toEqual({ base: `${MOUNT}_pages/`, list: `${MOUNT}_pages/index.json` });
-        const list = ok(await new Caller(server.base).get<{ pages: { address: string; title: string }[] }>(config.pages!.list));
+        const visitor = new Caller(server.base);
+        const config = ok(await visitor.get<{ pages?: { base: string; list: string } }>(`${MOUNT}surface-config.json?pages=2`));
+        expect(config.pages).toEqual({ base: `${MOUNT}_pages/`, list: `${MOUNT}_pages/index.json${sites ? "?v=2" : ""}` });
+        // A build that does not ask for the site format is named no pages on a server with sites.
+        const older = ok(await visitor.get<{ pages?: unknown }>(`${MOUNT}surface-config.json`));
+        if (sites) expect(older.pages).toBeUndefined();
+        else expect(older.pages).toEqual(config.pages);
+        const list = ok(await visitor.get<{ pages: { address: string; title: string }[] }>(config.pages!.list));
         expect(list.pages.map((p) => [p.address, p.title])).toEqual([["our-story", "Our story"]]);
-        // The live page's document, as the site reads it: what the kit's page renderer draws.
-        const live = await fetch(`${server.base}${MOUNT}_pages/our-story`);
+        // The live page's document, as the site reads it (`?v=2`): the site format with sites, version 1 without.
+        const live = await fetch(`${server.base}${MOUNT}_pages/our-story?v=2`);
         const body = (await live.json()) as unknown;
         expect(live.status, JSON.stringify(body).slice(0, 1500)).toBe(200);
         const read = servedPage(body);
+        expect(read, JSON.stringify(body).slice(0, 1500)).not.toBeNull();
+        expect(read!.v, JSON.stringify(body).slice(0, 1500)).toBe(sites ? 2 : 1);
         expect(shopPageHead(read)?.title, JSON.stringify(body).slice(0, 1500)).toBe("Our story");
-        expect(pageProblems(read, { kind: "served" }), JSON.stringify(body).slice(0, 1500)).toEqual([]);
+        expect(readShopPage(read, { kind: "served" }), JSON.stringify(body).slice(0, 1500)).toMatchObject({ ok: true, format: sites ? 2 : 1 });
+        // Read as an older build reads it: the one same 404 on a server with sites.
+        const asBefore = await fetch(`${server.base}${MOUNT}_pages/our-story`);
+        expect(asBefore.status).toBe(sites ? 404 : 200);
         // The reserved address and the clash were refused on their way to live, and the live page is still its own.
         expect(refused["sign-in"], "a page at sign-in went live").toBeGreaterThanOrEqual(400);
         expect(refused["our-story"], "a second page at our-story went live").toBeGreaterThanOrEqual(400);
         expect(shopPageHead(read)?.description).toBe("Our story: how Waveform began.");
-        const [draft, nobody, reserved] = await Promise.all(["private-hire", "nobody-made-this", "sign-in"].map((a) => fetch(`${server.base}${MOUNT}_pages/${a}`)));
+        const [draft, nobody, reserved] = await Promise.all(["private-hire", "nobody-made-this", "sign-in"].map((a) => fetch(`${server.base}${MOUNT}_pages/${a}?v=2`)));
         expect([draft!.status, nobody!.status, reserved!.status]).toEqual([404, 404, 404]);
         // The same answer either way, but for the request's own id.
         const bare = async (res: Response) => ({ ...((await res.json()) as { error: Row }).error, requestId: null });
         expect(await bare(draft!)).toEqual(await bare(nobody!));
+      });
+
+      it("draws the page's own head on its address, for a crawler that runs no script", async () => {
+        const html = await (await fetch(`${server.base}${MOUNT}pages/our-story`)).text();
+        expect(html).toMatch(/<title>Our story(?: [—·] [^<]*)?<\/title>/);
       });
 
       it("draws the live page at /pages/our-story inside the site, and the draft as the site's own 404", async () => {
@@ -202,6 +247,7 @@ describe.skipIf(why !== null)(`the venue's Landing pages inside the audience sit
             });
           await page.goto(`${server.base}${MOUNT}pages/our-story`);
           await drawn("main#wv-main .kit-page h1");
+          expect(await page.locator("main#wv-main .kit-page").getAttribute("data-format")).toBe(sites ? "2" : "1");
           expect(await page.locator("main#wv-main .kit-page h1").textContent()).toBe("Our story");
           expect(await page.locator("main#wv-main .kit-page").textContent()).toContain("Two hundred people came.");
           expect(await page.locator("[data-slot='header']").count()).toBe(1);
@@ -283,4 +329,9 @@ describe.skipIf(why !== null)(`the venue's Landing pages inside the audience sit
       }, 180_000);
     });
   });
+}
+
+describe.skipIf(why !== null)(`the venue's Landing pages inside the audience site on a built Adminium${why === null ? "" : ` — skipped: ${why}`}`, () => {
+  describe("with sites, in the site page format", () => onAServer(true, 0));
+  describe("without sites, in version 1 as before", () => onAServer(false, 1));
 });
