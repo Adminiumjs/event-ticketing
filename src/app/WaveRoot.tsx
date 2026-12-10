@@ -3,6 +3,7 @@
  * change, and the design's screens drawn from them — the audience site or
  * the box office and door, the sheets over either, and the toast.
  */
+import { VisitBanner } from "@adminiumjs/skin-kit/visits";
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 
 import { AudienceView } from "../view/AudienceView.tsx";
@@ -204,6 +205,8 @@ export function WaveRoot({ app }: { app: WaveApp }) {
             <AudienceView v={v} />
           </div>
         ) : null}
+        {/* The visit banner, once, outside every slot: what Adminium asks this buyer, in its words (0.3.97). */}
+        {audience ? <VisitBanner client={app.ports.audience?.visits ?? null} language={String(v["langCode"])} /> : null}
         {STAFF && app.persona === "box" ? <StaffView v={v} /> : null}
         {STAFF && app.persona === "box" ? <BoxLayersView v={v} /> : null}
         {rulesLayer ? (

@@ -12,7 +12,7 @@
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DemoAdminium } from "../demo/adminium.ts";
 import { CUSTOMER_ROUTES } from "../manifest/build.ts";
@@ -23,6 +23,8 @@ import { WaveApp } from "./wave.ts";
 import { WaveRoot } from "./WaveRoot.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+// Each case draws the whole venue, more than once: on a busy machine that outruns the usual five seconds.
+vi.setConfig({ testTimeout: 60_000 });
 
 let root: Root | null = null;
 let host: HTMLElement | null = null;

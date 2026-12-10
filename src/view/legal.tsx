@@ -6,6 +6,7 @@
 // lists, and links to web, e-mail and phone addresses only. Every part is a text node: nothing of it is ever read as
 // markup. Styles are the venue's classes (`audience.css`), on tokens, and the values bag's own control styles.
 import type { Block, ContractSteps, Inline } from "@adminiumjs/legal-kit";
+import { VisitCountingLink, type VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 import { Fragment, type MouseEvent } from "react";
 
 import { surfaceBase } from "../urlSync.ts";
@@ -149,16 +150,22 @@ export function BeforeContract({ b, id }: { b: any; id: string }) {
   );
 }
 
-/** After the footer on every audience screen, above the phone's tab bar, outside every slot. */
+/**
+ * After the footer on every audience screen, above the phone's tab bar, outside every slot: the legal pages, and "Visit
+ * counting" beside them where Adminium counts more than page views or holds an answer (0.3.97). With no band, the
+ * visit banner draws "Visit counting" under the page itself.
+ */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function LegalBand({ band }: { band: any }) {
   if (band === undefined || band === null || band.on !== true) return null;
+  const visits = (band.visits ?? null) as VisitChoiceClient | null;
   return (
     <nav className="wv-band" data-kit-band="" data-legal-band="" aria-label={band.label}>
       <div className="wv-band-in">
         {(band.links ?? []).map((link: { k: string; label: string; path: string; cur: boolean; go: () => void }) => (
           <PageLink key={link.k} path={link.path} label={link.label} go={link.go} current={link.cur} className="wv-band-link" />
         ))}
+        <VisitCountingLink client={visits} className="wv-band-link" {...(typeof band.language === "string" ? { language: band.language } : {})} />
       </div>
     </nav>
   );
