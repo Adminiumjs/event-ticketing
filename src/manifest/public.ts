@@ -171,6 +171,13 @@ export const SETTINGS_SELECT = [
 ];
 const BANK_SELECT = ["bank_account_name", "bank_name", "bank_account_number", "bank_routing"];
 
+/**
+ * What a look at one of the venue's events is counted under on the owner's Visitors tab ("Events: views", "Top:
+ * Events", Adminium 0.3.97): a read of one event's row, by its page, and never a list. Nothing else the site reads is a
+ * look at something for sale: an order, a ticket, a place on the waitlist or a buyer's details never is.
+ */
+export const COUNTED_EVENTS = "Events";
+
 const EVENT_SELECT = [
   "id",
   "slug",
@@ -381,12 +388,14 @@ export const PUBLIC_ACCESS = [
   // footer lines its gate, its legal pages and its footer say (Adminium 0.3.83+).
   { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo"], everySurface: true },
   { table: "rooms", methods: ["GET"], select: ["id", "name", "kind", "note", "access_text", "position"] },
+  // A look at one event's page is counted for the owner's Visitors tab (Adminium 0.3.97).
   {
     table: "events",
     methods: ["GET"],
     select: EVENT_SELECT,
     filters: [{ column: "status", op: "in", value: ["published", "cancelled"] }],
     pictures: ["image"],
+    counted: COUNTED_EVENTS,
   },
   // A show's days, acts, types and questions: only an announced show's (a draft's stay the box office's).
   { table: "event_days", methods: ["GET"], select: ["id", "event_id", "day", "doors_at", "last_entry_at", "curfew_at"], filters: [PUBLISHED] },

@@ -19243,7 +19243,8 @@
       ],
       "pictures": [
         "image"
-      ]
+      ],
+      "counted": "Events"
     },
     {
       "table": "event_days",

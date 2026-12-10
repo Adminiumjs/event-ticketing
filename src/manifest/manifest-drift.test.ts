@@ -20,6 +20,8 @@ import { buildManifest, manifestText } from "./build.ts";
 import { emailWords } from "./emails.ts";
 import { OVERVIEW_LAYOUT } from "./overview.ts";
 import { LOCALES, untranslated } from "./labels.ts";
+import { COUNTED_EVENTS } from "./public.ts";
+import { validateManifest } from "../testing/manifest/index.ts";
 
 const FILE = join(__dirname, "..", "..", "manifest.json");
 
@@ -95,6 +97,22 @@ describe("nobody in the audience reads what is not theirs", () => {
     "scanned_by",
     "order_status",
   ];
+
+  it("counts a look at one event for the Visitors tab, and nothing else", () => {
+    const counted = manifest.publicAccess.filter((e) => e["counted"] !== undefined);
+    expect(counted.map((e) => [e.key ?? "customer", e.table, e["counted"]])).toEqual([["customer", "events", COUNTED_EVENTS]]);
+    expect(COUNTED_EVENTS).toBe("Events");
+    // Only an entry anyone reads, that only reads: never a buyer's own order, ticket or place on the waitlist.
+    expect(counted[0]!.methods).toEqual(["GET"]);
+    for (const word of ["claim", "claimedBy", "visibleWith", "level", "kind"]) expect(counted[0]![word], word).toBeUndefined();
+  });
+
+  it("counts from Adminium 0.3.97: the validator refuses the word at an older floor", () => {
+    const shipped = JSON.parse(manifestText()) as Json & { compatibility: Json };
+    expect(validateManifest(shipped).ok).toBe(true);
+    const older = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.3.96" } });
+    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("counted")]);
+  });
 
   it("reaches none of the box office's tables", () => {
     expect(manifest.publicAccess.filter((e) => STAFF_ONLY.includes(e.table)).map((e) => e.table)).toEqual([]);
