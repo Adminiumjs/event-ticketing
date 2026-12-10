@@ -108,6 +108,13 @@ export const CUSTOMER_ROUTES = {
   ticket: "/t",
   signIn: "/sign-in",
   myTickets: "/my-tickets",
+  // The screens the site counts for the owner's Visitors tab by these names (Adminium 0.3.97), beside those above: a
+  // waitlist offer (opened by its own link, as an order is), a legal page (`/legal/<page>`), "Cancel a contract"
+  // (`/cancel`) and one of the venue's pages (`/pages/<address>`).
+  offer: "/o",
+  legal: "/legal",
+  cancel: "/cancel",
+  page: "/pages",
 };
 
 export function buildManifest(): Record<string, unknown> {

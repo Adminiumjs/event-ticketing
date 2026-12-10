@@ -22,6 +22,7 @@ import { ownerThemeOf } from "./theme.ts";
 import { AUDIENCE, STAFF } from "./sides.ts";
 import { docTitle } from "./title.ts";
 import { renderVals } from "./vals/base.ts";
+import { useCountedVisits } from "./visits.ts";
 import type { WaveApp } from "./wave.ts";
 
 import "./tokens.css";
@@ -162,6 +163,10 @@ export function WaveRoot({ app }: { app: WaveApp }) {
   useGate();
   const v = renderVals(app);
   const audience = AUDIENCE && app.persona === "audience";
+  // Each screen the buyer is shown, and each event they look at, told to Adminium once a change (Visitors).
+  const w = audience ? app.world() : null;
+  const asked = w === null ? undefined : app.state.evId !== null ? w.byId.get(app.state.evId) : app.state.pendingSlug !== null ? w.bySlug.get(app.state.pendingSlug) : undefined;
+  useCountedVisits(audience ? app.ports.audience : undefined, v, { id: asked === undefined ? null : String(asked.id) }, app.state.page);
   // The owner's theme on the audience side (`theme.ts`, a Skin preview's values over the saved row while this tab is
   // one), held to AA over the skin worn (`brand.ts`); the box office and the door keep the venue's own.
   const look = audience ? lookNow(app.world()?.settings.look) : null;

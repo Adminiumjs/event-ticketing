@@ -77,7 +77,11 @@
         "confirm": "/confirm",
         "ticket": "/t",
         "signIn": "/sign-in",
-        "myTickets": "/my-tickets"
+        "myTickets": "/my-tickets",
+        "offer": "/o",
+        "legal": "/legal",
+        "cancel": "/cancel",
+        "page": "/pages"
       },
       "instances": true,
       "skin": {

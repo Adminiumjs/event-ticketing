@@ -3,7 +3,7 @@
  * device keeps when Adminium refuses (or never hears) a sign-out on every
  * device. The door against a real Adminium is the contract's.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { PublicApiError } from "@adminiumjs/public-client";
 
@@ -178,5 +178,31 @@ describe("the legal texts through the real door", () => {
     const moved = asApiError(new PublicApiError("LEGAL_VERSION_MOVED" as never, 409, "moved", undefined, { latest: 4 }));
     expect(moved).toBeInstanceOf(ApiError);
     expect([(moved as ApiError).code, (moved as ApiError).params["latest"]]).toEqual(["LEGAL_VERSION_MOVED", 4]);
+  });
+});
+
+describe("visit counting (Adminium 0.3.97)", () => {
+  const config = { baseUrl: "http://venue.test", publishableKey: "pk_customer" };
+
+  it("passes a screen's name to the public client, and reads an event's one row through the events entry", async () => {
+    const server = fakeServer((method, path) => (method === "GET" && path === "/api/v1/public/records/events_events/12" ? { status: 200, body: { data: { id: 12 } } } : { status: 404, body: { error: { code: "PUBLIC_REF_NOT_FOUND", message: "no" } } }));
+    const door = new AdminiumAudience(config, { fetch: server.fetchImpl, storage: null });
+    const pageSeen = vi.spyOn(door.visits as unknown as { pageSeen: (name: string) => void }, "pageSeen").mockImplementation(() => undefined);
+    door.seen("event");
+    expect(pageSeen).toHaveBeenCalledWith("event");
+    door.looked("12");
+    await vi.waitFor(() => expect(server.asked).toEqual([{ method: "GET", path: "/api/v1/public/records/events_events/12", auth: "Bearer pk_customer", session: null }]));
+  });
+
+  it("throws nothing when the event is not there", async () => {
+    const server = fakeServer(() => ({ status: 404, body: { error: { code: "PUBLIC_RECORD_NOT_FOUND", message: "no" } } }));
+    const door = new AdminiumAudience(config, { fetch: server.fetchImpl, storage: null });
+    expect(() => door.looked("99")).not.toThrow();
+    await vi.waitFor(() => expect(server.asked.length).toBe(1));
+  });
+
+  it("hands the visit banner the site's own public client", () => {
+    const door = new AdminiumAudience(config, { fetch: fakeServer(() => ({ status: 404, body: {} })).fetchImpl, storage: null });
+    expect(typeof door.visits.visitChoice).toBe("function");
   });
 });

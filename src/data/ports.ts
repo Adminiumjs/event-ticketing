@@ -17,6 +17,7 @@
  * real server, or the demo's stand-in, which plays the same rules.
  */
 import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
+import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 
 import type { PageEntry, ServedPage } from "../app/pages.ts";
 
@@ -194,6 +195,19 @@ export interface AudiencePort {
   signOutEverywhere(): Promise<void>;
   /** "Delete my details": refused with `PUBLIC_CODE_STEP_UP` when the sign-in is not fresh. */
   forget(): Promise<void>;
+  /**
+   * The buyer is shown one of the site's screens, by the name the manifest's customer `routes` give it, for the
+   * owner's Visitors tab (Adminium 0.3.97). Adminium decides whether it is counted; nothing waits for it, nothing
+   * throws. Absent (the demo): nothing is sent.
+   */
+  seen?(screen: string): void;
+  /**
+   * The buyer opened an event's page: its one row is read, which is what Adminium counts as a look at it (a list never
+   * is). Its answer is not needed; nothing throws. Absent (the demo): nothing is read.
+   */
+  looked?(eventId: string): void;
+  /** The public client the visit banner asks and answers through. Absent (the demo): the banner draws nothing. */
+  readonly visits?: VisitChoiceClient;
   /** The signed-in person's orders, each with its tickets, and the tickets they hold from someone else's order. */
   myOrders(): Promise<{ orders: OrderWithTickets[]; held: Row[] }>;
   /** One of the signed-in person's orders (its own page). */

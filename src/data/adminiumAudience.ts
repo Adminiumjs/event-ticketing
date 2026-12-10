@@ -724,6 +724,22 @@ export class AdminiumAudience implements AudiencePort {
     });
   }
 
+  // ── visit counting (Adminium 0.3.97) ──────────────────────────────────────
+
+  seen(screen: string): void {
+    this.customer.pageSeen(screen);
+  }
+
+  looked(eventId: string): void {
+    // The event's one row, read by its key: Adminium counts that as a look at it. What it answers is not needed.
+    void this.customer.get(this.refs.events, eventId).catch(() => undefined);
+  }
+
+  /** The site's own public client: the visit banner asks and answers through it. */
+  get visits(): PublicClient {
+    return this.customer;
+  }
+
   forget(): Promise<void> {
     return answer(async () => {
       await this.customer.forgetMe();
