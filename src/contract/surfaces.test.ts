@@ -2,8 +2,10 @@
  * SEVERAL CUSTOMER SURFACES, ON A BUILT ADMINIUM (0.3.83+).
  *
  * Event Ticketing installed with its built sides and the manifest that ships,
- * whose public settings read is `everySurface` (with the legal kit's "Cancel
- * a contract"); the Landing pages add-on attached with "Our story" live. The
+ * on a server with sites (the e2e boot's `E2E_EXPERIMENTAL_SITES`, said
+ * outright: a Pages that writes the site format needs it), whose public
+ * settings read is `everySurface` (with the legal kit's "Cancel a
+ * contract"); the Landing pages add-on attached with "Our story" live. The
  * owner adds two surfaces beside the venue's own, each on a domain of its
  * own: "Members", open to the guests the venue invited, and "Shut", switched
  * off. Driven through the site's own door (`AdminiumAudience`, its fetch
@@ -148,7 +150,7 @@ describe.skipIf(why !== null)(`several customer surfaces, on a built Adminium${w
       }
 
       beforeAll(async () => {
-        server = await boot(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, DEMO_START, { database: `events_surfaces_${engine}${SUFFIX}` });
+        server = await boot(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, DEMO_START, { database: `events_surfaces_${engine}${SUFFIX}`, env: { E2E_EXPERIMENTAL_SITES: "true" } });
         staff = new Caller(server.base, { origin: server.base });
         await staff.signIn(ADMIN.email, ADMIN.password);
         const connections = ok(await staff.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections"));
