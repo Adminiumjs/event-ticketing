@@ -2741,7 +2741,8 @@ export const MANIFEST_RULES = {
       ],
       "pictures": [
         "image"
-      ]
+      ],
+      "counted": "Events"
     },
     {
       "table": "event_days",
