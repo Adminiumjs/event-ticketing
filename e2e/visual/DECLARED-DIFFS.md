@@ -284,3 +284,12 @@ New states: `gate-closed` (`?surface=closed`, with the Landing pages attached: 1
 for: the venue's sign-in with its why, 1280 and 390), `gate-not-member` (`?surface=invited`, someone else signed in,
 1280), and in each built-in skin `<skin>-gate-closed` (1280) and `<skin>-gate-sign-in` (dark 390). Each is a rules
 screen (no slot in its main). Axe with contrast and target size on: no violation, `ALLOWED` unchanged.
+
+## 15. The venue's pages in the site format (Adminium 0.3.96, kit 1.3): 8 states moved, remade
+
+Adminium 0.3.96 stores Landing pages in the site format, and kit 1.3 draws them with the site renderer
+(`@adminiumjs/site`). The page keeps its words, order and places; what moved is the renderer's look: the hero is a
+tinted panel holding the `h1` and its line, the "How we run the room" section sits on its own ground, and the
+questions are cards. Only the states that draw an owner's page moved: `owner-page` (1280 light and dark, 390 light,
+Arabic 390), `owner-page-foot` (390), and `<skin>-owner-page` in Afterhours, Editorial and Poster (1280). Remade in
+the Playwright image from the published 0.3.96 kit; no other state moved.
