@@ -65,8 +65,8 @@ describe("the venue's people", () => {
         carry: [{ consent: { from: "orders", via: "customer_id", column: "opt_in", latest: "confirmed_at" } }],
       },
     ]);
-    // 0.3.38 first read the venue's people; the floor has since moved on (0.3.96, the audience site's skin contract 1.4 on kit 1.3).
-    expect(manifest.compatibility["minAdminiumVersion"]).toBe("0.3.96");
+    // 0.3.38 first read the venue's people; the floor has since moved on (0.3.97, visit counting).
+    expect(manifest.compatibility["minAdminiumVersion"]).toBe("0.3.97");
   });
 
   it("have one address: the outbox's and the one they sign in with", () => {

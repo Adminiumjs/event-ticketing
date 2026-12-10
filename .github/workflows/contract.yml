@@ -71,7 +71,7 @@ on:
 
 env:
   # The Adminium release this version asks for, the add-ons release it was proved with, and the release it updates.
-  ADMINIUM_REF: v0.3.96
+  ADMINIUM_REF: v0.3.97
   ADD_ONS_REF: v1.0.40
   FROM_VERSION: 0.2.4
   FROM_REF: v0.3.9
