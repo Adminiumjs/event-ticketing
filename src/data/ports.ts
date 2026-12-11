@@ -197,7 +197,7 @@ export interface AudiencePort {
   forget(): Promise<void>;
   /**
    * The buyer is shown one of the site's screens, by the name the manifest's customer `routes` give it, for the
-   * owner's Visitors tab (Adminium 0.3.97). Adminium decides whether it is counted; nothing waits for it, nothing
+   * owner's Visitors tab (Adminium 0.3.98). Adminium decides whether it is counted; nothing waits for it, nothing
    * throws. Absent (the demo): nothing is sent.
    */
   seen?(screen: string): void;

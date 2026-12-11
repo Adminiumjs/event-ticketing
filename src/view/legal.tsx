@@ -152,7 +152,7 @@ export function BeforeContract({ b, id }: { b: any; id: string }) {
 
 /**
  * After the footer on every audience screen, above the phone's tab bar, outside every slot: the legal pages, and "Visit
- * counting" beside them where Adminium counts more than page views or holds an answer (0.3.97). With no band, the
+ * counting" beside them where Adminium counts more than page views or holds an answer (0.3.98). With no band, the
  * visit banner draws "Visit counting" under the page itself.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

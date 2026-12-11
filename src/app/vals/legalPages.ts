@@ -40,7 +40,7 @@ export function legalPageVals(app: WaveApp, w: World | null): V {
       cur: cur === link.to,
       go: () => (link.to === "cancel" ? app.withdraw.open() : app.openLegal(link.to)),
     })),
-    // The public client "Visit counting" asks through (Adminium 0.3.97), and the language it is said in; none in the demo.
+    // The public client "Visit counting" asks through (Adminium 0.3.98), and the language it is said in; none in the demo.
     visits: app.ports.audience?.visits ?? null,
     language: s.lang,
   };

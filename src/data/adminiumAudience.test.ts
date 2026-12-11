@@ -181,7 +181,7 @@ describe("the legal texts through the real door", () => {
   });
 });
 
-describe("visit counting (Adminium 0.3.97)", () => {
+describe("visit counting (Adminium 0.3.98)", () => {
   const config = { baseUrl: "http://venue.test", publishableKey: "pk_customer" };
 
   it("passes a screen's name to the public client, and reads an event's one row through the events entry", async () => {

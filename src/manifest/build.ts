@@ -52,13 +52,13 @@ export const VERSION = "0.2.10";
  * Skin pane names; and (0.3.96) the skin kit 1.3 the audience site's contract
  * 1.4 needs, which on a server with sites serves the owner's Landing pages in
  * the site page format to a site that asks for it (`?pages=2`; an older one
- * refuses a kit 1.3 contract); and (0.3.97) visit counting where the owner
+ * refuses a kit 1.3 contract); and (0.3.98) visit counting where the owner
  * turns it on: a look at one event (`counted`, which an older one refuses),
  * each audience screen the manifest's routes name (`pageSeen`), and the visit
  * banner and "Visit counting" link its skin kit draws. Written from the
  * version actually released, never guessed.
  */
-export const MIN_ADMINIUM = "0.3.97";
+export const MIN_ADMINIUM = "0.3.98";
 
 /**
  * The skin contract the audience side speaks (`public/skin-contract.json`,
@@ -108,7 +108,7 @@ export const CUSTOMER_ROUTES = {
   ticket: "/t",
   signIn: "/sign-in",
   myTickets: "/my-tickets",
-  // The screens the site counts for the owner's Visitors tab by these names (Adminium 0.3.97), beside those above: a
+  // The screens the site counts for the owner's Visitors tab by these names (Adminium 0.3.98), beside those above: a
   // waitlist offer (opened by its own link, as an order is), a legal page (`/legal/<page>`), "Cancel a contract"
   // (`/cancel`) and one of the venue's pages (`/pages/<address>`).
   offer: "/o",

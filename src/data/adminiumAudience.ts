@@ -724,7 +724,7 @@ export class AdminiumAudience implements AudiencePort {
     });
   }
 
-  // ── visit counting (Adminium 0.3.97) ──────────────────────────────────────
+  // ── visit counting (Adminium 0.3.98) ──────────────────────────────────────
 
   seen(screen: string): void {
     this.customer.pageSeen(screen);

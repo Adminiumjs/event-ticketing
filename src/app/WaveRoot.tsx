@@ -205,7 +205,7 @@ export function WaveRoot({ app }: { app: WaveApp }) {
             <AudienceView v={v} />
           </div>
         ) : null}
-        {/* The visit banner, once, outside every slot: what Adminium asks this buyer, in its words (0.3.97). */}
+        {/* The visit banner, once, outside every slot: what Adminium asks this buyer, in its words (0.3.98). */}
         {audience ? <VisitBanner client={app.ports.audience?.visits ?? null} language={String(v["langCode"])} /> : null}
         {STAFF && app.persona === "box" ? <StaffView v={v} /> : null}
         {STAFF && app.persona === "box" ? <BoxLayersView v={v} /> : null}

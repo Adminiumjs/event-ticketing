@@ -1,5 +1,5 @@
 /**
- * What the audience site tells Adminium for the owner's Visitors tab (Adminium 0.3.97): the screen the buyer is shown,
+ * What the audience site tells Adminium for the owner's Visitors tab (Adminium 0.3.98): the screen the buyer is shown,
  * by the name the manifest's customer `routes` give it, and a look at one event, by reading its row.
  *
  * The screen is the one DRAWN (`vals/audience.ts`'s `scr`): behind the gate, a show nobody has, or a legal page that

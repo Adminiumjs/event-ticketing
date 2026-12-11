@@ -173,7 +173,7 @@ const BANK_SELECT = ["bank_account_name", "bank_name", "bank_account_number", "b
 
 /**
  * What a look at one of the venue's events is counted under on the owner's Visitors tab ("Events: views", "Top:
- * Events", Adminium 0.3.97): a read of one event's row, by its page, and never a list. Nothing else the site reads is a
+ * Events", Adminium 0.3.98): a read of one event's row, by its page, and never a list. Nothing else the site reads is a
  * look at something for sale: an order, a ticket, a place on the waitlist or a buyer's details never is.
  */
 export const COUNTED_EVENTS = "Events";
@@ -388,7 +388,7 @@ export const PUBLIC_ACCESS = [
   // footer lines its gate, its legal pages and its footer say (Adminium 0.3.83+).
   { table: "settings", methods: ["GET"], select: SETTINGS_SELECT, pictures: ["logo"], everySurface: true },
   { table: "rooms", methods: ["GET"], select: ["id", "name", "kind", "note", "access_text", "position"] },
-  // A look at one event's page is counted for the owner's Visitors tab (Adminium 0.3.97).
+  // A look at one event's page is counted for the owner's Visitors tab (Adminium 0.3.98).
   {
     table: "events",
     methods: ["GET"],
