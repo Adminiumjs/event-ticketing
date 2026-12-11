@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.11 (December 2026)
+
+Visitor counting for the audience site. It needs **Adminium 0.3.98 or later** (0.2.10 needed 0.3.96): update Adminium
+first. It updates a venue on 0.2.10 in place and changes no table; orders, tickets, the venue's pages and its look stay
+as they were.
+
+- **Visits for the Visitors tab.** The audience site tells Adminium which screen a buyer is shown (home, an event,
+  checkout, an order, a ticket, sign-in, my tickets, an offer, a legal page, a venue page), once each time it changes.
+  Adminium decides what it counts and asks the buyer first where the owner said so; the box office sends nothing.
+- **Events are counted.** Opening an event's page reads that one event, so the Visitors tab can show which events
+  people look at. Tiers, offers, orders, tickets and buyers are not counted.
+- **The visit banner and a "Visit counting" link.** The audience site shows Adminium's visit banner once, with what
+  Adminium asks the buyer, in its words. Where Adminium counts more than page views or holds the buyer's answer, the
+  legal band at the foot of every audience screen carries a "Visit counting" link beside the legal pages.
+
 ## 0.2.10
 
 The venue's own pages in the new site page format. It needs **Adminium 0.3.96 or later** (0.2.9 needed 0.3.93): update
