@@ -230,6 +230,71 @@ update a 0.1.x install in place. Uninstall 0.1.x first (its tables stay unless
 you choose to drop them), then install 0.2.0. Nothing is carried over from the
 old tables.
 
+## This app's words
+
+Every word the screens and the manifest show is in `translations/`, the folder
+Adminium reads from 0.3.99 (format `adminium-translations/1`), in eight
+languages: English (US), German, French, Danish, Czech, Arabic (Egypt) and
+Chinese (Simplified and Traditional). On a server, the people who run it can
+change any of these words, add a language of their own and switch one off;
+the app reads what they wrote over its own words, speaks the server's
+languages in the box office, at the door and on the audience site, and shows
+English for a word nobody wrote in a language. Adminium is updated first: an
+older one never names a change, and the app's own words stand.
+
+- **The sentence is the key in the source.** A screen writes its sentence in
+  English where it is drawn (`tr("Sold out")`), as before. Adminium keys a
+  word by an id, so the folder keeps each sentence under one made from its
+  English (`"sold-out": "Sold out"` in `translations/<part>/en-US.json`), and
+  every other language's file has its words under the same id
+  (`"sold-out": "Ausverkauft"`). The runtime finds a sentence's id in the
+  English file. An id is made once and then kept, so a word changed on a
+  server stays with its sentence.
+- **The parts.** `customer/` holds the sentences only the audience's pages
+  draw, `staff/` those only the box office, the door, the event editor and
+  the Skin pane draw, `shared/` those both draw, and `manifest/` the
+  dashboard's labels for this app, keyed by their English. Which files are a
+  side's is in `scripts/words/config.mjs`.
+- **A new sentence.** Write it in the screen, then run `npm run words`: it
+  adds the sentence to the English of its part under a new id, drops a
+  sentence no screen draws any more, and moves one the other side starts
+  drawing to `shared`. Then write its words under that id in the seven other
+  languages' files of that part; `npm test` fails while one is missing.
+  `npm run words -- --check` says whether the folder is in order.
+- **Changing a word.** Edit it under its id in that language's file. A
+  changed English sentence is a new sentence: change the screen and run
+  `npm run words`.
+- **Plurals.** A sentence that counts is written `{n} ticket|{n} tickets`
+  (the `plural()` helper joins the two): in each language one form for each
+  of its plural categories as `Intl` names them, in the order zero, one, two,
+  few, many, other. English, German and Danish take two forms, French three,
+  Czech four, Arabic six and Chinese one.
+- **Locked words.** The checkout's newsletter tick and the line under it
+  ("Email me about new shows at {venue}", "Every email has a link to stop
+  them.") are listed in `locked` in `translations/index.json`: Adminium's
+  consent log keeps them, as shipped, with each yes, so no server may change
+  them in the eight languages the app ships.
+- **The legal words.** "Order and pay", the no-withdrawal line, the
+  early-start request and the "Cancel a contract" buttons are the legal
+  kit's, locked in its eight languages. In a language the server added they
+  read the words written there for the kit, else the English. The statutory
+  withdrawal information and the model form (`src/legal/texts.ts`) are the
+  law's wording and stay in the app's eight languages, English elsewhere.
+- **The manifest's labels** are written into `manifest.json` from
+  `translations/manifest` (`npm run manifest`, which `build` and
+  `build:surface` run first), and a test fails when the two differ. The
+  guest-list tile's caption "people" is keyed `people#part:tonight-guests`,
+  because Adminium refuses two labels that differ only by case ("People").
+- **Kept where they were:** the e-mails' words (`src/manifest/email-words.ts`)
+  and the demo card's (`src/i18n/strings/card/`, demo build only).
+- **Checking it.** `adminium words check .` reads the folder as a server does;
+  `src/i18n/translations-folder.test.ts` runs a copy of the server's reader
+  over it.
+
+The scripts in `scripts/words/` are the same in every app; `config.mjs` says
+where this app's words were kept before the folder and which side each file
+is.
+
 ## Local development
 
 ```bash
@@ -247,7 +312,8 @@ their own. `?side=box` opens the box office.
 | `npm run build` | Type-check and build to `dist/`. |
 | `npm run build:demo` | Build the website's demo, at base `/demo/event-ticketing/app/`. |
 | `npm run build:surface` | Build the two sides Adminium serves (`dist-surface/`). |
-| `npm run manifest` | Write `manifest.json` from `src/manifest/`. |
+| `npm run manifest` | Write `manifest.json` from `src/manifest/` and `translations/manifest` (`build` and `build:surface` run it first). |
+| `npm run words` | Write `translations/` in order: a new sentence in, a gone one out; `-- --check` writes nothing and says whether a file would change. |
 | `npm run sample` | Write the sample (`seeds/events.sample.json`) from `src/sample/`. |
 | `npm test` | Run the suite. |
 | `npm run e2e` | Walk the demo in a browser: every screen in light, dark, Arabic and on a phone, swept by axe. |
