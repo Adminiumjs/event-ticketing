@@ -55,10 +55,12 @@ export const VERSION = "0.2.11";
  * refuses a kit 1.3 contract); and (0.3.98) visit counting where the owner
  * turns it on: a look at one event (`counted`, which an older one refuses),
  * each audience screen the manifest's routes name (`pageSeen`), and the visit
- * banner and "Visit counting" link its skin kit draws. Written from the
- * version actually released, never guessed.
+ * banner and "Visit counting" link its skin kit draws; and (0.3.99) the
+ * app's words in `translations/`, which the server reads, lets people change
+ * and serves back beside the side's config (`translations`, `languages`,
+ * `_words/`). Written from the version actually released, never guessed.
  */
-export const MIN_ADMINIUM = "0.3.98";
+export const MIN_ADMINIUM = "0.3.99";
 
 /**
  * The skin contract the audience side speaks (`public/skin-contract.json`,
