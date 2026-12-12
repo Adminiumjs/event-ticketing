@@ -31,11 +31,12 @@
  * request are the legal kit's own (`orderAndPay()`: "Order and pay",
  * "Zahlungspflichtig bestellen", in each language), never a translation
  * file's, so no copy, skin or translator can soften them. They are read
- * through the kit's `kitWordsIn`: in a language the kit ships, its own words,
+ * through the kit's `kitSetIn` (handed each set, so the bundle carries only
+ * these): in a language the kit ships, its own words,
  * locked; in a language the server added, the kit's English with the words
  * written there for the kit (`_words/legal`, `legalWritten()`) laid over it.
  */
-import { kitWordsIn } from "@adminiumjs/legal-kit";
+import { BUTTON_WORDS, EARLY_START_REQUEST, FULL_STOP, kitSetIn, NO_WITHDRAWAL as KIT_NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
 
 import { legalWritten, locale } from "../i18n/tr.ts";
 import { isShippedTag, LOCALE_TAGS } from "../i18n/locales.ts";
@@ -43,7 +44,7 @@ import type { Tag } from "../manifest/labels.ts";
 
 /** The law's words for the press that makes an order with a duty to pay, in the page's language (the legal kit's `order`). */
 export function orderAndPay(tag: string = locale(), written: Readonly<Record<string, string>> = legalWritten()): string {
-  return kitWordsIn("buttons", tag, written).order;
+  return kitSetIn(BUTTON_WORDS, "buttons", tag, written).order;
 }
 
 /**
@@ -52,7 +53,7 @@ export function orderAndPay(tag: string = locale(), written: Readonly<Record<str
  * page and the e-mails end them), the words 0.2.7 showed.
  */
 export function noWithdrawal(tag: string = locale(), written: Readonly<Record<string, string>> = legalWritten()): string {
-  return `${kitWordsIn("noWithdrawal", tag, written).eventSetDate}${kitWordsIn("fullStop", tag, written)}`;
+  return `${kitSetIn(KIT_NO_WITHDRAWAL, "noWithdrawal", tag, written).eventSetDate}${kitSetIn(FULL_STOP, "fullStop", tag, written)}`;
 }
 
 /** The no-withdrawal line in the eight languages the app ships, for the e-mails. */
@@ -258,7 +259,7 @@ export const WITHDRAWAL_INFO: Record<Tag, WithdrawalInfo> = {
  * (`EARLY_START_REQUEST`, section 356(4) and (5) BGB), the same as every app's.
  */
 export function earlyStart(tag: string = locale(), written: Readonly<Record<string, string>> = legalWritten()): string {
-  return kitWordsIn("earlyStart", tag, written);
+  return kitSetIn(EARLY_START_REQUEST, "earlyStart", tag, written);
 }
 
 /** The early-start request in the eight languages the app ships, for the e-mails. */

@@ -16,7 +16,7 @@
  *     languages, and no code of conduct.
  *   - THE VERSION a buyer was shown goes with their order (`buyer.ts`), only where the install takes one.
  */
-import { contractSteps, kitWordsIn, parse, type Block, type ContractSteps, type Locale } from "@adminiumjs/legal-kit";
+import { contractSteps, kitSetIn, parse, WITHDRAWAL_BUTTONS, type Block, type ContractSteps, type Locale } from "@adminiumjs/legal-kit";
 import { labels } from "@adminiumjs/legal-kit/manifest";
 
 import { NO_LEGAL, type LegalKind, type LegalTexts } from "../data/wire.ts";
@@ -57,9 +57,9 @@ export function pageName(page: LegalPage): string {
  * "Cancel a contract", the law's locked words (the legal kit's), in the reader's language; in a language the server
  * added, the words written there for the kit, else the kit's English.
  */
-export const cancelName = (): string => kitWordsIn("withdrawalButtons", locale(), legalWritten()).start;
+export const cancelName = (): string => kitSetIn(WITHDRAWAL_BUTTONS, "withdrawalButtons", locale(), legalWritten()).start;
 /** The second step's press: "Confirm the cancellation", locked likewise. */
-export const confirmCancelName = (): string => kitWordsIn("withdrawalButtons", locale(), legalWritten()).confirm;
+export const confirmCancelName = (): string => kitSetIn(WITHDRAWAL_BUTTONS, "withdrawalButtons", locale(), legalWritten()).confirm;
 
 /** Whether the venue has written the text a page shows (the withdrawal information is the law's, always there). */
 export const written = (legal: LegalTexts, page: LegalPage): boolean => {

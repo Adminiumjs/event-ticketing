@@ -127,7 +127,7 @@
   "too-many-wrong-codes-today-the-link-in-your-email-still-works": "Trop de codes erronés aujourd'hui. Le lien de votre e-mail fonctionne toujours.",
   "enter-all-6-digits": "Saisissez les 6 chiffres",
   "waiting-for-payment-pay-by-date-time": "En attente de paiement · à payer avant le {date}, {time}",
-  "digit-n-of-6": "Chiffre {n} sur 6",
+  "digit-n-of-six": "Chiffre {n} sur 6",
   "transfer-overdue-goes-back-on-sale-date-time": "Virement en retard · remise en vente le {date}, {time}",
   "we-cant-send-email-right-now-try-again-in-a-few-minutes": "Nous ne pouvons pas envoyer d'e-mail pour le moment. Réessayez dans quelques minutes.",
   "too-many-links-asked-for-wait-a-few-minutes": "Trop de liens demandés. Patientez quelques minutes.",

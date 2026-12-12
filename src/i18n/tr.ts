@@ -81,7 +81,7 @@ export function tr(en: string, params?: Record<string, string | number>): string
 }
 
 /**
- * The legal kit's words written on the server for the page's language (by the kit's ids), for `kitWordsIn`: empty
+ * The legal kit's words written on the server for the page's language (by the kit's ids), for `kitSetIn`: empty
  * in the kit's own languages, where its words are locked, and wherever nobody wrote any.
  */
 export const legalWritten = (tag: LocaleTag = current): Readonly<Record<string, string>> => changedNow(tag)?.legal ?? {};

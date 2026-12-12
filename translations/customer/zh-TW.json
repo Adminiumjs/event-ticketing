@@ -127,7 +127,7 @@
   "too-many-wrong-codes-today-the-link-in-your-email-still-works": "今天輸入錯誤代碼的次數太多了。你信件裡的連結仍然可以使用。",
   "enter-all-6-digits": "請輸入完整的 6 位數字",
   "waiting-for-payment-pay-by-date-time": "等待付款 · 付款期限 {date} {time}",
-  "digit-n-of-6": "第 {n} 位數字，共 6 位",
+  "digit-n-of-six": "第 {n} 位數字，共 6 位",
   "transfer-overdue-goes-back-on-sale-date-time": "轉帳逾期 · 將於 {date} {time} 重新開賣",
   "we-cant-send-email-right-now-try-again-in-a-few-minutes": "目前無法寄送電子郵件，請幾分鐘後再試。",
   "too-many-links-asked-for-wait-a-few-minutes": "索取連結的次數太多了，請等幾分鐘。",

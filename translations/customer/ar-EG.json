@@ -127,7 +127,7 @@
   "too-many-wrong-codes-today-the-link-in-your-email-still-works": "رموز خاطئة كثيرة اليوم. الرابط في بريدك ما زال يعمل.",
   "enter-all-6-digits": "أدخل الأرقام الستة كلها",
   "waiting-for-payment-pay-by-date-time": "بانتظار الدفع · ادفع قبل {date}، {time}",
-  "digit-n-of-6": "الرقم {n} من 6",
+  "digit-n-of-six": "الرقم {n} من 6",
   "transfer-overdue-goes-back-on-sale-date-time": "تأخر التحويل · تعود إلى البيع {date}، {time}",
   "we-cant-send-email-right-now-try-again-in-a-few-minutes": "لا يمكننا إرسال البريد الآن. حاول مجددا بعد بضع دقائق.",
   "too-many-links-asked-for-wait-a-few-minutes": "طُلبت روابط كثيرة. انتظر بضع دقائق.",

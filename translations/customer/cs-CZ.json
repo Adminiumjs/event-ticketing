@@ -127,7 +127,7 @@
   "too-many-wrong-codes-today-the-link-in-your-email-still-works": "Dnes už příliš mnoho špatných kódů. Odkaz v e-mailu ale dál funguje.",
   "enter-all-6-digits": "Zadejte všech 6 číslic",
   "waiting-for-payment-pay-by-date-time": "Čeká na platbu · zaplaťte do {date}, {time}",
-  "digit-n-of-6": "Číslice {n} z 6",
+  "digit-n-of-six": "Číslice {n} z 6",
   "transfer-overdue-goes-back-on-sale-date-time": "Převod po splatnosti · vrátí se do prodeje {date}, {time}",
   "we-cant-send-email-right-now-try-again-in-a-few-minutes": "E-maily teď nemůžeme posílat. Zkuste to znovu za pár minut.",
   "too-many-links-asked-for-wait-a-few-minutes": "Příliš mnoho žádostí o odkaz. Počkejte pár minut.",

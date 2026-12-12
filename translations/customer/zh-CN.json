@@ -127,7 +127,7 @@
   "too-many-wrong-codes-today-the-link-in-your-email-still-works": "今天输错验证码的次数太多。邮件中的链接仍然有效。",
   "enter-all-6-digits": "请输入全部 6 位数字",
   "waiting-for-payment-pay-by-date-time": "等待付款 · 请在 {date} {time} 前付款",
-  "digit-n-of-6": "第 {n} 位数字，共 6 位",
+  "digit-n-of-six": "第 {n} 位数字，共 6 位",
   "transfer-overdue-goes-back-on-sale-date-time": "转账逾期 · 将于 {date} {time} 重新开售",
   "we-cant-send-email-right-now-try-again-in-a-few-minutes": "暂时无法发送邮件，请几分钟后再试。",
   "too-many-links-asked-for-wait-a-few-minutes": "请求的链接太多，请稍等几分钟。",
