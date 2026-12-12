@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.12 (December 2026)
+
+The app's words, open to change. It needs **Adminium 0.3.99 or later** (0.2.11 needed 0.3.98): update Adminium first.
+It updates a venue on 0.2.11 in place and changes no table; orders, tickets, the venue's pages, its look and every
+word on its screens stay as they were.
+
+- **Change the app's words on the server.** Every word the box office, the door and the audience site show, and the
+  names in Adminium's own menus, can be changed in Studio › Translations, for this install or every install. A change
+  stays across updates.
+- **Languages the server adds.** A language added in Adminium is offered on the app's screens too. Its words read in
+  English until someone writes them.
+- **The checkout's email tick keeps its wording.** "Email me about new shows at {venue}" and the line under it are what
+  the consent log records, so they cannot be changed in the eight languages the app ships. In a language the server
+  adds, they can be written like any other word.
+- **Legal words follow the same rule.** The contract buttons, the "no right of withdrawal" line and the early-start ask
+  keep the legal wording in the eight shipped languages; a language the server adds can have them written.
+
 ## 0.2.11 (December 2026)
 
 Visitor counting for the audience site. It needs **Adminium 0.3.98 or later** (0.2.10 needed 0.3.96): update Adminium

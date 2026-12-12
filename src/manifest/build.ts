@@ -26,9 +26,10 @@ import { TABLES } from "./tables.ts";
  * withdrawal" line and a course's withdrawal information. 0.2.8 takes payments online, with the same words on its
  * "Pay now" press; keeps the venue's legal texts in Adminium per install (a version on each order, "Cancel a
  * contract" for a course); and lets the venue dress its audience site (built-in skins, the owner's theme over them, a
- * skin package, Landing pages inside the site and the customer surfaces' gate).
+ * skin package, Landing pages inside the site and the customer surfaces' gate). 0.2.12 keeps its words where
+ * Adminium lets the venue change them and offers the languages Adminium adds.
  */
-export const VERSION = "0.2.11";
+export const VERSION = "0.2.12";
 
 /**
  * The Adminium release that first reads everything below: places counted by
