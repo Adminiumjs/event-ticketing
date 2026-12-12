@@ -22,13 +22,7 @@
  * customer's newest confirmed answer over once, as a yes with no record that
  * the first send's review asks about.
  */
-import ar from "../i18n/strings/wave/ar-EG.json" with { type: "json" };
-import cs from "../i18n/strings/wave/cs-CZ.json" with { type: "json" };
-import da from "../i18n/strings/wave/da-DK.json" with { type: "json" };
-import de from "../i18n/strings/wave/de-DE.json" with { type: "json" };
-import fr from "../i18n/strings/wave/fr-FR.json" with { type: "json" };
-import zhCN from "../i18n/strings/wave/zh-CN.json" with { type: "json" };
-import zhTW from "../i18n/strings/wave/zh-TW.json" with { type: "json" };
+import { sentenceWords } from "../i18n/folderWords.ts";
 import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
 
 import { LOCALES, type Tag } from "./labels.ts";
@@ -36,21 +30,11 @@ import { LOCALES, type Tag } from "./labels.ts";
 /** The tick, and the line under it: what a buyer is shown at checkout, as the screens say it. */
 export const TICK_SENTENCES = ["Email me about new shows at {venue}", "Every email has a link to stop them."] as const;
 
-const SCREENS: Record<Exclude<Tag, "en-US">, Record<string, string>> = {
-  "de-DE": de,
-  "fr-FR": fr,
-  "da-DK": da,
-  "cs-CZ": cs,
-  "ar-EG": ar,
-  "zh-CN": zhCN,
-  "zh-TW": zhTW,
-};
-
 /** The two sentences in one language, one a line, from the screens' own words. */
 function shown(tag: Tag): string {
   return TICK_SENTENCES.map((sentence) => {
     if (tag === "en-US") return sentence;
-    const said = SCREENS[tag][sentence];
+    const said = sentenceWords(tag)[sentence];
     if (said === undefined) throw new Error(`the checkout's tick has no ${tag} words for "${sentence}"`);
     return said;
   }).join("\n");

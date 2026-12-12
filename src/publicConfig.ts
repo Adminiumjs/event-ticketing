@@ -29,6 +29,7 @@
  */
 
 import { setAppName } from "./i18n/ambient.ts";
+import { setServedWords } from "./i18n/served.ts";
 import { surfaceOf, type ServedSurface } from "./app/gate.ts";
 import { pagesOf, type PagesAt } from "./app/pages.ts";
 import { HOSTED, SURFACE_SIDE } from "./surface.ts";
@@ -141,6 +142,8 @@ export async function resolveSurfaceConfig(
     // Carried on the customer document too: a mapped storefront domain renders
     // the operator's name, not the sample's.
     setAppName((doc as { appName?: unknown }).appName as string | null | undefined);
+    // Where the words people changed are read, and the languages the server offers (Adminium 0.3.99).
+    setServedWords(doc, "customer");
     const key = (doc as { publishableKey?: unknown }).publishableKey;
     if (typeof key !== "string" || key === "") return null;
     const served = (doc as { baseUrl?: unknown }).baseUrl;

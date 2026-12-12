@@ -8,7 +8,7 @@
  * carry, in the reader's language.
  */
 import { tr, locale } from "../../i18n/tr.ts";
-import { MODEL_FORM, NO_WITHDRAWAL, orderAndPay, traderLine, WITHDRAWAL_INFO, withTrader } from "../../legal/texts.ts";
+import { MODEL_FORM, noWithdrawal, orderAndPay, shippedOr, traderLine, WITHDRAWAL_INFO, withTrader } from "../../legal/texts.ts";
 import { pageName, written } from "../legal.ts";
 import type { V } from "./base.ts";
 import type { WaveApp } from "../wave.ts";
@@ -25,12 +25,12 @@ export function keepsRight(order: Record<string, unknown> | null | undefined, sh
 export function legalVals(w: World, training: boolean, priced: boolean): V {
   const loc = locale();
   const trader = traderLine(w.settings.venueName, w.settings.address, w.settings.contactEmail);
-  const info = withTrader(WITHDRAWAL_INFO[loc], trader);
-  const form = MODEL_FORM[loc];
+  const info = withTrader(WITHDRAWAL_INFO[shippedOr(loc)], trader);
+  const form = MODEL_FORM[shippedOr(loc)];
   return {
     on: priced,
     noWdOn: priced && !training,
-    noWdTxt: NO_WITHDRAWAL[loc],
+    noWdTxt: noWithdrawal(),
     wdOn: priced && training,
     wdLead: tr("A course or training: you can withdraw from this order within 14 days."),
     wdOpen: tr("Withdrawal information and form"),

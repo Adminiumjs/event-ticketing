@@ -10,13 +10,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import ar from "../i18n/strings/wave/ar-EG.json" with { type: "json" };
-import cs from "../i18n/strings/wave/cs-CZ.json" with { type: "json" };
-import da from "../i18n/strings/wave/da-DK.json" with { type: "json" };
-import de from "../i18n/strings/wave/de-DE.json" with { type: "json" };
-import fr from "../i18n/strings/wave/fr-FR.json" with { type: "json" };
-import zhCN from "../i18n/strings/wave/zh-CN.json" with { type: "json" };
-import zhTW from "../i18n/strings/wave/zh-TW.json" with { type: "json" };
+import { sentenceWords } from "../i18n/folderWords.ts";
 import { mailClassOf } from "../testing/manifest/mail-class.ts";
 import { buildManifest } from "./build.ts";
 import { LOCALES } from "./labels.ts";
@@ -35,7 +29,6 @@ const manifest = buildManifest() as Json & {
 };
 const table = (ref: string) => manifest.requiredSchema.tables.find((t) => t.ref === ref)!;
 const column = (t: string, ref: string) => table(t).columns.find((c) => c.ref === ref);
-const SCREENS: Record<string, Record<string, string>> = { "de-DE": de, "fr-FR": fr, "da-DK": da, "cs-CZ": cs, "ar-EG": ar, "zh-CN": zhCN, "zh-TW": zhTW };
 
 describe("the venue's people", () => {
   it("are the customers: their address, name, language and the newsletter's consent, and every copy of them", () => {
@@ -65,8 +58,8 @@ describe("the venue's people", () => {
         carry: [{ consent: { from: "orders", via: "customer_id", column: "opt_in", latest: "confirmed_at" } }],
       },
     ]);
-    // 0.3.38 first read the venue's people; the floor has since moved on (0.3.98, visit counting).
-    expect(manifest.compatibility["minAdminiumVersion"]).toBe("0.3.98");
+    // 0.3.38 first read the venue's people; the floor has since moved on (0.3.99, the app's words in translations/).
+    expect(manifest.compatibility["minAdminiumVersion"]).toBe("0.3.99");
   });
 
   it("have one address: the outbox's and the one they sign in with", () => {
@@ -124,7 +117,7 @@ describe("the checkout's tick", () => {
     expect(wording.version).toBe(1);
     expect(Object.keys(wording.text).sort()).toEqual([...LOCALES].sort());
     for (const tag of LOCALES) {
-      const shown = TICK_SENTENCES.map((sentence) => (tag === "en-US" ? sentence : SCREENS[tag]![sentence]));
+      const shown = TICK_SENTENCES.map((sentence) => (tag === "en-US" ? sentence : sentenceWords(tag)[sentence]));
       expect(shown.every((s) => typeof s === "string" && s !== "")).toBe(true);
       expect([tag, wording.text[tag]]).toEqual([tag, shown.join("\n")]);
     }

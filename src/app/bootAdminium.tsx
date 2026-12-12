@@ -30,7 +30,9 @@ function originOf(url: string): string {
 }
 
 export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Promise<void> {
-  const lang = resolveLocale(typeof navigator === "undefined" ? [] : navigator.languages);
+  // The reader's language among those offered: the server's, once its config is read (`../i18n/served.ts`), else the
+  // eight the app ships.
+  const readerLang = (): string => resolveLocale(typeof navigator === "undefined" ? [] : navigator.languages);
   const theme = window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   let app: WaveApp;
 
@@ -54,7 +56,7 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
       refreshToken: async () => (await loadStaffConfig())?.csrfToken ?? null,
     });
     const port = new AdminiumStaff(transport, staff);
-    app = new WaveApp({ boxOffice: port, door: port }, "box", { lang, theme });
+    app = new WaveApp({ boxOffice: port, door: port }, "box", { lang: readerLang(), theme });
   } else {
     const [{ resolveSurfaceConfig }, { loadAttachedAddOns }, { AdminiumAudience }] = await Promise.all([import("../publicConfig.ts"), import("../staffConnection.ts"), import("../data/adminiumAudience.ts")]);
     const served = await resolveSurfaceConfig();
@@ -69,7 +71,7 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
     // so, in the visitor's language, and draws nothing else.
     if (served === "closed") {
       const { showClosedAlone } = await import("../view/ClosedAlone.tsx");
-      await showClosedAlone(mount, lang, theme);
+      await showClosedAlone(mount, readerLang(), theme);
       return;
     }
     // The customer surface the site was served for (`./gate.ts`): one the owner switched off is behind its gate from
@@ -82,7 +84,7 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
     // This install's own: a later install's page is served under its own mount, with its own add-ons.
     const attached = await loadAttachedAddOns();
     const port = new AdminiumAudience({ ...served, receipts: attached?.["invoices"] !== undefined });
-    app = new WaveApp({ audience: port }, "audience", { lang, theme });
+    app = new WaveApp({ audience: port }, "audience", { lang: readerLang(), theme });
     // Signed out on another device, or the details deleted: this tab lets go too, and says so.
     port.onSessionEnded(() => app.buyer.sessionEnded());
     // A tab the box office's Skin pane opened as its preview takes the unsaved skin from it, and only from it: the

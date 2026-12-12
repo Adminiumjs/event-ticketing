@@ -353,15 +353,19 @@ async function still(page: Page, place: "top" | "here" | string): Promise<void> 
 // ── what a visitor does ─────────────────────────────────────────────────────
 
 /**
- * The venue's own words for a key in the page's language (`src/i18n/strings/wave/`), its `{name}`s filled, to press
- * a button by its name.
+ * The venue's own words for a key in the page's language (`translations/`, where each sentence's id is found in the
+ * English), its `{name}`s filled, to press a button by its name.
  */
 async function say(page: Page, key: string, vars: Record<string, string> = {}): Promise<string> {
   const lang = (await page.locator("html").getAttribute("lang")) ?? "en-US";
   let said: string | undefined = key;
   if (lang !== "en-US") {
-    const words = JSON.parse(readFileSync(join(import.meta.dirname, `../../src/i18n/strings/wave/${lang}.json`), "utf8")) as Record<string, string>;
-    said = words[key];
+    const part = (name: string, tag: string) => JSON.parse(readFileSync(join(import.meta.dirname, `../../translations/${name}/${tag}.json`), "utf8")) as Record<string, string>;
+    said = undefined;
+    for (const name of ["staff", "customer", "shared"]) {
+      const id = Object.entries(part(name, "en-US")).find(([, sentence]) => sentence === key)?.[0];
+      if (id !== undefined) said = part(name, lang)[id];
+    }
   }
   if (said === undefined) throw new Error(`no ${lang} words for "${key}"`);
   return Object.entries(vars).reduce((text, [k, v]) => text.replaceAll(`{${k}}`, v), said);

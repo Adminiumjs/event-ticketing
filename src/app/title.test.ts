@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { DemoAdminium } from "../demo/adminium.ts";
 import { setLocale } from "../i18n/tr.ts";
-import { loadWave } from "../i18n/strings/wave.ts";
+import { loadWords } from "../i18n/words.ts";
 import { SURFACE_EXTRAS, SURFACE_NAV } from "../surface-nav.ts";
 import { boxOf } from "./box.ts";
 import { docTitle } from "./title.ts";
@@ -68,7 +68,7 @@ describe("the tab's title", () => {
 
   it("speaks the reader's language", async () => {
     const { app, venue } = await open();
-    await loadWave("de-DE");
+    await loadWords("de-DE");
     setLocale("de-DE");
     expect(docTitle(app)).toBe(`Programm · ${venue}`);
   });

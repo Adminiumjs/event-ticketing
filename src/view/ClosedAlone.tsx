@@ -10,7 +10,7 @@ import { createRoot } from "react-dom/client";
 
 import { dirFor, isLocaleTag } from "../i18n/locales.ts";
 import { setLocale, tr } from "../i18n/tr.ts";
-import { loadWave } from "../i18n/strings/wave.ts";
+import { loadWords } from "../i18n/words.ts";
 
 import "../app/tokens.css";
 import "./audience.css";
@@ -26,7 +26,7 @@ function ClosedAlone() {
 
 /** Draw the closed site on the page, in the visitor's language and theme. */
 export async function showClosedAlone(mount: HTMLElement, lang: string, theme: "light" | "dark"): Promise<void> {
-  await loadWave(lang);
+  await loadWords(lang);
   setLocale(lang);
   const tag = isLocaleTag(lang) ? lang : "en-US";
   document.documentElement.lang = tag;

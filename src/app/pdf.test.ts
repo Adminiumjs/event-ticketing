@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { LOCALE_TAGS } from "../i18n/locales.ts";
 import { setLocale, tr } from "../i18n/tr.ts";
-import { loadWave } from "../i18n/strings/wave.ts";
+import { loadWords } from "../i18n/words.ts";
 import { fD, fT, money, setZone } from "./fmt.ts";
 import { latin, ticketPdf } from "./pdf.ts";
 import { ageWords } from "./vals/audience.ts";
@@ -42,7 +42,7 @@ describe("the ticket PDF", () => {
   for (const tag of LOCALE_TAGS) {
     for (const [what, status, figure] of STATUSES) {
       it(`in ${tag}, a ${what} ticket carries its day, times, age rule and status`, async () => {
-        await loadWave(tag);
+        await loadWords(tag);
         setLocale(tag);
         const ages = [ageWords("18", true)];
         setLocale("en-US");
@@ -79,7 +79,7 @@ describe("the ticket PDF", () => {
 
   it("in Chinese and Arabic, a line the fonts cannot draw is the whole English line", async () => {
     for (const tag of ["zh-CN", "zh-TW", "ar-EG"]) {
-      await loadWave(tag);
+      await loadWords(tag);
       setLocale(tag);
       const { lines } = ticketLines(show, "", ticket, STATUSES[0]![1]);
       expect(lines.slice(1, 3).map((l) => l[0])).toEqual(["Tue 28 Jul  |  Doors 20:00  |  On stage 20:30", "Main room  |  18+ — bring photo ID"]);

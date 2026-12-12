@@ -21,8 +21,7 @@ import { readable, savePdf, ticketPdf, type PdfLine } from "../pdf.ts";
 import { S, type V } from "./base.ts";
 import { isWorkshop, refundSentence } from "./event.ts";
 import { beforeContract, keepsRight, legalVals } from "./legal.ts";
-import { EARLY_START, orderAndPay } from "../../legal/texts.ts";
-import { locale } from "../../i18n/tr.ts";
+import { earlyStart, orderAndPay } from "../../legal/texts.ts";
 import type { SheetKit } from "./sheets.ts";
 
 const n = (v: unknown): number => Number(v ?? 0);
@@ -375,7 +374,7 @@ function checkoutVals(app: WaveApp, w: World): V {
     totalTxt: total === null ? "" : money(total),
     earlyOn,
     early: co.early,
-    earlyTxt: EARLY_START[locale()],
+    earlyTxt: earlyStart(),
     toggleEarly: () => b.toggleEarly(),
     earlyErrOn: earlyErr !== null,
     earlyErr: earlyErr ?? "",

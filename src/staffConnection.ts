@@ -29,6 +29,7 @@
  */
 
 import { setAppName } from "./i18n/ambient.ts";
+import { setServedWords } from "./i18n/served.ts";
 import { HOSTED, SURFACE_SIDE } from "./surface.ts";
 
 /**
@@ -218,6 +219,8 @@ export async function loadStaffConfig(opts: StaffConfigOptions = {}): Promise<St
     if (doc === null || typeof doc !== "object") return null;
     const d = doc as Record<string, unknown>;
     setAppName(d.appName as string | null | undefined);
+    // Where the words people changed are read, and the languages the server offers (Adminium 0.3.99).
+    setServedWords(d, "staff");
     const user = record(d.user);
     return {
       connectionId: text(d.connectionId),

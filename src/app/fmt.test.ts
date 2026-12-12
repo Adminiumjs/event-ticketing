@@ -10,7 +10,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { setLocale } from "../i18n/tr.ts";
-import { loadWave } from "../i18n/strings/wave.ts";
+import { loadWords } from "../i18n/words.ts";
 import { dur, fD, fDM, fT, money, setZone } from "./fmt.ts";
 
 type Cls = "L" | "R" | "EN" | "N";
@@ -82,7 +82,7 @@ setZone("UTC");
 
 describe("spans and dates in Arabic", () => {
   it("a span reads hours before minutes, and days before hours", async () => {
-    await loadWave("ar-EG");
+    await loadWords("ar-EG");
     setLocale("ar-EG");
     const span = dur(3.5 * 3_600_000);
     expect(span).toBe(`${FSI}3 س 30 د${PDI}`);
@@ -94,7 +94,7 @@ describe("spans and dates in Arabic", () => {
   });
 
   it("a day and month reads day before month", async () => {
-    await loadWave("ar-EG");
+    await loadWords("ar-EG");
     setLocale("ar-EG");
     const d = fDM(Date.parse("2026-07-28T20:00:00Z"));
     expect(d.startsWith(FSI)).toBe(true);
@@ -103,7 +103,7 @@ describe("spans and dates in Arabic", () => {
   });
 
   it("a figure stays one left-to-right run", async () => {
-    await loadWave("ar-EG");
+    await loadWords("ar-EG");
     setLocale("ar-EG");
     expect(money(24).startsWith(LRI)).toBe(true);
     expect(fT(Date.parse("2026-07-28T20:00:00Z"))).toBe(`${LRI}20:00${PDI}`);

@@ -30,28 +30,39 @@
  * The order button's words, the "no right of withdrawal" line and the early-start
  * request are the legal kit's own (`orderAndPay()`: "Order and pay",
  * "Zahlungspflichtig bestellen", in each language), never a translation
- * file's, so no copy, skin or translator can soften them.
+ * file's, so no copy, skin or translator can soften them. They are read
+ * through the kit's `kitWordsIn`: in a language the kit ships, its own words,
+ * locked; in a language the server added, the kit's English with the words
+ * written there for the kit (`_words/legal`, `legalWritten()`) laid over it.
  */
-import { buttonWords, EARLY_START_REQUEST, isLocale, NO_WITHDRAWAL as KIT_NO_WITHDRAWAL } from "@adminiumjs/legal-kit";
+import { kitWordsIn } from "@adminiumjs/legal-kit";
 
-import { locale } from "../i18n/tr.ts";
-import { LOCALE_TAGS } from "../i18n/locales.ts";
+import { legalWritten, locale } from "../i18n/tr.ts";
+import { isShippedTag, LOCALE_TAGS } from "../i18n/locales.ts";
 import type { Tag } from "../manifest/labels.ts";
 
 /** The law's words for the press that makes an order with a duty to pay, in the page's language (the legal kit's `order`). */
-export function orderAndPay(): string {
-  const at = locale();
-  return buttonWords("order", isLocale(at) ? at : "en-US");
+export function orderAndPay(tag: string = locale(), written: Readonly<Record<string, string>> = legalWritten()): string {
+  return kitWordsIn("buttons", tag, written).order;
 }
-
-/** A sentence's full stop in each language: the kit's locked lines carry none, the page and the e-mails end them. */
-const STOP: Record<Tag, string> = { "en-US": ".", "de-DE": ".", "fr-FR": ".", "da-DK": ".", "cs-CZ": ".", "ar-EG": ".", "zh-CN": "。", "zh-TW": "。" };
 
 /**
  * The line that says there is no right of withdrawal: a ticket for an event on a set date, the legal kit's locked
- * line (`eventSetDate`, section 312g(2) no. 9 BGB) with the language's full stop, the words 0.2.7 showed.
+ * line (`eventSetDate`, section 312g(2) no. 9 BGB) with the language's full stop (the kit's lines carry none; the
+ * page and the e-mails end them), the words 0.2.7 showed.
  */
-export const NO_WITHDRAWAL: Record<Tag, string> = Object.fromEntries((LOCALE_TAGS as Tag[]).map((tag) => [tag, `${KIT_NO_WITHDRAWAL[tag].eventSetDate}${STOP[tag]}`])) as Record<Tag, string>;
+export function noWithdrawal(tag: string = locale(), written: Readonly<Record<string, string>> = legalWritten()): string {
+  return `${kitWordsIn("noWithdrawal", tag, written).eventSetDate}${kitWordsIn("fullStop", tag, written)}`;
+}
+
+/** The no-withdrawal line in the eight languages the app ships, for the e-mails. */
+export const NO_WITHDRAWAL: Record<Tag, string> = Object.fromEntries((LOCALE_TAGS as Tag[]).map((tag) => [tag, noWithdrawal(tag, {})])) as Record<Tag, string>;
+
+/**
+ * The language of the statutory texts below for a page in `tag`: the eight the app ships carry their own; a language
+ * the server added reads US English (the official wording is the law's, and nobody may write it on a server).
+ */
+export const shippedOr = (tag: string): Tag => (isShippedTag(tag) ? tag : "en-US");
 
 /** The statutory withdrawal information for a service, headed sections of paragraphs. `{trader}` is the venue's name, address and e-mail. */
 export interface WithdrawalInfo {
@@ -246,7 +257,12 @@ export const WITHDRAWAL_INFO: Record<Tag, WithdrawalInfo> = {
  * Adminium says the order needs it. The legal kit's locked words
  * (`EARLY_START_REQUEST`, section 356(4) and (5) BGB), the same as every app's.
  */
-export const EARLY_START: Record<Tag, string> = Object.fromEntries((LOCALE_TAGS as Tag[]).map((tag) => [tag, EARLY_START_REQUEST[tag]])) as Record<Tag, string>;
+export function earlyStart(tag: string = locale(), written: Readonly<Record<string, string>> = legalWritten()): string {
+  return kitWordsIn("earlyStart", tag, written);
+}
+
+/** The early-start request in the eight languages the app ships, for the e-mails. */
+export const EARLY_START: Record<Tag, string> = Object.fromEntries((LOCALE_TAGS as Tag[]).map((tag) => [tag, earlyStart(tag, {})])) as Record<Tag, string>;
 
 /** The withdrawal information with the trader's own line filled: name, then address and e-mail where the venue gave them. */
 export function withTrader(info: WithdrawalInfo, trader: string): WithdrawalInfo {
