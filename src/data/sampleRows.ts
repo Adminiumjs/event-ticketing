@@ -132,6 +132,8 @@ export interface Rules {
     sum: string | null;
     scale: Scale;
     where?: { column: string; eq: unknown };
+    /** Instead of a total, the newest child row's `of`: the greatest non-empty `by`, of two the greater key. */
+    latest?: { of: string; by: string };
     balance?: { column: string; of: string };
   }[];
   /** `column.sequence`: the next number when a row leaves it out (per `scope` row when scoped). */
@@ -318,7 +320,7 @@ export const RULES: Rules = {
     { table: "orders", column: "no_door", child: "tickets", via: "order_id", sum: "no_door", scale: 2 },
     { table: "orders", column: "no_transfer", child: "tickets", via: "order_id", sum: "no_transfer", scale: 2 },
     { table: "orders", column: "came", child: "tickets", via: "order_id", sum: "came", scale: 2 },
-    { table: "orders", column: "came_spell", child: "check_ins", via: "order_id", sum: null, scale: 2, where: {"column":"opens","eq":1} },
+    { table: "orders", column: "came_spell", child: "check_ins", via: "order_id", sum: null, scale: 2, latest: { of: "id", by: "opens" } },
     { table: "tickets", column: "collected", child: "door_collections", via: "ticket_id", sum: "amount", scale: "currency", where: {"column":"state","eq":"taken"} },
     { table: "tickets", column: "times_in", child: "check_ins", via: "ticket_id", sum: null, scale: 2 },
   ],
@@ -910,6 +912,20 @@ export function settle(out: ResolvedSample, options: Pick<ResolveOptions, "curre
           else list.push(child);
         }
         for (const row of rows) {
+          if (rollup.latest !== undefined) {
+            const { of, by } = rollup.latest;
+            let newest: ResolvedRow | null = null;
+            for (const child of byParent.get(row["id"]) ?? []) {
+              if (rollup.where !== undefined && !sameValue(child[rollup.where.column], rollup.where.eq as string | number | boolean)) continue;
+              const at = toRatio(child[by]);
+              if (at === null) continue;
+              const best = newest === null ? null : toRatio(newest[by]);
+              const order = best === null ? 1 : Math.sign(Number(at.n * best.d - best.n * at.d));
+              if (newest === null || order > 0 || (order === 0 && Number(child["id"]) > Number(newest["id"]))) newest = child;
+            }
+            put(row, rollup.column, newest === null ? null : (newest[of] ?? null));
+            continue;
+          }
           let total: Ratio = { n: 0n, d: 1n };
           for (const child of byParent.get(row["id"]) ?? []) {
             if (rollup.where !== undefined && !sameValue(child[rollup.where.column], rollup.where.eq as string | number | boolean)) continue;

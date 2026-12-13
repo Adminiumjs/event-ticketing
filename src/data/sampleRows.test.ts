@@ -49,3 +49,15 @@ describe("the sample, as Adminium adds it at 16:30", () => {
     expect(dollars(cents(dust["paid_in"]) - cents(dust["refunded"]))).toBe("$2,376.00");
   });
 });
+
+describe("an order's opening check-in, as Adminium reads the newest row", () => {
+  it("is the newest check-in with the greatest `opens`, and empty for an order nobody came in on", () => {
+    const ins = rows["check_ins"] ?? [];
+    expect(ins.length).toBeGreaterThan(0);
+    for (const o of rows["orders"]!) {
+      const own = ins.filter((c) => c["order_id"] === o["id"]);
+      const newest = [...own].sort((a, b) => Number(b["opens"] ?? 0) - Number(a["opens"] ?? 0) || Number(b["id"]) - Number(a["id"]))[0];
+      expect(o["came_spell"] ?? null, String(o["number"])).toBe(newest === undefined ? null : newest["id"]);
+    }
+  });
+});

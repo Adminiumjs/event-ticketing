@@ -1177,7 +1177,7 @@ export const TABLES: Table[] = [
       worked("review_ask", "Asked for a review", { personal: false, formula: { if: [{ and: [eq("review_may", 1), { gte: [{ coalesce: ["came", 0] }, 1] }] }, 1, 0] } }),
       // The check-in that let the order's first ticket in: a new one once every check-in was undone and one made again,
       // so the request is asked again (its `repeatBy`). Empty while nobody came.
-      worked("came_spell", "First check-in", { personal: false, rollup: { from: "check_ins", via: "order_id", latest: { of: "id", by: "id" }, where: { column: "opens", eq: 1 } } }),
+      worked("came_spell", "First check-in", { personal: false, rollup: { from: "check_ins", via: "order_id", latest: { of: "id", by: "opens" } } }),
       // Written by Adminium when the order's review is taken: an order is reviewed once.
       at("reviewed_at", "Reviewed", { ...opt, rules: { personal: false } }),
     ],

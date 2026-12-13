@@ -89,11 +89,12 @@ export function writtenPart(manifest: ManifestForSample): string {
         formulas.push(`    { table: "${table.ref}", column: "${column.ref}", scale: ${scale}, expr: ${JSON.stringify(rules["formula"])} },`);
       }
       if (rules["rollup"] !== undefined) {
-        const rollup = rules["rollup"] as { from: string; via: string; sum?: string; count?: true; where?: Json; balance?: { column: string; of: string } };
+        const rollup = rules["rollup"] as { from: string; via: string; sum?: string; count?: true; where?: Json; latest?: { of: string; by: string }; balance?: { column: string; of: string } };
         const where = rollup.where === undefined ? "" : `, where: ${JSON.stringify(rollup.where)}`;
+        const latest = rollup.latest === undefined ? "" : `, latest: { of: "${rollup.latest.of}", by: "${rollup.latest.by}" }`;
         const balance = rollup.balance === undefined ? "" : `, balance: { column: "${rollup.balance.column}", of: "${rollup.balance.of}" }`;
         rollups.push(
-          `    { table: "${table.ref}", column: "${column.ref}", child: "${rollup.from}", via: "${rollup.via}", sum: ${rollup.sum === undefined ? "null" : `"${rollup.sum}"`}, scale: ${scale}${where}${balance} },`,
+          `    { table: "${table.ref}", column: "${column.ref}", child: "${rollup.from}", via: "${rollup.via}", sum: ${rollup.sum === undefined ? "null" : `"${rollup.sum}"`}, scale: ${scale}${where}${latest}${balance} },`,
         );
       }
       if (rules["sequence"] !== undefined) {

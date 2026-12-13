@@ -8422,11 +8422,7 @@
                 "via": "order_id",
                 "latest": {
                   "of": "id",
-                  "by": "id"
-                },
-                "where": {
-                  "column": "opens",
-                  "eq": 1
+                  "by": "opens"
                 }
               }
             }

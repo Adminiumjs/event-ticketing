@@ -92,6 +92,13 @@ describe.each(LOCALES)("the review e-mails in %s", (tag) => {
 describe("the review columns", () => {
   const orders = (key: string) => role(key).limits.orders as { writable?: string[]; creatable?: string[] };
 
+  it("name the opening check-in with no filter: an update adds `opens` as a column that may be empty", () => {
+    // Adminium refuses a total filtered by a column that may be empty, and an update adds every new column that way.
+    // The newest check-in read by `opens` is the newest opening one: 1 outranks 0, and of two the greater key wins.
+    expect(column("orders", "came_spell").rules.rollup).toEqual({ from: "check_ins", via: "order_id", latest: { of: "id", by: "opens" } });
+    expect(column("check_ins", "opens").default).toBe(0);
+  });
+
   it("are the server's to decide, but for the tick the box office sets at the sale and the buyer's own no", () => {
     for (const ref of ["made_via", "review_ask_from", "customer_proved", "reviewed_at", "review_ask", "review_may", "came", "came_spell"]) {
       for (const key of ["box-office", "box-office-manager", "door"]) {
