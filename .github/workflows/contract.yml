@@ -83,7 +83,7 @@ env:
   FROM_VERSION: 0.2.4
   FROM_REF: v0.3.9
   LAST_VERSION: 0.2.7
-  # The release the review requests update in place (plan 91).
+  # The release the review requests update in place.
   REVIEW_FROM_VERSION: 0.2.12
 
 jobs:

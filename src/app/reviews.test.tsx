@@ -1,8 +1,8 @@
 /**
- * Review requests over the demo's Adminium (plan 91): who is asked, and when. A paid order the box office made for a
+ * Review requests over the demo's Adminium: who is asked, and when. A paid order the box office made for a
  * buyer the venue knows, told at the desk, is asked once the morning after the show its ticket was scanned at, with
  * one reminder, and a second ticket scanned asks nothing more; nobody is asked while the venue's switch is off, an
- * order nobody told is not, nor a free one. On the site: checkout says so (LEG-5) with the box to say no, only while
+ * order nobody told is not, nor a free one. On the site: checkout says so with the box to say no, only while
  * the venue asks, and the no goes with "Order and pay"; the reviews page and a show's block read the published
  * reviews, and a review e-mail's page takes one review, once. In the box office the Reviews pane is the manager's.
  */
@@ -264,7 +264,7 @@ describe("the reviews on the site", () => {
   });
 });
 
-describe("the box office's new order: told about review e-mails (LEG-6)", () => {
+describe("the box office's new order: told about review e-mails", () => {
   async function sheet(on: boolean, email: string) {
     const demo = new DemoAdminium();
     asks(demo, on);

@@ -127,7 +127,7 @@ export interface Settings {
   address: string;
   contactEmail: string;
   /**
-   * Review requests (plan 91): whether the venue e-mails a buyer who came to ask for a review (`reviews_on`: checkout's
+   * Review requests: whether the venue e-mails a buyer who came to ask for a review (`reviews_on`: checkout's
    * line and its box show with it; off where the install serves no switch), whether its reviews show on the site
    * (`reviews_public`; shown where the install serves no switch), and its page on a review site (`review_link`).
    */

@@ -62,7 +62,7 @@ export const RV_WORDS: Record<RvKey, (p: Params) => string> = {
 /** The module's words: a count picks the plural form (`tr` reads it as `n`). */
 export const rvWords: RvWords = (key, vars, count) => RV_WORDS[key](count === undefined ? { ...(vars ?? {}) } : { ...(vars ?? {}), n: count });
 
-/** The one true line on how the venue's reviews are checked (§5b(3) UWG, LEG-8). */
+/** The one true line on how the venue's reviews are checked (German unfair-competition law asks a site to say how its reviews are checked). */
 const howChecked = () => tr("From buyers whose ticket was scanned at our door, each sent from their own order's e-mail.");
 const aBuyer = () => tr("A buyer");
 

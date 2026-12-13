@@ -27,7 +27,7 @@ describe("the review e-mails' producers", () => {
   ])("%s goes at 10:00 on day %i after the show, heard on the check-in that opens the asking, behind the switch and the feature", (kind, days) => {
     const p = producer(kind);
     expect(p.gate).toEqual({ feature: "reviews", setting: { table: "settings", column: "reviews_on" } });
-    // A check-in being made: the trigger hears no computed column move (T01). Only the order's first scan opens it.
+    // A check-in being made: the trigger hears no computed column move. Only the order's first scan opens it.
     expect(p.onCreate).toEqual({ table: "check_ins", via: "order_id", where: { column: "opens", eq: 1 } });
     // The show's end, as the order keeps it: the engine reads `due` on the order the check-in links.
     expect(p.due).toEqual({ date: "ends_at", days, at: "10:00" });
@@ -115,7 +115,7 @@ describe("the review columns", () => {
     expect(column("orders", "review_ask_from").rules.stamp).toEqual({ set: "now", on: "create", strict: true });
     expect(column("orders", "review_ask_from").default).toBeUndefined();
     expect(column("orders", "customer_proved")).toMatchObject({ type: "bool", nullable: true });
-    // Asking starts off on every install: the owner turns it on (Q12's fallback: the settings row is the owner's).
+    // Asking starts off on every install: the owner turns it on (the settings row is the owner's, so no install sets it).
     expect(column("settings", "reviews_on").default).toBe(false);
     expect(column("settings", "reviews_public").default).toBe(true);
     expect(column("settings", "reviews_public_since").rules.stamp).toMatchObject({ on: { column: "reviews_public", values: [true] } });

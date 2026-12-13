@@ -1057,7 +1057,7 @@ export class Box {
     key: string;
     /** The total the sheet showed, as Adminium priced it (absent while it has not answered). */
     expect?: number;
-    /** The buyer the venue knows by the address, told about review e-mails at the desk (LEG-6): the order is theirs. */
+    /** The buyer the venue knows by the address, told about review e-mails at the desk: the order is theirs. */
     toldReviews?: Id;
   }): Promise<void> {
     let made: Row | null = null;

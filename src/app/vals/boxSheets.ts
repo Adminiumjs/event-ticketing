@@ -781,7 +781,7 @@ function newOrderSheet(app: WaveApp, box: Box, o: V & { fields: unknown[] }, sh:
     });
   });
   const ticketsErr = errsOf(sh)["tickets"] ?? null;
-  // "Told them about review e-mails" (LEG-6): offered while the venue asks for reviews, for a priced order whose
+  // "Told them about review e-mails": offered while the venue asks for reviews, for a priced order whose
   // address is a buyer's the venue knows (a review is asked of a customer only), with the sentence to read out first.
   const typed = String(sh["email"] ?? "").trim().toLowerCase();
   const asks = w.settings.reviewsOn && count > 0 && total > 0 && okEmail(typed);

@@ -74,7 +74,7 @@ const NEW_VALUES: Record<string, Record<string, string[]>> = {
   tickets: { order_status: ["paying"] },
   payments: { method: ["online"] },
   refunds: { method: ["online"] },
-  // And plan 91's review request and its reminder.
+  // And the review request and its reminder.
   messages: { kind: ["cancelled-online", "refund-sent", "review-reminder", "review-request", "tickets-online", "withdrawal-receipt"] },
 };
 /**
@@ -115,13 +115,13 @@ const NEW_COLUMNS: Record<string, string[]> = {
   events: ["training"],
   // And 0.2.8's legal texts (Adminium 0.3.89): the version an order was placed under, when it was accepted and whether
   // it was assumed, empty on every older order.
-  // And plan 91's: where the order was made, when asking could start, the desk's tick and the buyer's no, whether the
+  // And the review requests': where the order was made, when asking could start, the desk's tick and the buyer's no, whether the
   // buyer proved the address, what came and when, whether it may be and is to be asked, and when it was reviewed.
   orders: [
     "back_elsewhere", "came", "came_spell", "customer_proved", "early_start", "early_start_at", "early_start_missing", "early_start_needed", "early_start_record", "legal_assumed", "legal_version", "made_via",
     "no_review_request", "no_withdrawal", "online_in", "review_ask", "review_ask_from", "review_may", "reviewed_at", "terms_accepted_at", "told_reviews", "training", "withdrawal_right",
   ],
-  // A ticket in, and a check-in that opens the asking (plan 91).
+  // A ticket in, and a check-in that opens the asking.
   tickets: ["came"],
   check_ins: ["opens", "order_came", "review_may"],
   // A cancellation's receipt links its declaration.
@@ -131,7 +131,7 @@ const NEW_COLUMNS: Record<string, string[]> = {
   // 0.2.8's own look on the site: the logo, the line under the name and the accent pair (all empty: the site's own).
   // And the EU switch, the owner's yes or no and what Adminium works out of it (both empty: unsaid). And the owner's
   // theme over the skin, the Skin pane's (all empty: the skin's own).
-  // And plan 91's review settings: asking, showing, since when, the venue's page elsewhere and the e-mails' mark.
+  // And the review settings: asking, showing, since when, the venue's page elsewhere and the e-mails' mark.
   settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "review_link", "reviews_on", "reviews_public", "reviews_public_since", "reviews_shown", "sells_eu", "skin", "tagline", ...THEME_SETTINGS.map((c) => c.ref)].sort(),
 };
 

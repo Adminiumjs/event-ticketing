@@ -256,7 +256,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     // An add-on packed from a checkout has no catalogue to vouch for its bytes (0.3.66), and an upload under
     // Adminium's own name is taken only when vouched (0.3.82): a developer's server runs it by name. Read only on
     // a test or development server (0.3.67: a server with it and no NODE_ENV refuses to start); ignored elsewhere.
-    // Forms & surveys too: the reviews' home (plan 91).
+    // Forms & surveys too: the reviews' home.
     ADMINIUM_ADD_ON_DEV_TRUST: "invoices,pages,forms",
     NODE_ENV: process.env["NODE_ENV"] ?? "test",
     E2E_ENGINE: engine,

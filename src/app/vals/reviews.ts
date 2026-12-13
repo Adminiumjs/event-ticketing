@@ -1,5 +1,5 @@
 /**
- * The audience site's side of the reviews (plan 91): what its review blocks, the reviews page (`/reviews`) and a
+ * The audience site's side of the reviews: what its review blocks, the reviews page (`/reviews`) and a
  * review e-mail's page (`/review#<token>`) are handed (`../../view/reviews.tsx`).
  *
  * The venue's switch: `reviews_public` off, no review shows anywhere on the site, and the review page promises the

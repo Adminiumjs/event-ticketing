@@ -351,7 +351,7 @@ function checkoutVals(app: WaveApp, w: World): V {
     optLabel: tr("Email me about new shows at {venue}", { venue: w.settings.venueName }),
     optNote: tr("Every email has a link to stop them."),
     toggleOpt: () => b.setCoField({ optIn: !co.optIn }),
-    // The review e-mails (LEG-5): said while the venue asks, for a priced order of the buyer's own (a waitlist claim is
+    // The review e-mails: said while the venue asks, for a priced order of the buyer's own (a waitlist claim is
     // the box office's offer, and a free order is never asked), with the box to say no to this order's.
     rvOn: rvOn,
     rvLine:
