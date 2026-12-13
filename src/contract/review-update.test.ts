@@ -64,7 +64,9 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
 
       const learn = async () => {
         const schema = ok(await staff.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
-        ids = Object.fromEntries(schema.model.tables.map((t) => [t.name.replace(/^events_/, ""), t.id]));
+        // The app's own tables win a name the connection's other tables share (northwind has an `orders` too).
+        const tables = [...schema.model.tables].sort((a, b) => Number(a.name.startsWith("events_")) - Number(b.name.startsWith("events_")));
+        ids = Object.fromEntries(tables.map((t) => [t.name.replace(/^events_/, ""), t.id]));
       };
       const data = (ref: string) => `/api/v1/data/${connectionId}/${encodeURIComponent(ids[ref]!)}`;
       const rows = async (ref: string): Promise<Row[]> => {
@@ -164,7 +166,7 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
         const staged = await staff.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
         expect([200, 201], JSON.stringify(staged.body).slice(0, 800)).toContain(staged.status);
         const plan = ok(await staff.post<{ plan: { checksum: string; installable: boolean; problems: unknown[] } }>("/api/v1/apps/plan", { key: app.key, version: app.version, connectionId })).plan;
-        expect([plan.installable, plan.problems]).toEqual([true, []]);
+        expect([plan.installable, plan.problems], JSON.stringify(plan.problems).slice(0, 3000)).toEqual([true, []]);
         const update = (allow: Record<string, boolean>) =>
           staff.post<{ from: string; to: string; app: { rules?: { skipped: unknown[] } } }>(`/api/v1/apps/events/update?connectionId=${encodeURIComponent(connectionId)}`, {
             planChecksum: plan.checksum,

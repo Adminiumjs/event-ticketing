@@ -192,13 +192,15 @@ describe.skipIf(why !== null)(`the review e-mail on a built Adminium${why === nu
         ok(await staff.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer));
         const body = { key: app.key, version: app.version, connectionId };
         const plan = ok(await staff.post<{ plan: { installable: boolean; checksum: string; addOns?: { key: string; checked: boolean }[] } }>("/api/v1/apps/plan", body)).plan;
-        expect(plan.installable).toBe(true);
-        expect(plan.addOns?.find((a) => a.key === "forms")?.checked).toBe(true);
+        expect(plan.installable, JSON.stringify((plan as { problems?: unknown }).problems ?? plan).slice(0, 3000)).toBe(true);
+        expect(plan.addOns?.find((a) => a.key === "forms")?.checked, JSON.stringify(plan.addOns).slice(0, 3000)).toBe(true);
         const installed = ok(await staff.post<{ schema: { created: string[] }; rules: { skipped: unknown[] } }>("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: [{ key: forms.key, version: forms.version }] }));
         expect(installed.rules.skipped).toEqual([]);
         const prefix = installed.schema.created.find((name) => name.endsWith("door_collections"))!.slice(0, -"door_collections".length);
         const schema = ok(await staff.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
-        ids = Object.fromEntries(schema.model.tables.map((t) => [t.name.startsWith(prefix) ? t.name.slice(prefix.length) : t.name, t.id]));
+        // The app's own tables win a name the connection's other tables share (northwind has an `orders` too).
+        const tables = [...schema.model.tables].sort((a, b) => Number(a.name.startsWith(prefix)) - Number(b.name.startsWith(prefix)));
+        ids = Object.fromEntries(tables.map((t) => [t.name.startsWith(prefix) ? t.name.slice(prefix.length) : t.name, t.id]));
         expect(Object.keys(ids)).toEqual(expect.arrayContaining(["forms_reviews", "forms_review_totals"]));
         // Where the links in its e-mails point: a stand's only address, http://127.0.0.1 (so no stop link is made).
         ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
