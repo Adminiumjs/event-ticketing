@@ -117,7 +117,7 @@ export type Condition =
 
 export interface Rules {
   /** `column.copy`: the value of `from` on the row `via` links to (a `parent` row); `always`, or only when the row names none. */
-  copies: { table: string; column: string; via: string; parent: string; from: string; always: boolean }[];
+  copies: { table: string; column: string; via: string; parent: string; from: string; always: boolean; follow?: true }[];
   /** `column.default.from`: a setting the column falls back to when the row and its copy leave it empty. */
   defaults: { table: string; column: string; from: string }[];
   /** `column.formula`, worked out over the row's own columns. */
@@ -202,28 +202,28 @@ export const COLUMNS: Record<string, Record<string, Fill>> = {
 export const RULES: Rules = {
   copies: [
     { table: "events", column: "room_capacity", via: "room_id", parent: "rooms", from: "capacity", always: true },
-    { table: "event_days", column: "event_status", via: "event_id", parent: "events", from: "status", always: true },
-    { table: "acts", column: "event_status", via: "event_id", parent: "events", from: "status", always: true },
-    { table: "acts", column: "sets_published", via: "event_id", parent: "events", from: "sets_published", always: true },
-    { table: "ticket_types", column: "event_status", via: "event_id", parent: "events", from: "status", always: true },
-    { table: "questions", column: "event_status", via: "event_id", parent: "events", from: "status", always: true },
+    { table: "event_days", column: "event_status", via: "event_id", parent: "events", from: "status", always: true, follow: true },
+    { table: "acts", column: "event_status", via: "event_id", parent: "events", from: "status", always: true, follow: true },
+    { table: "acts", column: "sets_published", via: "event_id", parent: "events", from: "sets_published", always: true, follow: true },
+    { table: "ticket_types", column: "event_status", via: "event_id", parent: "events", from: "status", always: true, follow: true },
+    { table: "questions", column: "event_status", via: "event_id", parent: "events", from: "status", always: true, follow: true },
     { table: "orders", column: "code_kind", via: "code_id", parent: "codes", from: "kind", always: true },
     { table: "orders", column: "code_value", via: "code_id", parent: "codes", from: "value", always: true },
     { table: "orders", column: "code_type_kind", via: "code_id", parent: "codes", from: "type_kind", always: true },
-    { table: "orders", column: "doors_at", via: "event_id", parent: "events", from: "doors_at", always: true },
-    { table: "orders", column: "eve_email", via: "event_id", parent: "events", from: "eve_email", always: true },
-    { table: "orders", column: "ends_at", via: "event_id", parent: "events", from: "ends_at", always: true },
+    { table: "orders", column: "doors_at", via: "event_id", parent: "events", from: "doors_at", always: true, follow: true },
+    { table: "orders", column: "eve_email", via: "event_id", parent: "events", from: "eve_email", always: true, follow: true },
+    { table: "orders", column: "ends_at", via: "event_id", parent: "events", from: "ends_at", always: true, follow: true },
     { table: "orders", column: "training", via: "event_id", parent: "events", from: "training", always: true },
     { table: "tickets", column: "event_id", via: "ticket_type_id", parent: "ticket_types", from: "event_id", always: true },
     { table: "tickets", column: "show_id", via: "ticket_type_id", parent: "ticket_types", from: "event_id", always: true },
     { table: "tickets", column: "show_no", via: "show_id", parent: "events", from: "id", always: true },
     { table: "tickets", column: "type_show_no", via: "ticket_type_id", parent: "ticket_types", from: "event_id", always: true },
     { table: "tickets", column: "order_show_no", via: "order_id", parent: "orders", from: "event_id", always: true },
-    { table: "tickets", column: "order_status", via: "order_id", parent: "orders", from: "status", always: true },
-    { table: "tickets", column: "order_cancel_cause", via: "order_id", parent: "orders", from: "cancel_cause", always: true },
-    { table: "tickets", column: "doors_at", via: "show_id", parent: "events", from: "doors_at", always: true },
-    { table: "tickets", column: "waitlist_on", via: "show_id", parent: "events", from: "waitlist_on", always: true },
-    { table: "tickets", column: "eve_email", via: "show_id", parent: "events", from: "eve_email", always: true },
+    { table: "tickets", column: "order_status", via: "order_id", parent: "orders", from: "status", always: true, follow: true },
+    { table: "tickets", column: "order_cancel_cause", via: "order_id", parent: "orders", from: "cancel_cause", always: true, follow: true },
+    { table: "tickets", column: "doors_at", via: "show_id", parent: "events", from: "doors_at", always: true, follow: true },
+    { table: "tickets", column: "waitlist_on", via: "show_id", parent: "events", from: "waitlist_on", always: true, follow: true },
+    { table: "tickets", column: "eve_email", via: "show_id", parent: "events", from: "eve_email", always: true, follow: true },
     { table: "tickets", column: "name", via: "ticket_type_id", parent: "ticket_types", from: "name", always: true },
     { table: "tickets", column: "kind", via: "ticket_type_id", parent: "ticket_types", from: "kind", always: true },
     { table: "tickets", column: "price", via: "ticket_type_id", parent: "ticket_types", from: "price", always: true },
@@ -250,7 +250,7 @@ export const RULES: Rules = {
     { table: "door_collections", column: "order_id", via: "ticket_id", parent: "tickets", from: "order_id", always: true },
     { table: "door_collections", column: "amount", via: "ticket_id", parent: "tickets", from: "due", always: true },
     { table: "reminders", column: "type_sales_start", via: "ticket_type_id", parent: "ticket_types", from: "sales_start", always: true },
-    { table: "reminders", column: "on_sale_at", via: "event_id", parent: "events", from: "on_sale_at", always: true },
+    { table: "reminders", column: "on_sale_at", via: "event_id", parent: "events", from: "on_sale_at", always: true, follow: true },
   ],
   defaults: [
   ],
@@ -852,7 +852,12 @@ export function resolveSample(bundle: SampleBundleRows, options: ResolveOptions)
  * document's tax reads its subtotal, a stage line's rate reads its proposal's
  * total, so the rules run again until nothing moves (a handful of passes).
  */
-export function settle(out: ResolvedSample, options: Pick<ResolveOptions, "currency">): void {
+/**
+ * `followOnly`: a copy is kept in step with the row it copies only where it follows that row (`copy.follow`), as
+ * Adminium keeps it; any other copy keeps what it took when its own row was written (the demo's engine writes those).
+ * Without it (a sample being added), every copy is taken from the rows as they are.
+ */
+export function settle(out: ResolvedSample, options: Pick<ResolveOptions, "currency"> & { followOnly?: boolean }): void {
   const order = [...Object.keys(COLUMNS)];
   /** Each table's rows by id: a copy finds its source without scanning. */
   const ids = new Map<string, Map<unknown, ResolvedRow>>();
@@ -876,6 +881,7 @@ export function settle(out: ResolvedSample, options: Pick<ResolveOptions, "curre
       for (const row of rows) {
         for (const copy of RULES.copies) {
           if (copy.table !== table || !copy.always || row[copy.via] === null || row[copy.via] === undefined) continue;
+          if (options.followOnly === true && copy.follow !== true) continue;
           const source = byId(copy.parent).get(row[copy.via]);
           if (source !== undefined) put(row, copy.column, source[copy.from]);
         }

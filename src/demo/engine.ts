@@ -333,6 +333,12 @@ export class Engine {
     // An order out of its hold into a state that counts for good (an offer claimed, a checkout confirmed).
     const leaving = table === "orders" && moving && this.holding(before) && COUNTED.includes(String(values["status"]));
     Object.assign(stored, values);
+    // Every copy of the row written is taken again (Adminium's `always`), from its links as they are now.
+    for (const copy of RULES.copies) {
+      if (copy.table !== table || !copy.always) continue;
+      const source = this.linked(table, stored, copy.via);
+      if (source !== undefined) stored[copy.column] = source[copy.from];
+    }
     const changed = Object.fromEntries(Object.entries(values).filter(([k, v]) => before[k] !== v));
     if (Object.keys(changed).length > 0) this.world.note({ at: iso(this.judgedAt(writer)), by: writer.name, table, id, op: "update", changes: changed });
     // A code drawn again when what it belongs to changes (a new holder, a new friend it is sent to).
@@ -364,7 +370,9 @@ export class Engine {
   }
 
   settleAll(): void {
-    settle(this.world.tables as Record<string, Row[]>, { currency: this.world.currency });
+    // A copy follows its row only where the manifest says so, as Adminium keeps it (a check-in keeps the order's "came"
+    // as it was when the check-in was made): any other copy is taken when its own row is written.
+    settle(this.world.tables as Record<string, Row[]>, { currency: this.world.currency, followOnly: true });
   }
 
   // ── what a write is judged by ───────────────────────────────────────────────
