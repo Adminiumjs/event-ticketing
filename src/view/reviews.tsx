@@ -70,10 +70,10 @@ const aBuyer = () => tr("A buyer");
 const goTo = (rv: ReviewVals, about: string | null) => (href: string) => (new URL(href, "https://x.invalid/").pathname.endsWith("/reviews") ? rv.goAll(about) : rv.goHome());
 
 /** A block of reviews (What's on's, about the venue; a show's, about it): nothing until there is one published. */
-export function ReviewsBand({ rv, about, lang, pad }: { rv: ReviewVals; about: string | null; lang: string; pad: string }) {
+export function ReviewsBand({ rv, about, lang, pad, gap = false }: { rv: ReviewVals; about: string | null; lang: string; pad: string; /** A space above it, only once it draws a review (`audience.css`). */ gap?: boolean }) {
   if (!rv.on || rv.source === null) return null;
   return (
-    <div className="wv-rv" style={{ maxWidth: 1280, width: "100%", marginInline: "auto", paddingInline: pad }}>
+    <div className={gap ? "wv-rv wv-rv--gap" : "wv-rv"} style={{ maxWidth: 1280, width: "100%", marginInline: "auto", paddingInline: pad }}>
       <ReviewsBlock source={rv.source} about={about} words={rvWords} locale={lang} howChecked={howChecked()} fallbackName={aBuyer()} business={rv.business} allHref="reviews" go={goTo(rv, about)} id={about === null ? "reviews" : `reviews-${about}`} />
     </div>
   );

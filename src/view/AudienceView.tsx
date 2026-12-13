@@ -1020,11 +1020,7 @@ export function AudienceView({ v }: { v: any }) {
             </div>
             {" "}
             {/* This show's reviews: nothing until one is published. */}
-            {!v.rv.on || v.rv.show === null ? null : (
-              <div style={st("margin-block-start:32px;")}>
-                <ReviewsBand rv={v.rv} about={v.rv.show} lang={v.langCode} pad={v.L.padX} />
-              </div>
-            )}
+            {v.rv.show === null ? null : <ReviewsBand rv={v.rv} about={v.rv.show} lang={v.langCode} pad={v.L.padX} gap />}
             {" "}
             {v.pl.barOn ? (
               <>

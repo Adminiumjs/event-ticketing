@@ -142,3 +142,5 @@ html:has([data-wv-closed]) { background: var(--bg); }
 /* The reviews module's "See all" link: the venue's accent on its ground can read under AA in light, so it takes the
    page's own text colour, underlined (`./reviews.tsx`). */
 .wv-rv .rv-all { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
+/* A show's reviews keep their distance from the page above only once there is one to show: a show with none moves nothing. */
+.wv-rv--gap:not(:empty) { margin-block-start: 32px; }
