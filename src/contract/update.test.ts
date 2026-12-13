@@ -74,7 +74,8 @@ const NEW_VALUES: Record<string, Record<string, string[]>> = {
   tickets: { order_status: ["paying"] },
   payments: { method: ["online"] },
   refunds: { method: ["online"] },
-  messages: { kind: ["cancelled-online", "refund-sent", "tickets-online", "withdrawal-receipt"] },
+  // And plan 91's review request and its reminder.
+  messages: { kind: ["cancelled-online", "refund-sent", "review-reminder", "review-request", "tickets-online", "withdrawal-receipt"] },
 };
 /**
  * The added columns Adminium works out (a rollup, a formula) or fills with their default on the rows that were
@@ -96,13 +97,33 @@ const WORKED_OUT: Record<string, (row: Record<string, string | null>, column: st
   no_withdrawal: (row, c) => row[c] === null || (Number(row[c]) === 1 && Number(row["total"] ?? 0) > 0),
   // 0.2.8's EU switch: left unsaid, the EU's parts show (worked out on the settings row's next write, empty until then).
   eu_on: (row, c) => row[c] === null || Number(row[c]) === 1,
+  // Plan 91's review requests: no order from before was made with asking started, so none may be asked, none came
+  // in a spell that asks, and no check-in opens the asking; the buyer's no and the desk's tick are unsaid; the venue
+  // asks nobody and shows reviews, so the e-mails' "alike" mark is empty. What came is counted from the scans.
+  review_may: (row, c) => row[c] === null || Number(row[c]) === 0,
+  review_ask: (row, c) => row[c] === null || Number(row[c]) === 0,
+  opens: (row, c) => row[c] === null || Number(row[c]) === 0,
+  order_came: (row, c) => row[c] === null || (Number.isInteger(Number(row[c])) && Number(row[c]) >= 0),
+  came: (row, c) => row[c] === null || ("times_in" in row ? Number(row[c]) === (Number(row["times_in"] ?? 0) >= 1 ? 1 : 0) : Number.isInteger(Number(row[c])) && Number(row[c]) >= 0),
+  told_reviews: (row, c) => row[c] === null || !yes(row[c]),
+  no_review_request: (row, c) => row[c] === null || !yes(row[c]),
+  reviews_on: (row, c) => row[c] === null || !yes(row[c]),
+  reviews_public: (row, c) => row[c] === null || yes(row[c]),
 };
 const NEW_COLUMNS: Record<string, string[]> = {
   customers: ["language"],
   events: ["training"],
   // And 0.2.8's legal texts (Adminium 0.3.89): the version an order was placed under, when it was accepted and whether
   // it was assumed, empty on every older order.
-  orders: ["back_elsewhere", "early_start", "early_start_at", "early_start_missing", "early_start_needed", "early_start_record", "legal_assumed", "legal_version", "no_withdrawal", "online_in", "terms_accepted_at", "training", "withdrawal_right"],
+  // And plan 91's: where the order was made, when asking could start, the desk's tick and the buyer's no, whether the
+  // buyer proved the address, what came and when, whether it may be and is to be asked, and when it was reviewed.
+  orders: [
+    "back_elsewhere", "came", "came_spell", "customer_proved", "early_start", "early_start_at", "early_start_missing", "early_start_needed", "early_start_record", "legal_assumed", "legal_version", "made_via",
+    "no_review_request", "no_withdrawal", "online_in", "review_ask", "review_ask_from", "review_may", "reviewed_at", "terms_accepted_at", "told_reviews", "training", "withdrawal_right",
+  ],
+  // A ticket in, and a check-in that opens the asking (plan 91).
+  tickets: ["came"],
+  check_ins: ["opens", "order_came", "review_may"],
   // A cancellation's receipt links its declaration.
   messages: ["withdrawal_id"],
   payments: ["currency", "payment_ref", "provider", "refunded_elsewhere"],
@@ -110,7 +131,8 @@ const NEW_COLUMNS: Record<string, string[]> = {
   // 0.2.8's own look on the site: the logo, the line under the name and the accent pair (all empty: the site's own).
   // And the EU switch, the owner's yes or no and what Adminium works out of it (both empty: unsaid). And the owner's
   // theme over the skin, the Skin pane's (all empty: the skin's own).
-  settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "sells_eu", "skin", "tagline", ...THEME_SETTINGS.map((c) => c.ref)].sort(),
+  // And plan 91's review settings: asking, showing, since when, the venue's page elsewhere and the e-mails' mark.
+  settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "review_link", "reviews_on", "reviews_public", "reviews_public_since", "reviews_shown", "sells_eu", "skin", "tagline", ...THEME_SETTINGS.map((c) => c.ref)].sort(),
 };
 
 const yesNoColumns = (ref: string): string[] => (TABLES.find((t) => t.ref === ref)?.columns ?? []).filter((c) => c.type === "bool").map((c) => c.ref);

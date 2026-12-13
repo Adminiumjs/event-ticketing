@@ -39,6 +39,13 @@
 #                  pages and "Cancel a contract" open behind it, a sign-in
 #                  link for another surface sent there unspent, and the
 #                  config closed once the key is revoked.
+#   the reviews    `review-mail.test.ts`: Forms & surveys ticked at the
+#                  install, a scan at the door queues the review request and
+#                  its reminder, the e-mail goes at its hour and its link
+#                  takes one review; `review-update.test.ts`: the LAST release
+#                  (`REVIEW_FROM_VERSION`, fetched and held to RELEASES.json)
+#                  updated in place to this build, refused without the
+#                  operator's word on the role tables and the public widening.
 #   drift          the manifest validator this repo keeps a copy of, and the
 #                  untranslated ledger — each fails when it no longer matches
 #                  its source.
@@ -72,10 +79,12 @@ on:
 env:
   # The Adminium release this version asks for, the add-ons release it was proved with, and the release it updates.
   ADMINIUM_REF: v0.3.99
-  ADD_ONS_REF: v1.0.40
+  ADD_ONS_REF: v1.0.44
   FROM_VERSION: 0.2.4
   FROM_REF: v0.3.9
   LAST_VERSION: 0.2.7
+  # The release the review requests update in place (plan 91).
+  REVIEW_FROM_VERSION: 0.2.12
 
 jobs:
   contract:
@@ -180,6 +189,7 @@ jobs:
         run: |
           curl -fsSL "https://downloads.adminium.dev/apps/events/events-${FROM_VERSION}.tgz" -o "$RUNNER_TEMP/events-${FROM_VERSION}.tgz"
           curl -fsSL "https://downloads.adminium.dev/apps/events/events-${LAST_VERSION}.tgz" -o "$RUNNER_TEMP/events-${LAST_VERSION}.tgz"
+          curl -fsSL "https://downloads.adminium.dev/apps/events/events-${REVIEW_FROM_VERSION}.tgz" -o "$RUNNER_TEMP/events-${REVIEW_FROM_VERSION}.tgz"
 
       - name: Build the add-ons
         run: |
@@ -212,6 +222,7 @@ jobs:
           CONTRACT_FROM_ADMINIUM: ${{ runner.temp }}/adminium-from
           CONTRACT_FROM_TARBALL: ${{ runner.temp }}/events-${{ env.FROM_VERSION }}.tgz
           CONTRACT_LAST_TARBALL: ${{ runner.temp }}/events-${{ env.LAST_VERSION }}.tgz
+          CONTRACT_REVIEW_FROM_TARBALL: ${{ runner.temp }}/events-${{ env.REVIEW_FROM_VERSION }}.tgz
           # Only this job's database: the others' legs are left out, not skipped quietly.
           CONTRACT_ENGINES: ${{ matrix.engine }}
           TEST_POSTGRES_URL: ${{ matrix.postgres }}

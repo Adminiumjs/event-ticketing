@@ -194,11 +194,12 @@ export function skinBundle(dir: string, change: (files: Record<string, Buffer>) 
  * made (`dist-surface/<key>/<side>`), as a release packs them: what a
  * browser test opens.
  */
-export function appBundle(options: { built?: boolean } = {}): Bundle & { key: string; version: string } {
-  const manifest = JSON.parse(read(join(REPO, "manifest.json"))) as { key: string; version: string; sampleData?: { file: string } };
+export function appBundle(options: { built?: boolean; /** Another text of the manifest (this build staged as its next release). */ manifest?: string } = {}): Bundle & { key: string; version: string } {
+  const text = options.manifest ?? read(join(REPO, "manifest.json"));
+  const manifest = JSON.parse(text) as { key: string; version: string; sampleData?: { file: string } };
   const files: Record<string, Buffer> = {
     "package.json": Buffer.from(JSON.stringify({ name: `@adminiumjs/app-${manifest.key}`, version: manifest.version })),
-    "manifest.json": readFileSync(join(REPO, "manifest.json")),
+    "manifest.json": Buffer.from(text),
   };
   for (const side of ["staff", "customer"]) {
     const built = join(REPO, "dist-surface", manifest.key, side);
@@ -255,7 +256,8 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     // An add-on packed from a checkout has no catalogue to vouch for its bytes (0.3.66), and an upload under
     // Adminium's own name is taken only when vouched (0.3.82): a developer's server runs it by name. Read only on
     // a test or development server (0.3.67: a server with it and no NODE_ENV refuses to start); ignored elsewhere.
-    ADMINIUM_ADD_ON_DEV_TRUST: "invoices,pages",
+    // Forms & surveys too: the reviews' home (plan 91).
+    ADMINIUM_ADD_ON_DEV_TRUST: "invoices,pages,forms",
     NODE_ENV: process.env["NODE_ENV"] ?? "test",
     E2E_ENGINE: engine,
     E2E_PORT: String(port),
