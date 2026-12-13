@@ -40,7 +40,7 @@ const form = (...sections: Field[][]) => ({
  * dashboard's field help is one language; the venue's own e-mail is in Settings.
  */
 export const TOLD_HELP =
-  "Read it out first: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.";
+  "Read it out first: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Then tick it.";
 
 interface PageSpec {
   ref: string;

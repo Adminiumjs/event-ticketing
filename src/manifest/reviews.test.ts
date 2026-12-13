@@ -144,3 +144,25 @@ describe("the review columns", () => {
     expect(column("orders", "review_ask").rules.formula).toEqual({ if: [{ and: [{ eq: ["review_may", 1] }, { gte: [{ coalesce: ["came", 0] }, 1] }] }, 1, 0] });
   });
 });
+
+describe("the pages' forms", () => {
+  // Adminium refuses a whole install over one form past its limits: a field's help is at most 200 characters, its
+  // label at most 80, and a form has one to twelve sections with no column twice.
+  it("keep inside Adminium's limits, the box office's read-out line included", () => {
+    const pages = (buildManifest() as { pages: { ref: string; config?: { form?: { sections: { fields: { column?: string; help?: string; label?: string }[] }[] } } }[] }).pages;
+    for (const page of pages) {
+      const form = page.config?.form;
+      if (form === undefined) continue;
+      expect(form.sections.length, page.ref).toBeGreaterThanOrEqual(1);
+      expect(form.sections.length, page.ref).toBeLessThanOrEqual(12);
+      const columns = form.sections.flatMap((s) => s.fields.map((f) => f.column).filter((c) => c !== undefined));
+      expect(new Set(columns).size, page.ref).toBe(columns.length);
+      for (const field of form.sections.flatMap((s) => s.fields)) {
+        expect((field.help ?? "").trim().length, `${page.ref} ${String(field.column)}`).toBeLessThanOrEqual(200);
+        expect((field.label ?? "").trim().length, `${page.ref} ${String(field.column)}`).toBeLessThanOrEqual(80);
+      }
+    }
+    const orders = pages.find((p) => p.ref === "events-orders")!.config!.form!.sections.flatMap((s) => s.fields);
+    expect(orders.find((f) => f.column === "told_reviews")?.help).toMatch(/^Read it out first: .+ Then tick it\.$/);
+  });
+});
