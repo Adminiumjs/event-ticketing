@@ -22,6 +22,14 @@
  *                back online. The manager alone sets the site's look (its
  *                logo, line, accent, skin and the owner's theme over it: the
  *                box office's Skin pane); the box office never writes it.
+ *                The manager alone reads and moderates the buyers' reviews
+ *                (Forms & surveys keeps them: publish, hide with a reason,
+ *                reply) and turns asking for them, and showing them, on.
+ *
+ * Neither box-office role writes what Adminium decides of an order's review
+ * request (how it was made, when it could first be asked, when it was
+ * reviewed), nor the buyer's own "Don't ask me to review this order"; "told
+ * them about the review e-mail" is said as an order is made, never after.
  *
  * Adminium's own admins see everything, as ever.
  *
@@ -63,14 +71,44 @@ const BOX_OFFICE = [
   ...["orders", "customers", "tickets", "waitlist", "reminders", "messages", "guest_list", "withdrawals"].map(pii),
 ];
 
+/** The review settings: asking buyers for a review, showing the reviews, and the venue's page on a review site. */
+export const REVIEW_SETTINGS: readonly string[] = ["reviews_on", "reviews_public", "review_link"];
+
 /**
  * The settings the box office writes: every one but the site's look (its logo, line, accent, skin and the owner's
- * theme over it), which is the box office manager's to set in the Skin pane. A column Adminium works out itself is
- * nobody's to write.
+ * theme over it), which is the box office manager's to set in the Skin pane, and the review settings, the manager's
+ * on the Reviews screen. A column Adminium works out itself (a formula, a stamp) is nobody's to write.
  */
 export const BOX_OFFICE_SETTINGS = TABLES.find((t) => t.ref === "settings")!
-  .columns.filter((c) => c.ref !== "id" && !LOOK_COLUMNS.includes(c.ref) && (c.rules as { formula?: unknown } | undefined)?.formula === undefined)
+  .columns.filter((c) => c.ref !== "id" && !LOOK_COLUMNS.includes(c.ref) && !REVIEW_SETTINGS.includes(c.ref) && c.ref !== "reviews_public_since" && (c.rules as { formula?: unknown } | undefined)?.formula === undefined)
   .map((c) => c.ref);
+
+/**
+ * What Adminium decides of an order's review request: how it was made, when it could first be asked, whether the
+ * buyer was known, when it was reviewed. Nobody's to write, so staff can't clear a stamp and ask (or review) an order
+ * twice; the formulas and totals beside them no role writes anyway.
+ */
+const DECIDED_FOR_REVIEWS: ReadonlySet<string> = new Set(["made_via", "review_ask_from", "customer_proved", "reviewed_at"]);
+/** Said by the box office as it makes an order, and only then: that they told the buyer about the review e-mail. */
+export const SAID_AT_SALE: readonly string[] = ["told_reviews"];
+/** What only the buyer gives, on their own order: "Don't ask me to review this order". No role writes it for them. */
+export const BUYERS_OWN: readonly string[] = ["no_review_request"];
+
+/** The order columns the box office types: every one but those, and none Adminium works out (a total, a formula). */
+const BOX_OFFICE_ORDERS = TABLES.find((t) => t.ref === "orders")!
+  .columns.filter((c) => c.ref !== "id" && !DECIDED_FOR_REVIEWS.has(c.ref) && !BUYERS_OWN.includes(c.ref) && c.rules?.["rollup"] === undefined && c.rules?.["formula"] === undefined)
+  .map((c) => c.ref);
+/** An order as the box office makes it (told them, once) and changes it after (never). */
+const ORDERS_LIMIT = { writable: BOX_OFFICE_ORDERS.filter((c) => !SAID_AT_SALE.includes(c)), creatable: BOX_OFFICE_ORDERS };
+
+/**
+ * Forms & surveys' reviews of the venue's shows, for the manager's Reviews screen: read them and their totals,
+ * publish, hide with a reason and reply. Nobody deletes one.
+ */
+const REVIEWS = [
+  { addOn: "forms", table: "reviews", actions: ["read", "update"], limit: { writable: ["state", "hide_reason", "reply"] } },
+  { addOn: "forms", table: "review_totals", actions: ["read"] },
+];
 
 export const ROLES = [
   {
@@ -79,7 +117,7 @@ export const ROLES = [
     permissions: BOX_OFFICE,
     // The site's look is the manager's (the Skin pane): Adminium refuses the box office's write of it, whatever a
     // screen shows.
-    limits: { settings: { writable: BOX_OFFICE_SETTINGS } },
+    limits: { settings: { writable: BOX_OFFICE_SETTINGS }, orders: ORDERS_LIMIT },
   },
   {
     key: "box-office-manager",
@@ -87,6 +125,8 @@ export const ROLES = [
     // The right to give back online payments, for this app's own payments only; and the venue's own legal texts and
     // business in Adminium's Studio (this install's, never another's).
     permissions: [...BOX_OFFICE, "payments:@:refund", "legal:@:edit"],
+    limits: { orders: ORDERS_LIMIT },
+    tables: REVIEWS,
   },
   {
     key: "door",

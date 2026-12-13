@@ -35,6 +35,13 @@ const form = (...sections: Field[][]) => ({
   form: { v: 2, sections: sections.map((fields, i) => ({ id: `s${String(i + 1)}`, fields })) },
 });
 
+/**
+ * Beside "Told about the review e-mail" on an order the box office makes: the sentence to read the buyer first. The
+ * dashboard's field help is one language; the venue's own e-mail is in Settings.
+ */
+export const TOLD_HELP =
+  "Read it out first: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it.";
+
 interface PageSpec {
   ref: string;
   template: string;
@@ -122,6 +129,17 @@ const SPECS: PageSpec[] = [
       [f("code_text"), ref("code_id"), money("subtotal"), money("discount"), money("adjusted"), money("total"), money("collected"), money("paid_in"), money("refunded"), money("balance")],
       [when("offer_until"), when("pay_by"), when("confirmed_at"), when("paid_at"), f("paid_method", { control: "select" }), when("released_at")],
       [when("cancelled_at"), f("cancel_cause", { control: "select" }), wide("cancel_reason", "text"), ref("waitlist_id"), when("kept_at"), wide("note")],
+      // Its review request. "Told them" is ticked only as the box office makes an order for a buyer's account, once
+      // they have read the buyer the sentence; the rest is Adminium's.
+      [
+        { column: "told_reviews", control: "toggle-row", help: TOLD_HELP },
+        toggle("no_review_request"),
+        f("made_via", { control: "segmented" }),
+        f("came", { control: "number" }),
+        f("review_ask", { control: "number" }),
+        when("review_ask_from"),
+        when("reviewed_at"),
+      ],
       // The legal texts the buyer was shown, and when they accepted them: Adminium's, never typed.
       [f("legal_version"), when("terms_accepted_at")],
     ),
@@ -294,6 +312,8 @@ const SPECS: PageSpec[] = [
       [f("hold_minutes", { control: "stepper" }), f("offer_hours", { control: "stepper" }), f("send_hours", { control: "stepper" }), f("refund_days", { control: "stepper" }), f("refund_payback_text"), f("check_in_minutes", { control: "stepper" }), f("remind_lead_hours", { control: "stepper" })],
       [toggle("accounts_on"), toggle("waitlist_on"), toggle("send_on"), toggle("codes_on"), toggle("timetable_on"), toggle("questions_on"), toggle("tonight_email_on"), f("default_age", { control: "select" })],
       [wide("getting_there"), wide("accessibility"), wide("policies"), wide("faq")],
+      // Asking buyers for a review after a show they came to, and showing the reviews on the site.
+      [toggle("reviews_on"), toggle("reviews_public"), when("reviews_public_since"), f("review_link")],
     ),
   },
   {

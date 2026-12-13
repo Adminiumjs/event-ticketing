@@ -168,6 +168,11 @@ export const SETTINGS_SELECT = [
   // show by the legal kit's rule (unsaid shows them; the venue keeps no country), as Adminium's `eu_on` does: the
   // withdrawal page's link and "Cancel a contract". An install that serves none reads as on, as every venue did.
   "sells_eu",
+  // Whether the venue asks for reviews (the checkout's notice line and its box show with it), whether it shows them,
+  // and its page on a review site. Where a buyer writes to say no is the contact e-mail above.
+  "reviews_on",
+  "reviews_public",
+  "review_link",
 ];
 const BANK_SELECT = ["bank_account_name", "bank_name", "bank_account_number", "bank_routing"];
 
@@ -271,7 +276,9 @@ function orderEntry(keyed: Record<string, unknown>, who: Record<string, unknown>
     // the version of the legal texts the page showed at that press (Adminium 0.3.89 takes a newer one than the hold's
     // and stamps it again; the same one is dropped; an older one refused). The page sends it only where the install's
     // config names the column for this door.
-    writable: ["status", "buyer_name", "opt_in", "answers", "access_note", "language", "kept_at", "early_start", LEGAL_VERSION],
+    // …and the buyer's own "Don't ask me to review this order", at "Order and pay": this order only, no consent kept
+    // (the newsletter's tick is the order's one consent box).
+    writable: ["status", "buyer_name", "opt_in", "answers", "access_note", "language", "kept_at", "early_start", "no_review_request", LEGAL_VERSION],
     writableValues: { status: ["paying", "confirming", "door", "no_charge", "let_go"] },
     writableWhen: { status: LIVE_ORDER },
     documents: ["receipt"],

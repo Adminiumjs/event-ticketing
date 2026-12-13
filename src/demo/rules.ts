@@ -5,6 +5,17 @@
 // prettier-ignore
 export const MANIFEST_RULES = {
   "stamps": {
+    "settings": {
+      "reviews_public_since": {
+        "set": "now",
+        "on": {
+          "column": "reviews_public",
+          "values": [
+            true
+          ]
+        }
+      }
+    },
     "events": {
       "published_at": {
         "set": "now",
@@ -184,6 +195,21 @@ export const MANIFEST_RULES = {
             true
           ]
         }
+      },
+      "made_via": {
+        "set": {
+          "byOrigin": {
+            "public": "online",
+            "staff": "staff"
+          }
+        },
+        "on": "create",
+        "strict": true
+      },
+      "review_ask_from": {
+        "set": "now",
+        "on": "create",
+        "strict": true
       }
     },
     "tickets": {
@@ -687,6 +713,10 @@ export const MANIFEST_RULES = {
         "card",
         "cash",
         "online"
+      ],
+      "made_via": [
+        "online",
+        "staff"
       ]
     },
     "tickets": {
@@ -868,7 +898,9 @@ export const MANIFEST_RULES = {
         "refund-declined",
         "broadcast",
         "broadcast-holder",
-        "withdrawal-receipt"
+        "withdrawal-receipt",
+        "review-request",
+        "review-reminder"
       ],
       "status": [
         "queued",
@@ -2107,6 +2139,7 @@ export const MANIFEST_RULES = {
         "language",
         "kept_at",
         "early_start",
+        "no_review_request",
         "legal_version"
       ],
       "writableValues": {
@@ -2669,7 +2702,10 @@ export const MANIFEST_RULES = {
         "policies",
         "faq",
         "remind_lead_hours",
-        "sells_eu"
+        "sells_eu",
+        "reviews_on",
+        "reviews_public",
+        "review_link"
       ],
       "pictures": [
         "logo"
@@ -3280,6 +3316,7 @@ export const MANIFEST_RULES = {
         "language",
         "kept_at",
         "early_start",
+        "no_review_request",
         "legal_version"
       ],
       "writableValues": {
@@ -4073,6 +4110,107 @@ export const MANIFEST_RULES = {
             "faq",
             "number_start"
           ]
+        },
+        "orders": {
+          "writable": [
+            "number_seq",
+            "number",
+            "status",
+            "event_id",
+            "room_id",
+            "customer_id",
+            "buyer_name",
+            "email",
+            "channel",
+            "language",
+            "code_text",
+            "code_id",
+            "code_kind",
+            "code_value",
+            "code_type_kind",
+            "held_until",
+            "offer_until",
+            "pay_by",
+            "doors_at",
+            "eve_email",
+            "eve_at",
+            "ends_at",
+            "created_at",
+            "confirmed_at",
+            "door_at",
+            "paid_at",
+            "released_at",
+            "cancelled_at",
+            "cancel_cause",
+            "cancel_reason",
+            "paid_method",
+            "waitlist_id",
+            "answers",
+            "training",
+            "early_start",
+            "early_start_at",
+            "legal_version",
+            "terms_accepted_at",
+            "legal_assumed",
+            "access_note",
+            "opt_in",
+            "kept_at",
+            "note",
+            "link_token",
+            "link_stopped",
+            "confirm_token",
+            "client_key"
+          ],
+          "creatable": [
+            "number_seq",
+            "number",
+            "status",
+            "event_id",
+            "room_id",
+            "customer_id",
+            "buyer_name",
+            "email",
+            "channel",
+            "language",
+            "code_text",
+            "code_id",
+            "code_kind",
+            "code_value",
+            "code_type_kind",
+            "held_until",
+            "offer_until",
+            "pay_by",
+            "doors_at",
+            "eve_email",
+            "eve_at",
+            "ends_at",
+            "created_at",
+            "confirmed_at",
+            "door_at",
+            "paid_at",
+            "released_at",
+            "cancelled_at",
+            "cancel_cause",
+            "cancel_reason",
+            "paid_method",
+            "waitlist_id",
+            "answers",
+            "training",
+            "early_start",
+            "early_start_at",
+            "legal_version",
+            "terms_accepted_at",
+            "legal_assumed",
+            "access_note",
+            "opt_in",
+            "kept_at",
+            "note",
+            "link_token",
+            "link_stopped",
+            "confirm_token",
+            "client_key",
+            "told_reviews"
+          ]
         }
       },
       "refund": false
@@ -4213,7 +4351,109 @@ export const MANIFEST_RULES = {
           "delete"
         ]
       },
-      "limits": null,
+      "limits": {
+        "orders": {
+          "writable": [
+            "number_seq",
+            "number",
+            "status",
+            "event_id",
+            "room_id",
+            "customer_id",
+            "buyer_name",
+            "email",
+            "channel",
+            "language",
+            "code_text",
+            "code_id",
+            "code_kind",
+            "code_value",
+            "code_type_kind",
+            "held_until",
+            "offer_until",
+            "pay_by",
+            "doors_at",
+            "eve_email",
+            "eve_at",
+            "ends_at",
+            "created_at",
+            "confirmed_at",
+            "door_at",
+            "paid_at",
+            "released_at",
+            "cancelled_at",
+            "cancel_cause",
+            "cancel_reason",
+            "paid_method",
+            "waitlist_id",
+            "answers",
+            "training",
+            "early_start",
+            "early_start_at",
+            "legal_version",
+            "terms_accepted_at",
+            "legal_assumed",
+            "access_note",
+            "opt_in",
+            "kept_at",
+            "note",
+            "link_token",
+            "link_stopped",
+            "confirm_token",
+            "client_key"
+          ],
+          "creatable": [
+            "number_seq",
+            "number",
+            "status",
+            "event_id",
+            "room_id",
+            "customer_id",
+            "buyer_name",
+            "email",
+            "channel",
+            "language",
+            "code_text",
+            "code_id",
+            "code_kind",
+            "code_value",
+            "code_type_kind",
+            "held_until",
+            "offer_until",
+            "pay_by",
+            "doors_at",
+            "eve_email",
+            "eve_at",
+            "ends_at",
+            "created_at",
+            "confirmed_at",
+            "door_at",
+            "paid_at",
+            "released_at",
+            "cancelled_at",
+            "cancel_cause",
+            "cancel_reason",
+            "paid_method",
+            "waitlist_id",
+            "answers",
+            "training",
+            "early_start",
+            "early_start_at",
+            "legal_version",
+            "terms_accepted_at",
+            "legal_assumed",
+            "access_note",
+            "opt_in",
+            "kept_at",
+            "note",
+            "link_token",
+            "link_stopped",
+            "confirm_token",
+            "client_key",
+            "told_reviews"
+          ]
+        }
+      },
       "refund": true
     },
     {
@@ -4783,6 +5023,82 @@ export const MANIFEST_RULES = {
           "isNull": false
         }
       }
+    },
+    {
+      "kind": "review-request",
+      "link": "order_id",
+      "gate": {
+        "feature": "reviews",
+        "setting": {
+          "table": "settings",
+          "column": "reviews_on"
+        }
+      },
+      "onCreate": {
+        "table": "check_ins",
+        "via": "order_id",
+        "where": {
+          "column": "opens",
+          "eq": 1
+        }
+      },
+      "due": {
+        "date": "ends_at",
+        "days": 1,
+        "at": "10:00"
+      },
+      "repeatBy": "came_spell",
+      "supersede": "review",
+      "dropWhen": [
+        {
+          "column": "review_ask",
+          "eq": 0,
+          "reason": "no-longer-needed"
+        },
+        {
+          "column": "reviewed_at",
+          "isNull": false,
+          "reason": "no-longer-needed"
+        }
+      ]
+    },
+    {
+      "kind": "review-reminder",
+      "link": "order_id",
+      "gate": {
+        "feature": "reviews",
+        "setting": {
+          "table": "settings",
+          "column": "reviews_on"
+        }
+      },
+      "onCreate": {
+        "table": "check_ins",
+        "via": "order_id",
+        "where": {
+          "column": "opens",
+          "eq": 1
+        }
+      },
+      "due": {
+        "date": "ends_at",
+        "days": 5,
+        "at": "10:00"
+      },
+      "repeatBy": "came_spell",
+      "supersede": "review",
+      "dropWhen": [
+        {
+          "column": "review_ask",
+          "eq": 0,
+          "reason": "no-longer-needed"
+        },
+        {
+          "column": "reviewed_at",
+          "isNull": false,
+          "reason": "no-longer-needed"
+        }
+      ]
     }
   ],
   "kinds": {
@@ -4818,6 +5134,8 @@ export const MANIFEST_RULES = {
     "refund-declined": "events-refund-declined",
     "broadcast": "events-broadcast",
     "broadcast-holder": "events-broadcast-holder",
+    "review-request": "events-review-request",
+    "review-reminder": "events-review-reminder",
     "withdrawal-receipt": "events-withdrawal-receipt"
   },
   "payments": {

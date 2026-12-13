@@ -41,7 +41,20 @@
  *                          has it on its way: one email for each refund;
  *   tickets-cancelled      the box office cancelled tickets, or a refund request
  *                          was approved, or the buyer cancelled unpaid ones;
- *   refund-declined        a refund request was declined.
+ *   refund-declined        a refund request was declined;
+ *   review-request         "how was the show?", at 10:00 the day after the
+ *                          show ends, about the show, for an order one of
+ *                          whose tickets was let in;
+ *   review-reminder        four days after the request, only while the order
+ *                          has no review. Both are sent for the `surveys`
+ *                          purpose: each carries Adminium's stop link, and a
+ *                          "no" there stops them. Only for an order the venue
+ *                          may ask (`orders.review_may`: a customer's, made
+ *                          online or by the box office who told the buyer,
+ *                          paid for, not refused at checkout), while "Ask
+ *                          buyers for a review" is on and Forms & surveys
+ *                          keeps reviews. Every check-in undone drops both;
+ *                          one made again asks again.
  *
  * Messages the box office writes itself — a transfer reminder, the tickets or
  * the confirm link sent again, a moved show (with the words it typed), a
@@ -51,7 +64,7 @@
  * `broadcast-holder`): linked to the ticket and to the friend as the customer,
  * so it goes to the friend's own address and opens their ticket.
  *
- * Every kind is service mail: each is about the person's own order, ticket,
+ * Every kind but the two review e-mails is service mail: each is about the person's own order, ticket,
  * waitlist place or reminder, or the show they hold tickets for. A message the
  * box office writes to a show's buyers (`broadcast`) is for that show's news;
  * offers go out as Adminium's campaigns, which the do-not-email list stops.
@@ -99,6 +112,8 @@ export const KINDS = [
   "refund-declined",
   "broadcast",
   "broadcast-holder",
+  "review-request",
+  "review-reminder",
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -128,6 +143,34 @@ const TICKET_GONE = [
   { column: "order_status", in: ORDER_GONE, reason: "no-longer-needed" },
 ];
 const CONFIRMED = ["door", "no_charge", "paid"];
+
+/** The review request's reminder: four days after the request, as Bookings. */
+export const REVIEW_REMINDER_DAYS = 4;
+
+/** The two review e-mails: the only ones a buyer may refuse, and each prints its order's review link. */
+export const REVIEW_KINDS = ["review-request", "review-reminder"] as const satisfies readonly Kind[];
+
+/**
+ * Both review e-mails hear a check-in being made, the one that lets an order's first ticket in (`opens`: an order that
+ * may be asked, nobody in yet), and only while the switch is on and Forms keeps reviews: the request at 10:00 the day
+ * after the show ends (the order's `ends_at`), the reminder four days after that. A computed column moving on the order
+ * is heard by nothing, so the check-in is the trigger. One for each time somebody came (`came_spell`, the opening
+ * check-in): every check-in undone makes `review_ask` 0, which drops both while they wait, and one made again asks
+ * again. The reminder overtakes a request still waiting; one due after the order was reviewed is dropped.
+ */
+const reviewMail = (kind: (typeof REVIEW_KINDS)[number]) => ({
+  kind,
+  link: "order_id",
+  gate: { feature: "reviews", setting: { table: "settings", column: "reviews_on" } },
+  onCreate: { table: "check_ins", via: "order_id", where: { column: "opens", eq: 1 } },
+  due: { date: "ends_at", days: kind === "review-request" ? 1 : 1 + REVIEW_REMINDER_DAYS, at: "10:00" },
+  repeatBy: "came_spell",
+  supersede: "review",
+  dropWhen: [
+    { column: "review_ask", eq: 0, reason: "no-longer-needed" },
+    { column: "reviewed_at", isNull: false, reason: "no-longer-needed" },
+  ],
+});
 
 export const OUTBOX = {
   table: "messages",
@@ -173,6 +216,10 @@ export const OUTBOX = {
   // Every email is about a person's own order, ticket, place, show or cancellation: none is stopped by the
   // do-not-email list.
   classes: Object.fromEntries([...KINDS, RECEIPT_KIND].map((kind) => [kind, "service"])),
+  // The review e-mails are the only ones a buyer may refuse: Adminium's stop link in each.
+  purposes: Object.fromEntries(REVIEW_KINDS.map((kind) => [kind, "surveys"])),
+  // Each prints `{{reviewLink}}`: a link that reviews its one order and nothing else, opening the site's `/review`.
+  reviewLinks: { kinds: [...REVIEW_KINDS], link: "order", page: "/review" },
   producers: [
     // "Cancel a contract": the receipt, at once, to the address typed, the same whether an order of that number exists
     // or not; at most 50 a day per install, one past it held until the box office sends it (the legal kit's producer).
@@ -235,5 +282,8 @@ export const OUTBOX = {
         where: { column: "ticket_type_id", isNull: false },
       },
     },
+    // "How was the show?", the morning after it ends, and one reminder.
+    reviewMail("review-request"),
+    reviewMail("review-reminder"),
   ],
 };

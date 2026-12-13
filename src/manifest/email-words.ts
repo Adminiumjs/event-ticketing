@@ -379,6 +379,34 @@ export const EMAIL_DE: EmailWords = {
     ],
     "button": "Mein Ticket ansehen",
     "foot": "Du hast ein Ticket für diese Show."
+  },
+  "review": {
+    "starsHint": "Tippe auf einen Stern, um die Bewertungsseite zu öffnen.",
+    "button": "Bewertung schreiben",
+    "alike": "Wir veröffentlichen gute und schlechte Bewertungen gleichermaßen.",
+    "stop": "Keine Bewertungsanfragen mehr",
+    "stopNote": "Ein Klick. Du musst dich nicht anmelden.",
+    "noStop": "Du möchtest diese E-Mails nicht? Schreib an {{practice.contact_email}}, dann fragen wir nicht mehr."
+  },
+  "review-request": {
+    "name": "Bewertungsanfrage",
+    "subject": "Wie war {{order.event.name}}?",
+    "preheader": "Tippe auf einen Stern und erzähl uns, wie es war.",
+    "heading": "Wie war {{order.event.name}}?",
+    "paras": [
+      "Du warst mit der Bestellung {{order.number}} bei {{order.event.name}}. Erzähl anderen, die zu unseren Shows kommen, wie es war: Es dauert nur eine Minute."
+    ],
+    "foot": "Du bekommst diese E-Mail, weil ein Ticket deiner Bestellung an unserem Einlass gescannt wurde. Wir fragen einmal und erinnern einmal."
+  },
+  "review-reminder": {
+    "name": "Bewertungserinnerung",
+    "subject": "Eine letzte Frage zu {{order.event.name}}",
+    "preheader": "Nur noch dieses eine Mal, dann fragen wir zu dieser Bestellung nicht mehr.",
+    "heading": "Wie war {{order.event.name}}?",
+    "paras": [
+      "Nur noch dieses eine Mal, dann fragen wir zur Bestellung {{order.number}} nicht mehr."
+    ],
+    "foot": "Du bekommst diese E-Mail, weil ein Ticket deiner Bestellung an unserem Einlass gescannt wurde. Wir fragen einmal und erinnern einmal."
   }
 };
 
@@ -751,6 +779,34 @@ export const EMAIL_FR: EmailWords = {
     ],
     "button": "Voir mon billet",
     "foot": "Vous avez un billet pour ce spectacle."
+  },
+  "review": {
+    "starsHint": "Touchez une étoile pour ouvrir la page d'avis.",
+    "button": "Écrire un avis",
+    "alike": "Nous publions les bons comme les mauvais avis.",
+    "stop": "Ne plus recevoir de demandes d'avis",
+    "stopNote": "Un clic. Inutile de vous connecter.",
+    "noStop": "Vous n'en voulez pas ? Écrivez à {{practice.contact_email}} et nous ne vous demanderons plus rien."
+  },
+  "review-request": {
+    "name": "Demande d'avis",
+    "subject": "Comment était {{order.event.name}} ?",
+    "preheader": "Touchez une étoile et dites-nous comment c'était.",
+    "heading": "Comment était {{order.event.name}} ?",
+    "paras": [
+      "Vous êtes venu à {{order.event.name}} avec la commande {{order.number}}. Dites à ceux qui viennent à nos spectacles comment c'était : cela prend une minute."
+    ],
+    "foot": "Vous recevez cet e-mail parce qu'un billet de votre commande a été scanné à notre entrée. Nous demandons une fois, avec un seul rappel."
+  },
+  "review-reminder": {
+    "name": "Rappel de demande d'avis",
+    "subject": "Une dernière question sur {{order.event.name}}",
+    "preheader": "Une dernière fois, puis nous ne vous demanderons plus rien sur cette commande.",
+    "heading": "Comment était {{order.event.name}} ?",
+    "paras": [
+      "Une dernière fois, puis nous ne vous demanderons plus rien sur la commande {{order.number}}."
+    ],
+    "foot": "Vous recevez cet e-mail parce qu'un billet de votre commande a été scanné à notre entrée. Nous demandons une fois, avec un seul rappel."
   }
 };
 
@@ -1123,6 +1179,34 @@ export const EMAIL_DA: EmailWords = {
     ],
     "button": "Se min billet",
     "foot": "Du har en billet til dette arrangement."
+  },
+  "review": {
+    "starsHint": "Tryk på en stjerne for at åbne anmeldelsessiden.",
+    "button": "Skriv en anmeldelse",
+    "alike": "Vi offentliggør både gode og dårlige anmeldelser.",
+    "stop": "Stop anmodninger om anmeldelser",
+    "stopNote": "Ét klik. Du behøver ikke logge ind.",
+    "noStop": "Vil du ikke have dem? Skriv til {{practice.contact_email}}, så spørger vi ikke igen."
+  },
+  "review-request": {
+    "name": "Anmodning om anmeldelse",
+    "subject": "Hvordan var {{order.event.name}}?",
+    "preheader": "Tryk på en stjerne, og fortæl os, hvordan det var.",
+    "heading": "Hvordan var {{order.event.name}}?",
+    "paras": [
+      "Du var til {{order.event.name}} med ordre {{order.number}}. Fortæl andre, der kommer til vores shows, hvordan det var: Det tager et minut."
+    ],
+    "foot": "Du får denne mail, fordi en billet fra din ordre blev scannet ved vores indgang. Vi spørger én gang og minder dig om det én gang."
+  },
+  "review-reminder": {
+    "name": "Påmindelse om anmeldelse",
+    "subject": "Et sidste spørgsmål om {{order.event.name}}",
+    "preheader": "Kun én gang til, så spørger vi ikke mere om denne ordre.",
+    "heading": "Hvordan var {{order.event.name}}?",
+    "paras": [
+      "Kun én gang til, så spørger vi ikke mere om ordre {{order.number}}."
+    ],
+    "foot": "Du får denne mail, fordi en billet fra din ordre blev scannet ved vores indgang. Vi spørger én gang og minder dig om det én gang."
   }
 };
 
@@ -1495,6 +1579,34 @@ export const EMAIL_CS: EmailWords = {
     ],
     "button": "Zobrazit vstupenku",
     "foot": "Máte vstupenku na tuto akci."
+  },
+  "review": {
+    "starsHint": "Klepnutím na hvězdičku otevřete stránku s recenzí.",
+    "button": "Napsat recenzi",
+    "alike": "Zveřejňujeme dobré i špatné recenze.",
+    "stop": "Zastavit žádosti o recenze",
+    "stopNote": "Jedno kliknutí. Nemusíte se přihlašovat.",
+    "noStop": "Nechcete je dostávat? Napište na {{practice.contact_email}} a už se ptát nebudeme."
+  },
+  "review-request": {
+    "name": "Žádost o recenzi",
+    "subject": "Jaké bylo {{order.event.name}}?",
+    "preheader": "Klepněte na hvězdičku a řekněte nám, jaké to bylo.",
+    "heading": "Jaké bylo {{order.event.name}}?",
+    "paras": [
+      "Byli jste na {{order.event.name}} s objednávkou {{order.number}}. Řekněte ostatním, kteří chodí na naše akce, jaké to bylo: zabere to minutu."
+    ],
+    "foot": "Tento e-mail dostáváte, protože u našeho vchodu byla naskenována vstupenka z vaší objednávky. Ptáme se jednou a jednou to připomeneme."
+  },
+  "review-reminder": {
+    "name": "Připomenutí recenze",
+    "subject": "Poslední otázka k {{order.event.name}}",
+    "preheader": "Jen ještě jednou a pak už se na tuto objednávku ptát nebudeme.",
+    "heading": "Jaké bylo {{order.event.name}}?",
+    "paras": [
+      "Jen ještě jednou a pak už se na objednávku {{order.number}} ptát nebudeme."
+    ],
+    "foot": "Tento e-mail dostáváte, protože u našeho vchodu byla naskenována vstupenka z vaší objednávky. Ptáme se jednou a jednou to připomeneme."
   }
 };
 
@@ -1867,6 +1979,34 @@ export const EMAIL_AR: EmailWords = {
     ],
     "button": "عرض تذكرتي",
     "foot": "لديك تذكرة لهذا الحفل."
+  },
+  "review": {
+    "starsHint": "اضغط على نجمة لفتح صفحة التقييم.",
+    "button": "اكتب تقييمًا",
+    "alike": "ننشر التقييمات الجيدة والسيئة على حد سواء.",
+    "stop": "أوقف طلبات التقييم",
+    "stopNote": "نقرة واحدة. لا تحتاج إلى تسجيل الدخول.",
+    "noStop": "لا تريد هذه الرسائل؟ اكتب إلى {{practice.contact_email}} ولن نسألك مرة أخرى."
+  },
+  "review-request": {
+    "name": "طلب تقييم",
+    "subject": "كيف كان {{order.event.name}}؟",
+    "preheader": "اضغط على نجمة وأخبرنا كيف كان.",
+    "heading": "كيف كان {{order.event.name}}؟",
+    "paras": [
+      "حضرت {{order.event.name}} بالطلب {{order.number}}. أخبر من يحضرون عروضنا كيف كان: لن يستغرق ذلك سوى دقيقة."
+    ],
+    "foot": "تصلك هذه الرسالة لأن تذكرة من طلبك مُسحت عند مدخلنا. نسأل مرة واحدة مع تذكير واحد."
+  },
+  "review-reminder": {
+    "name": "تذكير بالتقييم",
+    "subject": "سؤال أخير عن {{order.event.name}}",
+    "preheader": "هذه المرة فقط، ثم لن نسأل عن هذا الطلب مرة أخرى.",
+    "heading": "كيف كان {{order.event.name}}؟",
+    "paras": [
+      "هذه المرة فقط، ثم لن نسأل عن الطلب {{order.number}} مرة أخرى."
+    ],
+    "foot": "تصلك هذه الرسالة لأن تذكرة من طلبك مُسحت عند مدخلنا. نسأل مرة واحدة مع تذكير واحد."
   }
 };
 
@@ -2239,6 +2379,34 @@ export const EMAIL_ZH_CN: EmailWords = {
     ],
     "button": "查看我的票",
     "foot": "你持有这场演出的门票。"
+  },
+  "review": {
+    "starsHint": "点一颗星打开评价页面。",
+    "button": "写评价",
+    "alike": "好评和差评我们都会同样发布。",
+    "stop": "停止评价邀请",
+    "stopNote": "一键完成，无需登录。",
+    "noStop": "不想收到这类邮件？请写信至 {{practice.contact_email}}，我们将不再询问。"
+  },
+  "review-request": {
+    "name": "评价邀请",
+    "subject": "{{order.event.name}} 怎么样？",
+    "preheader": "点一颗星，告诉我们感受如何。",
+    "heading": "{{order.event.name}} 怎么样？",
+    "paras": [
+      "你凭订单 {{order.number}} 来看了 {{order.event.name}}。告诉其他来看演出的人感受如何：只需一分钟。"
+    ],
+    "foot": "你收到这封邮件，是因为你订单中的一张票在我们入口处被扫描过。我们只问一次，并提醒一次。"
+  },
+  "review-reminder": {
+    "name": "评价提醒",
+    "subject": "关于 {{order.event.name}} 的最后一个问题",
+    "preheader": "只再问这一次，之后我们不再就此订单打扰你。",
+    "heading": "{{order.event.name}} 怎么样？",
+    "paras": [
+      "只再问这一次，之后我们不再就订单 {{order.number}} 打扰你。"
+    ],
+    "foot": "你收到这封邮件，是因为你订单中的一张票在我们入口处被扫描过。我们只问一次，并提醒一次。"
   }
 };
 
@@ -2611,5 +2779,33 @@ export const EMAIL_ZH_TW: EmailWords = {
     ],
     "button": "查看我的票",
     "foot": "你持有這場演出的票。"
+  },
+  "review": {
+    "starsHint": "點一顆星開啟評價頁面。",
+    "button": "寫評價",
+    "alike": "好評和負評我們都會同樣公開。",
+    "stop": "停止評價邀請",
+    "stopNote": "一鍵完成，無需登入。",
+    "noStop": "不想收到這類郵件？請寫信至 {{practice.contact_email}}，我們將不再詢問。"
+  },
+  "review-request": {
+    "name": "評價邀請",
+    "subject": "{{order.event.name}} 怎麼樣？",
+    "preheader": "點一顆星，告訴我們感受如何。",
+    "heading": "{{order.event.name}} 怎麼樣？",
+    "paras": [
+      "你憑訂單 {{order.number}} 來看了 {{order.event.name}}。告訴其他來看演出的人感受如何：只需一分鐘。"
+    ],
+    "foot": "你收到這封郵件，是因為你訂單中的一張票在我們入口處被掃描過。我們只問一次，並提醒一次。"
+  },
+  "review-reminder": {
+    "name": "評價提醒",
+    "subject": "關於 {{order.event.name}} 的最後一個問題",
+    "preheader": "只再問這一次，之後我們不再就此訂單打擾你。",
+    "heading": "{{order.event.name}} 怎麼樣？",
+    "paras": [
+      "只再問這一次，之後我們不再就訂單 {{order.number}} 打擾你。"
+    ],
+    "foot": "你收到這封郵件，是因為你訂單中的一張票在我們入口處被掃描過。我們只問一次，並提醒一次。"
   }
 };

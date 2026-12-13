@@ -57,6 +57,8 @@ export interface Table {
   states?: Record<string, unknown>;
   /** The law makes the venue keep these rows (a sale's record): an erasure leaves them as they are. */
   keep?: { law: "tax" | "health" | "contract" | "safety" };
+  /** What a review of a row is about, and who may write it: kept by an add-on. */
+  review?: Record<string, unknown>;
   columns: Column[];
 }
 
@@ -293,6 +295,8 @@ export const EMAIL_KINDS: Record<string, string> = {
   broadcast: "A message about your show",
   "broadcast-holder": "A message about your show (a friend's ticket)",
   "withdrawal-receipt": "Cancellation received",
+  "review-request": "Review request",
+  "review-reminder": "Review reminder",
 };
 
 // ── the rules the tables keep ───────────────────────────────────────────────
@@ -527,6 +531,34 @@ const ORDER_TOTAL = {
   ],
 };
 
+// ── the review request ──────────────────────────────────────────────────────
+
+/**
+ * Whether an order may be asked for a review once its buyer came (`orders.review_may`): made after the update
+ * (`review_ask_from`), a customer's own (`customer_id`: a door sale has none, and no review is taken without one), not
+ * refused at checkout, made online or by the box office who told the buyer, and paid for (`total` above 0: a free
+ * order, and one cancelled or refunded whole, reads 0). Every condition nested, since a formula has no "not".
+ */
+const REVIEW_MAY = {
+  if: [
+    { isNull: "review_ask_from" },
+    0,
+    {
+      if: [
+        { isNull: "customer_id" },
+        0,
+        {
+          if: [
+            eq("no_review_request", true),
+            0,
+            { if: [{ and: [{ gt: [{ coalesce: ["total", 0] }, 0] }, { or: [eq("made_via", "online"), eq("told_reviews", true)] }] }, 1, 0] },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 // ── the tables ──────────────────────────────────────────────────────────────
 
 /** Every face an owner may choose over a skin (`src/view/skins/looks.ts`), by its id: a skin offers some of them. */
@@ -641,6 +673,21 @@ export const TABLES: Table[] = [
       text("policies", 1000, "Good to know", opt),
       text("faq", 1000, "Questions people ask", opt),
       int("number_start", "First order number", { default: 1001, rules: { validation: { min: 1 } } }),
+      // ── review requests ──
+      // The venue's own page on a review site, offered to everyone who sends a review, whatever the stars.
+      text("review_link", 400, "Review us elsewhere (link)", { ...opt, rules: { personal: false, validation: { format: "url" } } }),
+      // Off until the box office manager turns it on, on a new venue and an updated one alike: the settings row is the
+      // venue's own (its name and address are the owner's), so no starting row may make it.
+      bool("reviews_on", "Ask buyers for a review", false),
+      // The site shows the venue's published reviews.
+      bool("reviews_public", "Show reviews on the site", true),
+      // When the switch was last turned on: a review sent before it was sent while the site showed none, and is never
+      // offered for publishing. Empty: on since the install.
+      at("reviews_public_since", "Reviews shown since", { ...opt, rules: { personal: false, ...stamp("now", { column: "reviews_public", values: [true] }) } }),
+      // The review e-mails' mark: 1 while the site shows reviews ("We publish good and bad reviews alike"), empty while
+      // it does not (a block is sent only with a value). It reads the asking switch too: Adminium works a formula out
+      // when a column it reads is written, and turning asking on is the save every venue that sends these e-mails made.
+      worked("reviews_shown", "Reviews shown on the site", { personal: false, formula: { if: [{ and: [eq("reviews_on", true), eq("reviews_public", true)] }, 1, { div: [0, 0] }] } }),
     ],
   },
   {
@@ -859,6 +906,19 @@ export const TABLES: Table[] = [
     labelPlural: l("Orders"),
     keyField: "number",
     states: ORDER_STATES,
+    // An order may be reviewed once, by its buyer, once one of its tickets was let in: kept by Forms & surveys, about
+    // its show. The review's name is the buyer's account's, cut to "Ava R.".
+    review: {
+      by: { addOn: "forms" },
+      needs: "reviews",
+      about: { link: "event_id", name: ["event_id", "name"] },
+      when: { path: ["review_ask"], in: [1] },
+      person: ["customer_id"],
+      // An order typed in somebody's address proves nothing: its own link reviews only an order whose buyer was known.
+      proved: ["customer_proved"],
+      shownName: { full: "name" },
+      stamp: "reviewed_at",
+    },
     // A code is used no more times than it allows: a checkout holding it counts until it runs out.
     capacity: {
       kind: "parent",
@@ -1094,6 +1154,32 @@ export const TABLES: Table[] = [
       text("confirm_token", 16, "Confirm code", { ...opt, rules: { code: { length: 16 } } }),
       // The retry key, the buyer's or the box office's: a retried sale lands on the same order.
       text("client_key", 64, "Retry key", { ...opt, unique: true }),
+      // ── the review request ──
+      // Where it was made, as Adminium tells it and nobody types: through the site (online), or by staff (the box
+      // office, the door, the dashboard). `channel` is the box office's own word, and its default reads "online" on an
+      // order made on the dashboard. Empty on an order from before the update, which is never asked.
+      choice("made_via", "Made through", { online: "The site", staff: "Staff" }, { ...opt, rules: { personal: false, stamp: { set: { byOrigin: { public: "online", staff: "staff" } }, on: onCreate, strict: true } } }),
+      // Set as it is made, so an order from before the update (empty) is never asked for a review.
+      at("review_ask_from", "Review request possible from", { ...opt, rules: { personal: false, stamp: { set: "now", on: onCreate, strict: true } } }),
+      // An order the box office makes is asked only when they told the buyer about the review e-mail, as they made it.
+      bool("told_reviews", "Told about the review e-mail", false),
+      // The buyer's own box at checkout: "Don't ask me to review this order". This order only; no consent is kept.
+      bool("no_review_request", "No review request for this order", false),
+      // Whether the buyer proved who they are when the order was made. Nothing here sets it, so the order's own link
+      // never reviews it: only the review e-mail's link, or the buyer signed in.
+      { ref: "customer_proved", type: "bool", nullable: true, label: l("Buyer known when ordering") },
+      // 1 once a ticket of the order was let in at the door (each ticket's own 0/1, added up).
+      worked("came", "Came", { rollup: { from: "tickets", via: "order_id", sum: "came" } }),
+      // 1 when the order may be asked, whether or not anyone came: what the check-in copies for the request.
+      worked("review_may", "May be asked for a review", { personal: false, formula: REVIEW_MAY }),
+      // 1 when the order is asked for a review: it may be, and someone came. What both review e-mails and the review
+      // itself wait on; a check-in undone reads 0, which drops a waiting request.
+      worked("review_ask", "Asked for a review", { personal: false, formula: { if: [{ and: [eq("review_may", 1), { gte: [{ coalesce: ["came", 0] }, 1] }] }, 1, 0] } }),
+      // The check-in that let the order's first ticket in: a new one once every check-in was undone and one made again,
+      // so the request is asked again (its `repeatBy`). Empty while nobody came.
+      worked("came_spell", "First check-in", { personal: false, rollup: { from: "check_ins", via: "order_id", latest: { of: "id", by: "id" }, where: { column: "opens", eq: 1 } } }),
+      // Written by Adminium when the order's review is taken: an order is reviewed once.
+      at("reviewed_at", "Reviewed", { ...opt, rules: { personal: false } }),
     ],
   },
   {
@@ -1172,6 +1258,8 @@ export const TABLES: Table[] = [
       // The buyer who sent it, for the friend's page: "Mia sent you a ticket".
       text("sender_name", 120, "Sent by", { ...opt, semantic: "name", rules: { ...copyOf("order_id", "buyer_name"), personal: true } }),
       worked("times_in", "Times in", { rollup: { from: "check_ins", via: "ticket_id", count: true } }),
+      // 1 once the door let it in: the order adds these up into its own "came".
+      worked("came", "Came", { formula: { if: [{ gte: [{ coalesce: ["times_in", 0] }, 1] }, 1, 0] } }),
       // The ticket's code: the door scans it. A new holder gets a new one.
       text("code", 12, "Ticket code", { ...opt, rules: { code: { length: 8, renew: { on: { column: "holder_customer_id", changed: true } } } } }),
       text("holder_name", 120, "Name on the ticket", { ...opt, semantic: "name" }),
@@ -1232,6 +1320,19 @@ export const TABLES: Table[] = [
       at("scanned_at", "In at", { ...opt, rules: stamp("now", onCreate) }),
       text("scanned_by", 80, "By", { ...opt, rules: stamp("user-name", onCreate) }),
       fk("device_id", "devices", "Door", opt),
+      // ── the review request, which hears a check-in being made ──
+      // The order's "may be asked" and "came" as they were when the ticket was let in (copied once, as it is made).
+      worked("review_may", "Order may be asked for a review", { personal: false, ...copyOf("order_id", "review_may") }),
+      worked("order_came", "Order's ticket already in", { personal: false, ...copyOf("order_id", "came") }),
+      // 1 for the check-in that lets an order's first ticket in, of an order that may be asked: the request hears it.
+      // Never empty (the order's first check-in is found by it).
+      {
+        ref: "opens",
+        type: "int",
+        default: 0,
+        label: l("Asks for a review"),
+        rules: { personal: false, formula: { if: [{ gte: [{ coalesce: ["order_came", 0] }, 1] }, 0, { if: [eq("review_may", 1), 1, 0] }] } },
+      },
     ],
   },
   {

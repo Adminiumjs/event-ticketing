@@ -107,9 +107,9 @@ describe("Cancel a contract", () => {
     expect(JSON.stringify(template)).not.toContain("email.button");
   });
 
-  it("stays within Adminium's 32 templates: the friend's reminder the evening before shares the one at noon", () => {
+  it("stays within Adminium's 64 templates (0.3.99): the friend's reminder the evening before shares the one at noon", () => {
     const templates = manifest["emailTemplates"] as { key: string }[];
-    expect(templates.length).toBeLessThanOrEqual(32);
+    expect(templates.length).toBeLessThanOrEqual(64);
     const outbox = manifest["outbox"] as { kinds: Record<string, string> };
     expect(outbox.kinds["tomorrow-holder"]).toBe("events-tonight-holder");
     // Every kind has a template; every template a kind.

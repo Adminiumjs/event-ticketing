@@ -69,10 +69,12 @@ export const MIN_ADMINIUM = "0.3.99";
  * is served to this install's audience site. Adminium reads it from 0.3.82.
  * 1.1 adds the legal pages, "Cancel a contract" and the guarded legal band (a
  * skin written for 1.0 fits as it is); 1.4 (kit 1.3) takes the owner's
- * Landing pages in the site page format. A skin written for 1.0 to 1.3 fits
- * 1.4 unchanged.
+ * Landing pages in the site page format; 1.5 the venue's reviews page
+ * (`reviews`) and the page a review e-mail's link opens (`review`), both
+ * rules screens with no slot of their own. A skin written for 1.0 to 1.4 fits
+ * 1.5 unchanged.
  */
-export const SKIN_CONTRACT = "1.4";
+export const SKIN_CONTRACT = "1.5";
 
 /**
  * The legal texts the audience site shows, kept by Adminium per install (0.3.86+), written in Studio › Legal texts: a
@@ -118,6 +120,10 @@ export const CUSTOMER_ROUTES = {
   legal: "/legal",
   cancel: "/cancel",
   page: "/pages",
+  // Every published review, and the page a review e-mail's link opens (`/review#<token>`, the outbox's
+  // `reviewLinks.page`).
+  reviews: "/reviews",
+  review: "/review",
 };
 
 export function buildManifest(): Record<string, unknown> {

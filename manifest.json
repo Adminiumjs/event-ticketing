@@ -81,11 +81,13 @@
         "offer": "/o",
         "legal": "/legal",
         "cancel": "/cancel",
-        "page": "/pages"
+        "page": "/pages",
+        "reviews": "/reviews",
+        "review": "/review"
       },
       "instances": true,
       "skin": {
-        "contract": "1.4"
+        "contract": "1.5"
       }
     }
   ],
@@ -105,6 +107,21 @@
           "zh-CN": "订单全额付清后发送收据，购票人也可在订单中查看。",
           "zh-TW": "訂單全額付清時寄送收據，購票人也能從訂單頁面開啟。"
         }
+      },
+      {
+        "key": "forms",
+        "range": "^1.0.34",
+        "checked": true,
+        "reason": {
+          "en-US": "Ask buyers for a review after a show they came to, and show the reviews on the site.",
+          "de-DE": "Bitte Gäste nach einer Show, bei der sie waren, um eine Bewertung, und zeig die Bewertungen auf der Website.",
+          "fr-FR": "Demander un avis aux acheteurs après un spectacle auquel ils sont venus, et afficher les avis sur le site.",
+          "da-DK": "Bed købere om en anmeldelse efter et show, de var til, og vis anmeldelserne på sitet.",
+          "cs-CZ": "Požádat kupující o recenzi po akci, na které byli, a zobrazit recenze na webu.",
+          "ar-EG": "اطلب من المشترين تقييمًا بعد عرض حضروه، واعرض التقييمات على الموقع.",
+          "zh-CN": "在买家看完演出后请他们评价，并在网站上展示评价。",
+          "zh-TW": "在買家看完演出後請他們評價，並在網站上展示評價。"
+        }
       }
     ],
     "features": [
@@ -122,6 +139,22 @@
         },
         "requires": [
           "invoices"
+        ]
+      },
+      {
+        "id": "reviews",
+        "label": {
+          "en-US": "Reviews",
+          "de-DE": "Bewertungen",
+          "fr-FR": "Avis",
+          "da-DK": "Anmeldelser",
+          "cs-CZ": "Recenze",
+          "ar-EG": "التقييمات",
+          "zh-CN": "评价",
+          "zh-TW": "評價"
+        },
+        "requires": [
+          "forms"
         ]
       }
     ]
@@ -1622,6 +1655,130 @@
             "rules": {
               "validation": {
                 "min": 1
+              }
+            }
+          },
+          {
+            "ref": "review_link",
+            "type": "text",
+            "maxLength": 400,
+            "label": {
+              "en-US": "Review us elsewhere (link)",
+              "de-DE": "Bewerte uns auch anderswo (Link)",
+              "fr-FR": "Notez-nous ailleurs (lien)",
+              "da-DK": "Anmeld os andre steder (link)",
+              "cs-CZ": "Ohodnoťte nás i jinde (odkaz)",
+              "ar-EG": "قيّمنا في مكان آخر (رابط)",
+              "zh-CN": "在其他网站评价我们（链接）",
+              "zh-TW": "在其他網站評價我們（連結）"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "validation": {
+                "format": "url"
+              }
+            }
+          },
+          {
+            "ref": "reviews_on",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Ask buyers for a review",
+              "de-DE": "Käufer um eine Bewertung bitten",
+              "fr-FR": "Demander un avis aux acheteurs",
+              "da-DK": "Bed købere om en anmeldelse",
+              "cs-CZ": "Žádat kupující o recenzi",
+              "ar-EG": "اطلب تقييمًا من المشترين",
+              "zh-CN": "请买家评价",
+              "zh-TW": "請買家評價"
+            }
+          },
+          {
+            "ref": "reviews_public",
+            "type": "bool",
+            "default": true,
+            "label": {
+              "en-US": "Show reviews on the site",
+              "de-DE": "Bewertungen auf der Website zeigen",
+              "fr-FR": "Afficher les avis sur le site",
+              "da-DK": "Vis anmeldelser på sitet",
+              "cs-CZ": "Zobrazit recenze na webu",
+              "ar-EG": "اعرض التقييمات على الموقع",
+              "zh-CN": "在网站上展示评价",
+              "zh-TW": "在網站上展示評價"
+            }
+          },
+          {
+            "ref": "reviews_public_since",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Reviews shown since",
+              "de-DE": "Bewertungen gezeigt seit",
+              "fr-FR": "Avis affichés depuis",
+              "da-DK": "Anmeldelser vist siden",
+              "cs-CZ": "Recenze zobrazeny od",
+              "ar-EG": "التقييمات معروضة منذ",
+              "zh-CN": "评价展示起始时间",
+              "zh-TW": "評價展示起始時間"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "reviews_public",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "reviews_shown",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Reviews shown on the site",
+              "de-DE": "Bewertungen auf der Website gezeigt",
+              "fr-FR": "Avis affichés sur le site",
+              "da-DK": "Anmeldelser vist på sitet",
+              "cs-CZ": "Recenze zobrazené na webu",
+              "ar-EG": "التقييمات معروضة على الموقع",
+              "zh-CN": "网站展示评价",
+              "zh-TW": "網站展示評價"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "reviews_on",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "reviews_public",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      0,
+                      0
+                    ]
+                  }
+                ]
               }
             }
           }
@@ -5366,6 +5523,37 @@
             }
           ]
         },
+        "review": {
+          "by": {
+            "addOn": "forms"
+          },
+          "needs": "reviews",
+          "about": {
+            "link": "event_id",
+            "name": [
+              "event_id",
+              "name"
+            ]
+          },
+          "when": {
+            "path": [
+              "review_ask"
+            ],
+            "in": [
+              1
+            ]
+          },
+          "person": [
+            "customer_id"
+          ],
+          "proved": [
+            "customer_proved"
+          ],
+          "shownName": {
+            "full": "name"
+          },
+          "stamp": "reviewed_at"
+        },
         "capacity": {
           "kind": "parent",
           "via": "code_id",
@@ -7939,6 +8127,327 @@
             },
             "nullable": true,
             "unique": true
+          },
+          {
+            "ref": "made_via",
+            "type": "enum",
+            "enum": [
+              "online",
+              "staff"
+            ],
+            "label": {
+              "en-US": "Made through",
+              "de-DE": "Erstellt über",
+              "fr-FR": "Passée par",
+              "da-DK": "Lavet via",
+              "cs-CZ": "Vytvořeno přes",
+              "ar-EG": "أُنشئ عبر",
+              "zh-CN": "下单途径",
+              "zh-TW": "下單途徑"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "stamp": {
+                "set": {
+                  "byOrigin": {
+                    "public": "online",
+                    "staff": "staff"
+                  }
+                },
+                "on": "create",
+                "strict": true
+              },
+              "enumLabels": {
+                "labels": {
+                  "online": {
+                    "en-US": "The site",
+                    "de-DE": "Die Website",
+                    "fr-FR": "Le site",
+                    "da-DK": "Sitet",
+                    "cs-CZ": "Web",
+                    "ar-EG": "الموقع",
+                    "zh-CN": "网站",
+                    "zh-TW": "網站"
+                  },
+                  "staff": {
+                    "en-US": "Staff",
+                    "de-DE": "Personal",
+                    "fr-FR": "L'équipe",
+                    "da-DK": "Personale",
+                    "cs-CZ": "Personál",
+                    "ar-EG": "الموظفون",
+                    "zh-CN": "工作人员",
+                    "zh-TW": "工作人員"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "review_ask_from",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Review request possible from",
+              "de-DE": "Bewertungsanfrage möglich ab",
+              "fr-FR": "Demande d'avis possible à partir de",
+              "da-DK": "Anmodning om anmeldelse mulig fra",
+              "cs-CZ": "Žádost o recenzi možná od",
+              "ar-EG": "طلب التقييم ممكن من",
+              "zh-CN": "可邀请评价起始时间",
+              "zh-TW": "可邀請評價起始時間"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "stamp": {
+                "set": "now",
+                "on": "create",
+                "strict": true
+              }
+            }
+          },
+          {
+            "ref": "told_reviews",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Told about the review e-mail",
+              "de-DE": "Über die Bewertungs-E-Mail informiert",
+              "fr-FR": "Informé de l'e-mail de demande d'avis",
+              "da-DK": "Fortalt om anmeldelsesmailen",
+              "cs-CZ": "Informován o e-mailu s recenzí",
+              "ar-EG": "أُبلغ برسالة التقييم",
+              "zh-CN": "已告知评价邮件",
+              "zh-TW": "已告知評價郵件"
+            }
+          },
+          {
+            "ref": "no_review_request",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "No review request for this order",
+              "de-DE": "Keine Bewertungsanfrage für diese Bestellung",
+              "fr-FR": "Pas de demande d'avis pour cette commande",
+              "da-DK": "Ingen anmodning om anmeldelse for denne ordre",
+              "cs-CZ": "Bez žádosti o recenzi k této objednávce",
+              "ar-EG": "لا طلب تقييم لهذا الطلب",
+              "zh-CN": "此订单不邀请评价",
+              "zh-TW": "此訂單不邀請評價"
+            }
+          },
+          {
+            "ref": "customer_proved",
+            "type": "bool",
+            "nullable": true,
+            "label": {
+              "en-US": "Buyer known when ordering",
+              "de-DE": "Käufer beim Bestellen bekannt",
+              "fr-FR": "Acheteur connu à la commande",
+              "da-DK": "Køber kendt ved bestilling",
+              "cs-CZ": "Kupující známý při objednávce",
+              "ar-EG": "المشتري معروف عند الطلب",
+              "zh-CN": "下单时已知买家",
+              "zh-TW": "下單時已知買家"
+            }
+          },
+          {
+            "ref": "came",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Came",
+              "de-DE": "Gekommen",
+              "fr-FR": "Venu",
+              "da-DK": "Kom",
+              "cs-CZ": "Přišel",
+              "ar-EG": "حضر",
+              "zh-CN": "已到场",
+              "zh-TW": "已到場"
+            },
+            "rules": {
+              "rollup": {
+                "from": "tickets",
+                "via": "order_id",
+                "sum": "came"
+              }
+            }
+          },
+          {
+            "ref": "review_may",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "May be asked for a review",
+              "de-DE": "Darf um eine Bewertung gebeten werden",
+              "fr-FR": "Avis demandable",
+              "da-DK": "Må bedes om en anmeldelse",
+              "cs-CZ": "Lze požádat o recenzi",
+              "ar-EG": "يمكن طلب تقييم",
+              "zh-CN": "可邀请评价",
+              "zh-TW": "可邀請評價"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "review_ask_from"
+                  },
+                  0,
+                  {
+                    "if": [
+                      {
+                        "isNull": "customer_id"
+                      },
+                      0,
+                      {
+                        "if": [
+                          {
+                            "eq": [
+                              "no_review_request",
+                              true
+                            ]
+                          },
+                          0,
+                          {
+                            "if": [
+                              {
+                                "and": [
+                                  {
+                                    "gt": [
+                                      {
+                                        "coalesce": [
+                                          "total",
+                                          0
+                                        ]
+                                      },
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "or": [
+                                      {
+                                        "eq": [
+                                          "made_via",
+                                          "online"
+                                        ]
+                                      },
+                                      {
+                                        "eq": [
+                                          "told_reviews",
+                                          true
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              1,
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "review_ask",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Asked for a review",
+              "de-DE": "Um eine Bewertung gebeten",
+              "fr-FR": "Avis demandé",
+              "da-DK": "Bedt om en anmeldelse",
+              "cs-CZ": "Požádán o recenzi",
+              "ar-EG": "طُلب تقييم",
+              "zh-CN": "已邀请评价",
+              "zh-TW": "已邀請評價"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "review_may",
+                          1
+                        ]
+                      },
+                      {
+                        "gte": [
+                          {
+                            "coalesce": [
+                              "came",
+                              0
+                            ]
+                          },
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "came_spell",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "First check-in",
+              "de-DE": "Erster Einlass",
+              "fr-FR": "Première entrée",
+              "da-DK": "Første indtjekning",
+              "cs-CZ": "První vstup",
+              "ar-EG": "أول دخول",
+              "zh-CN": "首次入场",
+              "zh-TW": "首次入場"
+            },
+            "rules": {
+              "personal": false,
+              "rollup": {
+                "from": "check_ins",
+                "via": "order_id",
+                "latest": {
+                  "of": "id",
+                  "by": "id"
+                },
+                "where": {
+                  "column": "opens",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "reviewed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Reviewed",
+              "de-DE": "Bewertet",
+              "fr-FR": "Avis donné",
+              "da-DK": "Anmeldt",
+              "cs-CZ": "Ohodnoceno",
+              "ar-EG": "تم التقييم",
+              "zh-CN": "已评价",
+              "zh-TW": "已評價"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
           }
         ]
       },
@@ -9989,6 +10498,40 @@
             }
           },
           {
+            "ref": "came",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Came",
+              "de-DE": "Gekommen",
+              "fr-FR": "Venu",
+              "da-DK": "Kom",
+              "cs-CZ": "Přišel",
+              "ar-EG": "حضر",
+              "zh-CN": "已到场",
+              "zh-TW": "已到場"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gte": [
+                      {
+                        "coalesce": [
+                          "times_in",
+                          0
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "code",
             "type": "text",
             "maxLength": 12,
@@ -10954,6 +11497,98 @@
               "zh-TW": "入場口"
             },
             "nullable": true
+          },
+          {
+            "ref": "review_may",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Order may be asked for a review",
+              "de-DE": "Bestellung darf um eine Bewertung gebeten werden",
+              "fr-FR": "Avis demandable pour la commande",
+              "da-DK": "Ordren må bedes om en anmeldelse",
+              "cs-CZ": "K objednávce lze požádat o recenzi",
+              "ar-EG": "يمكن طلب تقييم للطلب",
+              "zh-CN": "订单可邀请评价",
+              "zh-TW": "訂單可邀請評價"
+            },
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "order_id",
+                "from": "review_may",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "order_came",
+            "type": "int",
+            "nullable": true,
+            "label": {
+              "en-US": "Order's ticket already in",
+              "de-DE": "Ticket der Bestellung schon eingelassen",
+              "fr-FR": "Billet de la commande déjà entré",
+              "da-DK": "Ordrens billet allerede inde",
+              "cs-CZ": "Vstupenka objednávky už prošla",
+              "ar-EG": "تذكرة الطلب دخلت بالفعل",
+              "zh-CN": "订单已有票入场",
+              "zh-TW": "訂單已有票入場"
+            },
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "order_id",
+                "from": "came",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "opens",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Asks for a review",
+              "de-DE": "Bittet um eine Bewertung",
+              "fr-FR": "Demande un avis",
+              "da-DK": "Beder om en anmeldelse",
+              "cs-CZ": "Žádá o recenzi",
+              "ar-EG": "يطلب تقييمًا",
+              "zh-CN": "邀请评价",
+              "zh-TW": "邀請評價"
+            },
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "gte": [
+                      {
+                        "coalesce": [
+                          "order_came",
+                          0
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  0,
+                  {
+                    "if": [
+                      {
+                        "eq": [
+                          "review_may",
+                          1
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
           }
         ]
       },
@@ -13526,7 +14161,9 @@
               "refund-declined",
               "broadcast",
               "broadcast-holder",
-              "withdrawal-receipt"
+              "withdrawal-receipt",
+              "review-request",
+              "review-reminder"
             ],
             "label": {
               "en-US": "Kind",
@@ -13870,6 +14507,26 @@
                     "ar-EG": "تم استلام الانسحاب",
                     "zh-CN": "已收到撤销",
                     "zh-TW": "已收到撤銷"
+                  },
+                  "review-request": {
+                    "en-US": "Review request",
+                    "de-DE": "Bewertungsanfrage",
+                    "fr-FR": "Demande d'avis",
+                    "da-DK": "Anmodning om anmeldelse",
+                    "cs-CZ": "Žádost o recenzi",
+                    "ar-EG": "طلب تقييم",
+                    "zh-CN": "评价邀请",
+                    "zh-TW": "評價邀請"
+                  },
+                  "review-reminder": {
+                    "en-US": "Review reminder",
+                    "de-DE": "Bewertungserinnerung",
+                    "fr-FR": "Rappel de demande d'avis",
+                    "da-DK": "Påmindelse om anmeldelse",
+                    "cs-CZ": "Připomenutí recenze",
+                    "ar-EG": "تذكير بالتقييم",
+                    "zh-CN": "评价提醒",
+                    "zh-TW": "評價提醒"
                   }
                 }
               }
@@ -16590,6 +17247,40 @@
               "id": "s7",
               "fields": [
                 {
+                  "column": "told_reviews",
+                  "control": "toggle-row",
+                  "help": "Read it out first: “After this we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to us.” Tick only once you have said it."
+                },
+                {
+                  "column": "no_review_request",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "made_via",
+                  "control": "segmented"
+                },
+                {
+                  "column": "came",
+                  "control": "number"
+                },
+                {
+                  "column": "review_ask",
+                  "control": "number"
+                },
+                {
+                  "column": "review_ask_from",
+                  "control": "datetime"
+                },
+                {
+                  "column": "reviewed_at",
+                  "control": "datetime"
+                }
+              ]
+            },
+            {
+              "id": "s8",
+              "fields": [
+                {
                   "column": "legal_version"
                 },
                 {
@@ -17900,6 +18591,26 @@
                   "span": 2
                 }
               ]
+            },
+            {
+              "id": "s9",
+              "fields": [
+                {
+                  "column": "reviews_on",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "reviews_public",
+                  "control": "toggle-row"
+                },
+                {
+                  "column": "reviews_public_since",
+                  "control": "datetime"
+                },
+                {
+                  "column": "review_link"
+                }
+              ]
             }
           ]
         }
@@ -18328,6 +19039,107 @@
             "faq",
             "number_start"
           ]
+        },
+        "orders": {
+          "writable": [
+            "number_seq",
+            "number",
+            "status",
+            "event_id",
+            "room_id",
+            "customer_id",
+            "buyer_name",
+            "email",
+            "channel",
+            "language",
+            "code_text",
+            "code_id",
+            "code_kind",
+            "code_value",
+            "code_type_kind",
+            "held_until",
+            "offer_until",
+            "pay_by",
+            "doors_at",
+            "eve_email",
+            "eve_at",
+            "ends_at",
+            "created_at",
+            "confirmed_at",
+            "door_at",
+            "paid_at",
+            "released_at",
+            "cancelled_at",
+            "cancel_cause",
+            "cancel_reason",
+            "paid_method",
+            "waitlist_id",
+            "answers",
+            "training",
+            "early_start",
+            "early_start_at",
+            "legal_version",
+            "terms_accepted_at",
+            "legal_assumed",
+            "access_note",
+            "opt_in",
+            "kept_at",
+            "note",
+            "link_token",
+            "link_stopped",
+            "confirm_token",
+            "client_key"
+          ],
+          "creatable": [
+            "number_seq",
+            "number",
+            "status",
+            "event_id",
+            "room_id",
+            "customer_id",
+            "buyer_name",
+            "email",
+            "channel",
+            "language",
+            "code_text",
+            "code_id",
+            "code_kind",
+            "code_value",
+            "code_type_kind",
+            "held_until",
+            "offer_until",
+            "pay_by",
+            "doors_at",
+            "eve_email",
+            "eve_at",
+            "ends_at",
+            "created_at",
+            "confirmed_at",
+            "door_at",
+            "paid_at",
+            "released_at",
+            "cancelled_at",
+            "cancel_cause",
+            "cancel_reason",
+            "paid_method",
+            "waitlist_id",
+            "answers",
+            "training",
+            "early_start",
+            "early_start_at",
+            "legal_version",
+            "terms_accepted_at",
+            "legal_assumed",
+            "access_note",
+            "opt_in",
+            "kept_at",
+            "note",
+            "link_token",
+            "link_stopped",
+            "confirm_token",
+            "client_key",
+            "told_reviews"
+          ]
         }
       }
     },
@@ -18470,6 +19282,133 @@
         "table:@withdrawals:read_pii",
         "payments:@:refund",
         "legal:@:edit"
+      ],
+      "limits": {
+        "orders": {
+          "writable": [
+            "number_seq",
+            "number",
+            "status",
+            "event_id",
+            "room_id",
+            "customer_id",
+            "buyer_name",
+            "email",
+            "channel",
+            "language",
+            "code_text",
+            "code_id",
+            "code_kind",
+            "code_value",
+            "code_type_kind",
+            "held_until",
+            "offer_until",
+            "pay_by",
+            "doors_at",
+            "eve_email",
+            "eve_at",
+            "ends_at",
+            "created_at",
+            "confirmed_at",
+            "door_at",
+            "paid_at",
+            "released_at",
+            "cancelled_at",
+            "cancel_cause",
+            "cancel_reason",
+            "paid_method",
+            "waitlist_id",
+            "answers",
+            "training",
+            "early_start",
+            "early_start_at",
+            "legal_version",
+            "terms_accepted_at",
+            "legal_assumed",
+            "access_note",
+            "opt_in",
+            "kept_at",
+            "note",
+            "link_token",
+            "link_stopped",
+            "confirm_token",
+            "client_key"
+          ],
+          "creatable": [
+            "number_seq",
+            "number",
+            "status",
+            "event_id",
+            "room_id",
+            "customer_id",
+            "buyer_name",
+            "email",
+            "channel",
+            "language",
+            "code_text",
+            "code_id",
+            "code_kind",
+            "code_value",
+            "code_type_kind",
+            "held_until",
+            "offer_until",
+            "pay_by",
+            "doors_at",
+            "eve_email",
+            "eve_at",
+            "ends_at",
+            "created_at",
+            "confirmed_at",
+            "door_at",
+            "paid_at",
+            "released_at",
+            "cancelled_at",
+            "cancel_cause",
+            "cancel_reason",
+            "paid_method",
+            "waitlist_id",
+            "answers",
+            "training",
+            "early_start",
+            "early_start_at",
+            "legal_version",
+            "terms_accepted_at",
+            "legal_assumed",
+            "access_note",
+            "opt_in",
+            "kept_at",
+            "note",
+            "link_token",
+            "link_stopped",
+            "confirm_token",
+            "client_key",
+            "told_reviews"
+          ]
+        }
+      },
+      "tables": [
+        {
+          "addOn": "forms",
+          "table": "reviews",
+          "actions": [
+            "read",
+            "update"
+          ],
+          "limit": {
+            "writable": [
+              "state",
+              "hide_reason",
+              "reply"
+            ]
+          }
+        },
+        {
+          "addOn": "forms",
+          "table": "review_totals",
+          "actions": [
+            "read"
+          ]
+        }
       ]
     },
     {
@@ -18613,6 +19552,7 @@
         "language",
         "kept_at",
         "early_start",
+        "no_review_request",
         "legal_version"
       ],
       "writableValues": {
@@ -19175,7 +20115,10 @@
         "policies",
         "faq",
         "remind_lead_hours",
-        "sells_eu"
+        "sells_eu",
+        "reviews_on",
+        "reviews_public",
+        "review_link"
       ],
       "pictures": [
         "logo"
@@ -19786,6 +20729,7 @@
         "language",
         "kept_at",
         "early_start",
+        "no_review_request",
         "legal_version"
       ],
       "writableValues": {
@@ -20482,6 +21426,8 @@
       "refund-declined": "events-refund-declined",
       "broadcast": "events-broadcast",
       "broadcast-holder": "events-broadcast-holder",
+      "review-request": "events-review-request",
+      "review-reminder": "events-review-reminder",
       "withdrawal-receipt": "events-withdrawal-receipt"
     },
     "classes": {
@@ -20517,7 +21463,21 @@
       "refund-declined": "service",
       "broadcast": "service",
       "broadcast-holder": "service",
+      "review-request": "service",
+      "review-reminder": "service",
       "withdrawal-receipt": "service"
+    },
+    "purposes": {
+      "review-request": "surveys",
+      "review-reminder": "surveys"
+    },
+    "reviewLinks": {
+      "kinds": [
+        "review-request",
+        "review-reminder"
+      ],
+      "link": "order",
+      "page": "/review"
     },
     "producers": [
       {
@@ -21013,6 +21973,82 @@
             "isNull": false
           }
         }
+      },
+      {
+        "kind": "review-request",
+        "link": "order_id",
+        "gate": {
+          "feature": "reviews",
+          "setting": {
+            "table": "settings",
+            "column": "reviews_on"
+          }
+        },
+        "onCreate": {
+          "table": "check_ins",
+          "via": "order_id",
+          "where": {
+            "column": "opens",
+            "eq": 1
+          }
+        },
+        "due": {
+          "date": "ends_at",
+          "days": 1,
+          "at": "10:00"
+        },
+        "repeatBy": "came_spell",
+        "supersede": "review",
+        "dropWhen": [
+          {
+            "column": "review_ask",
+            "eq": 0,
+            "reason": "no-longer-needed"
+          },
+          {
+            "column": "reviewed_at",
+            "isNull": false,
+            "reason": "no-longer-needed"
+          }
+        ]
+      },
+      {
+        "kind": "review-reminder",
+        "link": "order_id",
+        "gate": {
+          "feature": "reviews",
+          "setting": {
+            "table": "settings",
+            "column": "reviews_on"
+          }
+        },
+        "onCreate": {
+          "table": "check_ins",
+          "via": "order_id",
+          "where": {
+            "column": "opens",
+            "eq": 1
+          }
+        },
+        "due": {
+          "date": "ends_at",
+          "days": 5,
+          "at": "10:00"
+        },
+        "repeatBy": "came_spell",
+        "supersede": "review",
+        "dropWhen": [
+          {
+            "column": "review_ask",
+            "eq": 0,
+            "reason": "no-longer-needed"
+          },
+          {
+            "column": "reviewed_at",
+            "isNull": false,
+            "reason": "no-longer-needed"
+          }
+        ]
       }
     ]
   },
@@ -36258,6 +37294,1742 @@
             }
           ],
           "footer": "你持有這場演出的票。 {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        }
+      }
+    },
+    {
+      "key": "events-review-request",
+      "name": {
+        "en-US": "Review request",
+        "de-DE": "Bewertungsanfrage",
+        "fr-FR": "Demande d'avis",
+        "da-DK": "Anmodning om anmeldelse",
+        "cs-CZ": "Žádost o recenzi",
+        "ar-EG": "طلب تقييم",
+        "zh-CN": "评价邀请",
+        "zh-TW": "評價邀請"
+      },
+      "vars": [
+        "order.event.name",
+        "order.number",
+        "practice.contact_email"
+      ],
+      "locales": {
+        "en-US": {
+          "subject": "How was {{order.event.name}}?",
+          "preheader": "Tap a star and tell us how it was.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "How was {{order.event.name}}?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "You came to {{order.event.name}} with order {{order.number}}. Tell others who come to our shows how it was: it takes a minute."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Tap a star to open the review page."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Write a review",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "We publish good and bad reviews alike."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Stop review requests",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Don't want these? Write to {{practice.contact_email}} and we won't ask again.",
+              "data": {
+                "paras": [
+                  "One click. You don't need to sign in."
+                ]
+              }
+            }
+          ],
+          "footer": "You're getting this because a ticket of your order was scanned at our door. We ask once, with one reminder. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "de-DE": {
+          "subject": "Wie war {{order.event.name}}?",
+          "preheader": "Tippe auf einen Stern und erzähl uns, wie es war.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Wie war {{order.event.name}}?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Du warst mit der Bestellung {{order.number}} bei {{order.event.name}}. Erzähl anderen, die zu unseren Shows kommen, wie es war: Es dauert nur eine Minute."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Tippe auf einen Stern, um die Bewertungsseite zu öffnen."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Bewertung schreiben",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "Wir veröffentlichen gute und schlechte Bewertungen gleichermaßen."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Keine Bewertungsanfragen mehr",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Du möchtest diese E-Mails nicht? Schreib an {{practice.contact_email}}, dann fragen wir nicht mehr.",
+              "data": {
+                "paras": [
+                  "Ein Klick. Du musst dich nicht anmelden."
+                ]
+              }
+            }
+          ],
+          "footer": "Du bekommst diese E-Mail, weil ein Ticket deiner Bestellung an unserem Einlass gescannt wurde. Wir fragen einmal und erinnern einmal. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "fr-FR": {
+          "subject": "Comment était {{order.event.name}} ?",
+          "preheader": "Touchez une étoile et dites-nous comment c'était.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Comment était {{order.event.name}} ?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Vous êtes venu à {{order.event.name}} avec la commande {{order.number}}. Dites à ceux qui viennent à nos spectacles comment c'était : cela prend une minute."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Touchez une étoile pour ouvrir la page d'avis."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Écrire un avis",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "Nous publions les bons comme les mauvais avis."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Ne plus recevoir de demandes d'avis",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Vous n'en voulez pas ? Écrivez à {{practice.contact_email}} et nous ne vous demanderons plus rien.",
+              "data": {
+                "paras": [
+                  "Un clic. Inutile de vous connecter."
+                ]
+              }
+            }
+          ],
+          "footer": "Vous recevez cet e-mail parce qu'un billet de votre commande a été scanné à notre entrée. Nous demandons une fois, avec un seul rappel. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "da-DK": {
+          "subject": "Hvordan var {{order.event.name}}?",
+          "preheader": "Tryk på en stjerne, og fortæl os, hvordan det var.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Hvordan var {{order.event.name}}?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Du var til {{order.event.name}} med ordre {{order.number}}. Fortæl andre, der kommer til vores shows, hvordan det var: Det tager et minut."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Tryk på en stjerne for at åbne anmeldelsessiden."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Skriv en anmeldelse",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "Vi offentliggør både gode og dårlige anmeldelser."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Stop anmodninger om anmeldelser",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Vil du ikke have dem? Skriv til {{practice.contact_email}}, så spørger vi ikke igen.",
+              "data": {
+                "paras": [
+                  "Ét klik. Du behøver ikke logge ind."
+                ]
+              }
+            }
+          ],
+          "footer": "Du får denne mail, fordi en billet fra din ordre blev scannet ved vores indgang. Vi spørger én gang og minder dig om det én gang. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "cs-CZ": {
+          "subject": "Jaké bylo {{order.event.name}}?",
+          "preheader": "Klepněte na hvězdičku a řekněte nám, jaké to bylo.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Jaké bylo {{order.event.name}}?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Byli jste na {{order.event.name}} s objednávkou {{order.number}}. Řekněte ostatním, kteří chodí na naše akce, jaké to bylo: zabere to minutu."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Klepnutím na hvězdičku otevřete stránku s recenzí."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Napsat recenzi",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "Zveřejňujeme dobré i špatné recenze."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Zastavit žádosti o recenze",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Nechcete je dostávat? Napište na {{practice.contact_email}} a už se ptát nebudeme.",
+              "data": {
+                "paras": [
+                  "Jedno kliknutí. Nemusíte se přihlašovat."
+                ]
+              }
+            }
+          ],
+          "footer": "Tento e-mail dostáváte, protože u našeho vchodu byla naskenována vstupenka z vaší objednávky. Ptáme se jednou a jednou to připomeneme. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "ar-EG": {
+          "subject": "كيف كان {{order.event.name}}؟",
+          "preheader": "اضغط على نجمة وأخبرنا كيف كان.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "كيف كان {{order.event.name}}؟"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "حضرت {{order.event.name}} بالطلب {{order.number}}. أخبر من يحضرون عروضنا كيف كان: لن يستغرق ذلك سوى دقيقة."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "اضغط على نجمة لفتح صفحة التقييم."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "اكتب تقييمًا",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "ننشر التقييمات الجيدة والسيئة على حد سواء."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "أوقف طلبات التقييم",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "لا تريد هذه الرسائل؟ اكتب إلى {{practice.contact_email}} ولن نسألك مرة أخرى.",
+              "data": {
+                "paras": [
+                  "نقرة واحدة. لا تحتاج إلى تسجيل الدخول."
+                ]
+              }
+            }
+          ],
+          "footer": "تصلك هذه الرسالة لأن تذكرة من طلبك مُسحت عند مدخلنا. نسأل مرة واحدة مع تذكير واحد. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "zh-CN": {
+          "subject": "{{order.event.name}} 怎么样？",
+          "preheader": "点一颗星，告诉我们感受如何。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{order.event.name}} 怎么样？"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "你凭订单 {{order.number}} 来看了 {{order.event.name}}。告诉其他来看演出的人感受如何：只需一分钟。"
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "点一颗星打开评价页面。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "写评价",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "好评和差评我们都会同样发布。"
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "停止评价邀请",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "不想收到这类邮件？请写信至 {{practice.contact_email}}，我们将不再询问。",
+              "data": {
+                "paras": [
+                  "一键完成，无需登录。"
+                ]
+              }
+            }
+          ],
+          "footer": "你收到这封邮件，是因为你订单中的一张票在我们入口处被扫描过。我们只问一次，并提醒一次。 {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "zh-TW": {
+          "subject": "{{order.event.name}} 怎麼樣？",
+          "preheader": "點一顆星，告訴我們感受如何。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{order.event.name}} 怎麼樣？"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "你憑訂單 {{order.number}} 來看了 {{order.event.name}}。告訴其他來看演出的人感受如何：只需一分鐘。"
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "點一顆星開啟評價頁面。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "寫評價",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "好評和負評我們都會同樣公開。"
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "停止評價邀請",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "不想收到這類郵件？請寫信至 {{practice.contact_email}}，我們將不再詢問。",
+              "data": {
+                "paras": [
+                  "一鍵完成，無需登入。"
+                ]
+              }
+            }
+          ],
+          "footer": "你收到這封郵件，是因為你訂單中的一張票在我們入口處被掃描過。我們只問一次，並提醒一次。 {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        }
+      }
+    },
+    {
+      "key": "events-review-reminder",
+      "name": {
+        "en-US": "Review reminder",
+        "de-DE": "Bewertungserinnerung",
+        "fr-FR": "Rappel de demande d'avis",
+        "da-DK": "Påmindelse om anmeldelse",
+        "cs-CZ": "Připomenutí recenze",
+        "ar-EG": "تذكير بالتقييم",
+        "zh-CN": "评价提醒",
+        "zh-TW": "評價提醒"
+      },
+      "vars": [
+        "order.event.name",
+        "order.number",
+        "practice.contact_email"
+      ],
+      "locales": {
+        "en-US": {
+          "subject": "One last question about {{order.event.name}}",
+          "preheader": "Just this once more, then we won't ask about this order again.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "How was {{order.event.name}}?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Just this once more, then we won't ask about order {{order.number}} again."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Tap a star to open the review page."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Write a review",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "We publish good and bad reviews alike."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Stop review requests",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Don't want these? Write to {{practice.contact_email}} and we won't ask again.",
+              "data": {
+                "paras": [
+                  "One click. You don't need to sign in."
+                ]
+              }
+            }
+          ],
+          "footer": "You're getting this because a ticket of your order was scanned at our door. We ask once, with one reminder. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "de-DE": {
+          "subject": "Eine letzte Frage zu {{order.event.name}}",
+          "preheader": "Nur noch dieses eine Mal, dann fragen wir zu dieser Bestellung nicht mehr.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Wie war {{order.event.name}}?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Nur noch dieses eine Mal, dann fragen wir zur Bestellung {{order.number}} nicht mehr."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Tippe auf einen Stern, um die Bewertungsseite zu öffnen."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Bewertung schreiben",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "Wir veröffentlichen gute und schlechte Bewertungen gleichermaßen."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Keine Bewertungsanfragen mehr",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Du möchtest diese E-Mails nicht? Schreib an {{practice.contact_email}}, dann fragen wir nicht mehr.",
+              "data": {
+                "paras": [
+                  "Ein Klick. Du musst dich nicht anmelden."
+                ]
+              }
+            }
+          ],
+          "footer": "Du bekommst diese E-Mail, weil ein Ticket deiner Bestellung an unserem Einlass gescannt wurde. Wir fragen einmal und erinnern einmal. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "fr-FR": {
+          "subject": "Une dernière question sur {{order.event.name}}",
+          "preheader": "Une dernière fois, puis nous ne vous demanderons plus rien sur cette commande.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Comment était {{order.event.name}} ?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Une dernière fois, puis nous ne vous demanderons plus rien sur la commande {{order.number}}."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Touchez une étoile pour ouvrir la page d'avis."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Écrire un avis",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "Nous publions les bons comme les mauvais avis."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Ne plus recevoir de demandes d'avis",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Vous n'en voulez pas ? Écrivez à {{practice.contact_email}} et nous ne vous demanderons plus rien.",
+              "data": {
+                "paras": [
+                  "Un clic. Inutile de vous connecter."
+                ]
+              }
+            }
+          ],
+          "footer": "Vous recevez cet e-mail parce qu'un billet de votre commande a été scanné à notre entrée. Nous demandons une fois, avec un seul rappel. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "da-DK": {
+          "subject": "Et sidste spørgsmål om {{order.event.name}}",
+          "preheader": "Kun én gang til, så spørger vi ikke mere om denne ordre.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Hvordan var {{order.event.name}}?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Kun én gang til, så spørger vi ikke mere om ordre {{order.number}}."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Tryk på en stjerne for at åbne anmeldelsessiden."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Skriv en anmeldelse",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "Vi offentliggør både gode og dårlige anmeldelser."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Stop anmodninger om anmeldelser",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Vil du ikke have dem? Skriv til {{practice.contact_email}}, så spørger vi ikke igen.",
+              "data": {
+                "paras": [
+                  "Ét klik. Du behøver ikke logge ind."
+                ]
+              }
+            }
+          ],
+          "footer": "Du får denne mail, fordi en billet fra din ordre blev scannet ved vores indgang. Vi spørger én gang og minder dig om det én gang. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "cs-CZ": {
+          "subject": "Poslední otázka k {{order.event.name}}",
+          "preheader": "Jen ještě jednou a pak už se na tuto objednávku ptát nebudeme.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Jaké bylo {{order.event.name}}?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Jen ještě jednou a pak už se na objednávku {{order.number}} ptát nebudeme."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "Klepnutím na hvězdičku otevřete stránku s recenzí."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "Napsat recenzi",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "Zveřejňujeme dobré i špatné recenze."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "Zastavit žádosti o recenze",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "Nechcete je dostávat? Napište na {{practice.contact_email}} a už se ptát nebudeme.",
+              "data": {
+                "paras": [
+                  "Jedno kliknutí. Nemusíte se přihlašovat."
+                ]
+              }
+            }
+          ],
+          "footer": "Tento e-mail dostáváte, protože u našeho vchodu byla naskenována vstupenka z vaší objednávky. Ptáme se jednou a jednou to připomeneme. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "ar-EG": {
+          "subject": "سؤال أخير عن {{order.event.name}}",
+          "preheader": "هذه المرة فقط، ثم لن نسأل عن هذا الطلب مرة أخرى.",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "كيف كان {{order.event.name}}؟"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "هذه المرة فقط، ثم لن نسأل عن الطلب {{order.number}} مرة أخرى."
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "اضغط على نجمة لفتح صفحة التقييم."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "اكتب تقييمًا",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "ننشر التقييمات الجيدة والسيئة على حد سواء."
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "أوقف طلبات التقييم",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "لا تريد هذه الرسائل؟ اكتب إلى {{practice.contact_email}} ولن نسألك مرة أخرى.",
+              "data": {
+                "paras": [
+                  "نقرة واحدة. لا تحتاج إلى تسجيل الدخول."
+                ]
+              }
+            }
+          ],
+          "footer": "تصلك هذه الرسالة لأن تذكرة من طلبك مُسحت عند مدخلنا. نسأل مرة واحدة مع تذكير واحد. {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "zh-CN": {
+          "subject": "关于 {{order.event.name}} 的最后一个问题",
+          "preheader": "只再问这一次，之后我们不再就此订单打扰你。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{order.event.name}} 怎么样？"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "只再问这一次，之后我们不再就订单 {{order.number}} 打扰你。"
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "点一颗星打开评价页面。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "写评价",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "好评和差评我们都会同样发布。"
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "停止评价邀请",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "不想收到这类邮件？请写信至 {{practice.contact_email}}，我们将不再询问。",
+              "data": {
+                "paras": [
+                  "一键完成，无需登录。"
+                ]
+              }
+            }
+          ],
+          "footer": "你收到这封邮件，是因为你订单中的一张票在我们入口处被扫描过。我们只问一次，并提醒一次。 {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
+        },
+        "zh-TW": {
+          "subject": "關於 {{order.event.name}} 的最後一個問題",
+          "preheader": "只再問這一次，之後我們不再就此訂單打擾你。",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "{{order.event.name}} 怎麼樣？"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "只再問這一次，之後我們不再就訂單 {{order.number}} 打擾你。"
+                ]
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stars",
+              "data": {
+                "links": [
+                  {
+                    "label": "★ 1/5",
+                    "url": "{{reviewLink}}&star=1"
+                  },
+                  {
+                    "label": "★★ 2/5",
+                    "url": "{{reviewLink}}&star=2"
+                  },
+                  {
+                    "label": "★★★ 3/5",
+                    "url": "{{reviewLink}}&star=3"
+                  },
+                  {
+                    "label": "★★★★ 4/5",
+                    "url": "{{reviewLink}}&star=4"
+                  },
+                  {
+                    "label": "★★★★★ 5/5",
+                    "url": "{{reviewLink}}&star=5"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "hint",
+              "data": {
+                "paras": [
+                  "點一顆星開啟評價頁面。"
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "write",
+              "data": {
+                "label": "寫評價",
+                "url": "{{reviewLink}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "alike",
+              "data": {
+                "paras": [
+                  "好評和負評我們都會同樣公開。"
+                ],
+                "onlyWith": "practice.reviews_shown"
+              }
+            },
+            {
+              "block": "email.social",
+              "id": "stop",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "data": {
+                "links": [
+                  {
+                    "label": "停止評價邀請",
+                    "url": "{{stopLink}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "stop-note",
+              "showWhen": {
+                "var": "stopLink"
+              },
+              "otherwise": "不想收到這類郵件？請寫信至 {{practice.contact_email}}，我們將不再詢問。",
+              "data": {
+                "paras": [
+                  "一鍵完成，無需登入。"
+                ]
+              }
+            }
+          ],
+          "footer": "你收到這封郵件，是因為你訂單中的一張票在我們入口處被掃描過。我們只問一次，並提醒一次。 {{appName}} · {{legal.business.address|}} · {{legal.business.email|}}"
         }
       }
     },

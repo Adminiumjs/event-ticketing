@@ -40,8 +40,8 @@ export interface Words {
 }
 
 /**
- * Kinds sent with another kind's template: Adminium takes 32 templates at most (one is the cancellation's receipt), so
- * the friend's reminder the evening before shares the one at noon on the day, which writes the date out.
+ * Kinds sent with another kind's template: the friend's reminder the evening before shares the one at noon on the day,
+ * which writes the date out (Adminium took 32 templates at most before 0.3.99, which takes 64).
  */
 export const SHARED_TEMPLATE: Partial<Record<Kind, Kind>> = { "tomorrow-holder": "tonight-holder" };
 /** The kinds with a template of their own. */
@@ -60,7 +60,23 @@ export type EmailWords = Record<TemplateKind, Words> & {
   bankReference: string;
   /** Said only when the email carries the receipt (Invoices & Receipts draws it). */
   receiptAttached: string;
+  /** The review e-mails' own lines: under the stars, the button, the stop link. */
+  review: ReviewLines;
 };
+
+/** What the two review e-mails say beside their own heading and words. */
+export interface ReviewLines {
+  /** "Tap a star to open the review page." */
+  starsHint: string;
+  button: string;
+  /** "We publish good and bad reviews alike.": only while the site shows reviews. */
+  alike: string;
+  /** Adminium's stop link, and the line under it. */
+  stop: string;
+  stopNote: string;
+  /** In their place where no stop link could be made: a way to say no all the same. */
+  noStop: string;
+}
 
 const KEEP = "Order {{order.number}}. The button opens your order — keep this email.";
 const HAVE = "You have tickets for this show · order {{order.number}}.";
@@ -76,6 +92,14 @@ export const EMAIL_EN: EmailWords = {
   bankRouting: "Sort code or routing number",
   bankReference: "Reference",
   receiptAttached: "Your receipt is attached.",
+  review: {
+    starsHint: "Tap a star to open the review page.",
+    button: "Write a review",
+    alike: "We publish good and bad reviews alike.",
+    stop: "Stop review requests",
+    stopNote: "One click. You don't need to sign in.",
+    noStop: "Don't want these? Write to {{practice.contact_email}} and we won't ask again."
+  },
   tickets: {
     name: "Your tickets",
     subject: "Your tickets for {{order.event.name}} · {{order.number}}",
@@ -400,10 +424,30 @@ export const EMAIL_EN: EmailWords = {
     button: "See my ticket",
     foot: "You hold a ticket for this show.",
   },
+  "review-request": {
+    name: "Review request",
+    subject: "How was {{order.event.name}}?",
+    preheader: "Tap a star and tell us how it was.",
+    heading: "How was {{order.event.name}}?",
+    paras: [
+      "You came to {{order.event.name}} with order {{order.number}}. Tell others who come to our shows how it was: it takes a minute."
+    ],
+    foot: "You're getting this because a ticket of your order was scanned at our door. We ask once, with one reminder."
+  },
+  "review-reminder": {
+    name: "Review reminder",
+    subject: "One last question about {{order.event.name}}",
+    preheader: "Just this once more, then we won't ask about this order again.",
+    heading: "How was {{order.event.name}}?",
+    paras: [
+      "Just this once more, then we won't ask about order {{order.number}} again."
+    ],
+    foot: "You're getting this because a ticket of your order was scanned at our door. We ask once, with one reminder."
+  }
 };
 
-/** A block of an email; `showWhen` sends it only while that value is there. */
-type Block = { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string } };
+/** A block of an email; `showWhen` sends it only while that value is there (else its `otherwise` words, where given). */
+type Block = { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string }; otherwise?: string };
 
 /** An order's live tickets, each with its holder, type, code and QR, and what is owed on it. */
 const TICKET_ROWS: Block = {
@@ -524,7 +568,33 @@ const BUTTON_URL: Partial<Record<Kind, string>> = {
   "on-sale-presale": "{{booking_url}}",
 };
 
+/** The review e-mails, from their kinds. */
+const REVIEW_MAILS: ReadonlySet<Kind> = new Set(["review-request", "review-reminder"]);
+
+/**
+ * "How was the show?": the stars, each opening the review page with it chosen (nothing is saved until the buyer sends
+ * it: mail scanners follow links), the button, the line that good and bad reviews are published alike (only while the
+ * site shows reviews), and the way to say no: Adminium's stop link where it could make one, else the venue's address.
+ * The footer names the venue's postal address and why the e-mail came.
+ */
+function reviewLayout(kind: TemplateKind, all: EmailWords) {
+  const w = all[kind];
+  const r = all.review;
+  const blocks: Block[] = [
+    { block: "email.heading", id: "heading", data: { text: w.heading } },
+    { block: "email.text", id: "body", data: { paras: w.paras } },
+    { block: "email.social", id: "stars", data: { links: [1, 2, 3, 4, 5].map((n) => ({ label: `${"★".repeat(n)} ${String(n)}/5`, url: `{{reviewLink}}&star=${String(n)}` })) } },
+    { block: "email.text", id: "hint", data: { paras: [r.starsHint] } },
+    { block: "email.button", id: "write", data: { label: r.button, url: "{{reviewLink}}" } },
+    only({ block: "email.text", id: "alike", data: { paras: [r.alike] } }, "practice.reviews_shown"),
+    { block: "email.social", id: "stop", showWhen: { var: "stopLink" }, data: { links: [{ label: r.stop, url: "{{stopLink}}" }] } },
+    { block: "email.text", id: "stop-note", showWhen: { var: "stopLink" }, otherwise: r.noStop, data: { paras: [r.stopNote] } },
+  ];
+  return { subject: w.subject, preheader: w.preheader, blocks, footer: `${w.foot} ${all.address}` };
+}
+
 function layout(kind: TemplateKind, all: EmailWords, tag: Tag) {
+  if (REVIEW_MAILS.has(kind)) return reviewLayout(kind, all);
   const w = all[kind];
   const blocks: Block[] = [{ block: "email.heading", id: "heading", data: { text: w.heading } }];
   // Under a confirmation's heading: keep this e-mail, it confirms the contract.
@@ -569,12 +639,16 @@ export function emailWords(): Record<Tag, EmailWords> {
   };
 }
 
+/** The links Adminium makes for a mail as it sends it: `{{reviewLink}}` and `{{stopLink}}`. */
+const ENGINE_LINKS: ReadonlySet<string> = new Set(["reviewLink", "stopLink"]);
+
 /** The variables each template reads, for the template editor's list. */
 function varsOf(kind: TemplateKind): string[] {
   const text = JSON.stringify(layout(kind, EMAIL_EN, "en-US"));
   const found = new Set<string>();
   for (const [, name] of text.matchAll(/\{\{([A-Za-z_.]+)\}\}/g)) found.add(name!);
-  return [...found].filter((name) => /^[a-z_]+(\.[a-z_]+)*$/.test(name) && !name.startsWith("row.")).sort();
+  // The review link and the stop link are Adminium's own, made as it sends: never a variable to list.
+  return [...found].filter((name) => /^[a-z_]+(\.[a-z_]+)*$/.test(name) && !name.startsWith("row.") && !ENGINE_LINKS.has(name)).sort();
 }
 
 /**

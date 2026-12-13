@@ -50,12 +50,13 @@ describe("a show that is not on sale sells nothing", () => {
     expect((column("tickets", "show_no")["rules"] as Json)["copy"]).toEqual({ via: "show_id", from: "id", mode: "always" });
     expect((column("tickets", "type_show_no")["rules"] as Json)["copy"]).toEqual({ via: "ticket_type_id", from: "event_id", mode: "always" });
     expect((column("tickets", "order_show_no")["rules"] as Json)["copy"]).toEqual({ via: "order_id", from: "event_id", mode: "always" });
-    // Every other copy on every table reads a link that is sent, never one another copy fills — but the ticket's show.
+    // Every other copy on every table reads a link that is sent, never one another copy fills — but the ticket's show,
+    // and the check-in's order (its review request reads the order as the ticket is let in).
     for (const t of tables) {
       const cols = t["columns"] as Json[];
       for (const c of cols) {
         const copy = (c["rules"] as Json | undefined)?.["copy"] as Json | undefined;
-        if (copy === undefined || (t["ref"] === "tickets" && copy["via"] === "show_id")) continue;
+        if (copy === undefined || (t["ref"] === "tickets" && copy["via"] === "show_id") || (t["ref"] === "check_ins" && copy["via"] === "order_id")) continue;
         const via = cols.find((x) => x["ref"] === copy["via"]);
         expect((via?.["rules"] as Json | undefined)?.["copy"], `${String(t["ref"])}.${String(c["ref"])} copies through ${String(copy["via"])}`).toBeUndefined();
       }
