@@ -126,6 +126,14 @@ export interface Settings {
   look: Readonly<Record<string, unknown>>;
   address: string;
   contactEmail: string;
+  /**
+   * Review requests (plan 91): whether the venue e-mails a buyer who came to ask for a review (`reviews_on`: checkout's
+   * line and its box show with it; off where the install serves no switch), whether its reviews show on the site
+   * (`reviews_public`; shown where the install serves no switch), and its page on a review site (`review_link`).
+   */
+  reviewsOn: boolean;
+  reviewsPublic: boolean;
+  reviewLink: string | null;
   gettingThere: string[];
   accessibility: string[];
   policies: string[];
@@ -189,6 +197,9 @@ export function settingsOf(row: Row | undefined, logoUrl: string | null = null):
     look: r,
     address: str(r["address"]) ?? "",
     contactEmail: str(r["contact_email"]) ?? "",
+    reviewsOn: bool(r["reviews_on"], false),
+    reviewsPublic: bool(r["reviews_public"], true),
+    reviewLink: str(r["review_link"])?.trim() || null,
     gettingThere: lines(r["getting_there"]),
     accessibility: lines(r["accessibility"]),
     policies: lines(r["policies"]),

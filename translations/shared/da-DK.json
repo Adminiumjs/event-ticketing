@@ -1,5 +1,7 @@
 {
   "16": "16+",
+  "show": "Arrangement",
+  "every-show": "Alle arrangementer",
   "cancelled": "Annulleret",
   "called-off": "Aflyst",
   "past": "Tidligere",
@@ -155,5 +157,9 @@
   "skin": "Skin",
   "announcement": "Meddelelse",
   "this-site-is-closed": "Siden er lukket",
-  "this-site-is-for-invited-guests": "Siden er for inviterede gæster"
+  "this-site-is-for-invited-guests": "Siden er for inviterede gæster",
+  "reviews": "Anmeldelser",
+  "reviews-of-our-shows": "Anmeldelser af vores shows",
+  "how-was-it": "Hvordan var det?",
+  "a-buyer": "En køber"
 }

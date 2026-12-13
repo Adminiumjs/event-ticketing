@@ -56,6 +56,8 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
         return tr("Settings");
       case "skin":
         return tr("Skin");
+      case "reviews":
+        return tr("Reviews");
       case "door":
         return tr("Door");
       default:
@@ -94,6 +96,10 @@ function screenWords(app: WaveApp, w: TitleWorld | null): string {
       if (read === undefined) return "";
       return (read === null ? null : shopPageHead(read)?.title) ?? skinPageShown.title ?? tr("This page doesn't exist");
     }
+    case "reviews":
+      return tr("Reviews of our shows");
+    case "review":
+      return tr("How was it?");
     case "gate":
       return gate === "closed" ? tr("This site is closed") : tr("This site is for invited guests");
     case "404":

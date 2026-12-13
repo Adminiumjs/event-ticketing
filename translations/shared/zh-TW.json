@@ -1,5 +1,7 @@
 {
   "16": "16 歲以上",
+  "show": "演出",
+  "every-show": "所有演出",
   "cancelled": "已取消",
   "called-off": "已取消",
   "past": "已結束",
@@ -155,5 +157,9 @@
   "skin": "外觀",
   "announcement": "公告",
   "this-site-is-closed": "本網站已關閉",
-  "this-site-is-for-invited-guests": "本網站僅對受邀嘉賓開放"
+  "this-site-is-for-invited-guests": "本網站僅對受邀嘉賓開放",
+  "reviews": "評價",
+  "reviews-of-our-shows": "我們演出的評價",
+  "how-was-it": "體驗如何？",
+  "a-buyer": "一位購票者"
 }

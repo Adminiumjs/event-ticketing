@@ -1,5 +1,7 @@
 {
   "16": "من 16 عاما",
+  "show": "الحفل",
+  "every-show": "كل الحفلات",
   "cancelled": "ملغى",
   "called-off": "ملغى",
   "past": "انتهى",
@@ -155,5 +157,9 @@
   "skin": "المظهر",
   "announcement": "إعلان",
   "this-site-is-closed": "هذا الموقع مغلق",
-  "this-site-is-for-invited-guests": "هذا الموقع للضيوف المدعوين"
+  "this-site-is-for-invited-guests": "هذا الموقع للضيوف المدعوين",
+  "reviews": "التقييمات",
+  "reviews-of-our-shows": "تقييمات عروضنا",
+  "how-was-it": "كيف كانت التجربة؟",
+  "a-buyer": "مشترٍ"
 }

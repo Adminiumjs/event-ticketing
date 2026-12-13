@@ -1,5 +1,7 @@
 {
   "16": "Dès 16 ans",
+  "show": "Spectacle",
+  "every-show": "Tous les spectacles",
   "cancelled": "Annulé",
   "called-off": "Annulé",
   "past": "Passé",
@@ -155,5 +157,9 @@
   "skin": "Habillage",
   "announcement": "Annonce",
   "this-site-is-closed": "Ce site est fermé",
-  "this-site-is-for-invited-guests": "Ce site est réservé aux invités"
+  "this-site-is-for-invited-guests": "Ce site est réservé aux invités",
+  "reviews": "Avis",
+  "reviews-of-our-shows": "Avis sur nos spectacles",
+  "how-was-it": "C'était comment ?",
+  "a-buyer": "Un acheteur"
 }

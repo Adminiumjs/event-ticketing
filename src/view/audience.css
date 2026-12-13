@@ -138,3 +138,7 @@ html:has([data-wv-closed]) { background: var(--bg); }
 .wv-gate-btn svg { inline-size: 16px; block-size: 16px; }
 .wv-gate-why { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: calc(var(--radius-control) + 2px); background: var(--info-soft); color: var(--fg); font-size: calc(var(--text-sm) + 0.5px); font-weight: var(--weight-semibold); line-height: 1.55; }
 .wv-gate-why svg { inline-size: 17px; block-size: 17px; flex-shrink: 0; margin-block-start: 2px; color: var(--info); }
+
+/* The reviews module's "See all" link: the venue's accent on its ground can read under AA in light, so it takes the
+   page's own text colour, underlined (`./reviews.tsx`). */
+.wv-rv .rv-all { color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }

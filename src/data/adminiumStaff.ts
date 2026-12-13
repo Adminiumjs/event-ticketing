@@ -17,7 +17,7 @@ import { pagesOf, readPages, type PageEntry } from "../app/pages.ts";
 import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
 
 import { broadcastKind } from "./messageKinds.ts";
-import type { BoxOfficePort, DoorPort, EventChildren, SkinPackage, StaffPayments, StaffPerson } from "./ports.ts";
+import type { BoxOfficePort, DoorPort, EventChildren, ReviewChange, SkinPackage, StaffPayments, StaffPerson } from "./ports.ts";
 import { cancelShowOrders, offerPlan, recipientKey } from "./boxSteps.ts";
 import { SessionPortError, type CallOptions, type SessionTransport } from "./sessionSource.ts";
 import type { StaffConfig } from "../staffConnection.ts";
@@ -43,7 +43,7 @@ const MONEY = new Set(["price", "subtotal", "discount", "adjusted", "total", "co
  * The app's yes/no columns (every `bool` in the manifest): MySQL and SQLite answer them as 0/1, read
  * here as false/true so no screen meets a number where it asks a yes.
  */
-export const BOOLS = new Set(["accounts_on", "active", "admits_day1", "admits_day2", "admits_day3", "announcement_on", "auto_refund", "checked", "codes_on", "door_on", "early_start", "eve_email", "lapsed", "legal_assumed", "link_stopped", "opt_in", "pay_door", "pay_transfer", "questions_on", "required", "selling", "sells_eu", "send_on", "sets_published", "timetable_on", "tonight_email_on", "training", "transfer_on", "voided", "waitlist_on"]);
+export const BOOLS = new Set(["accounts_on", "active", "admits_day1", "admits_day2", "admits_day3", "announcement_on", "auto_refund", "checked", "codes_on", "customer_proved", "door_on", "early_start", "eve_email", "lapsed", "legal_assumed", "link_stopped", "no_review_request", "opt_in", "pay_door", "pay_transfer", "questions_on", "required", "reviews_on", "reviews_public", "selling", "sells_eu", "send_on", "sets_published", "timetable_on", "told_reviews", "tonight_email_on", "training", "transfer_on", "voided", "waitlist_on"]);
 
 /** A time with no zone, as a database that keeps none answers it: `2026-07-29 01:59:17.183`. */
 const WALL = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?$/;
@@ -262,6 +262,40 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
   // ── who, and the venue ────────────────────────────────────────────────────
 
   /** The audience site beside the box office: Adminium serves an app's two sides as `/apps/<key>[/<slug>]/staff/` and `…/customer/`. */
+  // ── reviews ───────────────────────────────────────────────────────────────
+
+  /** Forms & surveys' reviews table, by its real name: Adminium's when it says one, else the add-on's own. */
+  private reviewsTable(): string {
+    return this.cfg.tables["forms:reviews"] ?? "forms_reviews";
+  }
+
+  async reviews(): Promise<Row[] | null> {
+    if (this.cfg.addOns["forms"] === undefined) return null;
+    try {
+      const rows: Row[] = [];
+      const conn = this.cfg.connectionId ?? (await this.t.connection());
+      const where = filterOf([{ column: "app", eq: APP_KEY }]);
+      for (let offset = 0; offset < 50 * PAGE; offset += PAGE) {
+        const got = await this.read<Page>(`/api/v1/data/${encodeURIComponent(conn)}/${encodeURIComponent(this.reviewsTable())}?limit=${String(PAGE)}&offset=${String(offset)}&where=${where ?? ""}&order=${encodeURIComponent("submitted_at.desc")}`);
+        rows.push(...got.data.map((r) => this.row(r)));
+        if (got.data.length < PAGE) break;
+      }
+      return rows;
+    } catch (error) {
+      // Not this person's to read, or not there (Forms switched off meanwhile): no reviews, said as none.
+      if (error instanceof SessionPortError && (error.status === 403 || error.status === 404 || error.status === 412)) return null;
+      throw asApiError(error);
+    }
+  }
+
+  setReview(id: Id, values: ReviewChange): Promise<Row> {
+    return answer(async () => {
+      const conn = this.cfg.connectionId ?? (await this.t.connection());
+      const got = await this.mutate<{ data: Record<string, unknown> }>(`/api/v1/data/${encodeURIComponent(conn)}/${encodeURIComponent(this.reviewsTable())}/${encodeURIComponent(String(id))}`, "PATCH", { values });
+      return this.row(got.data);
+    });
+  }
+
   customerAddress(): string | null {
     if (typeof window === "undefined") return null;
     const m = /^(\/apps\/[^/]+\/(?:[^/]+\/)?)staff\//.exec(window.location.pathname);

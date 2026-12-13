@@ -109,7 +109,7 @@ export function listenForSurface(base: typeof fetch, ears: SurfaceEars): typeof 
 }
 
 /** The screens a buyer reaches only by a link of their own, through a key the surface does not hold: open past every gate. */
-const BY_LINK: readonly Screen[] = ["friend", "confirm"];
+const BY_LINK: readonly Screen[] = ["friend", "confirm", "review"];
 
 /**
  * The screens a gated site still draws: the legal pages and "Cancel a contract" on every surface; and where the

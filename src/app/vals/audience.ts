@@ -23,6 +23,7 @@ import { accountVals } from "./account.ts";
 import { bandLinks, isLegalPage } from "../legal.ts";
 import { legalPageVals } from "./legalPages.ts";
 import { eventVals } from "./event.ts";
+import { reviewVals } from "./reviews.ts";
 
 const DAY = 86_400_000;
 
@@ -210,6 +211,9 @@ export function followRoute(app: WaveApp, w: World | null, to: string): void {
     case "page":
       app.go("page", { page: move.address });
       return;
+    case "reviews":
+      if (w?.settings.reviewsPublic === true) app.go("reviews");
+      return;
   }
 }
 
@@ -241,6 +245,8 @@ export function routePath(w: World | null, fest: Show | null, to: string): strin
       return "cancel";
     case "page":
       return `${PAGES_PREFIX}/${move.address}`;
+    case "reviews":
+      return w?.settings.reviewsPublic === true ? "reviews" : null;
   }
 }
 
@@ -572,7 +578,7 @@ export function audienceVals(app: WaveApp, v: V): V {
   const w = app.world();
   const out: V = { ...CLOSED, ...accountVals(app, w, v) };
   const scr: Record<string, boolean> = {};
-  for (const k of ["home", "event", "festival", "checkout", "going", "signin", "tickets", "friend", "offer", "confirm", "legal", "cancel", "page", "gate", "404"]) scr[k] = false;
+  for (const k of ["home", "event", "festival", "checkout", "going", "signin", "tickets", "friend", "offer", "confirm", "legal", "cancel", "page", "reviews", "review", "gate", "404"]) scr[k] = false;
   // Behind a customer surface's gate (`../gate.ts`): the screen asked for where it is open past the gate, else the
   // gate's own screen (behind the sign-in gate, the venue's sign-in). An order on screen by its own link stays open.
   const gate = gateNow();
@@ -588,6 +594,8 @@ export function audienceVals(app: WaveApp, v: V): V {
     } else if ((want === "signin" || want === "tickets") && !w.settings.accountsOn && gate === null) scr["404"] = true;
     // A legal page the venue has not written says so; a page that is none is the page nobody found.
     else if (want === "legal" && !isLegalPage(s.page)) scr["404"] = true;
+    // The reviews page, only while the venue shows its reviews.
+    else if (want === "reviews" && !w.settings.reviewsPublic) scr["404"] = true;
     else scr[want] = true;
   }
   out["scr"] = scr;
@@ -707,6 +715,8 @@ export function audienceVals(app: WaveApp, v: V): V {
   Object.assign(out, gateVals(app, w, gate));
   // The legal band after the footer, a legal page, "Cancel a contract" (`legalPages.ts`).
   Object.assign(out, legalPageVals(app, w));
+  // The reviews: the blocks, the reviews page and a review e-mail's page (`reviews.ts`).
+  Object.assign(out, reviewVals(app, w));
   if (w === null) return out;
   Object.assign(out, homeVals(app, w));
   Object.assign(out, eventVals(app, w, show, v));

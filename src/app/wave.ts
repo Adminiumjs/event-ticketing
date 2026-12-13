@@ -36,10 +36,10 @@ function discountLabel(show: Show, code: string, data: Record<string, unknown>):
 }
 
 /** The audience's screens. */
-export type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "gate" | "404";
+export type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "reviews" | "review" | "gate" | "404";
 
 /** The box office's screens. */
-export type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "door";
+export type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "reviews" | "door";
 
 export interface Toast {
   id: number;
@@ -113,6 +113,10 @@ export function fresh() {
     /** A transfer's confirm link. */
     /** A transfer's confirm link; `moved`: the legal texts the page showed moved on at the press (read again). */
     confirm: { token: null as string | null, busy: false, done: false, moved: false },
+    /** A review e-mail's link (`/review#<token>&star=4`): its fragment, read by the review page (`../view/reviews.tsx`). */
+    rvHash: "",
+    /** The show the reviews page opens on (a show page's "See all"), or every show. */
+    rvAbout: null as string | null,
   };
 }
 
@@ -516,6 +520,9 @@ export class WaveApp {
     const legal = legalPageOf(under);
     if (legal !== null) return this.go("legal", { page: legal });
     if (under === CANCEL_PATH) return this.withdraw.open();
+    // Every published review of the venue's shows, and a review e-mail's page (its token in the fragment).
+    if (under === "reviews") return this.go("reviews", { rvAbout: null });
+    if (under === "review") return this.go("review", { rvHash: hash });
     if (tail === "o" && code !== "") return this.buyer.openByLink(code);
     // Back from the pay page (it sends the buyer to `/o`, bare): the order this tab was paying.
     // Not awaited: the page draws while it asks whether the money came.

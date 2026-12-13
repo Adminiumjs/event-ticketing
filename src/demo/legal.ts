@@ -16,7 +16,7 @@ const SAMPLE = "This is a sample text for the demo: a venue writes its own in Ad
 const V1: LegalTexts["texts"] = {
   legal_notice: `${SAMPLE}\n\n## Who runs the venue\n\nThe venue named at the foot of every page, at the address there. Write to us at the e-mail address there too.`,
   terms: `${SAMPLE}\n\n## Tickets\n\nA ticket is for the show, date and room it names. Doors and curfew are on the ticket.\n\n## Paying\n\n- Online, at the door or by bank transfer, as the show allows.\n- An unpaid transfer goes back on sale after the grace hours.\n\n## Refunds\n\nIf a show is cancelled, the money goes back. Ask for a refund from your order's own page while its window is open.`,
-  privacy: `${SAMPLE}\n\n## What we keep\n\nYour name, your e-mail address and your orders, to sell you tickets and let you in.\n\n## Your rights\n\nAsk us for a copy of your details, or to delete them. Signed in, "Delete my details" does it at once.`,
+  privacy: `${SAMPLE}\n\n## What we keep\n\nYour name, your e-mail address and your orders, to sell you tickets and let you in.\n\n## Reviews\n\nAfter a show you came to we may e-mail you to ask for a review, with one reminder (our legitimate interest). You can say no at checkout, with the link in that e-mail, or by writing to us. A review you send shows your first name and initial if we publish it.\n\n## Your rights\n\nAsk us for a copy of your details, or to delete them. Signed in, "Delete my details" does it at once.`,
 };
 
 export interface DemoVersion {

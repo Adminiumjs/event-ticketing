@@ -9,6 +9,7 @@ import { LegalLines } from "./LegalLines.tsx";
 import { PreviewBand } from "./PreviewBand.tsx";
 import { BeforeContract, CancelScreen, LegalBand, LegalScreen } from "./legal.tsx";
 import { OwnerPage, OwnPagesGiver } from "./OwnerPage.tsx";
+import { ReviewLinkScreen, ReviewsBand, ReviewsScreen } from "./reviews.tsx";
 import { useOwnPages, ValuesContext } from "./skin/context.ts";
 import { isRulesScreen, VenueSkin } from "./skin/kit.tsx";
 import type { SlotProps } from "./skin/props.ts";
@@ -240,6 +241,10 @@ export function AudienceView({ v }: { v: any }) {
     {v.slotAnnouncement ? <Slot id="announcement" props={v.slotAnnouncement} /> : null}
     <Slot id="header" props={v.slotHeader} />
     {" "}
+    {/* A review e-mail's page is the page's main itself (the reviews module draws it), never one inside another. */}
+    {v.scr.review ? (
+      <ReviewLinkScreen rv={v.rv} mainId="wv-main" pad={v.L.padX} />
+    ) : (
     <main id="wv-main" {...(isRulesScreen(v.view) ? { "data-kit-rules-main": "" } : {})} style={st("flex:1 0 auto; display:flex; flex-direction:column;")}>
       {v.loading ? (
         <>
@@ -277,6 +282,8 @@ export function AudienceView({ v }: { v: any }) {
             {v.homeHero ? null : <h1 className="wv-sr">{v.venueName}</h1>}
             {" "}
             {listColumn(v.homeAfter, v.homeBefore.length === 0)}
+            {/* The venue's reviews, after What's on's own sections: nothing until one is published. */}
+            <ReviewsBand rv={v.rv} about={null} lang={v.langCode} pad={v.L.padX} />
           </div>
         </>
       ) : null}
@@ -1012,6 +1019,13 @@ export function AudienceView({ v }: { v: any }) {
               </aside>
             </div>
             {" "}
+            {/* This show's reviews: nothing until one is published. */}
+            {!v.rv.on || v.rv.show === null ? null : (
+              <div style={st("margin-block-start:32px;")}>
+                <ReviewsBand rv={v.rv} about={v.rv.show} lang={v.langCode} pad={v.L.padX} />
+              </div>
+            )}
+            {" "}
             {v.pl.barOn ? (
               <>
                 <div style={st("position:sticky; inset-block-end:64px; z-index:20; margin-block-start:24px; padding:10px 16px; background:var(--hdr); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-block-start:1px solid var(--border); display:flex; align-items:center; gap:12px;")}>
@@ -1405,6 +1419,19 @@ export function AudienceView({ v }: { v: any }) {
                         <span id="co-opt-note" style={st(`${v.s.hint}padding-inline-start:12px;`)}>
                           {v.co.optNote}
                         </span>
+                        {v.co.rvOn ? (
+                          <>
+                            <span id="co-rv-line" style={st(`${v.s.hint}padding-inline-start:12px;`)}>
+                              {v.co.rvLine}
+                            </span>
+                            <button type="button" role="checkbox" aria-checked={v.co.noReview} aria-describedby="co-rv-line" onClick={v.co.toggleNoReview} className="wv-gi" style={st("display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius-control); border:1px solid var(--border); background:transparent; font-size:var(--text-md); font-weight:var(--weight-bold); text-align:start;")}>
+                              <span style={st(v.co.noReviewBox)}>
+                                {v.co.noReview ? <Icon name={"check"} style={st("width:13px;height:13px;")} /> : null}
+                              </span>
+                              {v.co.noReviewLabel}
+                            </button>
+                          </>
+                        ) : null}
                       </fieldset>
                       {" "}
                       {v.co.payOn ? (
@@ -2631,6 +2658,7 @@ export function AudienceView({ v }: { v: any }) {
       {v.pg.on ? <OwnerPage address={v.pg.address} read={v.pg.read} notFound={notFound} /> : null}
       {v.scr.legal ? <LegalScreen lg={v.lg} /> : null}
       {v.scr.cancel ? <CancelScreen cx={v.cx} s={v.s} /> : null}
+      {v.scr.reviews ? <ReviewsScreen rv={v.rv} lang={v.langCode} pad={v.L.padX} /> : null}
       {v.scr.confirm ? (
         <div className="wv-screen" style={st(`max-width:880px; width:100%; margin-inline:auto; padding:${v.gw.pad || "40px 32px 72px"}; display:flex; flex-direction:column; gap:24px;`)}>
           <div style={st("display:flex; flex-direction:column; gap:10px;")}>
@@ -2681,6 +2709,7 @@ export function AudienceView({ v }: { v: any }) {
         </div>
       ) : null}
     </main>
+    )}
     {" "}
     <FooterSlot props={v.slotFooter} />
     {" "}

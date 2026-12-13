@@ -55,6 +55,8 @@ export default {
         'src/view/ClosedAlone.tsx',
         'src/view/OwnerPage.tsx',
         'src/view/PreviewBand.tsx',
+        'src/view/reviews.tsx',
+        'src/app/vals/reviews.ts',
         'src/view/skin/',
         'src/view/skins/',
       ],
@@ -72,6 +74,8 @@ export default {
         'src/view/BoxLayersView.tsx',
         'src/view/DoorView.tsx',
         'src/view/SkinPane.tsx',
+        'src/view/ReviewsPane.tsx',
+        'src/app/reviewsPaneVals.ts',
       ],
     },
 

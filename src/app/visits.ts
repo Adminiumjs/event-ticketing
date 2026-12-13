@@ -30,6 +30,8 @@ export const SCREEN_NAMES: Readonly<Record<string, string | null>> = {
   legal: "legal",
   cancel: "cancel",
   page: "page",
+  reviews: "reviews",
+  review: "review",
   gate: null,
   "404": null,
 };

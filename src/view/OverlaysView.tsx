@@ -218,6 +218,20 @@ export function OverlaysView({ v }: { v: any }) {
                     </Fragment>
                   ))}
                   {" "}
+                  {v.sh.tickOn ? (
+                    <div style={st("display:flex; flex-direction:column; gap:6px;")}>
+                      <span id="sh-tick-say" style={st(v.s.hint)}>
+                        {v.sh.tick.say}
+                      </span>
+                      <button type="button" role="checkbox" aria-checked={v.sh.tick.on} aria-describedby="sh-tick-say" onClick={v.sh.tick.go} className="wv-gi" style={st("display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius-control); border:1px solid var(--border); background:transparent; font-size:var(--text-md); font-weight:var(--weight-bold); text-align:start;")}>
+                        <span style={st(`width:20px; height:20px; flex-shrink:0; border-radius:calc(var(--radius-control) - 6px); display:flex; align-items:center; justify-content:center; border:${v.sh.tick.on ? "0" : "2px solid var(--border-control)"}; background:${v.sh.tick.on ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`)}>
+                          {v.sh.tick.on ? <Icon name={"check"} style={st("width:13px;height:13px;")} /> : null}
+                        </span>
+                        {v.sh.tick.label}
+                      </button>
+                    </div>
+                  ) : null}
+                  {" "}
                   {v.sh.noteOn ? (
                     <>
                       <span style={st(v.s.hint)}>

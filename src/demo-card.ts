@@ -8,8 +8,8 @@
  */
 import type { DemoFrame } from "./demo-types.ts";
 /** The controller's screens, as names (the card's declaration reaches no screen code: the Vite config reads it). */
-type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "gate" | "404";
-type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "door";
+type Screen = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "reviews" | "review" | "gate" | "404";
+type BoxScreen = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "reviews" | "door";
 
 export const DEMO_APP_KEY = "events";
 export const DEMO_DIR = "event-ticketing";

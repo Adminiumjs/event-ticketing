@@ -1,5 +1,7 @@
 {
   "16": "16+",
+  "show": "Akce",
+  "every-show": "Všechny akce",
   "cancelled": "Zrušeno",
   "called-off": "Zrušeno",
   "past": "Proběhlé",
@@ -155,5 +157,9 @@
   "skin": "Vzhled",
   "announcement": "Oznámení",
   "this-site-is-closed": "Tento web je zavřený",
-  "this-site-is-for-invited-guests": "Tento web je pro pozvané hosty"
+  "this-site-is-for-invited-guests": "Tento web je pro pozvané hosty",
+  "reviews": "Recenze",
+  "reviews-of-our-shows": "Recenze našich akcí",
+  "how-was-it": "Jak to bylo?",
+  "a-buyer": "Kupující"
 }

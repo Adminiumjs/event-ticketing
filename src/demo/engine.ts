@@ -758,13 +758,19 @@ export class Engine {
         }
       }
       if (!fires) continue;
+      // A switch in Settings the e-mail waits on (the review e-mails' "Ask buyers for a review"): off, none is made.
+      const gate = producer["gate"] as { setting?: { table: string; column: string } } | undefined;
+      if (gate?.setting !== undefined && this.world.all(gate.setting.table as Table)[0]?.[gate.setting.column] !== true) continue;
       const via = (onCreate ?? onChange)!.via;
       const link = String(producer["link"]);
       const linkId = via === undefined ? (link === `${table.replace(/s$/, "")}_id` ? after.id : after[link]) : after[via];
       const kind = String(producer["kind"]);
       const linkColumn = link;
+      // A child row's message is about the row its link points at (a check-in's, its order): its due and its repeat
+      // column are that row's, as Adminium reads them.
+      const about = via === undefined ? after : (this.world.get(`${via.replace(/_id$/, "")}s` as Table, linkId as Id) ?? after);
       const repeatBy = producer["repeatBy"] as string | undefined;
-      const repeatKey = repeatBy === undefined ? null : String(after[repeatBy] ?? "");
+      const repeatKey = repeatBy === undefined ? null : String(about[repeatBy] ?? "");
       const earlier = this.world.where("messages", (m) => m["kind"] === kind && m[linkColumn] === linkId);
       if (producer["repeat"] !== true) {
         if (earlier.some((m) => repeatBy === undefined || m["repeat_key"] === repeatKey)) continue;
@@ -776,8 +782,8 @@ export class Engine {
         }
       }
       const recipient = producer["recipient"] as { column: string } | undefined;
-      const due = producer["due"] as { date: string; at?: string } | undefined;
-      const dueAt = due === undefined ? null : toMs(after[due.date]);
+      const due = producer["due"] as { date: string; days?: number; at?: string } | undefined;
+      const dueAt = due === undefined ? null : toMs(about[due.date]);
       this.world.insert("messages", {
         kind,
         status: producer["hold"] === true ? "held" : "queued",
@@ -791,7 +797,7 @@ export class Engine {
         reminder_id: null,
         refund_id: table === "refunds" ? after.id : null,
         broadcast_id: null,
-        due: dueAt === null ? null : iso(wallTime(venueDay(dueAt, this.world.zone), due!.at ?? "09:00", this.world.zone)),
+        due: dueAt === null ? null : iso(wallTime(venueDay(dueAt, this.world.zone, typeof due!.days === "number" ? due!.days : 0), due!.at ?? "09:00", this.world.zone)),
         created_at: iso(this.now),
         sent_at: null,
         error: null,

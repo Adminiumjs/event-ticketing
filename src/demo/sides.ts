@@ -8,8 +8,10 @@
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
+import type { RvOpen, RvSent, RvSource } from "../reviews-module/index.ts";
+import { DemoReviews } from "./reviews.ts";
 import { broadcastKind } from "../data/messageKinds.ts";
-import type { AudiencePort, BankDoor, BoxOfficePort, DoorPort, EventChildren, OrderChange, OrderWithTickets, Person, StaffPayments, StaffPerson, Venue } from "../data/ports.ts";
+import type { AudiencePort, BankDoor, BoxOfficePort, DoorPort, EventChildren, OrderChange, OrderWithTickets, Person, ReviewChange, StaffPayments, StaffPerson, Venue } from "../data/ports.ts";
 import { cancelShowOrders, offerPlan, recipientKey } from "../data/boxSteps.ts";
 import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
 
@@ -195,9 +197,30 @@ export class DemoAudience implements AudiencePort {
   /** The venue's legal texts, kept as Adminium keeps them (`legal.ts`). */
   readonly legalStore: DemoLegal;
 
-  constructor(engine: Engine, legal: DemoLegal) {
+  /** Forms & surveys' reviews of the venue's shows (`reviews.ts`); none where the demo keeps none. */
+  private readonly reviewStore: DemoReviews | null;
+
+  constructor(engine: Engine, legal: DemoLegal, reviews: DemoReviews | null = null) {
     this.engine = engine;
     this.legalStore = legal;
+    this.reviewStore = reviews;
+  }
+
+  private static readonly NO_REVIEWS: RvSource = { totals: async () => null, things: async () => new Map(), page: async () => ({ list: [], count: null, next: null }) };
+
+  reviewSource(): RvSource {
+    return this.reviewStore?.source() ?? DemoAudience.NO_REVIEWS;
+  }
+
+  readReviewLink(token: string): Promise<RvOpen> {
+    if (this.reviewStore === null) return Promise.reject(new ApiError(404, "PUBLIC_REF_NOT_FOUND"));
+    return this.reviewStore.readLink(token);
+  }
+
+  async sendReviewLink(token: string, review: RvSent): Promise<void> {
+    if (this.reviewStore === null) throw new ApiError(404, "PUBLIC_REF_NOT_FOUND");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return this.reviewStore.send(token, review);
   }
 
   async config(): Promise<Config> {
@@ -761,10 +784,25 @@ export class DemoBoxOffice implements BoxOfficePort {
   /** The venue's legal texts, for what Studio says they still need (absent: nothing said). */
   private readonly legalStore: DemoLegal | null;
 
-  constructor(engine: Engine, person: StaffPerson = { name: "Priya", roles: ["box-office-manager"], email: "priya@waveform.example" }, legal: DemoLegal | null = null) {
+  /** Forms & surveys' reviews of the venue's shows (`reviews.ts`); none where the demo keeps none. */
+  private readonly reviewStore: DemoReviews | null;
+
+  constructor(engine: Engine, person: StaffPerson = { name: "Priya", roles: ["box-office-manager"], email: "priya@waveform.example" }, legal: DemoLegal | null = null, reviews: DemoReviews | null = null) {
     this.engine = engine;
     this.person = person;
     this.legalStore = legal;
+    this.reviewStore = reviews;
+  }
+
+  /** A manager's: every review, newest first (Forms' role for the box office manager reads them; nobody else's). */
+  async reviews(): Promise<Row[] | null> {
+    if (this.reviewStore === null || !this.person.roles.includes("box-office-manager")) return null;
+    return this.reviewStore.all();
+  }
+
+  async setReview(id: Id, values: ReviewChange): Promise<Row> {
+    if (this.reviewStore === null || !this.person.roles.includes("box-office-manager")) throw new ApiError(403, "FORBIDDEN");
+    return this.reviewStore.change(id, values);
   }
 
   private get writer(): Writer {

@@ -56,6 +56,12 @@ export type Refs = Record<RefName, string>;
 const APP_KEY = "events";
 
 /** Every ref, over the server's real table names (`events_<table>` when it does not say). */
+/**
+ * Forms & surveys' own entries on the site's key, while it keeps reviews for the app: the venue's published reviews
+ * and their totals. The add-on names them, whatever the app's tables are called.
+ */
+export const REVIEW_REFS = { reviews: "forms_reviews", totals: "forms_review_totals" } as const;
+
 export function publicRefs(tables: Readonly<Record<string, string>> = {}): Refs {
   const out = {} as Refs;
   for (const [name, [table, suffix]] of Object.entries(PUBLIC_REFS) as [RefName, readonly [string, string]][]) {

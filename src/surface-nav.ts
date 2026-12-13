@@ -15,8 +15,8 @@ export const APP_KEY = "events";
 export const APP_LABEL_KEY = "Waveform";
 
 /** The controller's screens (`app/wave.ts`), by name. */
-export type AudienceView = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "gate" | "404";
-export type BoxView = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "door";
+export type AudienceView = "home" | "event" | "checkout" | "going" | "signin" | "tickets" | "friend" | "offer" | "confirm" | "legal" | "cancel" | "page" | "reviews" | "review" | "gate" | "404";
+export type BoxView = "today" | "events" | "editor" | "sales" | "orders" | "refunds" | "guests" | "waits" | "codes" | "msgs" | "pc" | "settings" | "skin" | "reviews" | "door";
 export type View = AudienceView | BoxView;
 
 type Entry = SurfaceNavEntry<View> & { labelKey: string };
@@ -36,6 +36,9 @@ export const SURFACE_NAV = [
   // settings; the box office holds that right for its other settings, so the pane also says whose it is, and
   // Adminium refuses the box office's write of the look (`manifest/roles.ts`).
   { id: "skin", path: "skin", view: "skin", side: "staff", icon: "palette", labelKey: "Skin", requires: "table:@settings:update" },
+  // What buyers said after a show they came to, published, hidden with a reason and answered: a manager's, as the
+  // look is (the pane says whose it is to anyone else who may write the settings).
+  { id: "reviews", path: "reviews", view: "reviews", side: "staff", icon: "star", labelKey: "Reviews", requires: "table:@settings:update" },
   { id: "whats-on", path: "", view: "home", side: "customer", icon: "calendar-days", labelKey: "What's on" },
   { id: "my-tickets", path: "my-tickets", view: "tickets", side: "customer", icon: "wallet", labelKey: "My tickets" },
 ] as const satisfies readonly Entry[];
@@ -69,7 +72,7 @@ export function pageAddressOf(path: string): string | null {
 /** Screens each side draws that are not sidebar items (opened from another screen or a link). */
 export const SURFACE_EXTRAS = {
   staff: ["editor", "sales", "pc"],
-  customer: ["event", "checkout", "going", "signin", "friend", "offer", "confirm", "legal", "cancel", "page", "gate", "404"],
+  customer: ["event", "checkout", "going", "signin", "friend", "offer", "confirm", "legal", "cancel", "page", "reviews", "review", "gate", "404"],
 } as const satisfies Record<"staff" | "customer", readonly View[]>;
 
 /**
@@ -89,6 +92,8 @@ export const SURFACE_STAFF_ONLY = [
   "src/data/sessionSource.ts",
   "src/view/SkinPane.tsx",
   "src/app/skinPaneVals.ts",
+  "src/view/ReviewsPane.tsx",
+  "src/app/reviewsPaneVals.ts",
 ];
 
 /** The standalone build (a browser key, no side) is the audience's: the surface gate builds it and holds it to the customer side's rules. */

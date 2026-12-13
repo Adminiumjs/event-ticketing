@@ -16,6 +16,7 @@
  * carrying Adminium's code, so a screen has one path whoever answers: the
  * real server, or the demo's stand-in, which plays the same rules.
  */
+import type { RvOpen, RvSent, RvSource } from "../reviews-module/index.ts";
 import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
 import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 
@@ -60,11 +61,23 @@ export interface OrderChange {
   access_note?: string | null;
   opt_in?: boolean;
   early_start?: boolean;
+  /** The buyer's "Don't ask me to review this order": sent only ticked, and only to an install whose entry takes it. */
+  no_review_request?: boolean;
   /**
    * The version of the legal texts the page showed at "Order and pay" (not a column: the door sends it as the order's
    * `legal_version` only where the install's config names the column for its door).
    */
   legalVersion?: number | null;
+}
+
+/** Why a review is hidden: Forms & surveys' reasons, the author's own request among them. */
+export type HideReason = "abusive" | "names-someone" | "not-about-us" | "looks-fake" | "author-asked";
+
+/** What a manager changes of a review. */
+export interface ReviewChange {
+  state?: "published" | "hidden";
+  hide_reason?: HideReason | null;
+  reply?: string | null;
 }
 
 export interface AudiencePort {
@@ -87,6 +100,15 @@ export interface AudiencePort {
   landingPages?(): Promise<PageEntry[]>;
   /** One live Landing page's document by its address; null for a draft, a page switched off and a page nobody made alike. */
   landingPage?(address: string): Promise<ServedPage | null>;
+  /**
+   * The venue's published reviews and their totals, as the reviews module reads them (the home page's block, a show's,
+   * the reviews page): none while Forms & surveys keeps none for the app. Absent from a port that keeps no reviews.
+   */
+  reviewSource?(): RvSource;
+  /** A review e-mail's link (`/review#<token>`): what it reviews, or a refusal for a link that no longer works. */
+  readReviewLink?(token: string): Promise<RvOpen>;
+  /** The review sent through that link: once. */
+  sendReviewLink?(token: string, review: RvSent): Promise<void>;
   /** What is left of each type of a show (said only when little is). */
   left(eventId: Id): Promise<TypeLeft[]>;
   /** The same for several shows in one ask (Adminium 0.3.9): each show's types, in one list. Absent from a port that asks one show at a time. */
@@ -319,6 +341,13 @@ export interface BoxOfficePort {
   signOut?(): Promise<void>;
   /** The audience site beside the box office, where the Skin pane's Preview opens; absent or null where it can't be told. */
   customerAddress?(): string | null;
+  /**
+   * A manager's: Forms & surveys' reviews of the venue's shows, newest first. Null while Forms keeps none for the app,
+   * or this person reads none (the Reviews screen then says whose they are). Absent from a port that keeps none.
+   */
+  reviews?(): Promise<Row[] | null>;
+  /** A manager's: one review published, hidden with its reason, or answered (`reply`). */
+  setReview?(id: Id, values: ReviewChange): Promise<Row>;
   /**
    * The install's own skin package the audience site wears, by its name, and whether the server's admin chose it for
    * every venue (Studio's every-install switch: the served skin entry's `set: "server"`); null for none. Absent from a

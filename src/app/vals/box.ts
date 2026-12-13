@@ -12,6 +12,7 @@ import { yes, type Id, type Row, type Where } from "../../data/wire.ts";
 import { tr } from "../../i18n/tr.ts";
 import { svgData, wave, hsh } from "../art.ts";
 import { skinPaneVals } from "../skinPaneVals.ts";
+import { reviewsPaneVals } from "../reviewsPaneVals.ts";
 import { boxOf, LIVE, LIVE_TICKET, plural, unsentScans, type Box } from "../box.ts";
 import { doorOf } from "../door.ts";
 export { plural };
@@ -75,7 +76,7 @@ export const dayTime = (t: unknown): string => `${fD(t)} · ${fT(t)}`;
 export const when = (t: unknown): string => `${fD(t)} ${fT(t)}`;
 
 /** The box office's screens, each drawn when it is the one open. */
-const BOX_SCREENS = ["refunds", "today", "events", "editor", "sales", "orders", "guests", "waits", "codes", "msgs", "pc", "settings", "skin", "door"];
+const BOX_SCREENS = ["refunds", "today", "events", "editor", "sales", "orders", "guests", "waits", "codes", "msgs", "pc", "settings", "skin", "reviews", "door"];
 
 export function boxVals(app: WaveApp, v: V): V {
   const box = boxOf(app);
@@ -113,6 +114,8 @@ export function boxVals(app: WaveApp, v: V): V {
         ["settings", tr("Settings"), "settings"],
         // The site's look: a box office manager's (the box office's own nav offers it to nobody else).
         ...(box.mayStyle() ? ([["skin", tr("Skin"), "wand-sparkles"]] as [string, string, string][]) : []),
+        // What buyers said after a show: a box office manager's to publish, hide and answer, as the look is.
+        ...(box.mayStyle() ? ([["reviews", tr("Reviews"), "star"]] as [string, string, string][]) : []),
       ];
   const evScr = ["editor", "sales", "pc"];
   const curNav = evScr.includes(bx) || (bx === "orders" && s.ord.tab) ? "events" : bx;
@@ -216,6 +219,8 @@ export function boxVals(app: WaveApp, v: V): V {
     s: Object.fromEntries(BOX_SCREENS.map((k) => [k, bx === k])),
     // The Skin pane's props, while it is the screen open.
     skinPane: bx === "skin" ? skinPaneVals(box) : null,
+    // The Reviews pane's props, while it is the screen open.
+    reviewsPane: bx === "reviews" ? reviewsPaneVals(box) : null,
   };
 
   const out: V = {

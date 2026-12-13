@@ -1,5 +1,7 @@
 {
   "16": "16+",
+  "show": "Show",
+  "every-show": "Every show",
   "cancelled": "Cancelled",
   "called-off": "Called off",
   "past": "Past",
@@ -155,5 +157,9 @@
   "skin": "Skin",
   "announcement": "Announcement",
   "this-site-is-closed": "This site is closed",
-  "this-site-is-for-invited-guests": "This site is for invited guests"
+  "this-site-is-for-invited-guests": "This site is for invited guests",
+  "reviews": "Reviews",
+  "reviews-of-our-shows": "Reviews of our shows",
+  "how-was-it": "How was it?",
+  "a-buyer": "A buyer"
 }

@@ -5,6 +5,7 @@ import { Fragment } from "react";
 import { tr } from "../i18n/tr.ts";
 import { DoorView } from "./DoorView.tsx";
 import { SkinPane } from "./SkinPane.tsx";
+import { ReviewsPane } from "./ReviewsPane.tsx";
 import { Icon, st } from "./dom.tsx";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -3185,6 +3186,16 @@ export function StaffView({ v }: { v: any }) {
                   </h1>
                   {" "}
                   <SkinPane {...v.bo.skinPane} />
+                </div>
+              ) : null}
+              {" "}
+              {v.bo.s.reviews && v.bo.reviewsPane !== null ? (
+                <div className="wv-screen" style={st(`${v.bo.page}max-width:860px;`)}>
+                  <h1 style={st(v.bo.h1)}>
+                    {tr("Reviews")}
+                  </h1>
+                  {" "}
+                  <ReviewsPane {...v.bo.reviewsPane} />
                 </div>
               ) : null}
               {" "}

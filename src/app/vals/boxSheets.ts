@@ -781,6 +781,13 @@ function newOrderSheet(app: WaveApp, box: Box, o: V & { fields: unknown[] }, sh:
     });
   });
   const ticketsErr = errsOf(sh)["tickets"] ?? null;
+  // "Told them about review e-mails" (LEG-6): offered while the venue asks for reviews, for a priced order whose
+  // address is a buyer's the venue knows (a review is asked of a customer only), with the sentence to read out first.
+  const typed = String(sh["email"] ?? "").trim().toLowerCase();
+  const asks = w.settings.reviewsOn && count > 0 && total > 0 && okEmail(typed);
+  const known = asks ? box.all("customers", [{ column: "email", eq: typed }])?.[0] : undefined;
+  const told = known !== undefined && sh["told"] === true;
+  const venueEmail = w.settings.contactEmail;
   Object.assign(o, {
     icon: "plus",
     title: tr("New order"),
@@ -823,6 +830,16 @@ function newOrderSheet(app: WaveApp, box: Box, o: V & { fields: unknown[] }, sh:
       ...nameFields,
       fld("bn-email", needEmail ? tr("Buyer email (the bank details go here)") : tr("Buyer email (optional for walk-ins and comps)"), "email", "email"),
     ],
+    tickOn: known !== undefined,
+    tick: {
+      label: tr("Told them about review e-mails"),
+      on: told,
+      go: () => set({ told: !told }),
+      say:
+        venueEmail === ""
+          ? tr("Read it out: “After the show we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or tell us at the box office.” Tick only once you have said it.")
+          : tr("Read it out: “After the show we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to {email}.” Tick only once you have said it.", { email: venueEmail }),
+    },
     summary: count === 0 ? "" : quoteFailed ? "" : `${plural(count, "{n} ticket", "{n} tickets")} · ${total <= 0 ? tr("No charge") : money(total)}`,
     ...(quoteFailed ? { refusalOn: true, refusal: tr("Adminium didn't take those tickets — check what's left.") } : {}),
     submitLabel: tr("Create the order"),
@@ -841,6 +858,8 @@ function newOrderSheet(app: WaveApp, box: Box, o: V & { fields: unknown[] }, sh:
         buyer: given.find((x) => x !== "") ?? "",
         how: how as "paidnow" | "door" | "transfer" | "none",
         method,
+        // Told about review e-mails: the order is the known buyer's, and may be asked.
+        ...(told && known !== undefined && email === typed ? { toldReviews: known.id } : {}),
         key: String(sh["key"] ?? "") || mintKey("bo"),
         // The total on screen, when Adminium priced it: a different price makes nothing.
         ...(quote === undefined ? {} : { expect: total }),

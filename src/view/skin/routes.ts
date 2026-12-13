@@ -19,9 +19,10 @@ import { PAGE_ADDRESS } from "../../surface-nav.ts";
 /**
  * From contract 1.1 the venue's legal pages too (`legal-notice`, `terms`, `privacy`, the law's `withdrawal`
  * information) and "Cancel a contract" (`cancel`): each a rules screen the venue draws; a page the venue has not
- * written is never linked, by the venue or a skin.
+ * written is never linked, by the venue or a skin. From contract 1.5 the venue's reviews page (`reviews`): linked only
+ * while the venue shows its reviews.
  */
-export const ROUTES = ["home", "festival", "tickets", "getting-there", "accessibility", "policies", "legal-notice", "terms", "privacy", "withdrawal", "cancel"] as const;
+export const ROUTES = ["home", "festival", "tickets", "getting-there", "accessibility", "policies", "legal-notice", "terms", "privacy", "withdrawal", "cancel", "reviews"] as const;
 export type Route = (typeof ROUTES)[number];
 /** A show's own page (the festival's too). */
 export const SHOW_PREFIX = "show:";
@@ -39,7 +40,8 @@ export type RouteMove =
   | { kind: "page"; address: string }
   | { kind: "venue"; sec: "getting" | "access" | "policies" }
   | { kind: "legal"; page: "legal-notice" | "terms" | "privacy" | "withdrawal" }
-  | { kind: "cancel" };
+  | { kind: "cancel" }
+  | { kind: "reviews" };
 
 /** Where a route id goes; null for no route of the page's. */
 export function routeOf(to: string): RouteMove | null {
@@ -71,6 +73,8 @@ export function routeOf(to: string): RouteMove | null {
       return { kind: "legal", page: to };
     case "cancel":
       return { kind: "cancel" };
+    case "reviews":
+      return { kind: "reviews" };
     default:
       return null;
   }

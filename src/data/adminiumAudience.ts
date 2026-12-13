@@ -21,7 +21,8 @@ import { createPublicClient, pictureUrl, PublicApiError, type HeldSession, type 
 import { EARS, isSurfaceRefusal, listenForSurface, type SurfaceEars } from "../app/gate.ts";
 import { readPages, type PageEntry, type PagesAt, type ServedPage } from "../app/pages.ts";
 import type { AudiencePort, BankDoor, OrderChange, OrderWithTickets, Person, Venue } from "./ports.ts";
-import { publicRefs, type Refs } from "./publicRefs.ts";
+import { publicRefs, REVIEW_REFS, type Refs } from "./publicRefs.ts";
+import { reviewsSource, type RvOpen, type RvSent, type RvSource } from "../reviews-module/index.ts";
 import { ApiError, NO_LEGAL, type ClaimReply, type Config, type Id, type LegalKind, type LegalTexts, type OrderBody, type OrderReply, type QuoteReply, type Row, type TypeLeft, ticketRows, type WithdrawalBody, type WithdrawalReply } from "./wire.ts";
 
 export interface AudienceConfig {
@@ -357,6 +358,43 @@ export class AdminiumAudience implements AudiencePort {
     });
   }
 
+  // ── reviews ────────────────────────────────────────────────────────────────
+
+  /**
+   * A call on the site's own key with the page's own fetch, its JSON answered. Never the client's `list()` for a
+   * counted list (its rows come back lost); the review link's two calls are no entry of the client's either.
+   */
+  private async raw<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const headers: Record<string, string> = { authorization: `Bearer ${this.keys.customer ?? ""}`, ...(init.body === undefined ? {} : { "content-type": "application/json" }) };
+    let res: Response;
+    try {
+      res = await this.fetchImpl(`${this.baseUrl}${path}`, { ...init, headers });
+    } catch (cause) {
+      throw new ApiError(0, "PUBLIC_NETWORK_UNAVAILABLE", {}, `could not reach ${this.baseUrl}: ${String(cause)}`);
+    }
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string; params?: Record<string, unknown>; details?: Record<string, unknown> } } | null;
+    if (!res.ok) {
+      const err = body?.error ?? {};
+      throw new ApiError(res.status, err.code ?? "PUBLIC_QUERY_REFUSED", err.params ?? err.details ?? {}, err.message ?? "refused");
+    }
+    return body as T;
+  }
+
+  private reviewSource$: RvSource | null = null;
+
+  reviewSource(): RvSource {
+    this.reviewSource$ ??= reviewsSource((path) => this.raw(path), REVIEW_REFS, "events");
+    return this.reviewSource$;
+  }
+
+  async readReviewLink(token: string): Promise<RvOpen> {
+    return (await this.raw<{ data: RvOpen }>("/api/v1/public/review-link", { method: "POST", body: JSON.stringify({ token }) })).data;
+  }
+
+  async sendReviewLink(token: string, review: RvSent): Promise<void> {
+    await this.raw("/api/v1/public/review-link/take", { method: "POST", body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }) });
+  }
+
   left(eventId: Id): Promise<TypeLeft[]> {
     return answer(async () => {
       const code = this.codes.get(eventId);
@@ -602,6 +640,8 @@ export class AdminiumAudience implements AudiencePort {
       // The early-start ask goes only to an install whose own order entry takes it: one built before the column
       // existed refuses an unknown column, and its checkout must not break on a newer page.
       if (send.early_start !== undefined && !(await takes(client, ref, "early_start"))) delete send.early_start;
+      // So does the buyer's "Don't ask me to review this order" (an install from before the review requests takes none).
+      if (send.no_review_request !== undefined && !(await takes(client, ref, "no_review_request"))) delete send.no_review_request;
       // "Order and pay" carries the version of the legal texts the page showed, where this install takes it on this door.
       const legal = await versionToSend(client, ref, legalVersion);
       return rowOf(await client.update(ref, String(id), { ...send, ...legal } as ClientRow));

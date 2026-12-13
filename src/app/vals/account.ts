@@ -222,6 +222,7 @@ function checkoutVals(app: WaveApp, w: World): V {
   const unit = isWorkshop(show) || free ? places : ticketsW;
   const nm = unit(count);
   const payNow = !free && co.pay === "now";
+  const rvOn = w.settings.reviewsOn && !co.claim && !free && (total === null || total > 0);
   // A priced order is a contract to pay, online now, at the door or by transfer: its button says so in the law's
   // words, the same for every way to pay, and never carries the amount (the total stands just above it). Free keeps
   // its words.
@@ -350,6 +351,17 @@ function checkoutVals(app: WaveApp, w: World): V {
     optLabel: tr("Email me about new shows at {venue}", { venue: w.settings.venueName }),
     optNote: tr("Every email has a link to stop them."),
     toggleOpt: () => b.setCoField({ optIn: !co.optIn }),
+    // The review e-mails (LEG-5): said while the venue asks, for a priced order of the buyer's own (a waitlist claim is
+    // the box office's offer, and a free order is never asked), with the box to say no to this order's.
+    rvOn: rvOn,
+    rvLine:
+      w.settings.contactEmail === ""
+        ? tr("After the show we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or tell us at the box office.")
+        : tr("After the show we'll e-mail you to ask for a review, with one reminder. You can say no at any time, at no cost: use the link in that e-mail or write to {email}.", { email: w.settings.contactEmail }),
+    noReview: co.noReview === true,
+    noReviewLabel: tr("Don't ask me to review this order"),
+    toggleNoReview: () => b.setCoField({ noReview: co.noReview !== true }),
+    noReviewBox: `width:20px; height:20px; flex-shrink:0; border-radius:calc(var(--radius-control) - 6px); display:flex; align-items:center; justify-content:center; border:${co.noReview === true ? "0" : "2px solid var(--border-control)"}; background:${co.noReview === true ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
     boxStyle: `width:20px; height:20px; flex-shrink:0; border-radius:calc(var(--radius-control) - 6px); display:flex; align-items:center; justify-content:center; border:${co.optIn ? "0" : "2px solid var(--border-control)"}; background:${co.optIn ? "var(--accent)" : "transparent"}; color:var(--accent-fg);`,
     payOn: opts.length > 0,
     pays,

@@ -115,6 +115,8 @@ export interface Co {
   tix: { typeId: Id; name: string; answers: Record<string, string> }[];
   buyer: { name: string; email: string };
   optIn: boolean;
+  /** "Don't ask me to review this order": this order only, nothing kept for the buyer. */
+  noReview?: boolean;
   /** The buyer's ask to start a course within the 14 days (the tick Adminium asks for, `early_start_needed`). */
   early: boolean;
   access: string;
@@ -494,6 +496,9 @@ export class Buyer {
         ...(Object.keys(co.orderAnswers).length > 0 ? { answers: co.orderAnswers } : {}),
         // Sent only when ticked: an order that needs no ask gets nothing new, and an older install nothing it can't take.
         ...(co.early ? { early_start: true } : {}),
+        // The buyer's no to a review of this order: sent only ticked, and only while the venue asks (its settings say
+        // so, so its install has the column); the door drops it where the install takes none.
+        ...(co.noReview === true && w.settings.reviewsOn ? { no_review_request: true } : {}),
         // "Order and pay" accepts the legal texts the page shows now (a newer version than the hold's is taken and
         // stamped again; the door sends it only where the install takes it).
         legalVersion: w.legal.version,

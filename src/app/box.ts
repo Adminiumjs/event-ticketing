@@ -1057,15 +1057,17 @@ export class Box {
     key: string;
     /** The total the sheet showed, as Adminium priced it (absent while it has not answered). */
     expect?: number;
+    /** The buyer the venue knows by the address, told about review e-mails at the desk (LEG-6): the order is theirs. */
+    toldReviews?: Id;
   }): Promise<void> {
     let made: Row | null = null;
     let letGo = false;
-    const key = `${o.key}-${hashKey(JSON.stringify([o.eventId, o.tickets, o.email, o.buyer, o.how, o.method, o.expect ?? null]))}`;
+    const key = `${o.key}-${hashKey(JSON.stringify([o.eventId, o.tickets, o.email, o.buyer, o.how, o.method, o.expect ?? null, o.toldReviews ?? null]))}`;
     const ok = await this.write(
       async () => {
         const reply = await this.port.newOrder(
           {
-            values: { event_id: o.eventId, email: o.email === "" ? null : o.email, buyer_name: o.buyer === "" ? null : o.buyer, channel: "box_office" },
+            values: { event_id: o.eventId, email: o.email === "" ? null : o.email, buyer_name: o.buyer === "" ? null : o.buyer, channel: "box_office", ...(o.toldReviews === undefined ? {} : { customer_id: o.toldReviews, told_reviews: true }) },
             tickets: o.tickets,
             ...(o.expect === undefined ? {} : { expect: { total: o.expect } }),
           },
