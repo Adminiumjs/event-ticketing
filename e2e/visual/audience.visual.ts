@@ -451,6 +451,68 @@ async function confirmPage(page: Page): Promise<void> {
   );
 }
 
+/** The reviews page, as What's on's "See all" opens it: every published review of the venue's shows. */
+async function reviewsPage(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      w.app.go("reviews", { rvAbout: null });
+      await w.app.idle();
+    },
+    null,
+    "the reviews page",
+  );
+  await expect(page.locator("main .rv-card").first()).toBeVisible();
+}
+
+/** A review e-mail's link opened with its fourth star tapped: an order scanned at Paper Moons' door, not reviewed yet. */
+async function reviewLink(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      const world = w.demo.world;
+      const came = new Set(world.all("check_ins").map((c: Record<string, unknown>) => c["order_id"]));
+      const order = world.all("orders").find((o: Record<string, unknown>) => came.has(o["id"]) && (o["reviewed_at"] ?? null) === null);
+      if (order === undefined) throw new Error("no order to review");
+      await w.app.arrive("/review", `#waveform-demo-review-link-for-order-${String(order["number"])}&star=4`);
+      await w.app.idle();
+    },
+    null,
+    "the review link",
+  );
+  await expect(page.locator('.rv-rate-star[aria-checked="true"]')).toBeVisible();
+}
+
+/** The venue asking for reviews (the box office's switch, on the demo's settings row), then Neon Circuit's checkout held. */
+async function neonHeldAsking(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      w.demo.world.all("settings")[0]["reviews_on"] = true;
+      w.app.refresh();
+      await w.app.idle();
+    },
+    null,
+    "the venue asks for reviews",
+  );
+  await neonHeld(page);
+  await expect(page.locator("#co-rv-line")).toBeVisible();
+}
+
+/** The box office's Reviews pane, opened from its own nav (the demo's box office manager). */
+async function reviewsPane(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      w.app.setState({ bx: "reviews" });
+      await w.app.idle();
+    },
+    null,
+    "the reviews pane",
+  );
+  await expect(page.locator("#wv-rv-settings-h")).toBeVisible();
+}
+
 // ── the states ──────────────────────────────────────────────────────────────
 
 interface State {
@@ -1025,6 +1087,14 @@ const STATES: State[] = [
   { id: "gate-terms", surface: "closed", drive: (p) => go(p, "legal"), proof: H1 },
   { id: "gate-sign-in", surface: "sign-in", drive: gateSignIn, proof: ".wv-gate-why", more: [PHONE] },
   { id: "gate-not-member", surface: "invited", drive: async () => undefined, proof: ".wv-gate h1" },
+  // The reviews: What's on's block of the venue's reviews, the reviews page (a rules screen), a review
+  // e-mail's page with a star tapped, checkout saying the venue will ask with the box to say no, and the box office's
+  // Reviews pane.
+  { id: "home-reviews", drive: async () => undefined, proof: "#reviews", at: "#reviews", looks: [PHONE, PHONE_AR] },
+  { id: "reviews", drive: reviewsPage, proof: H1, more: [DARK, PHONE, PHONE_DARK, PHONE_AR, look("light", 1280, "ar-EG")] },
+  { id: "review-link", drive: reviewLink, proof: '.rv-rate-star[aria-checked="true"]', more: [DARK, PHONE, PHONE_DARK, PHONE_AR] },
+  { id: "checkout-reviews", drive: neonHeldAsking, proof: "#co-rv-line", at: "#co-rv-line", more: [PHONE_AR] },
+  { id: "box-reviews", box: true, drive: reviewsPane, proof: "#wv-rv-settings-h", more: [DARK] },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
@@ -1070,7 +1140,7 @@ const ALLOWED: Allowed[] = [
 ];
 
 /** The states on a free screen (What's on, and the sheets over it; the page nobody found): only these may draw slots in their main. */
-const FREE_STATES = new Set(["home", "home-calendar", "home-calendar-august", "home-filter", "home-filter-none", "remind", "venue-getting", "venue-policies", "not-found", "band", "owner-theme", "owner-theme-footer", "skin-preview", "owner-page", "owner-page-foot", "owner-page-draft"]);
+const FREE_STATES = new Set(["home", "home-calendar", "home-calendar-august", "home-filter", "home-filter-none", "remind", "venue-getting", "venue-policies", "not-found", "band", "owner-theme", "owner-theme-footer", "skin-preview", "owner-page", "owner-page-foot", "owner-page-draft", "home-reviews"]);
 
 /** The two rules this run exists for: each must have looked at something, or the run proves nothing about it. */
 const MUST_RUN = ["color-contrast", "target-size"];

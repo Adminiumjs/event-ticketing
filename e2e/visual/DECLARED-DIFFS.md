@@ -293,3 +293,26 @@ tinted panel holding the `h1` and its line, the "How we run the room" section si
 questions are cards. Only the states that draw an owner's page moved: `owner-page` (1280 light and dark, 390 light,
 Arabic 390), `owner-page-foot` (390), and `<skin>-owner-page` in Afterhours, Editorial and Poster (1280). Remade in
 the Playwright image from the published 0.3.96 kit; no other state moved.
+
+## 16. Review requests (skin contract 1.5): 17 states added, 19 moved, remade
+
+The venue's published reviews, kept by Forms & surveys, show on the site while its "Show reviews on the site" switch
+is on (the default): a block of the venue's reviews at the end of What's on (stars, the bars, the newest reviews, the
+line on how they are checked, "See all"), a show's own block at the end of its page (nothing, and no space, for a show
+with none), and the reviews page at `/reviews` (a rules screen, skin contract 1.5). A review e-mail's link opens the
+review page at `/review` (a rules screen). Checkout says the venue will ask, with the box to say no, only while the
+venue asks (off in the demo's sample, so no checkout state moved). The demo carries six reviews of Paper Moons, the
+sample's past show (four published, one waiting, one hidden).
+
+Moved, only because What's on now ends with the venue's reviews block: `home` at 1280 light and dark (shot whole: the
+page is taller) and the same in each built-in skin (Afterhours, Editorial, Poster); `band` at 390 (light and Arabic)
+and in each skin (the band at the foot of What's on has the block above it); `home-filter` (1280 and 390),
+`owner-theme-footer` (1280), `venue-getting` (1280 and Arabic 390) and `venue-policies` (1280), each scrolled to a part
+at the foot of What's on with the block now in view. Nothing else in them moved; no other state moved.
+
+New states: `home-reviews` (What's on's block at 390, light and Arabic), `reviews` (the reviews page: 1280 light, dark
+and Arabic; 390 light, dark and Arabic), `review-link` (a review e-mail's page with its fourth star tapped: 1280 light
+and dark; 390 light, dark and Arabic), `checkout-reviews` (the demo's venue asking: checkout's line and the box to say
+no, 1280 and Arabic 390) and `box-reviews` (the box office's Reviews pane, the demo's manager: light and dark at 1280).
+The module's "See all" link reads in the page's own colour, underlined (`src/view/audience.css`): its accent colour
+fails AA on a light accent. Axe with contrast and target size on: no violation, `ALLOWED` unchanged.
