@@ -1061,7 +1061,7 @@
   "go-to-the-settings": "Aller aux réglages",
   "the-site-shows-no-reviews-so-none-can-be-published-you-can-still": "Le site n'affiche aucun avis, donc aucun ne peut être publié. Vous pouvez toujours les lire et y répondre.",
   "forms-surveys-keeps-no-reviews-for-this-app-attach-it-in": "Formulaires & enquêtes ne conserve aucun avis pour cette app. Associez-le dans Adminium pour demander des avis aux acheteurs.",
-  "n-star-out-of-5-n-stars-out-of-5": "{n} étoile sur 5|{n} étoiles sur 5|{n} étoiles sur 5",
+  "rating-n-of-five-counted": "{n} étoile sur 5|{n} étoiles sur 5|{n} étoiles sur 5",
   "hidden-reason": "Masqué · {reason}",
   "sent-while-the-site-showed-no-reviews-it-stays-with-you-and-cant": "Envoyé quand le site n'affichait aucun avis : il reste chez vous et ne peut pas être publié.",
   "reply-from-venue": "Réponse de {venue}",
@@ -1086,5 +1086,7 @@
   "the-venues-page-on-a-review-site-optional": "La page du lieu sur un site d'avis (facultatif)",
   "type-an-address-that-starts-with-https": "Saisissez une adresse qui commence par https://.",
   "after-sending-a-review-every-buyer-is-offered-it-whatever-their": "Après l'envoi d'un avis, elle est proposée à chaque acheteur, quelles que soient ses étoiles.",
-  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "À 10:00 le matin après un spectacle, un e-mail demande à un acheteur venu comment c'était, et un rappel suit quatre jours plus tard si aucun avis n'est arrivé. Seulement les commandes payantes passées sur le site, et celles que la billetterie a faites pour un acheteur informé. Personne qui a refusé n'est sollicité."
+  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "À 10:00 le matin après un spectacle, un e-mail demande à un acheteur venu comment c'était, et un rappel suit quatre jours plus tard si aucun avis n'est arrivé. Seulement les commandes payantes passées sur le site, et celles que la billetterie a faites pour un acheteur informé. Personne qui a refusé n'est sollicité.",
+  "a-review-request": "Une demande d'avis",
+  "a-review-reminder": "Un rappel de demande d'avis"
 }

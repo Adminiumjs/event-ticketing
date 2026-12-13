@@ -75,7 +75,11 @@ describe('buildSurfaceJson', () => {
   it("offers the venue's Skin row only to who may write the settings, and the box office writes no look", async () => {
     const { SURFACE_NAV } = await import('./surface-nav.ts');
     const rows = SURFACE_NAV.filter((entry) => entry.side === 'staff' && 'requires' in entry);
-    expect(rows.map((entry) => [entry.id, (entry as { requires?: string }).requires])).toEqual([['skin', 'table:@settings:update']]);
+    // The Reviews pane too: the manager's, as the Skin pane is (its switches are the venue's settings).
+    expect(rows.map((entry) => [entry.id, (entry as { requires?: string }).requires])).toEqual([
+      ['skin', 'table:@settings:update'],
+      ['reviews', 'table:@settings:update'],
+    ]);
     const { ROLES } = await import('./manifest/roles.ts');
     const { LOOK_COLUMNS } = await import('./manifest/tables.ts');
     const grants = Object.fromEntries(ROLES.map((role) => [role.key, role.permissions.includes('table:@settings:update')]));
@@ -85,7 +89,9 @@ describe('buildSurfaceJson', () => {
     const limited = (ROLES.find((role) => role.key === 'box-office') as { limits?: { settings?: { writable: string[] } } }).limits?.settings?.writable ?? [];
     expect(limited.length).toBeGreaterThan(20);
     for (const column of LOOK_COLUMNS) expect(limited, column).not.toContain(column);
-    expect((ROLES.find((role) => role.key === 'box-office-manager') as { limits?: unknown }).limits).toBeUndefined();
+    // The manager writes every setting; its one limit is on orders (the server's own review columns, and the
+    // "told them" tick only as the order is made).
+    expect(Object.keys((ROLES.find((role) => role.key === 'box-office-manager') as { limits?: object }).limits ?? {})).toEqual(['orders']);
   });
 
   it('THROWS on a missing translation instead of falling back to English', () => {

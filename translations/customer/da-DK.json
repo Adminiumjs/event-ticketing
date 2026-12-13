@@ -431,7 +431,7 @@
   "dont-ask-me-to-review-this-order": "Bed mig ikke om at anmelde denne ordre",
   "n-review-n-reviews": "{n} anmeldelse|{n} anmeldelser",
   "see-the-review-see-all-n-reviews": "Se anmeldelsen|Se alle {n} anmeldelser",
-  "n-out-of-5-stars": "{n} ud af 5 stjerner",
+  "rating-n-of-five": "{n} ud af 5 stjerner",
   "n-star-n-stars": "{n} stjerne|{n} stjerner",
   "stars": "Stjerner",
   "all-stars": "Alle stjerner",

@@ -1,5 +1,5 @@
 /**
- * PLAN 91'S UPDATE CONTRACT: THE LAST RELEASE (0.2.12) UPDATED IN PLACE TO THE REVIEW REQUESTS.
+ * THE REVIEW REQUESTS' UPDATE CONTRACT: THE LAST RELEASE (0.2.12) UPDATED IN PLACE TO THE REVIEW REQUESTS.
  *
  * On SQLite, Postgres and MySQL, the released package (`CONTRACT_REVIEW_FROM_TARBALL`: the bytes from
  * downloads.adminium.dev, checked against RELEASES.json) installed with its sample at 16:30 on Tuesday 28 July.

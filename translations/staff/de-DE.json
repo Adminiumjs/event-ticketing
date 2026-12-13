@@ -1061,7 +1061,7 @@
   "go-to-the-settings": "Zu den Einstellungen",
   "the-site-shows-no-reviews-so-none-can-be-published-you-can-still": "Die Website zeigt keine Bewertungen, also kann keine veröffentlicht werden. Sie können sie trotzdem lesen und beantworten.",
   "forms-surveys-keeps-no-reviews-for-this-app-attach-it-in": "Formulare & Umfragen speichert keine Bewertungen für diese App. Hängen Sie es in Adminium an, um Käufer um Bewertungen zu bitten.",
-  "n-star-out-of-5-n-stars-out-of-5": "{n} von 5 Sternen|{n} von 5 Sternen",
+  "rating-n-of-five-counted": "{n} von 5 Sternen|{n} von 5 Sternen",
   "hidden-reason": "Ausgeblendet · {reason}",
   "sent-while-the-site-showed-no-reviews-it-stays-with-you-and-cant": "Gesendet, als die Website keine Bewertungen zeigte: Sie bleibt bei Ihnen und kann nicht veröffentlicht werden.",
   "reply-from-venue": "Antwort von {venue}",
@@ -1086,5 +1086,7 @@
   "the-venues-page-on-a-review-site-optional": "Die Seite des Hauses auf einer Bewertungswebsite (optional)",
   "type-an-address-that-starts-with-https": "Geben Sie eine Adresse ein, die mit https:// beginnt.",
   "after-sending-a-review-every-buyer-is-offered-it-whatever-their": "Nach dem Senden einer Bewertung wird sie jedem Käufer angeboten, egal wie viele Sterne.",
-  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "Um 10:00 am Morgen nach einer Show fragt eine E-Mail einen Käufer, der da war, wie es war, und vier Tage später folgt eine Erinnerung, wenn keine Bewertung kam. Nur Bestellungen mit Preis, auf der Website gekauft, und Bestellungen, die die Kasse für einen informierten Käufer angelegt hat. Wer abgelehnt hat, wird nicht gefragt."
+  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "Um 10:00 am Morgen nach einer Show fragt eine E-Mail einen Käufer, der da war, wie es war, und vier Tage später folgt eine Erinnerung, wenn keine Bewertung kam. Nur Bestellungen mit Preis, auf der Website gekauft, und Bestellungen, die die Kasse für einen informierten Käufer angelegt hat. Wer abgelehnt hat, wird nicht gefragt.",
+  "a-review-request": "Eine Bewertungsanfrage",
+  "a-review-reminder": "Eine Bewertungserinnerung"
 }

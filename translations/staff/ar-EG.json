@@ -1061,7 +1061,7 @@
   "go-to-the-settings": "الانتقال إلى الإعدادات",
   "the-site-shows-no-reviews-so-none-can-be-published-you-can-still": "الموقع لا يعرض أي تقييمات، لذا لا يمكن نشر أي منها. لا يزال بإمكانك قراءتها والرد عليها.",
   "forms-surveys-keeps-no-reviews-for-this-app-attach-it-in": "لا تحفظ النماذج والاستبيانات أي تقييمات لهذا التطبيق. اربطها في Adminium لتطلب التقييمات من المشترين.",
-  "n-star-out-of-5-n-stars-out-of-5": "لا نجوم من 5|نجمة واحدة من 5|نجمتان من 5|{n} نجوم من 5|{n} نجمة من 5|{n} نجمة من 5",
+  "rating-n-of-five-counted": "لا نجوم من 5|نجمة واحدة من 5|نجمتان من 5|{n} نجوم من 5|{n} نجمة من 5|{n} نجمة من 5",
   "hidden-reason": "مخفي · {reason}",
   "sent-while-the-site-showed-no-reviews-it-stays-with-you-and-cant": "أُرسل حين كان الموقع لا يعرض التقييمات: يبقى لديك ولا يمكن نشره.",
   "reply-from-venue": "رد من {venue}",
@@ -1086,5 +1086,7 @@
   "the-venues-page-on-a-review-site-optional": "صفحة المكان على موقع تقييمات (اختياري)",
   "type-an-address-that-starts-with-https": "اكتب عنوانًا يبدأ بـ https://.",
   "after-sending-a-review-every-buyer-is-offered-it-whatever-their": "بعد إرسال التقييم تُعرض على كل مشترٍ، مهما كانت نجومه.",
-  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "في الساعة 10:00 صباح اليوم التالي للعرض، تسأل رسالة واحدة المشتري الذي حضر عن تجربته، ويتبعها تذكير بعد أربعة أيام إن لم يصل تقييم. فقط الطلبات المدفوعة من الموقع، والطلبات التي أنشأها شباك التذاكر لمشترٍ أُبلغ. لا يُسأل من رفض."
+  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "في الساعة 10:00 صباح اليوم التالي للعرض، تسأل رسالة واحدة المشتري الذي حضر عن تجربته، ويتبعها تذكير بعد أربعة أيام إن لم يصل تقييم. فقط الطلبات المدفوعة من الموقع، والطلبات التي أنشأها شباك التذاكر لمشترٍ أُبلغ. لا يُسأل من رفض.",
+  "a-review-request": "طلب تقييم",
+  "a-review-reminder": "تذكير بالتقييم"
 }

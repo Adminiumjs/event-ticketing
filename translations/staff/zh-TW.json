@@ -1061,7 +1061,7 @@
   "go-to-the-settings": "前往設定",
   "the-site-shows-no-reviews-so-none-can-be-published-you-can-still": "網站不顯示評價，因此無法發布。您仍可閱讀並回覆。",
   "forms-surveys-keeps-no-reviews-for-this-app-attach-it-in": "表單與調查未為此應用保存任何評價。請在 Adminium 中附加它，以邀請購票者評價。",
-  "n-star-out-of-5-n-stars-out-of-5": "{n} 星（滿分 5 星）",
+  "rating-n-of-five-counted": "{n} 星（滿分 5 星）",
   "hidden-reason": "已隱藏 · {reason}",
   "sent-while-the-site-showed-no-reviews-it-stays-with-you-and-cant": "在網站不顯示評價時送出：僅保留給您，無法發布。",
   "reply-from-venue": "{venue} 的回覆",
@@ -1086,5 +1086,7 @@
   "the-venues-page-on-a-review-site-optional": "場館在評價網站上的頁面（選填）",
   "type-an-address-that-starts-with-https": "請輸入以 https:// 開頭的地址。",
   "after-sending-a-review-every-buyer-is-offered-it-whatever-their": "送出評價後，無論星級如何，都會向每位購票者提供此頁面。",
-  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "演出隔天上午 10:00，一封郵件詢問到場的購票者體驗如何；若未收到評價，四天後再提醒一次。僅限在網站上購買的付費訂單，以及售票處為已告知的購票者所建的訂單。已拒絕的人不會被詢問。"
+  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "演出隔天上午 10:00，一封郵件詢問到場的購票者體驗如何；若未收到評價，四天後再提醒一次。僅限在網站上購買的付費訂單，以及售票處為已告知的購票者所建的訂單。已拒絕的人不會被詢問。",
+  "a-review-request": "評價邀請",
+  "a-review-reminder": "評價提醒"
 }

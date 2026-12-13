@@ -1061,7 +1061,7 @@
   "go-to-the-settings": "Přejít do nastavení",
   "the-site-shows-no-reviews-so-none-can-be-published-you-can-still": "Web nezobrazuje žádné recenze, takže nelze žádnou zveřejnit. Můžete je ale číst a odpovídat na ně.",
   "forms-surveys-keeps-no-reviews-for-this-app-attach-it-in": "Formuláře a průzkumy pro tuto aplikaci neuchovávají žádné recenze. Připojte je v Adminiu, abyste mohli žádat kupující o recenze.",
-  "n-star-out-of-5-n-stars-out-of-5": "{n} hvězdička z 5|{n} hvězdičky z 5|{n} hvězdičky z 5|{n} hvězdiček z 5",
+  "rating-n-of-five-counted": "{n} hvězdička z 5|{n} hvězdičky z 5|{n} hvězdičky z 5|{n} hvězdiček z 5",
   "hidden-reason": "Skryto · {reason}",
   "sent-while-the-site-showed-no-reviews-it-stays-with-you-and-cant": "Odesláno, když web nezobrazoval recenze: zůstává u vás a nelze ji zveřejnit.",
   "reply-from-venue": "Odpověď od {venue}",
@@ -1086,5 +1086,7 @@
   "the-venues-page-on-a-review-site-optional": "Stránka podniku na webu s recenzemi (nepovinné)",
   "type-an-address-that-starts-with-https": "Zadejte adresu začínající https://.",
   "after-sending-a-review-every-buyer-is-offered-it-whatever-their": "Po odeslání recenze se nabídne každému kupujícímu bez ohledu na hvězdičky.",
-  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "V 10:00 ráno po akci se jeden e-mail zeptá kupujícího, který přišel, jaké to bylo, a čtyři dny nato přijde připomínka, pokud recenze nepřišla. Jen placené objednávky z webu a objednávky, které pokladna udělala pro informovaného kupujícího. Kdo odmítl, toho se neptáme."
+  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "V 10:00 ráno po akci se jeden e-mail zeptá kupujícího, který přišel, jaké to bylo, a čtyři dny nato přijde připomínka, pokud recenze nepřišla. Jen placené objednávky z webu a objednávky, které pokladna udělala pro informovaného kupujícího. Kdo odmítl, toho se neptáme.",
+  "a-review-request": "Žádost o recenzi",
+  "a-review-reminder": "Připomínka recenze"
 }

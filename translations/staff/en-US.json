@@ -1061,7 +1061,7 @@
   "go-to-the-settings": "Go to the settings",
   "the-site-shows-no-reviews-so-none-can-be-published-you-can-still": "The site shows no reviews, so none can be published. You can still read them and reply.",
   "forms-surveys-keeps-no-reviews-for-this-app-attach-it-in": "Forms & surveys keeps no reviews for this app. Attach it in Adminium to ask buyers for reviews.",
-  "n-star-out-of-5-n-stars-out-of-5": "{n} star out of 5|{n} stars out of 5",
+  "rating-n-of-five-counted": "{n} star out of 5|{n} stars out of 5",
   "hidden-reason": "Hidden · {reason}",
   "sent-while-the-site-showed-no-reviews-it-stays-with-you-and-cant": "Sent while the site showed no reviews: it stays with you and can't be published.",
   "reply-from-venue": "Reply from {venue}",
@@ -1086,5 +1086,7 @@
   "the-venues-page-on-a-review-site-optional": "The venue's page on a review site (optional)",
   "type-an-address-that-starts-with-https": "Type an address that starts with https://.",
   "after-sending-a-review-every-buyer-is-offered-it-whatever-their": "After sending a review, every buyer is offered it, whatever their stars.",
-  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "At 10:00 the morning after a show, one e-mail asks a buyer who came how it was, and one reminder follows four days later if no review came. Only orders with a price, bought on the site, and orders the box office made for a buyer who was told. Nobody who said no is asked."
+  "at-10-00-the-morning-after-a-show-one-e-mail-asks-a-buyer-who": "At 10:00 the morning after a show, one e-mail asks a buyer who came how it was, and one reminder follows four days later if no review came. Only orders with a price, bought on the site, and orders the box office made for a buyer who was told. Nobody who said no is asked.",
+  "a-review-request": "A review request",
+  "a-review-reminder": "A review reminder"
 }

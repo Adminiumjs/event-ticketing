@@ -431,7 +431,7 @@
   "dont-ask-me-to-review-this-order": "Nežádejte mě o recenzi této objednávky",
   "n-review-n-reviews": "{n} recenze|{n} recenze|{n} recenze|{n} recenzí",
   "see-the-review-see-all-n-reviews": "Zobrazit recenzi|Zobrazit všechny {n} recenze|Zobrazit všech {n} recenze|Zobrazit všech {n} recenzí",
-  "n-out-of-5-stars": "{n} z 5 hvězdiček",
+  "rating-n-of-five": "{n} z 5 hvězdiček",
   "n-star-n-stars": "{n} hvězdička|{n} hvězdičky|{n} hvězdičky|{n} hvězdiček",
   "stars": "Hvězdičky",
   "all-stars": "Všechny hvězdičky",

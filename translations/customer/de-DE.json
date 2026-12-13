@@ -431,7 +431,7 @@
   "dont-ask-me-to-review-this-order": "Bitten Sie mich nicht um eine Bewertung dieser Bestellung",
   "n-review-n-reviews": "{n} Bewertung|{n} Bewertungen",
   "see-the-review-see-all-n-reviews": "Bewertung ansehen|Alle {n} Bewertungen ansehen",
-  "n-out-of-5-stars": "{n} von 5 Sternen",
+  "rating-n-of-five": "{n} von 5 Sternen",
   "n-star-n-stars": "{n} Stern|{n} Sterne",
   "stars": "Sterne",
   "all-stars": "Alle Sterne",

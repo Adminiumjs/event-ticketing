@@ -853,10 +853,15 @@ export function resolveSample(bundle: SampleBundleRows, options: ResolveOptions)
  * total, so the rules run again until nothing moves (a handful of passes).
  */
 /**
- * `followOnly`: a copy is kept in step with the row it copies only where it follows that row (`copy.follow`), as
- * Adminium keeps it; any other copy keeps what it took when its own row was written (the demo's engine writes those).
- * Without it (a sample being added), every copy is taken from the rows as they are.
+ * `followOnly`: a copy of a column Adminium works out on its row (a formula, a rollup: an order's "came", whether it
+ * may be asked for a review) is kept in step only where it follows that row (`copy.follow`), as Adminium keeps it; it
+ * keeps what it took when its own row was written (the demo's engine takes it there). A check-in keeps whether its
+ * order had come when it was scanned. Other copies are taken from the rows as they are, as before. Without it (a
+ * sample being added), every copy is taken from the rows as they are.
  */
+/** The columns Adminium works out on their own row, by `table.column`. */
+const worked = new Set([...RULES.formulas, ...RULES.rollups].map((r) => `${r.table}.${r.column}`));
+
 export function settle(out: ResolvedSample, options: Pick<ResolveOptions, "currency"> & { followOnly?: boolean }): void {
   const order = [...Object.keys(COLUMNS)];
   /** Each table's rows by id: a copy finds its source without scanning. */
@@ -881,7 +886,7 @@ export function settle(out: ResolvedSample, options: Pick<ResolveOptions, "curre
       for (const row of rows) {
         for (const copy of RULES.copies) {
           if (copy.table !== table || !copy.always || row[copy.via] === null || row[copy.via] === undefined) continue;
-          if (options.followOnly === true && copy.follow !== true) continue;
+          if (options.followOnly === true && copy.follow !== true && worked.has(`${copy.parent}.${copy.from}`)) continue;
           const source = byId(copy.parent).get(row[copy.via]);
           if (source !== undefined) put(row, copy.column, source[copy.from]);
         }

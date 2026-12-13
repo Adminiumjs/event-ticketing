@@ -467,6 +467,8 @@ export function mailWord(kind: string): string {
     "friend-returned": tr("The ticket handed back"),
     "on-sale": tr("On sale now"),
     "on-sale-presale": tr("On sale now"),
+    "review-request": tr("A review request"),
+    "review-reminder": tr("A review reminder"),
   };
   return words[kind] ?? tr("An email");
 }

@@ -431,7 +431,7 @@
   "dont-ask-me-to-review-this-order": "不要請我評價這筆訂單",
   "n-review-n-reviews": "{n} 則評價",
   "see-the-review-see-all-n-reviews": "查看全部 {n} 則評價",
-  "n-out-of-5-stars": "{n} 星（滿分 5 星）",
+  "rating-n-of-five": "{n} 星（滿分 5 星）",
   "n-star-n-stars": "{n} 星",
   "stars": "星級",
   "all-stars": "全部星級",

@@ -97,7 +97,7 @@ const WORKED_OUT: Record<string, (row: Record<string, string | null>, column: st
   no_withdrawal: (row, c) => row[c] === null || (Number(row[c]) === 1 && Number(row["total"] ?? 0) > 0),
   // 0.2.8's EU switch: left unsaid, the EU's parts show (worked out on the settings row's next write, empty until then).
   eu_on: (row, c) => row[c] === null || Number(row[c]) === 1,
-  // Plan 91's review requests: no order from before was made with asking started, so none may be asked, none came
+  // The review requests: no order from before was made with asking started, so none may be asked, none came
   // in a spell that asks, and no check-in opens the asking; the buyer's no and the desk's tick are unsaid; the venue
   // asks nobody and shows reviews, so the e-mails' "alike" mark is empty. What came is counted from the scans.
   review_may: (row, c) => row[c] === null || Number(row[c]) === 0,
