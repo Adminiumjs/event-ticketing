@@ -5,18 +5,22 @@
  * July. Orders bought through the audience's own door for tonight's Neon Circuit (paid at the door), others made by
  * the box office; at 19:58 the door takes the money and scans them. Then:
  *
- *   - the sample adds no review and asks no sample order; a new install asks nobody (the settings row is the owner's)
- *     and shows reviews; while it asks nobody, a scan queues nothing;
+ *   - the sample adds no review and asks no sample order; a new install's first settings row (the app's seed) asks
+ *     buyers, shows reviews and publishes at once, holding flagged ones, and the sample fills in only what the seed
+ *     left empty; while the venue asks nobody, a scan queues nothing;
  *   - asking, the first scan of an order bought on the site queues the request at 10:00 the morning after the show
  *     and the reminder four days on; its second ticket scanned queues nothing more;
  *   - none for an order whose box said no (its yes/no read as such on every engine); none for a free order; none for
  *     a box-office order without the "told them" tick; a box-office order for a known buyer with it is asked; the box
  *     office cannot tick it afterwards;
  *   - a scan undone drops both; scanned again, the order is asked again, once;
- *   - at the request's hour the e-mail goes with its stars, the "alike" line, the venue's address and, as a stand
- *     makes no stop link, the line to write instead; its link names the show, refuses a review with an address in it,
- *     takes one review into Forms & surveys, waiting, stamps the order, and refuses a second;
- *   - the box office manager publishes it through the app's own door, and the site reads it and the totals;
+ *   - at the request's hour, on a public https address (Adminium sends no review mail it cannot give a stop link), the
+ *     e-mail goes with its stars, the "alike" line, the venue's address and the stop link; its link names the show,
+ *     refuses a review with an address in it, takes one review into Forms & surveys, published at once (the reply
+ *     says so), stamps the order, and refuses a second; the site reads it and the totals;
+ *   - one with a phone number in it waits, and the box office manager reads why; she may not delete it, Adminium's
+ *     admin deletes it with a reason; while the site shows no reviews the site's read is refused, Publish is refused,
+ *     and a review sent then stays with the venue, and says so;
  *   - once the order is reviewed, the reminder is never sent.
  *
  * It runs with `ADMINIUM_CONTRACT=1` where a built Adminium and a built add-ons checkout (with Forms & surveys) are,
@@ -239,7 +243,18 @@ describe.skipIf(why !== null)(`the review e-mail on a built Adminium${why === nu
       }, 120_000);
 
       const made: Record<string, Row> = {};
-      it("starts asking nobody and showing reviews; takes each order's yes/no as one on every engine", async () => {
+      it("starts from the seed: asking, showing, publishing at once and holding flagged ones; the sample filled the rest", async () => {
+        const all = await rows("settings");
+        expect(all).toHaveLength(1);
+        const s = all[0]!;
+        expect([yes(s["reviews_on"]), yes(s["reviews_public"]), s["reviews_public_since"] ?? null, s["reviews_publish"], yes(s["reviews_publish_asked"])]).toEqual([true, true, null, "hold", true]);
+        // What the owner types, the sample's (the seed holds none of it).
+        expect([s["venue_name"], typeof s["address"], typeof s["contact_email"]]).toEqual(["Waveform", "string", "string"]);
+        // The rest of this case starts where an updated venue starts: asking nobody until a manager turns it on.
+        ok(await staff.patch(`${data("settings")}/${String(s.id)}`, { values: { reviews_on: false } }));
+      }, 60_000);
+
+      it("takes each order's yes/no as one on every engine", async () => {
         const s = await settings();
         expect([no(s["reviews_on"]), yes(s["reviews_public"]), s["reviews_public_since"] ?? null]).toEqual([true, true, null]);
         made["ada"] = await online("Ada");
@@ -358,44 +373,62 @@ describe.skipIf(why !== null)(`the review e-mail on a built Adminium${why === nu
       }, 300_000);
 
       let token = "";
-      it("sends the request at its hour, with its stars, the alike line, the address and the line to write instead; its link names the show", async () => {
+      /** The review link of each request sent at the hour, by the buyer's address. */
+      const tokens = new Map<string, string>();
+      const tokenOf = (html: string) => /\/review#([A-Za-z0-9_.-]{40,})/.exec(html)?.[1] ?? "";
+      it("sends the request at its hour, with its stars, the alike line, the address and the stop link; its link names the show", async () => {
         const before = (await inbox()).length;
-        await moveClock(tenAfter(asked["ends_at"], 1) + 60_000);
+        // Adminium sends a review mail only with a stop link, and makes one only on a public https address, as a live
+        // venue's is; the stand's own address comes back once the requests are out.
+        ok(await staff.put("/api/v1/settings/email", { publicOrigin: "https://tickets.waveform-venue.dev" }));
         const subject = EMAIL_EN["review-request"].subject.replace("{{order.event.name}}", "Neon Circuit");
-        const mail = await until(async () => (await inbox()).slice(before).find((m) => m.to.includes(address("bea")) && m.subject === subject), "the review request to Bea", 180_000);
+        let mail: Awaited<ReturnType<typeof inbox>>[number];
+        try {
+          await moveClock(tenAfter(asked["ends_at"], 1) + 60_000);
+          mail = await until(async () => (await inbox()).slice(before).find((m) => m.to.includes(address("bea")) && m.subject === subject), "the review request to Bea", 180_000);
+          // Dee's (asked again after the undone scan) and the box office's order for Ada go at the same hour.
+          for (const who of ["dee", "ada"]) {
+            const theirs = await until(async () => (await inbox()).slice(before).find((m) => m.to.includes(address(who)) && m.subject === subject), `the review request to ${who}`, 180_000);
+            tokens.set(who, tokenOf(theirs.html));
+          }
+        } finally {
+          ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
+        }
         const words = flat(mail.text);
         expect(words).toContain(String(asked["number"]));
         expect(words).toContain(EMAIL_EN.review.alike);
-        // A stand's only address is http://127.0.0.1, so Adminium makes no stop link: the mail says no the other way,
-        // by the venue's address (the stop link itself: src/manifest/reviews.test.ts).
-        expect(words).not.toContain(EMAIL_EN.review.stop);
-        expect(words).toContain(EMAIL_EN.review.noStop.replace("{{practice.contact_email}}", VENUE_EMAIL));
+        // The stop link, and never the line to write instead: a mail that could carry none is not sent at all.
+        expect(words).toContain(EMAIL_EN.review.stop);
+        expect(words).not.toContain(EMAIL_EN.review.noStop.replace("{{practice.contact_email}}", VENUE_EMAIL));
         for (const star of [1, 2, 3, 4, 5]) expect(mail.html).toContain(`star=${String(star)}`);
-        token = /\/review#([A-Za-z0-9_.-]{40,})/.exec(mail.html)?.[1] ?? "";
+        token = tokenOf(mail.html);
         expect(token, mail.html.slice(0, 2000)).not.toBe("");
+        expect([...tokens.values()].every((t) => t !== "" && t !== token)).toBe(true);
         const open = await (await audience()).readReviewLink(token);
         expect([open.open, open.reviewedAt, open.about]).toEqual([true, null, "Neon Circuit"]);
         expect((await reviewMails(asked.id)).find((m) => m["kind"] === "review-request")!["status"]).toBe("sent");
       }, 300_000);
 
-      it("refuses a review with an address in it, takes one, waiting, stamps the order, and refuses a second", async () => {
+      it("refuses a review with an address in it, takes one, published at once, stamps the order, and refuses a second", async () => {
+        // The venue asks again (the seed's mode stayed: publish at once, hold flagged ones).
+        expect((await settings())["reviews_publish"]).toBe("hold");
         const aud = await audience();
         expect(await refusal(() => aud.sendReviewLink(token, { stars: 5, title: null, body: "See https://neon.example for more." }))).toMatchObject({ code: "PUBLIC_WRITE_REJECTED" });
         expect(await rows("forms_reviews")).toEqual([]);
-        await aud.sendReviewLink(token, { stars: 4, title: "Loud and good", body: "Great sound from the balcony stairs." });
+        expect(await aud.sendReviewLink(token, { stars: 4, title: "Loud and good", body: "Great sound from the balcony stairs." })).toEqual({ state: "published" });
         const review = await until(async () => (await rows("forms_reviews")).find((r) => String(r["subject_key"]) === String(asked.id)), "the review in Forms", 30_000);
-        expect([review["state"], Number(review["stars"]), review["title"], review["about_name"], review["about_table"]]).toEqual(["waiting", 4, "Loud and good", "Neon Circuit", "events"]);
+        expect([review["state"], Number(review["stars"]), review["title"], review["about_name"], review["about_table"]]).toEqual(["published", 4, "Loud and good", "Neon Circuit", "events"]);
         expect((await row("orders", asked.id))["reviewed_at"]).not.toBeNull();
         expect((await refusal(() => aud.sendReviewLink(token, { stars: 1, title: null, body: null })))?.status).toBeGreaterThanOrEqual(400);
         expect((await aud.readReviewLink(token)).open).toBe(false);
         expect((await rows("forms_reviews")).filter((r) => String(r["subject_key"]) === String(asked.id))).toHaveLength(1);
       }, 120_000);
 
-      it("is published by the box office manager through the app's door, and the site reads it and the totals", async () => {
-        const manager = await staffPort(await person("box-office-manager", "priya"));
+      let manager: AdminiumStaff;
+      it("is on the site at once, with the totals; the box office manager reads it, and nobody else of the box office", async () => {
+        manager = await staffPort(await person("box-office-manager", "priya"));
         const all = (await manager.reviews())!;
-        expect(all.map((r) => r["title"])).toEqual(["Loud and good"]);
-        await manager.setReview(all[0]!.id, { state: "published" });
+        expect(all.map((r) => [r["title"], r["state"]])).toEqual([["Loud and good", "published"]]);
         const clerk = await staffPort(await person("box-office", "ana"));
         expect(await clerk.reviews()).toBeNull();
         const source = (await audience()).reviewSource();
@@ -404,6 +437,42 @@ describe.skipIf(why !== null)(`the review e-mail on a built Adminium${why === nu
         expect([totals.count, totals.sum]).toEqual([1, 4]);
         const page = await source.page({ about: null, stars: null, offset: 0, limit: 10, after: null });
         expect(page.list.map((r) => [r.stars, r.title, r.name])).toEqual([[4, "Loud and good", "Bea"]]);
+      }, 120_000);
+
+      let flagged: Row;
+      it("holds one with a phone number for the manager, says why; only Adminium's admin deletes it, with a reason", async () => {
+        const aud = await audience();
+        expect(await aud.sendReviewLink(tokens.get("dee")!, { stars: 2, title: null, body: "Spare ticket for Friday? Text me on 0412 555 019." })).toEqual({ state: "waiting" });
+        flagged = await until(async () => (await rows("forms_reviews")).find((r) => String(r["subject_key"]) === String(made["dee"]!.id)), "Dee's review in Forms", 30_000);
+        expect(flagged["state"]).toBe("waiting");
+        const holds = await manager.reviewHolds([flagged.id]);
+        expect(holds.get(String(flagged.id)), JSON.stringify([...holds])).toMatchObject({ reasons: ["phone"], held: true, mode: "hold" });
+        // The manager may publish or hide it, never delete it: that is Adminium's Super Admin's and Admin's.
+        expect(await refusal(() => manager.deleteReview(flagged.id, "looks-fake"))).toMatchObject({ status: 403 });
+        const admin = await staffPort(ADMIN);
+        await admin.deleteReview(flagged.id, "names-someone");
+        expect((await rows("forms_reviews")).map((r) => String(r["subject_key"]))).toEqual([String(asked.id)]);
+        // The order stays reviewed: its link takes no second review.
+        expect((await aud.readReviewLink(tokens.get("dee")!)).open).toBe(false);
+      }, 120_000);
+
+      it("while the site shows no reviews: the site reads none, a review sent then stays with the venue, Publish is refused", async () => {
+        const s = await settings();
+        ok(await staff.patch(`${data("settings")}/${String(s.id)}`, { values: { reviews_public: false } }));
+        try {
+          const aud = await audience();
+          const source = aud.reviewSource();
+          // Bea's review is published, yet Adminium serves the site none of it, nor its stars.
+          expect((await source.page({ about: null, stars: null, offset: 0, limit: 10, after: null })).list).toEqual([]);
+          expect(await source.totals(String((await neon()).show.id))).toBeNull();
+          expect(await aud.sendReviewLink(tokens.get("ada")!, { stars: 5, title: "Best night", body: "The sound was perfect." })).toEqual({ state: "waiting" });
+          const kept = await until(async () => (await rows("forms_reviews")).find((r) => r["title"] === "Best night"), "Ada's review in Forms", 30_000);
+          expect((await manager.reviewHolds([kept.id])).get(String(kept.id))).toMatchObject({ private: "site-off" });
+          expect(await refusal(() => manager.setReview(kept.id, { state: "published" }))).toMatchObject({ status: expect.any(Number) });
+          expect((await row("forms_reviews", kept.id))["state"]).toBe("waiting");
+        } finally {
+          ok(await staff.patch(`${data("settings")}/${String(s.id)}`, { values: { reviews_public: true } }));
+        }
       }, 120_000);
 
       it("never sends the reminder once the order is reviewed", async () => {

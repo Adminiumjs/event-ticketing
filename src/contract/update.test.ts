@@ -118,7 +118,15 @@ const WORKED_OUT: Record<string, (row: Record<string, string | null>, column: st
   no_review_request: (row, c) => row[c] === null || !yes(row[c]),
   reviews_on: (row, c) => row[c] === null || !yes(row[c]),
   reviews_public: (row, c) => row[c] === null || yes(row[c]),
+  // How a new review goes out: an updated venue checks each one first, and was never asked about the change.
+  reviews_publish: (row, c) => row[c] === null || row[c] === "check",
+  reviews_publish_asked: (row, c) => row[c] === null || !yes(row[c]),
 };
+/**
+ * The settings the owner types may be empty from 0.2.14 (a new install's first row holds none of them): the update
+ * loosens them, and nothing else is declared again.
+ */
+const LOOSENED: string[] = ["settings.address", "settings.contact_email", "settings.venue_name"];
 const NEW_COLUMNS: Record<string, string[]> = {
   customers: ["language"],
   events: ["training"],
@@ -140,8 +148,9 @@ const NEW_COLUMNS: Record<string, string[]> = {
   // 0.2.8's own look on the site: the logo, the line under the name and the accent pair (all empty: the site's own).
   // And the EU switch, the owner's yes or no and what Adminium works out of it (both empty: unsaid). And the owner's
   // theme over the skin, the Skin pane's (all empty: the skin's own).
-  // And the review settings: asking, showing, since when, the venue's page elsewhere and the e-mails' mark.
-  settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "review_link", "reviews_on", "reviews_public", "reviews_public_since", "reviews_shown", "sells_eu", "skin", "tagline", ...THEME_SETTINGS.map((c) => c.ref)].sort(),
+  // And the review settings: asking, showing, since when, the venue's page elsewhere and the e-mails' mark; and how a
+  // new review goes out, with whether the owner was asked.
+  settings: ["accent", "accent_dark", "auto_refund", "eu_on", "logo", "review_link", "reviews_on", "reviews_public", "reviews_public_since", "reviews_publish", "reviews_publish_asked", "reviews_shown", "sells_eu", "skin", "tagline", ...THEME_SETTINGS.map((c) => c.ref)].sort(),
 };
 
 const yesNoColumns = (ref: string): string[] => (TABLES.find((t) => t.ref === ref)?.columns ?? []).filter((c) => c.type === "bool").map((c) => c.ref);
@@ -409,7 +418,9 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} venue to ${TO}${why 
           expect([ref, planned.edits.filter((e) => e.kind === "add-column").map((e) => e.column).sort()]).toEqual([ref, NEW_COLUMNS[ref] ?? []]);
           const widened = Object.fromEntries(planned.edits.filter((e) => e.kind === "enum-values").map((e) => [e.column, [...(e.values ?? [])].sort()]));
           expect([ref, widened]).toEqual([ref, NEW_VALUES[ref] ?? {}]);
-          expect([ref, planned.edits.filter((e) => e.kind !== "add-column" && e.kind !== "enum-values")]).toEqual([ref, []]);
+          expect([ref, planned.edits.filter((e) => e.kind !== "add-column" && e.kind !== "enum-values" && e.kind !== "drop-not-null")]).toEqual([ref, []]);
+          const loosened = planned.edits.filter((e) => e.kind === "drop-not-null").map((e) => `${ref}.${String(e.column)}`).sort();
+          expect([ref, loosened]).toEqual([ref, LOOSENED.filter((c) => c.startsWith(`${ref}.`))]);
         }
       }, 120_000);
 
@@ -481,7 +492,12 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} venue to ${TO}${why 
           }
         }
         console.info(`[redeclared, ${engine}] ${JSON.stringify(redeclared)}`);
-        expect(redeclared).toEqual([]);
+        // Only the loosened ones, each the same declaration without its NOT NULL.
+        expect(redeclared.map((r) => r.split(":")[0]!.slice(PREFIX.length)).sort()).toEqual(LOOSENED);
+        for (const r of redeclared) {
+          const [was, now] = r.slice(r.indexOf(": ") + 2).split(" → ") as [string, string];
+          expect([r, was.includes("NOT NULL"), now.includes("NOT NULL"), now.replace(/\s+/g, " ")]).toEqual([r, true, false, was.replace(" NOT NULL", "").replace(/\s+/g, " ")]);
+        }
         expect(Object.fromEntries(Object.entries(added).filter(([, list]) => list.length > 0))).toEqual(Object.fromEntries(Object.entries(NEW_COLUMNS).map(([ref, list]) => [`${PREFIX}${ref}`, list])));
         // And over HTTP: every row Adminium hands out is the one it handed out before, the carried yes apart.
         const nowHttp = await all();

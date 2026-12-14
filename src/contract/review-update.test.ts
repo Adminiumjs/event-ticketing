@@ -1,17 +1,20 @@
 /**
- * THE REVIEW REQUESTS' UPDATE CONTRACT: THE LAST RELEASE (0.2.12) UPDATED IN PLACE TO THE REVIEW REQUESTS.
+ * HOW A REVIEW GOES OUT, UPDATED IN PLACE: THE LAST RELEASE (0.2.13) UPDATED TO MODES, HOLDS AND DELETE.
  *
  * On SQLite, Postgres and MySQL, the released package (`CONTRACT_REVIEW_FROM_TARBALL`: the bytes from
- * downloads.adminium.dev, checked against RELEASES.json) installed with its sample at 16:30 on Tuesday 28 July.
- * Before the update, two orders bought for tonight through 0.2.12's own door. Then THIS build, staged one patch on as
- * its release will be, as an operator updates it with Forms & surveys ticked:
+ * downloads.adminium.dev, checked against RELEASES.json) installed with Forms & surveys ticked and its sample at 16:30
+ * on Tuesday 28 July, asking buyers. Two buyers for tonight through 0.2.13's own door, both scanned in; at 10:00 the
+ * next morning both are asked, and one sends a review through 0.2.13's page. Then THIS build, staged one patch on as
+ * its release will be, as an operator updates it:
  *
- *   - refused while the operator has not allowed the box office manager's hold on Forms & surveys' reviews
- *     (`roleTables`), and refused while they have not allowed the site's key to read the three review settings
- *     (`publicWider`); nothing moved by either;
- *   - allowed with both: nothing is queued for a row from before; the new settings read their defaults (asking
- *     nobody, showing reviews, shown since never); no order from before may be asked;
- *   - with asking on, an order from before scanned at the door is never asked; one bought after the update is.
+ *   - refused while the operator has not allowed the site's key to read how a review goes out (`publicWider`),
+ *     nothing moved;
+ *   - allowed: no seed is written (the settings row is the venue's), every review still waits to be checked first
+ *     (`reviews_publish` "check", never asked, so the Reviews pane offers the change once), asking stays on, the
+ *     venue's name, address and contact e-mail may now be empty and keep what they held, and the review from before
+ *     is untouched;
+ *   - a review sent after the update waits, as the reply says; the venue's answer to the note is kept; the review from
+ *     before is published as ever.
  *
  * It runs where the plain contract runs, with the released package; `ADMINIUM_REQUIRE_CONTRACT=1` makes a missing one
  * a failure. Its servers take ports from `CONTRACT_PORT_BASE` + 60.
@@ -25,7 +28,8 @@ import { AdminiumStaff } from "../data/adminiumStaff.ts";
 import { createSessionTransport } from "../data/sessionSource.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
 import type { StaffConfig } from "../staffConnection.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, releasedBundle, until, type Engine, type Server } from "./harness.ts";
+import { EMAIL_EN } from "../manifest/emails.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, rawTables, releasedBundle, until, type Engine, type Server } from "./harness.ts";
 
 type Row = Record<string, unknown> & { id: number };
 
@@ -38,11 +42,12 @@ const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 8670) + 60;
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
 const venueAt = (local: string) => Date.parse(`${local}:00-04:00`);
+const flat = (text: string) => text.replace(/[\s  ]+/g, " ").trim();
 const yes = (value: unknown) => [true, 1, "1", "true"].includes(value as never);
 const no = (value: unknown) => value === null || value === undefined || [false, 0, "0", "false"].includes(value as never);
 
 /** The last release, the one the update starts from. */
-const LAST = "0.2.12";
+const LAST = "0.2.13";
 
 /**
  * THIS build as the next release: once the release has set its version (past the last one), as it is; before that the
@@ -56,7 +61,7 @@ const NEXT = (() => {
   return { version, text: JSON.stringify({ ...manifest, version }) };
 })();
 
-describe.skipIf(why !== null)(`the last release updated to the review requests${why === null ? "" : ` — skipped: ${why}`}`, () => {
+describe.skipIf(why !== null)(`the last release updated to how a review goes out${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
     describe.skipIf(!available)(`on ${engine}`, () => {
       let server: Server;
@@ -83,7 +88,6 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
       };
       const row = async (ref: string, id: unknown) => ok(await staff.get<{ data: Row }>(`${data(ref)}/${String(id)}`)).data;
       const settings = async (): Promise<Row> => (await rows("settings"))[0]!;
-      const reviewMails = async (): Promise<Row[]> => (await rows("messages")).filter((m) => String(m["kind"]).startsWith("review-"));
       const audience = async () => {
         const served = ok(await new Caller(server.base).get<{ publishableKey: string; publicKeys: Record<string, string>; tables: Record<string, string> }>("/apps/events/customer/surface-config.json"));
         const originFetch = ((input: RequestInfo | URL, init?: RequestInit) => {
@@ -130,23 +134,35 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
         return port.checkIn(ticket.id, night.id, null);
       };
 
+      const database = `events_review_update_${engine}${SUFFIX}`;
+      const port = PORT_BASE + index * PORTS_PER_ENGINE;
+      const inbox = async () => (await (await fetch(`${server.sink}/messages`)).json()) as { to: string[]; subject: string; text: string; html: string }[];
+      const settingsCols = async () => (await rawTables(engine as Engine, port, database, "events_"))["events_settings"]!.columns;
+      const reviewsKept = async () => (await rows("forms_reviews")).map((r) => [String(r.id), r["state"], Number(r["stars"]), r["title"] ?? null, r["body"] ?? null, r["about_name"]]);
+
       let before: Row[] = [];
-      let tablesBefore: string[] = [];
-      let refusedWithout: { status: number; body: string }[] = [];
+      let settingsBefore: Row;
+      let reviewsBefore: unknown[] = [];
+      let columnsBefore: Record<string, string> = {};
+      let refusedWithout: { status: number; body: string } = { status: 0, body: "" };
+      const tokens = new Map<string, string>();
 
       beforeAll(async () => {
-        server = await boot(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, DEMO_START, { database: `events_review_update_${engine}${SUFFIX}` });
+        server = await boot(engine as Engine, port, DEMO_START, { database });
         staff = new Caller(server.base, { origin: server.base });
         await staff.signIn(ADMIN.email, ADMIN.password);
         connectionId = ok(await staff.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
         ok(await staff.patch(`/api/v1/connections/${connectionId}`, { timezone: DEMO_ZONE, currency: DEMO_CURRENCY }));
-        // The last release, its published bytes.
+        // The last release, its published bytes, with Forms & surveys ticked as its install suggests.
+        const forms = addOnBundle("forms");
+        const stagedAddOn = await staff.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(forms.integrity)}`, forms.buffer);
+        expect([200, 201], JSON.stringify(stagedAddOn.body).slice(0, 800)).toContain(stagedAddOn.status);
         const earlier = releasedBundle(FROM_PATH);
         from = earlier.version;
         ok(await staff.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(earlier.integrity)}`, earlier.buffer));
         const first = { key: earlier.key, version: earlier.version, connectionId };
         const plan0 = ok(await staff.post<{ plan: { installable: boolean; checksum: string } }>("/api/v1/apps/plan", first)).plan;
-        ok(await staff.post("/api/v1/apps/install", { ...first, planChecksum: plan0.checksum, addOns: [] }));
+        ok(await staff.post("/api/v1/apps/install", { ...first, planChecksum: plan0.checksum, addOns: [{ key: forms.key, version: forms.version }] }));
         await learn();
         ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
         ok(await staff.put("/api/v1/public-api", { enabled: true }));
@@ -162,14 +178,38 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
           throw new Error(`${String(error)}\nthe ${engine} server said:\n${server.log().slice(-6000)}`);
         });
         console.log(`[${engine}] the sample added in ${String(Math.round((Date.now() - sampled) / 1000))} s`);
-        // On the last release: two buyers for tonight.
+        // On the last release: asking on, two buyers for tonight, both in at the door.
+        const s0 = await settings();
+        ok(await staff.patch(`${data("settings")}/${String(s0.id)}`, { values: { reviews_on: true, contact_email: `boxoffice.${engine}@waveform-venue.dev` } }));
         before = [await online("Ada"), await online("Bo")];
-        tablesBefore = Object.keys(ids).sort();
+        await server.moveClock(venueAt("2026-07-28T19:58"));
+        staff = new Caller(server.base, { origin: server.base });
+        await staff.signIn(ADMIN.email, ADMIN.password);
+        for (const order of before) await scan(order.id);
+        // 10:00 the next morning, on a public https address (a review mail goes only with its stop link): both asked.
+        const sent = (await inbox()).length;
+        ok(await staff.put("/api/v1/settings/email", { publicOrigin: "https://tickets.waveform-venue.dev" }));
+        try {
+          await server.moveClock(venueAt("2026-07-29T10:01"));
+          staff = new Caller(server.base, { origin: server.base });
+          await staff.signIn(ADMIN.email, ADMIN.password);
+          const subject = EMAIL_EN["review-request"].subject.replace("{{order.event.name}}", "Neon Circuit");
+          for (const who of ["ada", "bo"]) {
+            const mail = await until(async () => (await inbox()).slice(sent).find((m) => m.to.includes(address(who)) && m.subject === subject), `the review request to ${who}`, 180_000);
+            expect(flat(mail.text)).toContain(EMAIL_EN.review.stop);
+            tokens.set(who, /\/review#([A-Za-z0-9_.-]{40,})/.exec(mail.html)?.[1] ?? "");
+          }
+        } finally {
+          ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
+        }
+        // Ada's review, through 0.2.13's page: it waits, as every review did.
+        await (await audience()).sendReviewLink(tokens.get("ada")!, { stars: 5, title: "Loud and good", body: "Great sound from the balcony stairs." });
+        await until(async () => ((await rows("forms_reviews")).length === 1 ? true : undefined), "Ada's review in Forms", 30_000);
+        settingsBefore = await settings();
+        reviewsBefore = await reviewsKept();
+        columnsBefore = await settingsCols();
 
-        // THIS build, as an operator updates it, Forms & surveys ticked.
-        const forms = addOnBundle("forms");
-        const stagedAddOn = await staff.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(forms.integrity)}`, forms.buffer);
-        expect([200, 201], JSON.stringify(stagedAddOn.body).slice(0, 800)).toContain(stagedAddOn.status);
+        // THIS build, as an operator updates it.
         const app = appBundle({ manifest: NEXT.text });
         const staged = await staff.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
         expect([200, 201], JSON.stringify(staged.body).slice(0, 800)).toContain(staged.status);
@@ -180,15 +220,13 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
             planChecksum: plan.checksum,
             publicAccess: true,
             roleGrants: true,
+            roleTables: true,
             addOns: [{ key: forms.key, version: forms.version }],
             ...allow,
           });
-        // Without the operator's word on the manager's hold on the reviews, then without it on the order's doors.
-        for (const allow of [{ publicWider: true }, { roleTables: true }] as Record<string, boolean>[]) {
-          const refused = await update(allow);
-          refusedWithout.push({ status: refused.status, body: JSON.stringify(refused.body).slice(0, 1500) });
-        }
-        const reply = await update({ publicWider: true, roleTables: true });
+        const refused = await update({});
+        refusedWithout = { status: refused.status, body: JSON.stringify(refused.body).slice(0, 1500) };
+        const reply = await update({ publicWider: true });
         expect(reply.status, JSON.stringify(reply.body).slice(0, 1500)).toBe(200);
         expect(JSON.stringify(reply.body.app.rules?.skipped ?? [])).toBe("[]");
         expect([reply.body.from, reply.body.to]).toEqual([from, NEXT.version]);
@@ -199,52 +237,50 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
         await server?.stop();
       });
 
-      it("is refused without the role-table allowance, and without the public widening, nothing moved by either", () => {
+      it("is refused without the public widening for how a review goes out, nothing moved", () => {
         expect(from).toBe(LAST);
-        const [noRoleTables, noWider] = refusedWithout;
-        expect([noRoleTables!.status, noRoleTables!.body]).toEqual([422, expect.stringContaining("ROLE_TABLES_WIDER")]);
-        expect(noRoleTables!.body).toContain("reviews");
-        expect([noWider!.status, noWider!.body]).toEqual([422, expect.stringContaining("PUBLIC_WIDER")]);
-        // The site's key comes to read the three review settings; the order's no rides the doors the key already had.
-        expect(noWider!.body).toContain("events_settings");
-        for (const column of ["reviews_on", "reviews_public", "review_link"]) expect(noWider!.body).toContain(column);
-        // Forms & surveys' tables came with the allowed update only.
-        expect(tablesBefore.filter((t) => t.startsWith("forms_"))).toEqual([]);
-        expect(Object.keys(ids)).toEqual(expect.arrayContaining(["forms_reviews", "forms_review_totals"]));
+        expect([refusedWithout.status, refusedWithout.body]).toEqual([422, expect.stringContaining("PUBLIC_WIDER")]);
+        expect(refusedWithout.body).toContain("events_settings");
+        expect(refusedWithout.body).toContain("reviews_publish");
       });
 
-      it("queues nothing for a row from before, reads the new settings' defaults, and may ask no order from before", async () => {
-        expect(await reviewMails()).toEqual([]);
-        expect(await rows("forms_reviews")).toEqual([]);
-        const s = await settings();
-        expect([no(s["reviews_on"]), yes(s["reviews_public"]), s["reviews_public_since"] ?? null, s["review_link"] ?? null]).toEqual([true, true, null, null]);
-        for (const was of before) {
-          const now = await row("orders", was.id);
-          expect([now["status"], now["made_via"] ?? null, now["review_ask_from"] ?? null, Number(now["review_may"] ?? 0), Number(now["review_ask"] ?? 0), no(now["no_review_request"]), no(now["told_reviews"])]).toEqual(["door", null, null, 0, 0, true, true]);
+      it("writes no seed: asking stays on, every review is still checked first, and the venue was never asked", async () => {
+        const all = await rows("settings");
+        expect(all).toHaveLength(1);
+        const s = all[0]!;
+        expect([String(s.id), yes(s["reviews_on"]), yes(s["reviews_public"]), s["reviews_publish"], no(s["reviews_publish_asked"])]).toEqual([String(settingsBefore.id), true, true, "check", true]);
+        expect([s["venue_name"], s["address"], s["contact_email"]]).toEqual([settingsBefore["venue_name"], settingsBefore["address"], settingsBefore["contact_email"]]);
+      });
+
+      it("lets the venue's name, address and contact e-mail be empty, and changes no other column", async () => {
+        const now = await settingsCols();
+        for (const column of ["venue_name", "address", "contact_email"]) {
+          expect([column, columnsBefore[column]!.includes("NOT NULL"), now[column]!.includes("NOT NULL")]).toEqual([column, true, false]);
         }
-        for (const o of await rows("orders")) expect(o["review_ask_from"] ?? null, String(o["number"])).toBeNull();
+        const others = Object.keys(columnsBefore).filter((c) => !["venue_name", "address", "contact_email"].includes(c));
+        expect(Object.fromEntries(others.map((c) => [c, now[c]]))).toEqual(Object.fromEntries(others.map((c) => [c, columnsBefore[c]])));
+        expect(Object.keys(now).filter((c) => !(c in columnsBefore)).sort()).toEqual(["reviews_publish", "reviews_publish_asked"]);
       });
 
-      it("with asking on, never asks an order from before scanned at the door; asks one bought after the update", async () => {
+      it("keeps the review from before as it was; one sent after waits, as the reply says; the note's answer is kept", async () => {
+        expect(await reviewsKept()).toEqual(reviewsBefore);
+        expect(await (await audience()).sendReviewLink(tokens.get("bo")!, { stars: 4, title: null, body: "Good night, long queue at the bar." })).toEqual({ state: "waiting" });
+        const box = await door();
+        const bo = await until(async () => (await rows("forms_reviews")).find((r) => r["body"] === "Good night, long queue at the bar."), "Bo's review in Forms", 30_000);
+        expect((await box.reviewHolds([bo.id])).get(String(bo.id))).toMatchObject({ mode: "check", held: false });
+        // The one note's answer: publish at once, holding flagged ones; never asked again.
         const s = await settings();
-        ok(await staff.patch(`${data("settings")}/${String(s.id)}`, { values: { reviews_on: true } }));
-        const after = await online("Cy");
-        expect([after["made_via"], Number(after["review_may"]), after["review_ask_from"] === null]).toEqual(["online", 1, false]);
-        await server.moveClock(venueAt("2026-07-28T19:58"));
-        staff = new Caller(server.base, { origin: server.base });
-        await staff.signIn(ADMIN.email, ADMIN.password);
-        const old = await scan(before[0]!.id);
-        expect(Number(old["opens"])).toBe(0);
-        const fresh = await scan(after.id);
-        expect(Number(fresh["opens"])).toBe(1);
-        const queued = await until(async () => {
-          const found = (await reviewMails()).filter((m) => String(m["order_id"]) === String(after.id));
-          return found.length === 2 ? found : undefined;
-        }, "the new order's review request and reminder", 60_000);
-        expect(queued.map((m) => m["kind"]).sort()).toEqual(["review-reminder", "review-request"]);
-        await new Promise((resolve) => setTimeout(resolve, 5_000));
-        expect((await reviewMails()).filter((m) => String(m["order_id"]) !== String(after.id))).toEqual([]);
-      }, 300_000);
+        ok(await staff.patch(`${data("settings")}/${String(s.id)}`, { values: { reviews_publish: "hold", reviews_publish_asked: true } }));
+        expect([(await settings())["reviews_publish"], yes((await settings())["reviews_publish_asked"])]).toEqual(["hold", true]);
+        // The review from before is published as ever, and the site reads it.
+        const ada = (await box.reviews())!.find((r) => r["title"] === "Loud and good")!;
+        await box.setReview(ada.id, { state: "published" });
+        const page = await until(async () => {
+          const got = await (await audience()).reviewSource().page({ about: null, stars: null, offset: 0, limit: 10, after: null });
+          return got.list.length > 0 ? got : undefined;
+        }, "the site to read Ada's review", 30_000);
+        expect(page.list.map((r) => [r.stars, r.title])).toEqual([[5, "Loud and good"]]);
+      }, 180_000);
     });
   });
 });

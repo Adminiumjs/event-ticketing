@@ -84,7 +84,7 @@ env:
   FROM_REF: v0.3.9
   LAST_VERSION: 0.2.7
   # The release the review requests update in place.
-  REVIEW_FROM_VERSION: 0.2.12
+  REVIEW_FROM_VERSION: 0.2.13
 
 jobs:
   contract:
