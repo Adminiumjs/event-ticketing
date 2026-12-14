@@ -202,6 +202,21 @@ Once installed, the box office and the door are served at
 `/apps/events/staff/` and the audience site at `/apps/events/customer/`. A
 venue can also give the audience site a domain of its own.
 
+**Moving from 0.2.12.** 0.2.13 can ask a buyer for a review after a show
+they came to (a ticket of their order scanned at the door): one e-mail at
+10:00 the morning after the show, and one reminder four days later if no
+review came. **Asking starts off, after an update and on a new install**: a
+box office manager turns it on in the box office, Reviews › "Ask buyers for
+a review". Forms & surveys keeps the reviews (a suggested add-on, ticked at
+the update). The update must be allowed, in the dashboard, the wider role
+tables (the box office manager reads and moderates Forms & surveys'
+`reviews` and reads `review_totals`) and the wider public columns (the
+site's key reads `reviews_on`, `reviews_public` and `review_link` of
+`events_settings`). Nothing is published unless a box office manager
+publishes it in the Reviews pane while "Show reviews on the site" is on. It
+needs Adminium 0.3.99 or later, and it updates a 0.2.12 install in place and
+keeps every row: no order or ticket from before the update is ever asked.
+
 **Moving from 0.2.11.** 0.2.12 needs Adminium 0.3.99 or later: update
 Adminium first, then the app. It changes no table.
 

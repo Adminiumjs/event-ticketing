@@ -41,12 +41,16 @@ const venueAt = (local: string) => Date.parse(`${local}:00-04:00`);
 const yes = (value: unknown) => [true, 1, "1", "true"].includes(value as never);
 const no = (value: unknown) => value === null || value === undefined || [false, 0, "0", "false"].includes(value as never);
 
+/** The last release, the one the update starts from. */
+const LAST = "0.2.12";
+
 /**
- * THIS build as the next release: the version it is released under is set at the release, so until then the
- * checkout still says the last one's. Staged one patch on, as the release will be.
+ * THIS build as the next release: once the release has set its version (past the last one), as it is; before that the
+ * checkout still says the last one's, so it is staged one patch on, as the release will be.
  */
 const NEXT = (() => {
   const manifest = JSON.parse(readFileSync(new URL("../../manifest.json", import.meta.url), "utf8")) as { version: string };
+  if (manifest.version !== LAST) return { version: manifest.version, text: JSON.stringify(manifest) };
   const [major, minor, patch] = manifest.version.split(".").map(Number) as [number, number, number];
   const version = `${String(major)}.${String(minor)}.${String(patch + 1)}`;
   return { version, text: JSON.stringify({ ...manifest, version }) };
@@ -196,7 +200,7 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
       });
 
       it("is refused without the role-table allowance, and without the public widening, nothing moved by either", () => {
-        expect(from).toBe("0.2.12");
+        expect(from).toBe(LAST);
         const [noRoleTables, noWider] = refusedWithout;
         expect([noRoleTables!.status, noRoleTables!.body]).toEqual([422, expect.stringContaining("ROLE_TABLES_WIDER")]);
         expect(noRoleTables!.body).toContain("reviews");

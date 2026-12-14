@@ -27,9 +27,10 @@ import { TABLES } from "./tables.ts";
  * "Pay now" press; keeps the venue's legal texts in Adminium per install (a version on each order, "Cancel a
  * contract" for a course); and lets the venue dress its audience site (built-in skins, the owner's theme over them, a
  * skin package, Landing pages inside the site and the customer surfaces' gate). 0.2.12 keeps its words where
- * Adminium lets the venue change them and offers the languages Adminium adds.
+ * Adminium lets the venue change them and offers the languages Adminium adds. 0.2.13 asks a buyer who came to a show
+ * for a review, with one reminder (off until a box office manager turns it on), and shows the published reviews.
  */
-export const VERSION = "0.2.12";
+export const VERSION = "0.2.13";
 
 /**
  * The Adminium release that first reads everything below: places counted by

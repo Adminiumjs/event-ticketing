@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.13 (December 2026)
+
+Review requests. It needs **Adminium 0.3.99 or later**, as 0.2.12 did. It updates a venue on 0.2.12 in place and keeps
+every row: orders, tickets, the venue's pages, its look and its words stay as they were, and no order from before the
+update is ever asked for a review.
+
+- **Asking a buyer who came.** The venue can ask a buyer for a review after a show they came to (a ticket of their
+  order scanned at the door), by e-mail: one at 10:00 the morning after the show ends, and one reminder four days
+  later only if no review came. Only orders with a price, bought on the site or made by the box office for a buyer it
+  told; an order at no charge is never asked. A check-in undone drops both e-mails; scanned again, it asks again
+  once.
+- **Asking starts off, after an update and on a new install.** A box office manager turns it on in the box office,
+  Reviews › "Ask buyers for a review".
+- **Saying no.** Each e-mail carries Adminium's link to stop review requests (or, where none can be made, the venue's
+  address to write to), and the purpose and the venue's postal address in its footer. Checkout says the venue will
+  ask, with the box "Don't ask me to review this order"; the box office's new order offers "Told them about review
+  e-mails" with the sentence to read out first.
+- **Forms & surveys keeps the reviews** (a suggested add-on, `^1.0.34`). A review e-mail's link opens the site's
+  "How was the show?" page for that one order; a second review of it is refused.
+- **Nothing is published unless a box office manager publishes it** in the box office's Reviews pane (publish, hide
+  with a reason, reply) while "Show reviews on the site" is on. The site then shows the venue's reviews at the end of
+  What's on, a show's own at the end of its page, and all of them at `/reviews` (skin contract 1.5). A review sent
+  while the switch was off is never published.
+- **What the update must be allowed in the dashboard:** the wider role tables (the box office manager reads and
+  moderates Forms & surveys' `reviews` and reads `review_totals`) and the wider public columns (the site's key reads
+  `reviews_on`, `reviews_public` and `review_link` of `events_settings`). It is refused without them, and nothing moves.
+
 ## 0.2.12 (December 2026)
 
 The app's words, open to change. It needs **Adminium 0.3.99 or later** (0.2.11 needed 0.3.98): update Adminium first.
