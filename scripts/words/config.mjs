@@ -2,9 +2,11 @@
 /**
  * THIS APP'S WORDS: WHERE THEY WERE, AND WHICH PART EACH GOES TO.
  *
- * `convert.mjs` reads this. The other scripts here are the same in every app;
- * an app that copies them writes its own of this file.
+ * `adminium-app words` (the kit's) reads this. The screens' sentences are read
+ * by this app's own reader (`sentence-keyed.mjs`); the manifest's labels are
+ * the folder's own now.
  */
+import * as sentenceKeyed from './sentence-keyed.mjs';
 
 export default {
   /** `|` plural forms, one per plural category of the language. */
@@ -12,7 +14,7 @@ export default {
 
   /**
    * The plural categories the app's own runtime wrote each language's `|` forms in before the folder (its
-   * `PLURAL_ORDER`): a word moves with every category given the form that runtime showed (`pipe.mjs`).
+   * `PLURAL_ORDER`): a word moves with every category given the form that runtime showed.
    */
   pluralOrder: {
     'en-US': ['one', 'other'],
@@ -33,6 +35,7 @@ export default {
    */
   screens: {
     layout: 'sentences',
+    read: sentenceKeyed.read,
     dir: 'src/i18n/strings/wave',
     scan: { module: 'src/i18n/sentences.ts', name: 'sentences' },
 
@@ -86,20 +89,6 @@ export default {
      * the folder's `locked` holds their ids.
      */
     locked: ['Email me about new shows at {venue}', 'Every email has a link to stop them.'],
-  },
-
-  /** The manifest's labels before the folder: modules keyed by the English label (layout `english-keyed`). */
-  manifest: {
-    layout: 'english-keyed',
-    modules: [
-      { file: 'src/manifest/words.ts', name: 'WORDS' },
-      { file: 'src/manifest/words-theme.ts', name: 'THEME_WORDS' },
-    ],
-    /**
-     * "people", the caption of tonight's guest-list tile on the overview, differs from the column label "People" only
-     * by case, which Adminium refuses as two keys: the caption is keyed by where it sits.
-     */
-    places: { people: 'part:tonight-guests' },
   },
 
   /** No review ledger: the app kept none before the folder, so there is no `translations/status/` to write. */

@@ -9,7 +9,7 @@ import type { Block, ContractSteps, Inline } from "@adminiumjs/legal-kit";
 import { VisitCountingLink, type VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 import { Fragment, type MouseEvent } from "react";
 
-import { surfaceBase } from "../urlSync.ts";
+import { surfaceBase } from "@adminiumjs/app-kit/url";
 import { Icon, st } from "./dom.tsx";
 
 /** A path under the site's mount as an address (a new tab, a copied link); `#` outside a browser. */

@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { buildDemoJson } from "../demo-emit.ts";
+import { buildDemoJson } from "@adminiumjs/app-kit/vite";
 import { boxOf } from "./app/box.ts";
 import { doorOf } from "./app/door.ts";
 import type { BoxScreen, Screen } from "./app/wave.ts";

@@ -33,7 +33,7 @@ import type { MouseEvent, ReactNode } from "react";
 
 import CONTRACT_JSON from "../../../public/skin-contract.json";
 import { tr } from "../../i18n/tr.ts";
-import { surfaceBase } from "../../urlSync.ts";
+import { surfaceBase } from "@adminiumjs/app-kit/url";
 import { Icon } from "../dom.tsx";
 import { useFollow, useValues } from "./context.ts";
 import { KIT_HOSTS } from "./hosts.tsx";

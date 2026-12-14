@@ -47,8 +47,8 @@
 #                  updated in place to this build, refused without the
 #                  operator's word on the role tables and the public widening.
 #   drift          the untranslated ledger, which fails when it no longer
-#                  matches the words (the validator is the published package,
-#                  pinned to the floor).
+#                  matches the words (the kit's `adminium-app untranslated`;
+#                  the validator is the published package, pinned to the floor).
 #   the builds     both hosted sides and the website's demo (`demo.json`).
 #
 # The contract runs as one job per database (`CONTRACT_ENGINES` picks the leg,
@@ -256,7 +256,7 @@ jobs:
       # `src/manifest-floor.test.ts` fails when the pin and `minAdminiumVersion` differ. The words ledger reads only
       # this repo, so no Adminium checkout is needed.
       - name: The copies of other repos' files
-        run: node scripts/untranslated.mjs --check
+        run: npm exec --no -- adminium-app untranslated --check
 
       - name: Types
         run: npx tsc -b

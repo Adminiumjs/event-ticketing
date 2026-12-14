@@ -24,7 +24,7 @@
  * the app's root and returns `{ keys: Map<sentence, ["file:line", …]> }`).
  * That list is also where each sentence is drawn, which decides its part:
  * drawn only in customer files `customer`, only in staff files `staff`, else
- * `shared` (`parts.mjs`'s `sideOf`, with the config's `sides`).
+ * `shared` (the kit's `sideOf`, with the config's `sides`).
  *
  * Before the folder: every language file's sentences must be ones the source
  * draws (a sentence a file has and no screen draws is an error, as is one
@@ -38,8 +38,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { ENGLISH, PARTS } from './folder.mjs';
-import { sideOf } from './parts.mjs';
+import { ENGLISH, PARTS, sideOf } from '@adminiumjs/app-kit/words';
 
 const SCREEN_PARTS = PARTS.filter((part) => part !== 'manifest');
 
@@ -146,12 +145,15 @@ function folderSentences(folder) {
 }
 
 /**
- * The screens' words as `{ words: { tag: { id: text } }, part: { id: part }, old, locked }`:
+ * The screens' words as `{ words: { tag: { id: text } }, part: { id: part }, old, locked, owns }`:
  * `old` is true when they were read from the old files (their `|` words still
  * in the old runtime's forms), false when from the folder. `locked` is the ids
- * of the sentences the config names in `locked`.
+ * of the sentences the config names in `locked`. Every screen word is a
+ * sentence's, so the layout owns every key: one no screen draws is dropped,
+ * never kept from the folder. The kit's `adminium-app words` calls it as the
+ * layout's reader (`config.mjs`).
  */
-export async function read(appDir, config, { folder = null } = {}) {
+export async function read(appDir, config, folder = null) {
   const where = await drawn(appDir, config.scan);
   const sentences = [...where.keys()];
   const files = readFiles(appDir, config.dir);
@@ -195,7 +197,7 @@ export async function read(appDir, config, { folder = null } = {}) {
     if (!(sentence in idOf)) throw new Error(`The locked sentence "${sentence}" is drawn by no screen.`);
     return idOf[sentence];
   });
-  return { words, part, old: files !== null, locked, idOf };
+  return { words, part, old: files !== null, locked, idOf, owns: () => true };
 }
 
 /** The folder's screen words turned back to sentences: `{ tag: { sentence: text } }`, the English included. */

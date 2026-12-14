@@ -10,7 +10,7 @@
  */
 import type { MouseEvent, ReactNode } from "react";
 
-import { surfaceBase } from "../../urlSync.ts";
+import { surfaceBase } from "@adminiumjs/app-kit/url";
 import { useFollow, useValues } from "./context.ts";
 import type { SlotProps, Target } from "./props.ts";
 

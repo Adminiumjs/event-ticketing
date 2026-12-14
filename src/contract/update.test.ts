@@ -47,7 +47,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
 import { TABLES, THEME_SETTINGS } from "../manifest/tables.ts";
-import { appBundle, boot, Caller, ENGINES, FROM_ADMINIUM, missing, ok, PORTS_PER_ENGINE, rawTables, releasedBundle, releasedMissing, until, type Engine, type RawTable, type Server } from "./harness.ts";
+import { appBundle, boot, Caller, ENGINES, FROM_ADMINIUM, missing, ok, PORTS_PER_ENGINE, rawTables, releasedBundle, releasedMissing, until, type Engine, type RawTable, type Server } from "../testing/contract-harness.ts";
 
 type Row = Record<string, unknown> & { id: number };
 type Timed = { from: string; to: string; at: { column: string; or?: { column: string }[]; plus?: { hours: { column: string } } } };

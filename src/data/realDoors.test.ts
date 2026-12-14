@@ -13,7 +13,7 @@ import { asApiError as audienceError, rowOf as audienceRow } from "./adminiumAud
 import manifest from "../../manifest.json" with { type: "json" };
 import { AdminiumStaff, BOOLS, filterOf, normalizeCode, RATE_PATIENCE_MS, rowOf, wallToIso, writeRateWait } from "./adminiumStaff.ts";
 import { offerPlan } from "./boxSteps.ts";
-import { SessionPortError, type SessionTransport } from "./sessionSource.ts";
+import { SessionPortError, type SessionTransport } from "@adminiumjs/app-kit/staff";
 import { yes, type Row } from "./wire.ts";
 import type { StaffConfig } from "../staffConnection.ts";
 

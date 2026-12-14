@@ -19,7 +19,7 @@ import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
 import { broadcastKind } from "./messageKinds.ts";
 import type { BoxOfficePort, DoorPort, EventChildren, ReviewChange, SkinPackage, StaffPayments, StaffPerson } from "./ports.ts";
 import { cancelShowOrders, offerPlan, recipientKey } from "./boxSteps.ts";
-import { SessionPortError, type CallOptions, type SessionTransport } from "./sessionSource.ts";
+import { SessionPortError, type CallOptions, type SessionTransport } from "@adminiumjs/app-kit/staff";
 import { deleteReview, readHolds, type RvHold, type RvReason } from "../reviews-module/index.ts";
 import type { StaffConfig } from "../staffConnection.ts";
 import { zoneOffsetMs } from "../lib/venueTime.ts";

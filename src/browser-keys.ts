@@ -16,7 +16,7 @@
  * found. The venue keeps its theme and language in the address and its own
  * state, never in the browser's storage.
  */
-import { instanceBase } from "./urlSync.ts";
+import { instanceBase } from "@adminiumjs/app-kit/url";
 
 /** Every name, as the bare mount and a mapped domain use it. */
 export const KEYS = {

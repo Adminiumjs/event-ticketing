@@ -49,10 +49,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { servedPage } from "../app/pages.ts";
 import { AdminiumStaff } from "../data/adminiumStaff.ts";
-import { createSessionTransport } from "../data/sessionSource.ts";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
 import type { StaffConfig } from "../staffConnection.ts";
-import { ADD_ONS_REPO, ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
+import { ADD_ONS_REPO, ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, type Engine, type Server } from "../testing/contract-harness.ts";
 
 type Row = Record<string, unknown>;
 type Who = "manager" | "box";

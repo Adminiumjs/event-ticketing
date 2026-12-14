@@ -36,7 +36,7 @@ import { HOSTILE_CSS, filterInBrowser } from "@adminiumjs/skin-kit/testing";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
-import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, skinBundle, until, type Bundle, type Engine, type Server } from "./harness.ts";
+import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, skinBundle, until, type Bundle, type Engine, type Server } from "../testing/contract-harness.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const built = existsSync(join(REPO, "dist-surface", "events", "customer", "skin-contract.json"));

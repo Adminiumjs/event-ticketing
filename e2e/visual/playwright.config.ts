@@ -56,7 +56,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium" }],
   webServer: {
-    command: `node e2e/visual/serve.mjs ${PORT}`,
+    command: `npm exec --no -- adminium-app serve-demo --base /demo/event-ticketing/app/ --port ${PORT}`,
     cwd: "../..",
     url: `http://127.0.0.1:${PORT}/demo/event-ticketing/app/`,
     reuseExistingServer: !process.env.CI,

@@ -38,7 +38,7 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
 
   // Each side loads only its own door: the branch not taken folds away, and its imports with it.
   if (HOSTED && SURFACE_SIDE === "staff") {
-    const [{ loadStaffConfig }, { createSessionTransport }, { AdminiumStaff }] = await Promise.all([import("../staffConnection.ts"), import("../data/sessionSource.ts"), import("../data/adminiumStaff.ts")]);
+    const [{ loadStaffConfig }, { createSessionTransport }, { AdminiumStaff }] = await Promise.all([import("../staffConnection.ts"), import("@adminiumjs/app-kit/staff"), import("../data/adminiumStaff.ts")]);
     const staff = await loadStaffConfig();
     if (staff === null) {
       fail("This Adminium did not answer the box office's configuration. It may be older than this app, or the app is not installed.", "NO_BACKEND");
@@ -58,7 +58,7 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
     const port = new AdminiumStaff(transport, staff);
     app = new WaveApp({ boxOffice: port, door: port }, "box", { lang: readerLang(), theme });
   } else {
-    const [{ resolveSurfaceConfig }, { loadAttachedAddOns }, { AdminiumAudience }] = await Promise.all([import("../publicConfig.ts"), import("../staffConnection.ts"), import("../data/adminiumAudience.ts")]);
+    const [{ resolveSurfaceConfig }, { loadAttachedAddOns }, { AdminiumAudience }] = await Promise.all([import("../publicConfig.ts"), import("../attachedAddOns.ts"), import("../data/adminiumAudience.ts")]);
     const served = await resolveSurfaceConfig();
     if (served === null) {
       fail(
@@ -116,7 +116,7 @@ export async function bootAdminium(mount: HTMLElement, fail: StartupFailure): Pr
   // The address bar's screen first, then where a link takes the reader: the link wins.
   if (HOSTED) await attachToHost(app);
   if (app.persona === "audience") {
-    const { pathUnderBase, surfaceBase } = await import("../urlSync.ts");
+    const { pathUnderBase, surfaceBase } = await import("@adminiumjs/app-kit/url");
     await app.arrive(pathUnderBase(path, surfaceBase(path, import.meta.env.BASE_URL)), hash);
     // The built-in skin the venue chose, its sheet in before the first paint; an install's own skin package is the look instead.
     const { SKIN } = await import("../view/skin/kit.tsx");
@@ -143,13 +143,14 @@ function viewOf(app: WaveApp): View {
  * dashboard's frame — its theme, its language, its sidebar — drives the app.
  */
 async function attachToHost(app: WaveApp): Promise<void> {
-  const [{ attachUrlSync }, { connectToHost }, { SURFACE_NAV, APP_KEY, PAGES_PREFIX }] = await Promise.all([import("../urlSync.ts"), import("../embed.ts"), import("../surface-nav.ts")]);
+  const [{ attachUrlSync }, { connectToHost }, { SURFACE_NAV, APP_KEY, PAGES_PREFIX }] = await Promise.all([import("@adminiumjs/app-kit/url"), import("@adminiumjs/app-kit/embed"), import("../surface-nav.ts")]);
   // The box office's own screens change through its controller; only the staff build loads it.
   const staffGo = HOSTED && SURFACE_SIDE === "staff" ? (await import("./box.ts")).boxOf(app) : null;
   let bridge: { navigated: (path: string) => void } | null = null;
   const sync = attachUrlSync<View>({
     nav: SURFACE_NAV,
     side: SURFACE_SIDE,
+    bakedBase: import.meta.env.BASE_URL,
     go: (view) => (staffGo !== null ? staffGo.go(view as BoxScreen) : app.go(view as Screen)),
     current: () => viewOf(app),
     onPath: (path) => bridge?.navigated(path),

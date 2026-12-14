@@ -173,7 +173,7 @@ async function bootDemo(mount: HTMLElement): Promise<void> {
     if (surface === "invited") app.buyer.outsider = "sam.reed@example.com";
     setGate(surface === "invited" ? "not-member" : surface);
   }
-  const { pathUnderBase, surfaceBase } = await import("./urlSync.ts");
+  const { pathUnderBase, surfaceBase } = await import("@adminiumjs/app-kit/url");
   await app.arrive(pathUnderBase(window.location.pathname, surfaceBase(window.location.pathname, import.meta.env.BASE_URL)), window.location.hash);
   // The built-in skin the sample venue wears (its own; `?skin=<id>` shows another), its sheet in before the first paint.
   if (persona === "audience") {

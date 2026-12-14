@@ -58,7 +58,7 @@ import { THEME_SETTINGS } from "../manifest/tables.ts";
 import { draftOf, saveOf, takes, withSkin } from "../app/skinDraft.ts";
 import { announcementOf, ownerThemeOf, THEME_COLUMNS } from "../app/theme.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
-import { ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, ENGINES, LAST_TARBALL, missing, ok, PORTS_PER_ENGINE, releasedBundle, skinBundle, until, type Engine, type Server } from "./harness.ts";
+import { ADMINIUM_REPO, addOnBundle, appBundle, boot, Caller, ENGINES, LAST_TARBALL, missing, ok, PORTS_PER_ENGINE, releasedBundle, skinBundle, until, type Engine, type Server } from "../testing/contract-harness.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const built = existsSync(join(REPO, "dist-surface", "events", "customer", "skin-contract.json"));

@@ -11,7 +11,7 @@
  * commit and says so in `DECLARED-DIFFS.md`.
  *
  * What it drives. The demo build (`npm run build:demo`), served as the website
- * frames it (`serve.mjs`), with no Adminium anywhere: the demo venue lives in
+ * frames it (`adminium-app serve-demo`), with no Adminium anywhere: the demo venue lives in
  * the page (`src/demo/`) and mounts the same `WaveRoot` a real audience site
  * does. The demo reads its language, its theme and (for this run) `?training=on`
  * from the address as it starts (`src/main.tsx`), so the look is set before the

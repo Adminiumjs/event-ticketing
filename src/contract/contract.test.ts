@@ -38,10 +38,10 @@ import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { AdminiumStaff } from "../data/adminiumStaff.ts";
 import { cancelLeft, cancelRun } from "../data/boxSteps.ts";
 import { sentByAnother } from "../app/box.ts";
-import { createSessionTransport } from "../data/sessionSource.ts";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
 import type { StaffConfig } from "../staffConnection.ts";
 import { publicRefs } from "../data/publicRefs.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, solve, until, withInvoices, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, solve, until, withInvoices, type Engine, type Server } from "../testing/contract-harness.ts";
 
 type Row = Record<string, unknown> & { id: number };
 

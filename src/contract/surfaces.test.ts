@@ -47,12 +47,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { surfaceOf, type Gate } from "../app/gate.ts";
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { AdminiumStaff } from "../data/adminiumStaff.ts";
-import { createSessionTransport } from "../data/sessionSource.ts";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
 import { ApiError } from "../data/wire.ts";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
 import { resolveSurfaceConfig } from "../publicConfig.ts";
 import type { StaffConfig } from "../staffConnection.ts";
-import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "./harness.ts";
+import { addOnBundle, appBundle, boot, Caller, ENGINES, missing, missingAddOn, ok, PORTS_PER_ENGINE, until, type Engine, type Server } from "../testing/contract-harness.ts";
 
 type Row = Record<string, unknown>;
 const REPO = fileURLToPath(new URL("../..", import.meta.url));

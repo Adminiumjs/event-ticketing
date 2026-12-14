@@ -7,7 +7,7 @@
  * Read by the Vite config (to write `surface.json`) and by the surface gate:
  * it reaches no screen code.
  */
-import type { SurfaceNavEntry } from "./surface-types.ts";
+import type { SurfaceNavEntry } from "@adminiumjs/app-kit/url";
 
 export const APP_KEY = "events";
 
@@ -89,7 +89,8 @@ export const SURFACE_STAFF_ONLY = [
   "src/app/vals/box.ts",
   "src/app/vals/boxSheets.ts",
   "src/data/adminiumStaff.ts",
-  "src/data/sessionSource.ts",
+  // The box office door into Adminium: the session transport, from the kit.
+  "node_modules/@adminiumjs/app-kit/dist/staff/session.js",
   "src/view/SkinPane.tsx",
   "src/app/skinPaneVals.ts",
   "src/view/ReviewsPane.tsx",

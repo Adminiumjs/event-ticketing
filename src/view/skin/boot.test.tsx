@@ -246,8 +246,7 @@ describe("where the start-up is wired", () => {
     // On the audience branch, before the site is drawn.
     expect(start.indexOf("await bootSkin(")).toBeGreaterThan(start.indexOf("new AdminiumAudience("));
     expect(start.indexOf("await bootSkin(")).toBeLessThan(start.lastIndexOf("createRoot(mount).render("));
-    // The config's entry is read for it.
-    expect(source("publicConfig.ts")).toMatch(/\.\.\.\(skin === undefined \|\| skin === null \? \{\} : \{ skin \}\)/);
+    // The config's entry is handed on as it came (the public client reads it; `publicConfig.test.ts` holds it).
   });
 
   it("never boots one in the demo, nor in the box office's preview", () => {

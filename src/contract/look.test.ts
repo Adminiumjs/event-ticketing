@@ -40,11 +40,11 @@ import { announcementOf, contactLinesOf, footerLinksOf, ownerThemeOf, shownSecti
 import { settingsOf } from "../app/world.ts";
 import { AdminiumAudience } from "../data/adminiumAudience.ts";
 import { AdminiumStaff } from "../data/adminiumStaff.ts";
-import { createSessionTransport } from "../data/sessionSource.ts";
+import { createSessionTransport } from "@adminiumjs/app-kit/staff";
 import { DEMO_CURRENCY, DEMO_START, DEMO_ZONE } from "../demo/world.ts";
 import type { StaffConfig } from "../staffConnection.ts";
 import { LOOKS } from "../view/skins/looks.ts";
-import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine, type Server } from "./harness.ts";
+import { appBundle, boot, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine, type Server } from "../testing/contract-harness.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const built = existsSync(join(REPO, "dist-surface", "events", "staff", "surface.json"));
