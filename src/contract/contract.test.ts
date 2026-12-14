@@ -118,8 +118,9 @@ describe.skipIf(why !== null)(`the contract with a built Adminium${why === null 
         const body = { key: app.key, version: app.version, connectionId };
         const plan = ok(await staff.post<{ plan: { installable: boolean; checksum: string; addOns: { key: string; need: string; checked: boolean }[] } }>("/api/v1/apps/plan", body)).plan;
         expect(plan.installable).toBe(true);
-        // Invoices & Receipts is offered, ticked, for receipts; nothing waits on it.
-        expect(plan.addOns.map((a) => [a.key, a.checked])).toEqual([["invoices", true]]);
+        // Invoices & Receipts is offered, ticked, for receipts, and Forms & surveys, ticked, for the reviews it keeps;
+        // nothing waits on either.
+        expect(plan.addOns.map((a) => [a.key, a.checked])).toEqual([["invoices", true], ["forms", true]]);
         const installed = ok(
           await staff.post<{ rules: { skipped: unknown[] }; schema: { created: string[] }; publicAccess: { keys: Record<string, string> }; outbox: { defined: boolean } }>(
             "/api/v1/apps/install",

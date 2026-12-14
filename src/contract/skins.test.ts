@@ -151,7 +151,7 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
         expect((await read(`${fern!.base}manifest.json`)).status).toBe(404);
         // The audience build carries the contract Adminium read it from.
         const contract = (await (await read(`${at("fern")}skin-contract.json`)).json()) as Json;
-        expect([contract["app"], contract["contract"], contract["container"]]).toEqual(["events", "1.4", "venue"]);
+        expect([contract["app"], contract["contract"], contract["container"]]).toEqual(["events", "1.5", "venue"]);
       });
 
       it("says in Studio which venue wears which skin", async () => {
@@ -160,11 +160,12 @@ describe.skipIf(why !== null)(`a venue's own skin on a built Adminium${why === n
       });
 
       it("never lets a hostile package reach a buyer", async () => {
-        // A catalogue key under Adminium's name, from a file: refused, nothing kept.
+        // A catalogue key under Adminium's name, from a file: refused, nothing kept. Live chat: a catalogue add-on this
+        // harness never trusts as a developer's (Forms & surveys now is, for the reviews).
         const squat = await upload(
           skinBundle("skins/fernlight", (f) =>
             edit(f, "manifest.json", (m) => {
-              m["key"] = "forms";
+              m["key"] = "live-chat";
               m["publisher"] = { id: "adminium", name: "Adminium" };
             }),
           ),

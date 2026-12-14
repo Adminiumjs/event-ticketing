@@ -157,7 +157,7 @@ describe.skipIf(why !== null)(`the owner's theme over the audience site, as the 
       it("offers the Skin row to who may write the settings: the manager, never the door; the box office too, as 0.3.89 can name no column", async () => {
         const surface = ok(await staff.get<{ nav: { id: string; requires?: string }[] }>("/apps/events/staff/surface.json"));
         expect(surface.nav.find((n) => n.id === "skin")?.requires).toBe("table:@settings:update");
-        expect(surface.nav.filter((n) => n.requires !== undefined).map((n) => n.id)).toEqual(["skin"]);
+        expect(surface.nav.filter((n) => n.requires !== undefined).map((n) => n.id)).toEqual(["skin", "reviews"]);
         const bootOf = async (who: Who) => ok(await people[who].caller.get<unknown>("/api/v1/bootstrap"));
         const [manager, box, deskDoor] = [await bootOf("manager"), await bootOf("box"), await bootOf("deskDoor")];
         // The door's own role opens the screens only: no dashboard, no sidebar.

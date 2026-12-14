@@ -103,6 +103,9 @@ const WORKED_OUT: Record<string, (row: Record<string, string | null>, column: st
   review_may: (row, c) => row[c] === null || Number(row[c]) === 0,
   review_ask: (row, c) => row[c] === null || Number(row[c]) === 0,
   opens: (row, c) => row[c] === null || Number(row[c]) === 0,
+  // When the order's opening check-in was scanned: worked out over the check-ins there were, so an order that came
+  // holds that moment, and one that never came holds nothing.
+  came_spell: (row, c) => row[c] === null || !Number.isNaN(Date.parse(String(row[c]).replace(" ", "T"))),
   order_came: (row, c) => row[c] === null || (Number.isInteger(Number(row[c])) && Number(row[c]) >= 0),
   came: (row, c) => row[c] === null || ("times_in" in row ? Number(row[c]) === (Number(row["times_in"] ?? 0) >= 1 ? 1 : 0) : Number.isInteger(Number(row[c])) && Number(row[c]) >= 0),
   told_reviews: (row, c) => row[c] === null || !yes(row[c]),
