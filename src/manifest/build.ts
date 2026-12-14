@@ -61,9 +61,14 @@ export const VERSION = "0.2.13";
  * banner and "Visit counting" link its skin kit draws; and (0.3.99) the
  * app's words in `translations/`, which the server reads, lets people change
  * and serves back beside the side's config (`translations`, `languages`,
- * `_words/`). Written from the version actually released, never guessed.
+ * `_words/`); and (0.4.0-rc.8) how a review goes out (`review.publish`:
+ * checked first, published at once and held when Adminium's filter finds
+ * something, or published at once), the site's switch held on the public read
+ * and on Publish, why a review waits and a review deleted for good (both
+ * asked by the reviews table's real name), and Connect asking to allow public
+ * access. Written from the version actually released, never guessed.
  */
-export const MIN_ADMINIUM = "0.3.99";
+export const MIN_ADMINIUM = "0.4.0-rc.8";
 
 /**
  * The skin contract the audience side speaks (`public/skin-contract.json`,
