@@ -448,7 +448,6 @@
   "title-optional": "Titel (valgfri)",
   "your-review-optional": "Din anmeldelse (valgfri)",
   "please-take-out-the-web-or-e-mail-address-reviews-are-plain": "Fjern venligst web- eller e-mailadressen. Anmeldelser er almindelig tekst.",
-  "shown-as": "Vises som",
   "only-our-team-will-read-this-it-wont-go-on-our-site": "Kun vores team læser dette. Det kommer ikke på vores side.",
   "we-read-every-review-first-if-it-goes-on-our-site-it-shows-as": "Vi læser hver anmeldelse først. Kommer den på vores side, vises den som ”{name}”.",
   "send-review": "Send anmeldelse",
@@ -458,5 +457,12 @@
   "review-us-on-another-site-too": "Anmeld os også på en anden side",
   "you-have-already-reviewed-this-order": "Du har allerede anmeldt denne ordre",
   "this-review-link-no-longer-works": "Dette anmeldelseslink virker ikke længere",
-  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "Fra købere, hvis billet blev scannet ved vores dør, hver sendt fra deres egen ordres e-mail."
+  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "Fra købere, hvis billet blev scannet ved vores dør, hver sendt fra deres egen ordres e-mail.",
+  "sent-as": "Sendt som",
+  "it-goes-on-our-site-now-as-name": "Den kommer på vores side nu, som ”{name}”.",
+  "you-may-show-my-review-on-business-s-website": "I må vise min anmeldelse på {business}s hjemmeside",
+  "not-ticked-only-our-team-reads-it": "Ikke markeret: kun vores team læser den.",
+  "show-it-with": "Vis den med",
+  "its-on-our-site-now": "Den er på vores side nu.",
+  "well-check-it-before-it-goes-up": "Vi tjekker den, før den kommer op."
 }

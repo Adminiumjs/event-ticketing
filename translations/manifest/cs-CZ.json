@@ -502,5 +502,10 @@
   "Order's ticket already in": "Vstupenka objednávky už prošla",
   "Asks for a review": "Žádá o recenzi",
   "Review request": "Žádost o recenzi",
-  "Review reminder": "Připomenutí recenze"
+  "Review reminder": "Připomenutí recenze",
+  "How new reviews go out": "Jak se zveřejňují nové recenze",
+  "Check each one first": "Nejdřív každou zkontrolovat",
+  "Publish at once, hold flagged ones": "Zveřejnit hned, označené zadržet",
+  "Publish at once, no filter": "Zveřejnit hned, bez filtru",
+  "Asked how reviews go out": "Dotaz na zveřejňování položen"
 }

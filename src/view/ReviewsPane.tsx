@@ -1,23 +1,29 @@
 /**
  * THE BOX OFFICE'S REVIEWS PANE: what buyers said after a show they came to, as Forms & surveys keeps it, a box
  * office manager's to read and move: waiting, published, hidden. Publish; hide with one of Forms' fixed reasons (never
- * for its stars); answer with a reply shown under it as the venue's. Under them, the venue's review settings: asking
- * buyers for a review, showing reviews on the site, and the venue's page on a review site.
+ * for its stars); answer with a reply shown under it as the venue's; and, for Adminium's own Super Admin and Admin,
+ * delete one for good with a reason from the same list. Each review says why it waits, as Adminium's filter found it
+ * (the reviews module's staff parts). Under them, the venue's review settings: asking buyers for a review, showing
+ * reviews on the site, how a new review goes out, and the venue's page on a review site.
  *
- * While the site shows no reviews (`reviews_public` off) nothing is published, and a review sent before the switch
- * last went on (`reviews_public_since`) was promised to stay with the venue: it is never offered Publish. While the
- * venue asks nobody (`reviews_on` off, as every install starts: the settings row is the owner's own), a card says
- * where to turn it on. Someone else of the box office reads that the pane is a manager's. A buyer's words (the name,
- * the title, the review, the reply) take their own direction (`dir="auto"`, `<bdi>`), as the site's cards do.
+ * While the site shows no reviews (`reviews_public` off) Adminium serves none and nothing is published; a review sent
+ * then, or before the switch last went on (`reviews_public_since`, from before Adminium kept that itself), was
+ * promised to stay with the venue: it is never offered Publish. While the venue asks nobody (`reviews_on` off, as an
+ * updated venue starts), a card says where to turn it on; while an updated venue still checks each review first and
+ * was never asked (`reviews_publish_asked`), one note offers publishing at once. Someone else of the box office reads
+ * that the pane is a manager's. A buyer's words (the name, the title, the review, the reply) take their own direction
+ * (`dir="auto"`, `<bdi>`), as the site's cards do.
  */
-import { CircleAlert, CircleCheck, CircleSlash, Info, Mail, MessageSquare, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleSlash, Info, Mail, MessageSquare, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { HideReason, ReviewChange } from "../data/ports.ts";
 import { fD } from "../app/fmt.ts";
 import type { Id, Row } from "../data/wire.ts";
 import { tr } from "../i18n/tr.ts";
+import { keptPrivate, modeOf, RvDeleteButton, RvDeleteForm, RvHeldNote, RvModeChoice, RvModeNote, type RvHold, type RvMode, type RvParts, type RvReason, type RvStaffKey, type RvStaffWords } from "../reviews-module/index.ts";
 
+import "../reviews-module/reviews.css";
 import "./skinPane.css";
 
 /** What the pane is handed by the box office (`../app/reviewsPaneVals.ts`). */
@@ -30,6 +36,15 @@ export interface ReviewsPaneProps {
   reviews: () => Promise<Row[] | null>;
   /** Publishes, hides or answers one; true once saved. */
   setReview: (id: Id, values: ReviewChange) => Promise<boolean>;
+  /** Why each of these waits, as Adminium's filter found it, by id; empty where Adminium keeps no note. */
+  holds?: (ids: readonly Id[]) => Promise<Map<string, RvHold>>;
+  /**
+   * Deletes one for good: "done", "refused" (Adminium lets only its Super Admin and Admin) or "failed". Absent where
+   * this person is offered no Delete.
+   */
+  deleteReview?: (id: Id, reason: RvReason) => Promise<"done" | "refused" | "failed">;
+  /** The box office's language, to join the filter's findings as it joins a list. */
+  locale?: string;
   /** Writes the review settings; true once saved. */
   save: (values: Record<string, string | boolean | null>) => Promise<boolean>;
   toast: (msg: string) => void;
@@ -67,16 +82,82 @@ export function mayPublish(settings: Readonly<Record<string, unknown>> | null, r
 /** A review's state, as the tab files it. */
 export const stateOf = (review: Row): Tab => (review["state"] === "published" ? "published" : review["state"] === "hidden" ? "hidden" : "waiting");
 
-export function ReviewsPane({ settings, mayEdit, reviews, setReview, save, toast }: ReviewsPaneProps) {
+/** The staff parts' words, in the box office's sentences (the hide list's words are the pane's own). */
+export const RV_STAFF_WORDS: Record<RvStaffKey, (p: Record<string, string | number>) => string> = {
+  "mode.label": () => tr("How new reviews go out"),
+  "mode.check": () => tr("Check each one first"),
+  "mode.checkHint": () => tr("Every review waits until you publish it."),
+  "mode.hold": () => tr("Publish at once, hold flagged ones"),
+  "mode.holdHint": () => tr("A review goes on the site as it comes. One that Adminium's filter flags for abuse, a web address, a phone number, copied words or shouting waits for you."),
+  "mode.open": () => tr("Publish at once, no filter"),
+  "mode.openHint": () => tr("Every review goes on the site as it comes. Web and e-mail addresses are still refused."),
+  "mode.applies": () => tr("A change applies to reviews sent after it. The reviews you have stay as they are."),
+  "note.title": () => tr("Reviews can go on the site as they come"),
+  "note.body": () => tr("Since the update, every review waits for you, as before. You can publish them as they come instead: Adminium's filter then holds one with abuse, a web address, a phone number, copied words or shouting for you to check."),
+  "note.switch": () => tr("Publish at once, hold flagged ones"),
+  "note.keep": () => tr("Keep checking each one first"),
+  "held.held": (p) => tr("Held for you: the filter found {what}.", p),
+  "held.advice": (p) => tr("The filter found {what}. Look before you publish it.", p),
+  "held.siteOff": () => tr("Sent while the site showed no reviews: it stays with you and can't be published."),
+  "held.notAllowed": () => tr("The buyer didn't say it may be shown: it stays with you."),
+  "held.abuse": () => tr("a swear word or abuse"),
+  "held.webAddress": () => tr("a web address"),
+  "held.phone": () => tr("a phone number"),
+  "held.copied": () => tr("the same words as another review"),
+  "held.shouting": () => tr("shouting"),
+  "held.nameAbuse": () => tr("abuse in the name"),
+  "delete.open": () => tr("Delete"),
+  "delete.title": () => tr("Delete this review for good?"),
+  "delete.why": () => tr("Why delete it?"),
+  "delete.cantUndo": () => tr("This can't be undone. It leaves the site and the stars, and this order can't be reviewed again."),
+  "delete.err": () => tr("Choose a reason."),
+  "delete.confirm": () => tr("Delete for good"),
+  "delete.cancel": () => tr("Cancel"),
+  "reason.abusive": () => HIDE_REASONS.abusive(),
+  "reason.namesSomeone": () => HIDE_REASONS["names-someone"](),
+  "reason.notAboutUs": () => HIDE_REASONS["not-about-us"](),
+  "reason.looksFake": () => HIDE_REASONS["looks-fake"](),
+  "reason.authorAsked": () => HIDE_REASONS["author-asked"](),
+};
+
+const say: RvStaffWords = (key, vars, count) => RV_STAFF_WORDS[key](count === undefined ? { ...(vars ?? {}) } : { ...(vars ?? {}), n: count });
+
+/** The box office's own look for the staff parts. */
+const PARTS: RvParts = {
+  button: "wv-sk-btn",
+  primary: "wv-sk-primary",
+  danger: "wv-sk-danger",
+  note: "wv-sk-rv-box",
+  warn: "wv-sk-rv-box wv-sk-rv-warn",
+  hint: "wv-sk-hint",
+  title: "wv-sk-rv-title",
+  strong: "wv-sk-rv-strong",
+  fieldset: "wv-sk-fieldset",
+  check: "wv-sk-rv-check",
+  error: "wv-sk-err",
+  buttons: "wv-sk-rv-buttons",
+};
+
+export function ReviewsPane({ settings, mayEdit, reviews, setReview, holds, deleteReview, locale = "en-US", save, toast }: ReviewsPaneProps) {
   const [rows, setRows] = useState<Row[] | null | undefined>(undefined);
+  const [notes, setNotes] = useState<Map<string, RvHold>>(new Map());
   const [tab, setTab] = useState<Tab>("waiting");
   const read = useCallback(async () => {
+    let got: Row[] | null;
     try {
-      setRows(await reviews());
+      got = await reviews();
     } catch {
-      setRows(null);
+      got = null;
     }
-  }, [reviews]);
+    setRows(got);
+    // Why each waits: only the ones still waiting or never to be published say anything a manager acts on.
+    if (got === null || holds === undefined) return;
+    try {
+      setNotes(await holds(got.filter((r) => stateOf(r) !== "published").map((r) => r.id)));
+    } catch {
+      setNotes(new Map());
+    }
+  }, [reviews, holds]);
   useEffect(() => {
     if (mayEdit) void read();
   }, [read, mayEdit]);
@@ -97,6 +178,9 @@ export function ReviewsPane({ settings, mayEdit, reviews, setReview, save, toast
     return ok;
   };
   const list = (rows ?? []).filter((r) => stateOf(r) === tab);
+  const mode = modeOf(settings?.["reviews_publish"]);
+  // An updated venue's one note: it still checks each review first, and was never asked about publishing at once.
+  const asks = settings !== null && "reviews_publish_asked" in settings && mode === "check" && !yes(settings["reviews_publish_asked"]) && !no(settings["reviews_public"]);
   const tabs: { key: Tab; label: string }[] = [
     { key: "waiting", label: tr("Waiting") },
     { key: "published", label: tr("Published") },
@@ -105,8 +189,10 @@ export function ReviewsPane({ settings, mayEdit, reviews, setReview, save, toast
   return (
     <div className="wv-sk-stack" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <p style={{ margin: 0, maxWidth: "62ch", fontSize: "var(--text-sm)", lineHeight: 1.55, color: "var(--fg-muted)" }}>
-        {tr("What buyers said after a show they came to, as Forms & surveys keeps it. Nothing shows on the site until you publish it.")}
+        {tr("What buyers said after a show they came to, as Forms & surveys keeps it.")}{" "}
+        {no(settings?.["reviews_public"]) ? null : mode === "check" ? tr("Nothing shows on the site until you publish it.") : mode === "hold" ? tr("A review goes on the site as it comes, unless Adminium's filter holds it for you.") : tr("A review goes on the site as it comes.")}
       </p>
+      {asks ? <RvModeNote say={say} parts={PARTS} onChoose={(chosen) => void save({ reviews_publish: chosen, reviews_publish_asked: true })} /> : null}
       {settings !== null && !yes(settings["reviews_on"]) ? (
         <div role="note" className="wv-sk-note">
           <Mail size={16} aria-hidden="true" />
@@ -159,7 +245,14 @@ export function ReviewsPane({ settings, mayEdit, reviews, setReview, save, toast
           <div role="tabpanel" aria-label={tabs.find((b) => b.key === tab)?.label} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {rows !== undefined && list.length === 0 ? <p style={{ margin: 0, fontSize: "var(--text-sm)", color: "var(--fg-muted)" }}>{tr("Nothing here.")}</p> : null}
             {list.map((r) => (
-              <ReviewCard key={String(r.id)} review={r} settings={settings} change={change} />
+              <ReviewCard key={String(r.id)} review={r} settings={settings} hold={notes.get(String(r.id))} locale={locale} change={change} remove={deleteReview === undefined ? undefined : async (reason) => {
+                const said = await deleteReview(r.id, reason);
+                if (said === "done") {
+                  toast(tr("Review deleted."));
+                  await read();
+                }
+                return said;
+              }} />
             ))}
           </div>
         </>
@@ -169,9 +262,11 @@ export function ReviewsPane({ settings, mayEdit, reviews, setReview, save, toast
   );
 }
 
-function ReviewCard({ review, settings, change }: { review: Row; settings: Readonly<Record<string, unknown>> | null; change: (review: Row, values: ReviewChange, done: string) => Promise<boolean> }) {
+function ReviewCard({ review, settings, hold, locale, change, remove }: { review: Row; settings: Readonly<Record<string, unknown>> | null; hold: RvHold | undefined; locale: string; change: (review: Row, values: ReviewChange, done: string) => Promise<boolean>; remove: ((reason: RvReason) => Promise<"done" | "refused" | "failed">) | undefined }) {
   const [replying, setReplying] = useState(false);
   const [hiding, setHiding] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [refused, setRefused] = useState<"refused" | "failed" | null>(null);
   const [reason, setReason] = useState<HideReason>("abusive");
   const [draft, setDraft] = useState(text(review["reply"]) ?? "");
   const [error, setError] = useState(false);
@@ -180,9 +275,10 @@ function ReviewCard({ review, settings, change }: { review: Row; settings: Reado
   const stars = Math.max(0, Math.min(5, Math.round(Number(review["stars"] ?? 0))));
   const state = stateOf(review);
   const hidden = text(review["hide_reason"]) as HideReason | null;
-  const publishable = mayPublish(settings, review);
-  // Sent while the site showed no reviews: promised to stay with the venue.
-  const keptPrivate = settings !== null && !no(settings["reviews_public"]) && !publishable;
+  // Adminium's note says it was sent while the site showed none: it is never published, whatever the switch says now.
+  const publishable = mayPublish(settings, review) && !keptPrivate(hold);
+  // Sent while the site showed no reviews, by the venue's own stamp (a review from before Adminium noted it itself).
+  const sentPrivate = settings !== null && !no(settings["reviews_public"]) && !mayPublish(settings, review) && hold?.private === undefined;
   const rid = `wv-rv-reply-${String(review.id)}`;
   const hid = `wv-rv-hide-${String(review.id)}`;
   const venue = text(settings?.["venue_name"]) ?? "";
@@ -230,7 +326,8 @@ function ReviewCard({ review, settings, change }: { review: Row; settings: Reado
           {tr("Hidden · {reason}", { reason: (HIDE_REASONS[hidden] ?? HIDE_REASONS.abusive)() })}
         </p>
       ) : null}
-      {keptPrivate && state !== "published" ? (
+      {state !== "published" ? <RvHeldNote hold={hold} say={say} locale={locale} parts={PARTS} /> : null}
+      {sentPrivate && state !== "published" ? (
         <p className="wv-sk-cmsg" style={{ margin: 0 }}>
           <Info size={14} aria-hidden="true" />
           {tr("Sent while the site showed no reviews: it stays with you and can't be published.")}
@@ -318,7 +415,34 @@ function ReviewCard({ review, settings, change }: { review: Row; settings: Reado
           <MessageSquare size={14} aria-hidden="true" />
           {tr("Reply")}
         </button>
+        {remove !== undefined && !deleting && refused !== "refused" ? <RvDeleteButton say={say} parts={PARTS} busy={busy} onClick={() => setDeleting(true)} /> : null}
       </div>
+      {deleting && remove !== undefined ? (
+        <div className="wv-sk-rv-box" role="group" aria-labelledby={`wv-rv-del-${String(review.id)}`}>
+          <RvDeleteForm
+            say={say}
+            parts={PARTS}
+            busy={busy}
+            heading="h2"
+            headingId={`wv-rv-del-${String(review.id)}`}
+            onCancel={() => setDeleting(false)}
+            onDelete={async (reason) => {
+              const said = await run(async () => {
+                const out = await remove(reason);
+                if (out !== "done") setRefused(out);
+                return out === "done";
+              });
+              if (!said) setDeleting(false);
+            }}
+          />
+        </div>
+      ) : null}
+      {refused !== null ? (
+        <p role="alert" className="wv-sk-cmsg" data-tone="danger" style={{ margin: 0 }}>
+          <TriangleAlert size={14} aria-hidden="true" />
+          {refused === "refused" ? tr("Only Adminium's Super Admin or Admin can delete a review.") : tr("That didn't save. Try again.")}
+        </p>
+      ) : null}
     </article>
   );
 }
@@ -377,11 +501,8 @@ function ReviewSettings({ settings, save }: { settings: Readonly<Record<string, 
           <span className="wv-sk-switch-knob" aria-hidden="true" />
         </button>
       </div>
-      {!shown ? (
-        <p role="note" className="wv-sk-cmsg" data-tone="warn" style={{ margin: 0 }}>
-          <CircleAlert size={14} aria-hidden="true" />
-          {tr("Until the next Adminium release, reviews already published can still be read through the site's public key. To take one down now, hide it above.")}
-        </p>
+      {settings !== null && "reviews_publish" in settings ? (
+        <RvModeChoice value={modeOf(settings["reviews_publish"])} say={say} parts={PARTS} name="wv-rv-mode" onChange={(chosen: RvMode) => void save({ reviews_publish: chosen, reviews_publish_asked: true })} />
       ) : null}
       <div className="wv-sk-field">
         <label htmlFor="wv-rv-link">{tr("The venue's page on a review site (optional)")}</label>

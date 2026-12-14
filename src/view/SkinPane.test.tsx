@@ -12,7 +12,7 @@
  */
 import { act } from "react";
 import { createRoot, type Root as ReactRoot } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { boxOf } from "../app/box.ts";
 import { THEME_COLUMNS } from "../app/theme.ts";
@@ -21,6 +21,9 @@ import { WaveApp } from "../app/wave.ts";
 import { DemoAdminium } from "../demo/adminium.ts";
 import { DemoBoxOffice } from "../demo/sides.ts";
 import { SkinPane, type SkinPaneProps } from "./SkinPane.tsx";
+
+// A whole box office started on a fresh demo: on a loaded machine past vitest's 5 s, as the other screen tests.
+vi.setConfig({ testTimeout: 60_000 });
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

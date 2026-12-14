@@ -1,9 +1,10 @@
 /**
  * The demo venue's reviews, as Forms & surveys would keep them for its install: a few reviews of the sample's one
  * past show (Paper Moons, three nights before the demo's Tuesday), each by a sample buyer whose order was scanned at
- * the door, written for the demo (never a real person's). Published but for one still waiting and one hidden. The
- * audience site reads the published ones through the reviews module; the box office's Reviews pane reads them all
- * and publishes, hides and answers them.
+ * the door, written for the demo (never a real person's). Published but for one held and one hidden. The demo venue
+ * starts as a new install does (publish at once, hold flagged ones): the held one waits for the phone number Adminium's
+ * filter found in it. The audience site reads the published ones through the reviews module; the box office's Reviews
+ * pane reads them all, says why the held one waits, and publishes, hides, answers and deletes them.
  *
  * Only the demo's world carries them: the sample an install adds has no review (Adminium's sample is the venue's own
  * data, and a review is a buyer's). The demo sends no review e-mail, so one link stands for the e-mail's:
@@ -14,7 +15,7 @@
  */
 import type { ReviewChange } from "../data/ports.ts";
 import { ApiError, type Id, type Row } from "../data/wire.ts";
-import type { RvOpen, RvReview, RvSent, RvSource, RvTotals } from "../reviews-module/index.ts";
+import { modeOf, type RvHold, type RvOpen, type RvReason, type RvReview, type RvSent, type RvSource, type RvTaken, type RvTotals } from "../reviews-module/index.ts";
 import type { Engine } from "./engine.ts";
 
 /** The demo's stand-in for a review e-mail's link: this, then the number of an order that came to its show. */
@@ -23,12 +24,12 @@ export const DEMO_REVIEW_LINK = "waveform-demo-review-link-for-order-";
 const DAY = 24 * 60 * 60_000;
 
 /** The demo's reviews: whose order (by its number), stars, title, words, days before the demo's moment, how each stands. */
-const SAMPLE: { order: string; stars: number; title: string | null; body: string | null; days: number; state: "published" | "waiting" | "hidden"; reply?: string; reason?: string }[] = [
+const SAMPLE: { order: string; stars: number; title: string | null; body: string | null; days: number; state: "published" | "waiting" | "hidden"; reply?: string; reason?: string; found?: RvHold["reasons"] }[] = [
   { order: "WV-S8033", stars: 5, title: "Worth the late bus", body: "The annex was full but never crushed, and the sound was clear from the back wall.", days: 2, state: "published" },
   { order: "WV-S8035", stars: 4, title: "Great set, long queue", body: "Loved the second half. The bar queue at the break took most of it.", days: 2, state: "published", reply: "Thanks. We'll open the second till at the break from the next show." },
   { order: "WV-S8042", stars: 5, title: null, body: "In and out of the door in seconds with the code on my phone.", days: 1, state: "published" },
   { order: "WV-S8060", stars: 3, title: "Too warm in the annex", body: "Good night, but the room got hot after nine.", days: 1, state: "published", reply: "Sorry about the heat. The annex's air is being looked at this week." },
-  { order: "WV-S8063", stars: 5, title: "Already booked the next one", body: "First time here. Friendly door staff and a great crowd.", days: 0, state: "waiting" },
+  { order: "WV-S8063", stars: 5, title: "Already booked the next one", body: "First time here. Friendly door staff and a great crowd. Anyone with a spare for Friday, text 0412 555 019.", days: 0, state: "waiting", found: ["phone"] },
   { order: "WV-S8071", stars: 1, title: null, body: "This review names a person and was taken down.", days: 1, state: "hidden", reason: "names-someone" },
 ];
 
@@ -51,6 +52,8 @@ export class DemoReviews {
   private rows: Row[];
   private nextId: number;
   private source$: RvSource | null = null;
+  /** What the filter found in each review, by its id, and how reviews went out when it came: Adminium keeps it beside it. */
+  private readonly notes = new Map<string, RvHold>();
 
   constructor(engine: Engine) {
     this.engine = engine;
@@ -85,6 +88,10 @@ export class DemoReviews {
       ];
     }).map((row, i) => ({ id: i + 1, ...row }) as Row);
     this.nextId = this.rows.length + 1;
+    for (const r of SAMPLE) {
+      const row = this.rows.find((one) => one["subject_key"] === String(orders.find((o) => o["number"] === r.order)?.id));
+      if (row !== undefined && r.found !== undefined) this.notes.set(String(row.id), { id: String(row.id), reasons: r.found, private: null, mode: "hold", held: r.state === "waiting" });
+    }
   }
 
   /** Every review, newest first (the box office's pane). */
@@ -98,6 +105,18 @@ export class DemoReviews {
     if (values.state === "hidden" && (values.hide_reason ?? row["hide_reason"]) === null) throw new ApiError(422, "VALIDATION_FAILED", { fields: { hide_reason: { code: "required" } } }, "Say why it is hidden.");
     Object.assign(row, values, values.state === "published" ? { hide_reason: null } : {}, values.reply !== undefined ? { replied_at: values.reply === null ? null : new Date(this.engine.now).toISOString() } : {});
     return { ...row };
+  }
+
+  /** Why each of these waits, as Adminium's filter found it: only those it kept a note of. */
+  holds(ids: readonly Id[]): Map<string, RvHold> {
+    return new Map(ids.flatMap((id) => (this.notes.has(String(id)) ? [[String(id), { ...this.notes.get(String(id))! }] as const] : [])));
+  }
+
+  /** A review deleted for good, with its reason: its order is never reviewed again (its stamp stays). */
+  remove(id: Id, _reason: RvReason): void {
+    if (!this.rows.some((r) => r.id === Number(id))) throw new ApiError(404, "NOT_FOUND", {}, "No such review.");
+    this.rows = this.rows.filter((r) => r.id !== Number(id));
+    this.notes.delete(String(id));
   }
 
   /** The published ones and their totals, the venue's and each show's, as the reviews module reads them. */
@@ -150,12 +169,20 @@ export class DemoReviews {
     });
   }
 
-  send(token: string, review: RvSent): Promise<void> {
+  /**
+   * Taken as Adminium takes it, by the venue's settings now: kept private while the site shows none, else waiting in
+   * "check each first", published at once in the other two (the demo's words never hold anything the filter finds).
+   */
+  send(token: string, review: RvSent): Promise<RvTaken> {
     return answer(() => {
       const order = this.orderOf(token);
       if (order["reviewed_at"] !== null && order["reviewed_at"] !== undefined) throw new ApiError(409, "PUBLIC_UNIQUE", {}, "Already reviewed.");
       const show = this.engine.world.get("events", order["event_id"] as Id);
       const at = new Date(this.engine.now).toISOString();
+      const settings = this.engine.world.all("settings")[0];
+      const siteOn = settings?.["reviews_public"] !== false && settings?.["reviews_public"] !== 0;
+      const mode = modeOf(settings?.["reviews_publish"]);
+      const state: "published" | "waiting" = siteOn && mode !== "check" ? "published" : "waiting";
       this.rows.push({
         id: this.nextId++,
         app: "events",
@@ -169,14 +196,16 @@ export class DemoReviews {
         title: review.title,
         body: review.body,
         shown_name: shownNameOf(order["buyer_name"]) || null,
-        state: "waiting",
+        state,
         hide_reason: null,
         reply: null,
         replied_at: null,
         submitted_at: at,
       });
+      this.notes.set(String(this.nextId - 1), { id: String(this.nextId - 1), reasons: [], private: siteOn ? null : "site-off", mode, held: false });
       order["reviewed_at"] = at;
       this.engine.world.touched("orders", order.id);
+      return { state };
     });
   }
 }

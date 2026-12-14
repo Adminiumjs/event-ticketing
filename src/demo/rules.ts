@@ -565,6 +565,11 @@ export const MANIFEST_RULES = {
         "18",
         "all",
         "14_adult"
+      ],
+      "reviews_publish": [
+        "check",
+        "hold",
+        "open"
       ]
     },
     "rooms": {
@@ -2705,6 +2710,7 @@ export const MANIFEST_RULES = {
         "sells_eu",
         "reviews_on",
         "reviews_public",
+        "reviews_publish",
         "review_link"
       ],
       "pictures": [

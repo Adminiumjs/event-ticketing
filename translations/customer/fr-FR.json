@@ -448,7 +448,6 @@
   "title-optional": "Titre (facultatif)",
   "your-review-optional": "Votre avis (facultatif)",
   "please-take-out-the-web-or-e-mail-address-reviews-are-plain": "Retirez l'adresse web ou e-mail, s'il vous plaît. Les avis sont du texte simple.",
-  "shown-as": "Affiché sous le nom",
   "only-our-team-will-read-this-it-wont-go-on-our-site": "Seule notre équipe le lira. Il ne sera pas publié sur notre site.",
   "we-read-every-review-first-if-it-goes-on-our-site-it-shows-as": "Nous lisons chaque avis d'abord. S'il est publié sur notre site, il apparaît sous le nom « {name} ».",
   "send-review": "Envoyer l'avis",
@@ -458,5 +457,12 @@
   "review-us-on-another-site-too": "Laissez-nous aussi un avis sur un autre site",
   "you-have-already-reviewed-this-order": "Vous avez déjà donné votre avis sur cette commande",
   "this-review-link-no-longer-works": "Ce lien d'avis ne fonctionne plus",
-  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "D'acheteurs dont le billet a été scanné à notre entrée, chacun envoyé depuis l'e-mail de sa propre commande."
+  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "D'acheteurs dont le billet a été scanné à notre entrée, chacun envoyé depuis l'e-mail de sa propre commande.",
+  "sent-as": "Envoyé au nom de",
+  "it-goes-on-our-site-now-as-name": "Il est publié sur notre site dès maintenant, sous le nom « {name} ».",
+  "you-may-show-my-review-on-business-s-website": "Vous pouvez afficher mon avis sur le site de {business}",
+  "not-ticked-only-our-team-reads-it": "Non coché : seule notre équipe le lit.",
+  "show-it-with": "L'afficher avec",
+  "its-on-our-site-now": "Il est maintenant sur notre site.",
+  "well-check-it-before-it-goes-up": "Nous le vérifierons avant sa publication."
 }

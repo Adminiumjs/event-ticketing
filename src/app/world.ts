@@ -129,10 +129,13 @@ export interface Settings {
   /**
    * Review requests: whether the venue e-mails a buyer who came to ask for a review (`reviews_on`: checkout's
    * line and its box show with it; off where the install serves no switch), whether its reviews show on the site
-   * (`reviews_public`; shown where the install serves no switch), and its page on a review site (`review_link`).
+   * (`reviews_public`; shown where the install serves no switch), how a new review goes out (`reviews_publish`:
+   * `check`, `hold` or `open`; checked first where the install serves none), and its page on a review site
+   * (`review_link`).
    */
   reviewsOn: boolean;
   reviewsPublic: boolean;
+  reviewsPublish: string;
   reviewLink: string | null;
   gettingThere: string[];
   accessibility: string[];
@@ -199,6 +202,7 @@ export function settingsOf(row: Row | undefined, logoUrl: string | null = null):
     contactEmail: str(r["contact_email"]) ?? "",
     reviewsOn: bool(r["reviews_on"], false),
     reviewsPublic: bool(r["reviews_public"], true),
+    reviewsPublish: str(r["reviews_publish"]) ?? "check",
     reviewLink: str(r["review_link"])?.trim() || null,
     gettingThere: lines(r["getting_there"]),
     accessibility: lines(r["accessibility"]),

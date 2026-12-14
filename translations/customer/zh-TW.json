@@ -448,7 +448,6 @@
   "title-optional": "標題（選填）",
   "your-review-optional": "您的評價（選填）",
   "please-take-out-the-web-or-e-mail-address-reviews-are-plain": "請刪除網址或電子郵件地址。評價只能是純文字。",
-  "shown-as": "顯示為",
   "only-our-team-will-read-this-it-wont-go-on-our-site": "只有我們的團隊會閱讀。不會發布在我們的網站上。",
   "we-read-every-review-first-if-it-goes-on-our-site-it-shows-as": "每則評價我們都會先閱讀。若發布在我們的網站上，將顯示為「{name}」。",
   "send-review": "送出評價",
@@ -458,5 +457,12 @@
   "review-us-on-another-site-too": "也請在其他網站上評價我們",
   "you-have-already-reviewed-this-order": "您已評價過這筆訂單",
   "this-review-link-no-longer-works": "此評價連結已失效",
-  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "來自門口掃過票的購票者，每則均從其訂單的郵件送出。"
+  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "來自門口掃過票的購票者，每則均從其訂單的郵件送出。",
+  "sent-as": "傳送署名",
+  "it-goes-on-our-site-now-as-name": "它會立即發布在我們的網站上，顯示為「{name}」。",
+  "you-may-show-my-review-on-business-s-website": "可以在 {business} 的網站上展示我的評價",
+  "not-ticked-only-our-team-reads-it": "未勾選：只有我們的團隊會閱讀。",
+  "show-it-with": "展示署名",
+  "its-on-our-site-now": "它已發布在我們的網站上。",
+  "well-check-it-before-it-goes-up": "發布前我們會先審核。"
 }

@@ -448,7 +448,6 @@
   "title-optional": "Titel (optional)",
   "your-review-optional": "Ihre Bewertung in Worten (optional)",
   "please-take-out-the-web-or-e-mail-address-reviews-are-plain": "Bitte entfernen Sie die Web- oder E-Mail-Adresse. Bewertungen sind reiner Text.",
-  "shown-as": "Angezeigt als",
   "only-our-team-will-read-this-it-wont-go-on-our-site": "Nur unser Team liest das. Es erscheint nicht auf unserer Website.",
   "we-read-every-review-first-if-it-goes-on-our-site-it-shows-as": "Wir lesen jede Bewertung zuerst. Erscheint sie auf unserer Website, dann als „{name}“.",
   "send-review": "Bewertung senden",
@@ -458,5 +457,12 @@
   "review-us-on-another-site-too": "Bewerten Sie uns auch auf einer anderen Website",
   "you-have-already-reviewed-this-order": "Sie haben diese Bestellung bereits bewertet",
   "this-review-link-no-longer-works": "Dieser Bewertungslink funktioniert nicht mehr",
-  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "Von Käufern, deren Ticket an unserem Einlass gescannt wurde, jeweils von der E-Mail ihrer eigenen Bestellung gesendet."
+  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "Von Käufern, deren Ticket an unserem Einlass gescannt wurde, jeweils von der E-Mail ihrer eigenen Bestellung gesendet.",
+  "sent-as": "Gesendet als",
+  "it-goes-on-our-site-now-as-name": "Sie erscheint jetzt auf unserer Website, als „{name}“.",
+  "you-may-show-my-review-on-business-s-website": "Sie dürfen meine Bewertung auf der Website von {business} zeigen",
+  "not-ticked-only-our-team-reads-it": "Nicht angekreuzt: Nur unser Team liest sie.",
+  "show-it-with": "Zeigen mit",
+  "its-on-our-site-now": "Sie steht jetzt auf unserer Website.",
+  "well-check-it-before-it-goes-up": "Wir prüfen sie, bevor sie erscheint."
 }

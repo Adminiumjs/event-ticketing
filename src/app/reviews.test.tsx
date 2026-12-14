@@ -87,6 +87,8 @@ describe("who is asked for a review, and when", () => {
 
   it("asks nobody while the venue's switch is off, nor an order nobody was told about", async () => {
     const off = new DemoAdminium();
+    // A new install asks from the start (the seed); this venue turned it off.
+    asks(off, false);
     const quiet = await deskOrder(off, { told: true });
     off.toDoors();
     scan(off, quiet, 0);
@@ -204,12 +206,26 @@ describe("the reviews on the site", () => {
   it("opens the reviews page at /reviews, and a review e-mail's page at /review with its code", async () => {
     const page = await site("reviews");
     const out = await page.v();
-    expect([out["scr"]["reviews"], out["rv"]["on"], out["rv"]["promise"]]).toEqual([true, true, "checked"]);
+    expect([out["scr"]["reviews"], out["rv"]["on"], out["rv"]["promise"]]).toEqual([true, true, "now"]);
     expect(out["rv"]["things"].map((t: { name: string }) => t.name)).toContain("Paper Moons");
     const hash = `#${DEMO_REVIEW_LINK}${numbers(page.demo).open}&star=4`;
     const link = await site("review", hash);
     const lv = await link.v();
     expect([lv["scr"]["review"], lv["rv"]["hash"]]).toEqual([true, hash]);
+  });
+
+  it("promises what the venue's mode does: published at once, or read first; and says which after the send", async () => {
+    // A new install's settings (the seed): published at once, flagged ones held.
+    expect((await (await site("reviews")).v())["rv"]["promise"]).toBe("now");
+    const checking = (demo: DemoAdminium) => {
+      demo.world.all("settings")[0]!["reviews_publish"] = "check";
+    };
+    const first = await site("reviews");
+    const n = numbers(first.demo);
+    const { v } = await site("review", `#${DEMO_REVIEW_LINK}${n.open}`, checking);
+    const rv = (await v())["rv"];
+    expect(rv.promise).toBe("checked");
+    expect(await rv.send({ stars: 5, title: null, body: "Loud and good." })).toEqual({ state: "waiting" });
   });
 
   it("draws no reviews page while the venue shows no reviews, and the review page then promises the review stays with the venue", async () => {
@@ -229,12 +245,12 @@ describe("the reviews on the site", () => {
     const { demo, v } = await site("review", `#${DEMO_REVIEW_LINK}${n.open}`);
     const rv = (await v())["rv"];
     expect(await rv.load()).toMatchObject({ open: true, reviewedAt: null, about: n.show });
-    await rv.send({ stars: 4, title: null, body: "Good night." });
+    expect(await rv.send({ stars: 4, title: null, body: "Good night." })).toEqual({ state: "published" });
     const again = await demo.audience.readReviewLink!(`${DEMO_REVIEW_LINK}${n.open}`);
     expect(again.open).toBe(false);
     await expect(rv.send({ stars: 5, title: null, body: null })).rejects.toBeTruthy();
     const waiting = demo.reviews.all().find((r) => r["body"] === "Good night.")!;
-    expect([waiting["state"], waiting["about_name"]]).toEqual(["waiting", n.show]);
+    expect([waiting["state"], waiting["about_name"]]).toEqual(["published", n.show]);
     await expect(demo.audience.readReviewLink!(`${DEMO_REVIEW_LINK}${n.never}`)).rejects.toMatchObject({ code: "PUBLIC_REF_NOT_FOUND" });
   });
 
@@ -322,6 +338,18 @@ describe("the box office's Reviews pane", () => {
     expect(done["state"]).toBe("published");
   });
 
+  it("says why a review waits, and lets only someone with no role of the app delete one, with a reason", async () => {
+    const demo = new DemoAdminium();
+    const rows = (await demo.boxOffice.reviews!())!;
+    const held = rows.find((r) => r["state"] === "waiting")!;
+    const notes = await demo.boxOffice.reviewHolds!([held.id]);
+    expect(notes.get(String(held.id))).toMatchObject({ reasons: ["phone"], held: true });
+    await expect(demo.boxOffice.deleteReview!(held.id, "looks-fake")).rejects.toMatchObject({ status: 403 });
+    const admin = new DemoBoxOffice(demo.engine, { name: "Sam", roles: [], email: "sam@waveform.example" }, null, demo.reviews);
+    await admin.deleteReview(held.id, "looks-fake");
+    expect((await admin.reviews())!.map((r) => r.id)).not.toContain(held.id);
+  });
+
   it("hands the pane whether this person moderates, and saves the venue's review settings", async () => {
     const demo = new DemoAdminium();
     const app = new WaveApp({ audience: demo.audience, boxOffice: demo.boxOffice, door: demo.door }, "box", { lang: "en-US", theme: "dark" });
@@ -332,6 +360,9 @@ describe("the box office's Reviews pane", () => {
     }
     const props = reviewsPaneVals(boxOf(app));
     expect(props.mayEdit).toBe(true);
+    // The demo's manager holds a role of the app: Adminium would refuse her a delete, so the pane offers none.
+    expect(props.deleteReview).toBeUndefined();
+    expect(props.locale).toBe("en-US");
     expect((await props.reviews())?.length).toBe(6);
     expect(await props.save({ reviews_on: true })).toBe(true);
     expect(demo.world.all("settings")[0]!["reviews_on"]).toBe(true);

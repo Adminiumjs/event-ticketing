@@ -6,6 +6,8 @@
  * only while the site shows reviews, the postal address in the footer; no template asks for the two links the engine
  * fills. And the columns: decided by the server, said at the sale, the buyer's own no.
  */
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { buildManifest } from "./build.ts";
@@ -54,6 +56,7 @@ describe("the review e-mails' producers", () => {
       proved: ["customer_proved"],
       shownName: { full: "name" },
       stamp: "reviewed_at",
+      publish: { mode: { table: "settings", column: "reviews_publish" }, site: { table: "settings", column: "reviews_public" } },
     });
     expect(manifest.addOns.suggests.find((s: { key: string }) => s.key === "forms")).toMatchObject({ range: "^1.0.34", checked: true });
     expect(manifest.addOns.features.find((f: { id: string }) => f.id === "reviews")).toMatchObject({ requires: ["forms"] });
@@ -125,14 +128,28 @@ describe("the review columns", () => {
     expect(column("orders", "review_ask_from").rules.stamp).toEqual({ set: "now", on: "create", strict: true });
     expect(column("orders", "review_ask_from").default).toBeUndefined();
     expect(column("orders", "customer_proved")).toMatchObject({ type: "bool", nullable: true });
-    // Asking starts off on every install: the owner turns it on (the settings row is the owner's, so no install sets it).
+    // The columns' defaults are what an updated venue reads: asking off, every review checked first, the note to come.
     expect(column("settings", "reviews_on").default).toBe(false);
     expect(column("settings", "reviews_public").default).toBe(true);
+    expect(column("settings", "reviews_publish")).toMatchObject({ type: "enum", enum: ["check", "hold", "open"], default: "check" });
+    expect(column("settings", "reviews_publish_asked")).toMatchObject({ type: "bool", default: false });
     expect(column("settings", "reviews_public_since").rules.stamp).toMatchObject({ on: { column: "reviews_public", values: [true] } });
     // A check-in opens the asking only while its order may be asked and has not come yet: not nullable, so the
     // producer's `where` reads it on every engine.
     expect(column("check_ins", "opens")).toMatchObject({ type: "int", default: 0 });
     expect(column("check_ins", "opens").nullable).toBeUndefined();
+  });
+
+  it("seed a new install's settings row: asking on, published at once but held when flagged, and nothing of the owner's", () => {
+    expect(manifest.seeds).toEqual([{ table: "settings", rows: [{ reviews_on: true, reviews_publish: "hold", reviews_publish_asked: true }] }]);
+    // Every column the seed leaves out has a default or may be empty, so the row goes in on every engine.
+    const settings = manifest.requiredSchema.tables.find((t: { ref: string }) => t.ref === "settings");
+    const bare = settings.columns.filter((c: { ref: string; role?: string; nullable?: boolean; default?: unknown; rules?: { formula?: unknown } }) => c.role !== "pk" && c.nullable !== true && c.default === undefined && c.rules?.formula === undefined);
+    expect(bare.map((c: { ref: string }) => c.ref)).toEqual([]);
+    for (const ref of ["venue_name", "address", "contact_email"]) expect(column("settings", ref).nullable).toBe(true);
+    // The sample's row fills the owner's columns of that row, and goes again with the sample.
+    const sample = JSON.parse(readFileSync(new URL("../../seeds/events.sample.json", import.meta.url), "utf8")) as { tables: { ref: string; rows: Record<string, unknown>[] }[] };
+    expect(sample.tables.find((t) => t.ref === "settings")?.rows[0]).toMatchObject({ "@onlyIfEmpty": true, "@fillEmpty": true });
   });
 
   it("let only the box office manager read and move reviews, and set the review settings", () => {

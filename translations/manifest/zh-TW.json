@@ -502,5 +502,10 @@
   "Order's ticket already in": "訂單已有票入場",
   "Asks for a review": "邀請評價",
   "Review request": "評價邀請",
-  "Review reminder": "評價提醒"
+  "Review reminder": "評價提醒",
+  "How new reviews go out": "新評價如何發布",
+  "Check each one first": "每則先審核",
+  "Publish at once, hold flagged ones": "立即發布，被標記的先暫緩",
+  "Publish at once, no filter": "立即發布，不過濾",
+  "Asked how reviews go out": "已詢問評價發布方式"
 }

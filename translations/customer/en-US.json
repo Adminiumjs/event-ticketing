@@ -448,7 +448,6 @@
   "title-optional": "Title (optional)",
   "your-review-optional": "Your review (optional)",
   "please-take-out-the-web-or-e-mail-address-reviews-are-plain": "Please take out the web or e-mail address. Reviews are plain words.",
-  "shown-as": "Shown as",
   "only-our-team-will-read-this-it-wont-go-on-our-site": "Only our team will read this. It won't go on our site.",
   "we-read-every-review-first-if-it-goes-on-our-site-it-shows-as": "We read every review first. If it goes on our site, it shows as “{name}”.",
   "send-review": "Send review",
@@ -458,5 +457,12 @@
   "review-us-on-another-site-too": "Review us on another site too",
   "you-have-already-reviewed-this-order": "You have already reviewed this order",
   "this-review-link-no-longer-works": "This review link no longer works",
-  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "From buyers whose ticket was scanned at our door, each sent from their own order's e-mail."
+  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "From buyers whose ticket was scanned at our door, each sent from their own order's e-mail.",
+  "sent-as": "Sent as",
+  "it-goes-on-our-site-now-as-name": "It goes on our site now, as “{name}”.",
+  "you-may-show-my-review-on-business-s-website": "You may show my review on {business}'s website",
+  "not-ticked-only-our-team-reads-it": "Not ticked: only our team reads it.",
+  "show-it-with": "Show it with",
+  "its-on-our-site-now": "It's on our site now.",
+  "well-check-it-before-it-goes-up": "We'll check it before it goes up."
 }

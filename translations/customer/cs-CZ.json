@@ -448,7 +448,6 @@
   "title-optional": "Nadpis (nepovinné)",
   "your-review-optional": "Vaše recenze (nepovinné)",
   "please-take-out-the-web-or-e-mail-address-reviews-are-plain": "Odstraňte prosím webovou nebo e-mailovou adresu. Recenze je jen prostý text.",
-  "shown-as": "Zobrazí se jako",
   "only-our-team-will-read-this-it-wont-go-on-our-site": "Přečte si to jen náš tým. Na našem webu se to neobjeví.",
   "we-read-every-review-first-if-it-goes-on-our-site-it-shows-as": "Každou recenzi nejdřív čteme. Pokud se objeví na našem webu, zobrazí se jako „{name}“.",
   "send-review": "Odeslat recenzi",
@@ -458,5 +457,12 @@
   "review-us-on-another-site-too": "Ohodnoťte nás i na jiném webu",
   "you-have-already-reviewed-this-order": "Tuto objednávku jste už ohodnotili",
   "this-review-link-no-longer-works": "Tento odkaz na recenzi už nefunguje",
-  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "Od kupujících, jejichž vstupenka byla naskenována u našeho vstupu, každá odeslaná z e-mailu jejich vlastní objednávky."
+  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "Od kupujících, jejichž vstupenka byla naskenována u našeho vstupu, každá odeslaná z e-mailu jejich vlastní objednávky.",
+  "sent-as": "Odesláno jako",
+  "it-goes-on-our-site-now-as-name": "Hned se objeví na našem webu, jako „{name}“.",
+  "you-may-show-my-review-on-business-s-website": "Moji recenzi smíte zobrazit na webu {business}",
+  "not-ticked-only-our-team-reads-it": "Nezaškrtnuto: přečte ji jen náš tým.",
+  "show-it-with": "Zobrazit s",
+  "its-on-our-site-now": "Už je na našem webu.",
+  "well-check-it-before-it-goes-up": "Než se zveřejní, zkontrolujeme ji."
 }

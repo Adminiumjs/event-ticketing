@@ -253,6 +253,15 @@ export class Box {
     if (me === undefined || !this.can("settings", "update")) return false;
     return me.roles.includes("box-office-manager") || !me.roles.some((r) => r === "box-office" || r === "door");
   }
+  /**
+   * Whether the Reviews pane offers Delete: to someone with no role of the app's (Adminium's own Super Admin or Admin,
+   * who alone may delete a review for good). Adminium tells an app only the app's own roles, so one of them who also
+   * holds a role of the app is not offered it here; anyone else Adminium refuses, and the pane says so.
+   */
+  mayDeleteReviews(): boolean {
+    const me = this.me();
+    return me !== undefined && this.mayStyle() && !me.roles.some((r) => r === "box-office-manager" || r === "box-office" || r === "door");
+  }
   /** The Skin pane's "Make it live": only the look's columns that changed, on the venue's settings row. */
   async saveLook(values: Record<string, string | boolean | null>): Promise<boolean> {
     const w = this.world();

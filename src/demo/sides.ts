@@ -8,7 +8,7 @@
  *
  * DEMO BUILD ONLY — nothing in a real build imports it.
  */
-import type { RvOpen, RvSent, RvSource } from "../reviews-module/index.ts";
+import type { RvHold, RvOpen, RvReason, RvSent, RvSource, RvTaken } from "../reviews-module/index.ts";
 import { DemoReviews } from "./reviews.ts";
 import { broadcastKind } from "../data/messageKinds.ts";
 import type { AudiencePort, BankDoor, BoxOfficePort, DoorPort, EventChildren, OrderChange, OrderWithTickets, Person, ReviewChange, StaffPayments, StaffPerson, Venue } from "../data/ports.ts";
@@ -217,7 +217,7 @@ export class DemoAudience implements AudiencePort {
     return this.reviewStore.readLink(token);
   }
 
-  async sendReviewLink(token: string, review: RvSent): Promise<void> {
+  async sendReviewLink(token: string, review: RvSent): Promise<RvTaken> {
     if (this.reviewStore === null) throw new ApiError(404, "PUBLIC_REF_NOT_FOUND");
     await new Promise((resolve) => setTimeout(resolve, 300));
     return this.reviewStore.send(token, review);
@@ -794,15 +794,31 @@ export class DemoBoxOffice implements BoxOfficePort {
     this.reviewStore = reviews;
   }
 
+  /** Who reads and moderates the reviews: a box office manager (Forms' role for them), or Adminium's own admin (no role of the app's). */
+  private get moderates(): boolean {
+    return this.person.roles.includes("box-office-manager") || this.person.roles.length === 0;
+  }
+
   /** A manager's: every review, newest first (Forms' role for the box office manager reads them; nobody else's). */
   async reviews(): Promise<Row[] | null> {
-    if (this.reviewStore === null || !this.person.roles.includes("box-office-manager")) return null;
+    if (this.reviewStore === null || !this.moderates) return null;
     return this.reviewStore.all();
   }
 
   async setReview(id: Id, values: ReviewChange): Promise<Row> {
-    if (this.reviewStore === null || !this.person.roles.includes("box-office-manager")) throw new ApiError(403, "FORBIDDEN");
+    if (this.reviewStore === null || !this.moderates) throw new ApiError(403, "FORBIDDEN");
     return this.reviewStore.change(id, values);
+  }
+
+  async reviewHolds(ids: readonly Id[]): Promise<Map<string, RvHold>> {
+    if (this.reviewStore === null || !this.moderates) return new Map();
+    return this.reviewStore.holds(ids);
+  }
+
+  /** Adminium's Super Admin and Admin alone delete a review: the demo's person holds none of the app's roles then. */
+  async deleteReview(id: Id, reason: RvReason): Promise<void> {
+    if (this.reviewStore === null || this.person.roles.length > 0) throw new ApiError(403, "FORBIDDEN");
+    this.reviewStore.remove(id, reason);
   }
 
   private get writer(): Writer {

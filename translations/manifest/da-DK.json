@@ -502,5 +502,10 @@
   "Order's ticket already in": "Ordrens billet allerede inde",
   "Asks for a review": "Beder om en anmeldelse",
   "Review request": "Anmodning om anmeldelse",
-  "Review reminder": "Påmindelse om anmeldelse"
+  "Review reminder": "Påmindelse om anmeldelse",
+  "How new reviews go out": "Sådan udgives nye anmeldelser",
+  "Check each one first": "Tjek hver enkelt først",
+  "Publish at once, hold flagged ones": "Udgiv med det samme, hold markerede tilbage",
+  "Publish at once, no filter": "Udgiv med det samme, uden filter",
+  "Asked how reviews go out": "Spurgt om udgivelse af anmeldelser"
 }

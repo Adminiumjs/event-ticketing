@@ -172,6 +172,8 @@ export const SETTINGS_SELECT = [
   // and its page on a review site. Where a buyer writes to say no is the contact e-mail above.
   "reviews_on",
   "reviews_public",
+  // How a review goes out: the review page says whether it goes on the site at once or is read first.
+  "reviews_publish",
   "review_link",
 ];
 const BANK_SELECT = ["bank_account_name", "bank_name", "bank_account_number", "bank_routing"];

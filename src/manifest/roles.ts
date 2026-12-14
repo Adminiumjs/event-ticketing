@@ -72,7 +72,7 @@ const BOX_OFFICE = [
 ];
 
 /** The review settings: asking buyers for a review, showing the reviews, and the venue's page on a review site. */
-export const REVIEW_SETTINGS: readonly string[] = ["reviews_on", "reviews_public", "review_link"];
+export const REVIEW_SETTINGS: readonly string[] = ["reviews_on", "reviews_public", "reviews_publish", "reviews_publish_asked", "review_link"];
 
 /**
  * The settings the box office writes: every one but the site's look (its logo, line, accent, skin and the owner's

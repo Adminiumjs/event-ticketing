@@ -502,5 +502,10 @@
   "Order's ticket already in": "تذكرة الطلب دخلت بالفعل",
   "Asks for a review": "يطلب تقييمًا",
   "Review request": "طلب تقييم",
-  "Review reminder": "تذكير بالتقييم"
+  "Review reminder": "تذكير بالتقييم",
+  "How new reviews go out": "طريقة نشر التقييمات الجديدة",
+  "Check each one first": "راجع كل تقييم أولًا",
+  "Publish at once, hold flagged ones": "انشر فورًا، واحتجز المُعلَّم منها",
+  "Publish at once, no filter": "انشر فورًا، بلا فلتر",
+  "Asked how reviews go out": "سُئل عن طريقة النشر"
 }

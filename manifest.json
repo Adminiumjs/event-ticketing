@@ -269,7 +269,8 @@
               "ar-EG": "اسم المكان",
               "zh-CN": "场馆名称",
               "zh-TW": "場館名稱"
-            }
+            },
+            "nullable": true
           },
           {
             "ref": "address",
@@ -285,6 +286,7 @@
               "zh-CN": "地址",
               "zh-TW": "地址"
             },
+            "nullable": true,
             "rules": {
               "personal": false
             }
@@ -303,6 +305,7 @@
               "zh-CN": "联系邮箱",
               "zh-TW": "聯絡信箱"
             },
+            "nullable": true,
             "semantic": "email",
             "rules": {
               "personal": false,
@@ -1708,6 +1711,77 @@
               "ar-EG": "اعرض التقييمات على الموقع",
               "zh-CN": "在网站上展示评价",
               "zh-TW": "在網站上展示評價"
+            }
+          },
+          {
+            "ref": "reviews_publish",
+            "type": "enum",
+            "enum": [
+              "check",
+              "hold",
+              "open"
+            ],
+            "label": {
+              "en-US": "How new reviews go out",
+              "de-DE": "Wie neue Bewertungen erscheinen",
+              "fr-FR": "Publication des nouveaux avis",
+              "da-DK": "Sådan udgives nye anmeldelser",
+              "cs-CZ": "Jak se zveřejňují nové recenze",
+              "ar-EG": "طريقة نشر التقييمات الجديدة",
+              "zh-CN": "新评价如何发布",
+              "zh-TW": "新評價如何發布"
+            },
+            "default": "check",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "check": {
+                    "en-US": "Check each one first",
+                    "de-DE": "Jede zuerst prüfen",
+                    "fr-FR": "Vérifier chacun d'abord",
+                    "da-DK": "Tjek hver enkelt først",
+                    "cs-CZ": "Nejdřív každou zkontrolovat",
+                    "ar-EG": "راجع كل تقييم أولًا",
+                    "zh-CN": "每条先审核",
+                    "zh-TW": "每則先審核"
+                  },
+                  "hold": {
+                    "en-US": "Publish at once, hold flagged ones",
+                    "de-DE": "Sofort veröffentlichen, markierte zurückhalten",
+                    "fr-FR": "Publier aussitôt, retenir les avis signalés",
+                    "da-DK": "Udgiv med det samme, hold markerede tilbage",
+                    "cs-CZ": "Zveřejnit hned, označené zadržet",
+                    "ar-EG": "انشر فورًا، واحتجز المُعلَّم منها",
+                    "zh-CN": "立即发布，被标记的先暂缓",
+                    "zh-TW": "立即發布，被標記的先暫緩"
+                  },
+                  "open": {
+                    "en-US": "Publish at once, no filter",
+                    "de-DE": "Sofort veröffentlichen, ohne Filter",
+                    "fr-FR": "Publier aussitôt, sans filtre",
+                    "da-DK": "Udgiv med det samme, uden filter",
+                    "cs-CZ": "Zveřejnit hned, bez filtru",
+                    "ar-EG": "انشر فورًا، بلا فلتر",
+                    "zh-CN": "立即发布，不过滤",
+                    "zh-TW": "立即發布，不過濾"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "reviews_publish_asked",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Asked how reviews go out",
+              "de-DE": "Gefragt, wie Bewertungen erscheinen",
+              "fr-FR": "Question sur la publication posée",
+              "da-DK": "Spurgt om udgivelse af anmeldelser",
+              "cs-CZ": "Dotaz na zveřejňování položen",
+              "ar-EG": "سُئل عن طريقة النشر",
+              "zh-CN": "已询问评价发布方式",
+              "zh-TW": "已詢問評價發布方式"
             }
           },
           {
@@ -5552,7 +5626,17 @@
           "shownName": {
             "full": "name"
           },
-          "stamp": "reviewed_at"
+          "stamp": "reviewed_at",
+          "publish": {
+            "mode": {
+              "table": "settings",
+              "column": "reviews_publish"
+            },
+            "site": {
+              "table": "settings",
+              "column": "reviews_public"
+            }
+          }
         },
         "capacity": {
           "kind": "parent",
@@ -15481,6 +15565,18 @@
       }
     ]
   },
+  "seeds": [
+    {
+      "table": "settings",
+      "rows": [
+        {
+          "reviews_on": true,
+          "reviews_publish": "hold",
+          "reviews_publish_asked": true
+        }
+      ]
+    }
+  ],
   "pages": [
     {
       "ref": "events-overview",
@@ -18600,6 +18696,10 @@
                   "control": "toggle-row"
                 },
                 {
+                  "column": "reviews_publish",
+                  "control": "select"
+                },
+                {
                   "column": "reviews_public_since",
                   "control": "datetime"
                 },
@@ -20114,6 +20214,7 @@
         "sells_eu",
         "reviews_on",
         "reviews_public",
+        "reviews_publish",
         "review_link"
       ],
       "pictures": [

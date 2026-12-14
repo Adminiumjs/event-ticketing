@@ -114,6 +114,8 @@ export function sampleBundle(ledger: Ledger = LEDGER): SampleBundle {
   const settings: Row = {
     "@label": "settings",
     "@onlyIfEmpty": true,
+    // A new install's own first row (the seed) is there already: the sample fills what it holds nothing in.
+    "@fillEmpty": true,
     venue_name: v.name,
     address: v.address,
     contact_email: v.contact,

@@ -15,6 +15,8 @@ import { WaveApp } from "./wave.ts";
 // cases would hold the worker's event loop for over a minute on a CI runner, and vitest's own messages
 // to the worker then time out ("Timeout calling onTaskUpdate"). One macrotask between cases lets them through.
 afterEach(() => new Promise<void>((done) => setTimeout(done, 0)));
+// A case starts a whole site on a fresh demo: on a loaded machine past vitest's 5 s, as the other screen tests.
+vi.setConfig({ testTimeout: 60_000 });
 
 type V = Record<string, unknown>;
 const bidi = (s: unknown) => String(s).replace(/[⁦-⁩]/g, "");

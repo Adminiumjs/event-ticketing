@@ -313,7 +313,7 @@ const SPECS: PageSpec[] = [
       [toggle("accounts_on"), toggle("waitlist_on"), toggle("send_on"), toggle("codes_on"), toggle("timetable_on"), toggle("questions_on"), toggle("tonight_email_on"), f("default_age", { control: "select" })],
       [wide("getting_there"), wide("accessibility"), wide("policies"), wide("faq")],
       // Asking buyers for a review after a show they came to, and showing the reviews on the site.
-      [toggle("reviews_on"), toggle("reviews_public"), when("reviews_public_since"), f("review_link")],
+      [toggle("reviews_on"), toggle("reviews_public"), f("reviews_publish", { control: "select" }), when("reviews_public_since"), f("review_link")],
     ),
   },
   {

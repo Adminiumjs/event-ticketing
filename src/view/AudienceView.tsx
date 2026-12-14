@@ -243,7 +243,7 @@ export function AudienceView({ v }: { v: any }) {
     {" "}
     {/* A review e-mail's page is the page's main itself (the reviews module draws it), never one inside another. */}
     {v.scr.review ? (
-      <ReviewLinkScreen rv={v.rv} mainId="wv-main" pad={v.L.padX} />
+      <ReviewLinkScreen rv={v.rv} lang={v.langCode} mainId="wv-main" pad={v.L.padX} />
     ) : (
     <main id="wv-main" {...(isRulesScreen(v.view) ? { "data-kit-rules-main": "" } : {})} style={st("flex:1 0 auto; display:flex; flex-direction:column;")}>
       {v.loading ? (

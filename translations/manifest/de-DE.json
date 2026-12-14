@@ -502,5 +502,10 @@
   "Order's ticket already in": "Ticket der Bestellung schon eingelassen",
   "Asks for a review": "Bittet um eine Bewertung",
   "Review request": "Bewertungsanfrage",
-  "Review reminder": "Bewertungserinnerung"
+  "Review reminder": "Bewertungserinnerung",
+  "How new reviews go out": "Wie neue Bewertungen erscheinen",
+  "Check each one first": "Jede zuerst prüfen",
+  "Publish at once, hold flagged ones": "Sofort veröffentlichen, markierte zurückhalten",
+  "Publish at once, no filter": "Sofort veröffentlichen, ohne Filter",
+  "Asked how reviews go out": "Gefragt, wie Bewertungen erscheinen"
 }

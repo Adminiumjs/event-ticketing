@@ -112,7 +112,7 @@ describe("loadStaffConfig", () => {
       csrfToken: "tok",
       publicKeys: { kiosk: "adm_pub_k", broken: 3 },
       access: { tables: { tickets: ["read", "update", "fly"], odd: "all" }, roles: [{ slug: "pos-cashier", name: "POS cashier" }, { name: "no slug" }] },
-      addOns: { invoices: { version: "1.0.3", settings: { business_name: "Harbour Café" } }, odd: 3 },
+      addOns: { invoices: { version: "1.0.3", settings: { business_name: "Harbour Café" } }, forms: { version: "1.0.45", settings: {}, tables: { reviews: "forms_reviews", odd: 3 } }, odd: 3 },
     });
     expect(await loadStaffConfig({ hostedStaff: true, base: "/apps/pos/staff/", fetchImpl })).toEqual({
       connectionId: "con_42",
@@ -129,7 +129,8 @@ describe("loadStaffConfig", () => {
       csrfToken: "tok",
       publicKeys: { kiosk: "adm_pub_k" },
       access: { tables: { tickets: ["read", "update"] }, roles: [{ slug: "pos-cashier", name: "POS cashier" }] },
-      addOns: { invoices: { version: "1.0.3", settings: { business_name: "Harbour Café" } } },
+      // An add-on's own tables by their real names (a name that is not one is dropped).
+      addOns: { invoices: { version: "1.0.3", settings: { business_name: "Harbour Café" }, tables: {} }, forms: { version: "1.0.45", settings: {}, tables: { reviews: "forms_reviews" } } },
       // An Adminium that says nothing of payments: no payment control shows.
       payments: null,
     });

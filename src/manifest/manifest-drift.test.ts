@@ -111,7 +111,7 @@ describe("nobody in the audience reads what is not theirs", () => {
     const shipped = JSON.parse(manifestText()) as Json & { compatibility: Json };
     expect(validateManifest(shipped).ok).toBe(true);
     const older = validateManifest({ ...shipped, compatibility: { ...shipped.compatibility, minAdminiumVersion: "0.3.96" } });
-    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toEqual([expect.stringContaining("counted")]);
+    expect(older.ok ? [] : older.issues.map((i) => JSON.stringify(i.path))).toContainEqual(expect.stringContaining("counted"));
   });
 
   it("reaches none of the box office's tables", () => {

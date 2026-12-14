@@ -617,10 +617,12 @@ export const TABLES: Table[] = [
     keyField: "venue_name",
     columns: [
       id,
-      text("venue_name", 80, "Venue name"),
+      // The venue's name, address and e-mail are the owner's own, typed in Settings: a new install's first row (the
+      // seed, below) holds none of them, so each may be empty until then. The box office's Settings asks for all three.
+      text("venue_name", 80, "Venue name", opt),
       // A venue's own address and email, shown on its site and its emails: not a person's.
-      text("address", 160, "Address", { rules: { personal: false } }),
-      text("contact_email", 254, "Contact email", { semantic: "email", rules: { personal: false, validation: { format: "email" } } }),
+      text("address", 160, "Address", { ...opt, rules: { personal: false } }),
+      text("contact_email", 254, "Contact email", { ...opt, semantic: "email", rules: { personal: false, validation: { format: "email" } } }),
       // The venue's own look on its site (`src/app/brand.ts`): its logo, the line under its name, its accent in each
       // theme. Each empty keeps the site's own (the waveform, no line, the magenta); an accent is held to AA whatever
       // is typed, and a value that is no colour is ignored.
@@ -676,11 +678,16 @@ export const TABLES: Table[] = [
       // ── review requests ──
       // The venue's own page on a review site, offered to everyone who sends a review, whatever the stars.
       text("review_link", 400, "Review us elsewhere (link)", { ...opt, rules: { personal: false, validation: { format: "url" } } }),
-      // Off until the box office manager turns it on, on a new venue and an updated one alike: the settings row is the
-      // venue's own (its name and address are the owner's), so no starting row may make it.
+      // Off on an updated venue until the box office manager turns it on; a new install's first row asks (the seed).
       bool("reviews_on", "Ask buyers for a review", false),
-      // The site shows the venue's published reviews.
+      // The site shows the venue's published reviews. Off, Adminium serves none of them and publishes none.
       bool("reviews_public", "Show reviews on the site", true),
+      // How a new review goes out (Adminium reads it as each review is taken): every one checked first, as an updated
+      // venue keeps; published at once unless Adminium's filter holds it, as a new install starts (the seed); or
+      // published at once with no filter. A review already sent never moves when this changes.
+      choice("reviews_publish", "How new reviews go out", { check: "Check each one first", hold: "Publish at once, hold flagged ones", open: "Publish at once, no filter" }, { default: "check" }),
+      // The Reviews pane's one note to an updated venue, offering "publish at once": shown once, until answered.
+      bool("reviews_publish_asked", "Asked how reviews go out", false),
       // When the switch was last turned on: a review sent before it was sent while the site showed none, and is never
       // offered for publishing. Empty: on since the install.
       at("reviews_public_since", "Reviews shown since", { ...opt, rules: { personal: false, ...stamp("now", { column: "reviews_public", values: [true] }) } }),
@@ -918,6 +925,9 @@ export const TABLES: Table[] = [
       proved: ["customer_proved"],
       shownName: { full: "name" },
       stamp: "reviewed_at",
+      // How each goes out, as the venue's settings say: the mode, and the site's switch, which Adminium holds its
+      // public read and every Publish to.
+      publish: { mode: setting("reviews_publish"), site: setting("reviews_public") },
     },
     // A code is used no more times than it allows: a checkout holding it counts until it runs out.
     capacity: {

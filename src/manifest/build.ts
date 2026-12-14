@@ -18,6 +18,7 @@ import { PEOPLE } from "./people.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
 import { PUBLIC_ACCESS, PUBLIC_KEYS } from "./public.ts";
 import { ROLES } from "./roles.ts";
+import { SETTINGS_SEED } from "./seeds.ts";
 import { TABLES } from "./tables.ts";
 
 /**
@@ -160,6 +161,7 @@ export function buildManifest(): Record<string, unknown> {
     documents: DOCUMENTS,
     navGroups: NAV_GROUPS,
     requiredSchema: { prefixed: true, tables: TABLES },
+    seeds: [{ table: "settings", rows: [{ ...SETTINGS_SEED }] }],
     pages: pages(),
     roles: ROLES,
     publicKeys: PUBLIC_KEYS,

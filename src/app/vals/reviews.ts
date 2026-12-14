@@ -3,11 +3,12 @@
  * review e-mail's page (`/review#<token>`) are handed (`../../view/reviews.tsx`).
  *
  * The venue's switch: `reviews_public` off, no review shows anywhere on the site, and the review page promises the
- * review stays with the venue. Reviews are about shows (the review word's `about`): each show's page shows its own,
+ * review stays with the venue. On, the page says what the venue's mode does with it (`reviews_publish`): read first,
+ * or on the site now; and once sent, what Adminium did with it. Reviews are about shows (the review word's `about`): each show's page shows its own,
  * What's on the venue's, and the reviews page filters by show.
  */
 import { ApiError } from "../../data/wire.ts";
-import { reviewLinkFromHash, type RvOpen, type RvSent, type RvSource, type RvThing } from "../../reviews-module/index.ts";
+import { promiseOf, reviewLinkFromHash, type RvOpen, type RvPromise, type RvSent, type RvSource, type RvTaken, type RvThing } from "../../reviews-module/index.ts";
 import type { WaveApp } from "../wave.ts";
 import type { Show, World } from "../world.ts";
 import type { V } from "./base.ts";
@@ -27,10 +28,11 @@ export interface ReviewVals {
   about: string | null;
   /** A review e-mail's fragment (`#<token>&star=4`). */
   hash: string;
-  /** The review page's promise: kept with the venue while it shows none. */
-  promise: "private" | "checked";
+  /** The review page's promise: kept with the venue while it shows none; else read first, or on the site now. */
+  promise: RvPromise;
   load: () => Promise<RvOpen | null>;
-  send: (review: RvSent) => Promise<void>;
+  /** Sends it: Adminium's answer says whether it went on the site or waits. */
+  send: (review: RvSent) => Promise<RvTaken>;
   /** A module link inside the site: the reviews page (one show's, from a show's block) or What's on. */
   goAll: (about: string | null) => void;
   goHome: () => void;
@@ -62,12 +64,12 @@ export function reviewVals(app: WaveApp, w: World | null): V {
     show: showKey(w, s.evId, s.pendingSlug),
     about: s.rvAbout,
     hash: s.rvHash,
-    promise: shown ? "checked" : "private",
+    promise: promiseOf(shown, w?.settings.reviewsPublish),
     load,
     send: async (review) => {
       if (token === null || port?.sendReviewLink === undefined) throw new Error("no link");
       try {
-        await port.sendReviewLink(token, review);
+        return await port.sendReviewLink(token, review);
       } catch (error) {
         // The module reads a refusal by its code (an address in the words: `PUBLIC_WRITE_REJECTED`).
         throw error instanceof ApiError ? Object.assign(new Error(error.message), { code: error.code }) : error;

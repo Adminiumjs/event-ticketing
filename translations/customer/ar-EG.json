@@ -448,7 +448,6 @@
   "title-optional": "العنوان (اختياري)",
   "your-review-optional": "تقييمك المكتوب (اختياري)",
   "please-take-out-the-web-or-e-mail-address-reviews-are-plain": "يرجى حذف عنوان الويب أو البريد الإلكتروني. التقييمات نص عادي فقط.",
-  "shown-as": "يظهر باسم",
   "only-our-team-will-read-this-it-wont-go-on-our-site": "سيقرأ هذا فريقنا فقط. لن يُنشر على موقعنا.",
   "we-read-every-review-first-if-it-goes-on-our-site-it-shows-as": "نقرأ كل تقييم أولًا. إذا نُشر على موقعنا، فسيظهر باسم «{name}».",
   "send-review": "إرسال التقييم",
@@ -458,5 +457,12 @@
   "review-us-on-another-site-too": "قيّمنا على موقع آخر أيضًا",
   "you-have-already-reviewed-this-order": "لقد قيّمت هذا الطلب بالفعل",
   "this-review-link-no-longer-works": "رابط التقييم هذا لم يعد يعمل",
-  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "من مشترين مُسحت تذاكرهم عند بابنا، وأرسل كل منهم تقييمه من بريد طلبه."
+  "from-buyers-whose-ticket-was-scanned-at-our-door-each-sent-from": "من مشترين مُسحت تذاكرهم عند بابنا، وأرسل كل منهم تقييمه من بريد طلبه.",
+  "sent-as": "تُرسل باسم",
+  "it-goes-on-our-site-now-as-name": "يُنشر على موقعنا الآن باسم «{name}».",
+  "you-may-show-my-review-on-business-s-website": "يمكنكم عرض تقييمي على موقع {business}",
+  "not-ticked-only-our-team-reads-it": "إن لم تضع علامة: يقرؤه فريقنا فقط.",
+  "show-it-with": "اعرضه مع",
+  "its-on-our-site-now": "إنه على موقعنا الآن.",
+  "well-check-it-before-it-goes-up": "سنراجعه قبل نشره."
 }

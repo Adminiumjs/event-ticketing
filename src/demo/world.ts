@@ -11,6 +11,7 @@
  */
 import bundleJson from "../../seeds/events.sample.json";
 import { resolveSample, type SampleBundleRows } from "../data/sampleRows.ts";
+import { SETTINGS_SEED } from "../manifest/seeds.ts";
 import type { HistoryEntry, Id, LiveFrame, Row } from "../data/wire.ts";
 import { randomCode } from "./codes.ts";
 
@@ -64,6 +65,8 @@ export class World {
     this.now = now;
     const resolved = resolveSample(DEMO_BUNDLE, { now, zone: DEMO_ZONE, locale: "en-US", currency: DEMO_CURRENCY });
     this.rows = Object.fromEntries(TABLES.map((t) => [t, ((resolved[t] ?? []) as Row[]).map((row) => ({ ...row }))])) as Record<Table, Row[]>;
+    // A new install's own first row (the seed) is there before the sample, which fills only what it holds nothing in.
+    for (const settings of this.rows.settings) Object.assign(settings, SETTINGS_SEED);
     // An order's own link is minted as the row goes in, the sample's orders as much as any.
     for (const order of this.rows.orders) if (order["link_token"] === null || order["link_token"] === undefined) order["link_token"] = randomCode(16);
     this.nextIds = Object.fromEntries(TABLES.map((t) => [t, Math.max(0, ...this.rows[t].map((r) => r.id)) + 1])) as Record<Table, number>;

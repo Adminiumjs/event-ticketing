@@ -22,7 +22,7 @@ import { EARS, isSurfaceRefusal, listenForSurface, type SurfaceEars } from "../a
 import { readPages, type PageEntry, type PagesAt, type ServedPage } from "../app/pages.ts";
 import type { AudiencePort, BankDoor, OrderChange, OrderWithTickets, Person, Venue } from "./ports.ts";
 import { publicRefs, REVIEW_REFS, type Refs } from "./publicRefs.ts";
-import { reviewsSource, type RvOpen, type RvSent, type RvSource } from "../reviews-module/index.ts";
+import { reviewsSource, takenOf, type RvOpen, type RvSent, type RvSource, type RvTaken } from "../reviews-module/index.ts";
 import { ApiError, NO_LEGAL, type ClaimReply, type Config, type Id, type LegalKind, type LegalTexts, type OrderBody, type OrderReply, type QuoteReply, type Row, type TypeLeft, ticketRows, type WithdrawalBody, type WithdrawalReply } from "./wire.ts";
 
 export interface AudienceConfig {
@@ -391,8 +391,8 @@ export class AdminiumAudience implements AudiencePort {
     return (await this.raw<{ data: RvOpen }>("/api/v1/public/review-link", { method: "POST", body: JSON.stringify({ token }) })).data;
   }
 
-  async sendReviewLink(token: string, review: RvSent): Promise<void> {
-    await this.raw("/api/v1/public/review-link/take", { method: "POST", body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }) });
+  async sendReviewLink(token: string, review: RvSent): Promise<RvTaken> {
+    return takenOf(await this.raw("/api/v1/public/review-link/take", { method: "POST", body: JSON.stringify({ token, stars: review.stars, ...(review.title === null ? {} : { title: review.title }), body: review.body }) }));
   }
 
   left(eventId: Id): Promise<TypeLeft[]> {

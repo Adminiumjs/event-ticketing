@@ -155,6 +155,8 @@ function paymentsOf(value: unknown): StaffConfigPayments | null {
 export interface StaffAddOn {
   version: string | null;
   settings: Record<string, unknown>;
+  /** The add-on's own tables by their real names (`reviews` → its table here); empty where the server names none. */
+  tables: Record<string, string>;
 }
 
 export type TableAction = "read" | "create" | "update" | "delete";
@@ -199,7 +201,8 @@ function addOnsOf(value: unknown): Record<string, StaffAddOn> {
   for (const [key, entry] of Object.entries(record(value))) {
     if (entry === null || typeof entry !== "object" || Array.isArray(entry)) continue;
     const e = entry as Record<string, unknown>;
-    out[key] = { version: text(e.version), settings: record(e.settings) };
+    const tables = Object.fromEntries(Object.entries(record(e.tables)).filter((pair): pair is [string, string] => typeof pair[1] === "string" && pair[1] !== ""));
+    out[key] = { version: text(e.version), settings: record(e.settings), tables };
   }
   return out;
 }

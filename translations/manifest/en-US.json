@@ -502,5 +502,10 @@
   "Order's ticket already in": "Order's ticket already in",
   "Asks for a review": "Asks for a review",
   "Review request": "Review request",
-  "Review reminder": "Review reminder"
+  "Review reminder": "Review reminder",
+  "How new reviews go out": "How new reviews go out",
+  "Check each one first": "Check each one first",
+  "Publish at once, hold flagged ones": "Publish at once, hold flagged ones",
+  "Publish at once, no filter": "Publish at once, no filter",
+  "Asked how reviews go out": "Asked how reviews go out"
 }

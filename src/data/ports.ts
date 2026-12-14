@@ -16,7 +16,7 @@
  * carrying Adminium's code, so a screen has one path whoever answers: the
  * real server, or the demo's stand-in, which plays the same rules.
  */
-import type { RvOpen, RvSent, RvSource } from "../reviews-module/index.ts";
+import type { RvHold, RvOpen, RvReason, RvSent, RvSource, RvTaken } from "../reviews-module/index.ts";
 import type { LegalNeedsFacts } from "@adminiumjs/legal-kit";
 import type { VisitChoiceClient } from "@adminiumjs/skin-kit/visits";
 
@@ -107,8 +107,8 @@ export interface AudiencePort {
   reviewSource?(): RvSource;
   /** A review e-mail's link (`/review#<token>`): what it reviews, or a refusal for a link that no longer works. */
   readReviewLink?(token: string): Promise<RvOpen>;
-  /** The review sent through that link: once. */
-  sendReviewLink?(token: string, review: RvSent): Promise<void>;
+  /** The review sent through that link: once. Answers what Adminium said of it: on the site now, or waiting. */
+  sendReviewLink?(token: string, review: RvSent): Promise<RvTaken>;
   /** What is left of each type of a show (said only when little is). */
   left(eventId: Id): Promise<TypeLeft[]>;
   /** The same for several shows in one ask (Adminium 0.3.9): each show's types, in one list. Absent from a port that asks one show at a time. */
@@ -348,6 +348,13 @@ export interface BoxOfficePort {
   reviews?(): Promise<Row[] | null>;
   /** A manager's: one review published, hidden with its reason, or answered (`reply`). */
   setReview?(id: Id, values: ReviewChange): Promise<Row>;
+  /**
+   * Why each of these reviews waits, as Adminium's filter found it (codes only), by id: only those it kept a note of.
+   * Empty from an Adminium that keeps none. Absent from a port that keeps no reviews.
+   */
+  reviewHolds?(ids: readonly Id[]): Promise<Map<string, RvHold>>;
+  /** One review deleted for good, with a reason from the fixed list: Adminium lets only its Super Admin and Admin. */
+  deleteReview?(id: Id, reason: RvReason): Promise<void>;
   /**
    * The install's own skin package the audience site wears, by its name, and whether the server's admin chose it for
    * every venue (Studio's every-install switch: the served skin entry's `set: "server"`); null for none. Absent from a

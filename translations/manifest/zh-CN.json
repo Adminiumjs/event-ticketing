@@ -502,5 +502,10 @@
   "Order's ticket already in": "订单已有票入场",
   "Asks for a review": "邀请评价",
   "Review request": "评价邀请",
-  "Review reminder": "评价提醒"
+  "Review reminder": "评价提醒",
+  "How new reviews go out": "新评价如何发布",
+  "Check each one first": "每条先审核",
+  "Publish at once, hold flagged ones": "立即发布，被标记的先暂缓",
+  "Publish at once, no filter": "立即发布，不过滤",
+  "Asked how reviews go out": "已询问评价发布方式"
 }

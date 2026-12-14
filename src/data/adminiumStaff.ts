@@ -20,6 +20,7 @@ import { broadcastKind } from "./messageKinds.ts";
 import type { BoxOfficePort, DoorPort, EventChildren, ReviewChange, SkinPackage, StaffPayments, StaffPerson } from "./ports.ts";
 import { cancelShowOrders, offerPlan, recipientKey } from "./boxSteps.ts";
 import { SessionPortError, type CallOptions, type SessionTransport } from "./sessionSource.ts";
+import { deleteReview, readHolds, type RvHold, type RvReason } from "../reviews-module/index.ts";
 import type { StaffConfig } from "../staffConnection.ts";
 import { zoneOffsetMs } from "../lib/venueTime.ts";
 import { ApiError, yes, type Config, type HistoryEntry, type Id, type ListQuery, type ListReply, type OrderBody, type OrderReply, type PoolCount, type QuoteReply, type Row, type Where, ticketRows } from "./wire.ts";
@@ -43,7 +44,7 @@ const MONEY = new Set(["price", "subtotal", "discount", "adjusted", "total", "co
  * The app's yes/no columns (every `bool` in the manifest): MySQL and SQLite answer them as 0/1, read
  * here as false/true so no screen meets a number where it asks a yes.
  */
-export const BOOLS = new Set(["accounts_on", "active", "admits_day1", "admits_day2", "admits_day3", "announcement_on", "auto_refund", "checked", "codes_on", "customer_proved", "door_on", "early_start", "eve_email", "lapsed", "legal_assumed", "link_stopped", "no_review_request", "opt_in", "pay_door", "pay_transfer", "questions_on", "required", "reviews_on", "reviews_public", "selling", "sells_eu", "send_on", "sets_published", "timetable_on", "told_reviews", "tonight_email_on", "training", "transfer_on", "voided", "waitlist_on"]);
+export const BOOLS = new Set(["accounts_on", "active", "admits_day1", "admits_day2", "admits_day3", "announcement_on", "auto_refund", "checked", "codes_on", "customer_proved", "door_on", "early_start", "eve_email", "lapsed", "legal_assumed", "link_stopped", "no_review_request", "opt_in", "pay_door", "pay_transfer", "questions_on", "required", "reviews_on", "reviews_public", "reviews_publish_asked", "selling", "sells_eu", "send_on", "sets_published", "timetable_on", "told_reviews", "tonight_email_on", "training", "transfer_on", "voided", "waitlist_on"]);
 
 /** A time with no zone, as a database that keeps none answers it: `2026-07-29 01:59:17.183`. */
 const WALL = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?$/;
@@ -266,7 +267,8 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
 
   /** Forms & surveys' reviews table, by its real name: Adminium's when it says one, else the add-on's own. */
   private reviewsTable(): string {
-    return this.cfg.tables["forms:reviews"] ?? "forms_reviews";
+    // The add-on's own table by its real name, as Adminium names it here: the moderation routes know it by that alone.
+    return this.cfg.addOns["forms"]?.tables?.["reviews"] ?? this.cfg.tables["forms:reviews"] ?? "forms_reviews";
   }
 
   async reviews(): Promise<Row[] | null> {
@@ -286,6 +288,39 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
       if (error instanceof SessionPortError && (error.status === 403 || error.status === 404 || error.status === 412)) return null;
       throw asApiError(error);
     }
+  }
+
+  private reviewsId$: Promise<string> | null = null;
+  /**
+   * Forms' reviews table as Adminium's moderation routes name it: by the table's id in the connection's schema
+   * (`main.forms_reviews`, `public.forms_reviews`, `<database>.forms_reviews`), where the data routes also take its
+   * real name and the staff config gives only that. Read once from the schema; its real name where it says none.
+   */
+  private reviewsId(conn: string): Promise<string> {
+    const real = this.reviewsTable();
+    this.reviewsId$ ??= this.read<{ model?: { tables?: { id?: unknown; name?: unknown; schema?: unknown }[] } }>(`/api/v1/connections/${encodeURIComponent(conn)}/schema`)
+      .then((got) => {
+        const found = (got.model?.tables ?? []).filter((t) => t.name === real && typeof t.id === "string");
+        return found.length === 1 ? String(found[0]!.id) : real;
+      })
+      .catch(() => {
+        this.reviewsId$ = null;
+        return real;
+      });
+    return this.reviewsId$;
+  }
+
+  async reviewHolds(ids: readonly Id[]): Promise<Map<string, RvHold>> {
+    if (this.cfg.addOns["forms"] === undefined || ids.length === 0) return new Map();
+    const conn = this.cfg.connectionId ?? (await this.t.connection());
+    return readHolds((path) => this.read(path), conn, await this.reviewsId(conn), ids.map(String));
+  }
+
+  deleteReview(id: Id, reason: RvReason): Promise<void> {
+    return answer(async () => {
+      const conn = this.cfg.connectionId ?? (await this.t.connection());
+      await deleteReview((path, body) => this.mutate(path, "POST", body), conn, await this.reviewsId(conn), String(id), reason);
+    });
   }
 
   setReview(id: Id, values: ReviewChange): Promise<Row> {

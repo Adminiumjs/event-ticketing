@@ -21,7 +21,8 @@
  *     `@time`, never later than now) — so a month's history keeps its shape
  *     whatever day it is added;
  *   - `@onlyIfEmpty` is a row for a table that holds one: the demo's tables
- *     start empty, so the row is always added;
+ *     start empty, so the row is always added (`@fillEmpty` beside it fills
+ *     an install's own first row, which the demo merges in itself);
  *   - `@byClock` merges its `before`, `around` or `after` set by where the
  *     row's time falls against `now` — more than half an hour before, within
  *     half an hour, or later — and `"@skip": true` leaves the row out;
@@ -177,7 +178,7 @@ export interface PerNight {
  */
 // ── written by `npm run sample` from manifest.json; do not edit by hand ──
 export const COLUMNS: Record<string, Record<string, Fill>> = {
-  settings: { venue_name: REQUIRED, address: REQUIRED, contact_email: REQUIRED, logo: null, tagline: null, accent: null, accent_dark: null, skin: null, accent_2: null, accent_2_dark: null, page_bg: null, page_bg_dark: null, surface_bg: null, surface_bg_dark: null, heading_face: null, text_face: null, shape: null, home_sections: null, announcement_on: null, announcement_text: null, announcement_link: null, announcement_link_label: null, footer_contact: null, footer_links: null, sells_eu: null, eu_on: null, day_starts_at: "06:00", door_on: true, transfer_on: true, auto_refund: true, bank_account_name: null, bank_name: null, bank_account_number: null, bank_routing: null, transfer_days: 3, transfer_time: "18:00", transfer_cutoff_days: 3, release_after_hours: 24, hold_minutes: 10, offer_hours: 12, send_hours: 48, refund_days: 7, refund_payback_text: "within 5 working days", check_in_minutes: 30, remind_lead_hours: 1, tonight_email_on: true, default_age: "all", accounts_on: true, waitlist_on: true, send_on: true, codes_on: true, timetable_on: true, questions_on: true, getting_there: null, accessibility: null, policies: null, faq: null, number_start: 1001, review_link: null, reviews_on: false, reviews_public: true, reviews_public_since: null, reviews_shown: null },
+  settings: { venue_name: null, address: null, contact_email: null, logo: null, tagline: null, accent: null, accent_dark: null, skin: null, accent_2: null, accent_2_dark: null, page_bg: null, page_bg_dark: null, surface_bg: null, surface_bg_dark: null, heading_face: null, text_face: null, shape: null, home_sections: null, announcement_on: null, announcement_text: null, announcement_link: null, announcement_link_label: null, footer_contact: null, footer_links: null, sells_eu: null, eu_on: null, day_starts_at: "06:00", door_on: true, transfer_on: true, auto_refund: true, bank_account_name: null, bank_name: null, bank_account_number: null, bank_routing: null, transfer_days: 3, transfer_time: "18:00", transfer_cutoff_days: 3, release_after_hours: 24, hold_minutes: 10, offer_hours: 12, send_hours: 48, refund_days: 7, refund_payback_text: "within 5 working days", check_in_minutes: 30, remind_lead_hours: 1, tonight_email_on: true, default_age: "all", accounts_on: true, waitlist_on: true, send_on: true, codes_on: true, timetable_on: true, questions_on: true, getting_there: null, accessibility: null, policies: null, faq: null, number_start: 1001, review_link: null, reviews_on: false, reviews_public: true, reviews_publish: "check", reviews_publish_asked: false, reviews_public_since: null, reviews_shown: null },
   rooms: { name: REQUIRED, capacity: REQUIRED, kind: "room", note: null, access_text: null, position: 0 },
   events: { slug: REQUIRED, name: REQUIRED, short_name: null, support: null, kind: "gig", room_id: REQUIRED, doors_at: REQUIRED, starts_at: REQUIRED, curfew_at: REQUIRED, ends_at: null, age: "all", age_note: null, eve_email: false, remind_lead_hours: null, about: null, image: null, poster_style: null, poster_hue: null, on_sale_at: null, refund_until: null, refund_text: null, bags: null, re_entry: null, waitlist_on: false, training: false, sets_published: false, guest_places: 0, guest_list_closes_at: null, room_capacity: null, types_capacity: null, types_open: null, sell_limit: null, status: "draft", published_at: null, was_starts_at: null, postponed_at: null, cancelled_at: null, code_types: null, paid_in: null, collected: null, received: null, refunded: null, owed_door: null, owed_door_n: null, owed_transfer: null, owed_overdue: null, reminder_count: null },
   event_days: { event_id: REQUIRED, event_status: null, day: 1, doors_at: REQUIRED, last_entry_at: null, curfew_at: REQUIRED },
@@ -769,7 +770,7 @@ function resolveRow(row: Readonly<Record<string, unknown>>, ctx: Context): Recor
   }
   const out: Record<string, Resolved> = {};
   for (const [column, value] of Object.entries(values)) {
-    if (column === "@label" || column === "@byClock" || column === "@onlyIfEmpty") continue;
+    if (column === "@label" || column === "@byClock" || column === "@onlyIfEmpty" || column === "@fillEmpty") continue;
     out[column] = resolveValue(value, ctx);
   }
   return out;

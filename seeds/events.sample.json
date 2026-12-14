@@ -9,6 +9,7 @@
     {
      "@label": "settings",
      "@onlyIfEmpty": true,
+     "@fillEmpty": true,
      "venue_name": "Waveform",
      "address": "14 Foundry Lane",
      "contact_email": "hello@waveform.example",
