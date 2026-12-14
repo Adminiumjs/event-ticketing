@@ -92,10 +92,13 @@ describe.each(LOCALES)("the review e-mails in %s", (tag) => {
 describe("the review columns", () => {
   const orders = (key: string) => role(key).limits.orders as { writable?: string[]; creatable?: string[] };
 
-  it("name the opening check-in with no filter: an update adds `opens` as a column that may be empty", () => {
+  it("name the opening check-in's moment with no filter: an update adds `opens` as a column that may be empty", () => {
     // Adminium refuses a total filtered by a column that may be empty, and an update adds every new column that way.
     // The newest check-in read by `opens` is the newest opening one: 1 outranks 0, and of two the greater key wins.
-    expect(column("orders", "came_spell").rules.rollup).toEqual({ from: "check_ins", via: "order_id", latest: { of: "id", by: "opens" } });
+    // Its moment, not its key: SQLite gives a deleted row's key to the next row, so a scan undone and made again would
+    // repeat the key the request was asked for.
+    expect(column("orders", "came_spell").rules.rollup).toEqual({ from: "check_ins", via: "order_id", latest: { of: "scanned_at", by: "opens" } });
+    expect([column("orders", "came_spell").type, column("orders", "came_spell").nullable, column("check_ins", "scanned_at").type]).toEqual(["timestamptz", true, "timestamptz"]);
     expect(column("check_ins", "opens").default).toBe(0);
   });
 

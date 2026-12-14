@@ -8403,7 +8403,7 @@
           },
           {
             "ref": "came_spell",
-            "type": "int",
+            "type": "timestamptz",
             "nullable": true,
             "label": {
               "en-US": "First check-in",
@@ -8421,7 +8421,7 @@
                 "from": "check_ins",
                 "via": "order_id",
                 "latest": {
-                  "of": "id",
+                  "of": "scanned_at",
                   "by": "opens"
                 }
               }

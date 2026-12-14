@@ -320,7 +320,7 @@ export const RULES: Rules = {
     { table: "orders", column: "no_door", child: "tickets", via: "order_id", sum: "no_door", scale: 2 },
     { table: "orders", column: "no_transfer", child: "tickets", via: "order_id", sum: "no_transfer", scale: 2 },
     { table: "orders", column: "came", child: "tickets", via: "order_id", sum: "came", scale: 2 },
-    { table: "orders", column: "came_spell", child: "check_ins", via: "order_id", sum: null, scale: 2, latest: { of: "id", by: "opens" } },
+    { table: "orders", column: "came_spell", child: "check_ins", via: "order_id", sum: null, scale: 2, latest: { of: "scanned_at", by: "opens" } },
     { table: "tickets", column: "collected", child: "door_collections", via: "ticket_id", sum: "amount", scale: "currency", where: {"column":"state","eq":"taken"} },
     { table: "tickets", column: "times_in", child: "check_ins", via: "ticket_id", sum: null, scale: 2 },
   ],

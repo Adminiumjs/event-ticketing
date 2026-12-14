@@ -1175,9 +1175,12 @@ export const TABLES: Table[] = [
       // 1 when the order is asked for a review: it may be, and someone came. What both review e-mails and the review
       // itself wait on; a check-in undone reads 0, which drops a waiting request.
       worked("review_ask", "Asked for a review", { personal: false, formula: { if: [{ and: [eq("review_may", 1), { gte: [{ coalesce: ["came", 0] }, 1] }] }, 1, 0] } }),
-      // The check-in that let the order's first ticket in: a new one once every check-in was undone and one made again,
-      // so the request is asked again (its `repeatBy`). Empty while nobody came.
-      worked("came_spell", "First check-in", { personal: false, rollup: { from: "check_ins", via: "order_id", latest: { of: "id", by: "opens" } } }),
+      // When the check-in that let the order's first ticket in was made: a new moment once every check-in was undone and
+      // one made again, so the request is asked again (its `repeatBy`). Empty while nobody came. The newest check-in by
+      // `opens` (1 before 0, of two the greater key), with no filter: an update adds `opens` as a column that may be
+      // empty, and Adminium refuses a total filtered by one. Its moment, not its key: SQLite gives an undone check-in's
+      // key to the next one made.
+      { ...worked("came_spell", "First check-in", { personal: false, rollup: { from: "check_ins", via: "order_id", latest: { of: "scanned_at", by: "opens" } } }), type: "timestamptz" },
       // Written by Adminium when the order's review is taken: an order is reviewed once.
       at("reviewed_at", "Reviewed", { ...opt, rules: { personal: false } }),
     ],

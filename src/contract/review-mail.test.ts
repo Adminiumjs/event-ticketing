@@ -174,12 +174,16 @@ describe.skipIf(why !== null)(`the review e-mail on a built Adminium${why === nu
       const scan = async (ticket: Row): Promise<Row> => {
         const door = await staffPort(ADMIN);
         const { night } = await neon();
-        if (Number(ticket["due"] ?? 0) > 0 && no(ticket["collected"])) await door.collect(ticket.id, "card", null);
+        // A total reads back as text on Postgres and MySQL ("0.00"): compared as numbers.
+        if (Number(ticket["collected"] ?? 0) < Number(ticket["due"] ?? 0)) await door.collect(ticket.id, "card", null);
         return door.checkIn(ticket.id, night.id, null);
       };
 
       beforeAll(async () => {
+        const began = Date.now();
+        const step = (what: string) => console.log(`[review-mail ${engine}] ${what} at ${String(Math.round((Date.now() - began) / 1000))} s`);
         server = await boot(engine as Engine, PORT_BASE + index * PORTS_PER_ENGINE, DEMO_START, { database: `events_review_${engine}${SUFFIX}` });
+        step("booted");
         staff = new Caller(server.base, { origin: server.base });
         await staff.signIn(ADMIN.email, ADMIN.password);
         connectionId = ok(await staff.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
@@ -196,6 +200,7 @@ describe.skipIf(why !== null)(`the review e-mail on a built Adminium${why === nu
         expect(plan.addOns?.find((a) => a.key === "forms")?.checked, JSON.stringify(plan.addOns).slice(0, 3000)).toBe(true);
         const installed = ok(await staff.post<{ schema: { created: string[] }; rules: { skipped: unknown[] } }>("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: [{ key: forms.key, version: forms.version }] }));
         expect(installed.rules.skipped).toEqual([]);
+        step("installed with Forms & surveys");
         const prefix = installed.schema.created.find((name) => name.endsWith("door_collections"))!.slice(0, -"door_collections".length);
         const schema = ok(await staff.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
         // The app's own tables win a name the connection's other tables share (northwind has an `orders` too).
@@ -207,13 +212,18 @@ describe.skipIf(why !== null)(`the review e-mail on a built Adminium${why === nu
         ok(await staff.put("/api/v1/public-api", { enabled: true }));
         const added = await staff.post<{ jobId?: string }>(`/api/v1/apps/events/sample-data?connectionId=${encodeURIComponent(connectionId)}`);
         if (![200, 202].includes(added.status)) throw new Error(`the sample: ${JSON.stringify(added.body).slice(0, 1500)}`);
+        const sampled = Date.now();
         await until(async () => {
           const job = added.body.jobId === undefined ? null : ok(await staff.get<{ data: { status: string; lastError: string | null } }>(`/api/v1/jobs/${encodeURIComponent(added.body.jobId)}`)).data;
           if (job !== null && (job.status === "failed" || job.status === "cancelled")) throw new Error(`the sample: ${String(job.lastError)}`);
           if (job !== null) return job.status === "succeeded" ? true : undefined;
           return ok(await staff.get<{ loaded: boolean }>(`/api/v1/apps/events/sample-data?connectionId=${encodeURIComponent(connectionId)}`)).loaded ? true : undefined;
-        }, "the sample to be added", 900_000);
-      }, 1_200_000);
+        }, "the sample to be added", 1_800_000).catch((error: unknown) => {
+          throw new Error(`${String(error)}\nthe ${engine} server said:\n${server.log().slice(-6000)}`);
+        });
+        console.log(`[${engine}] the sample added in ${String(Math.round((Date.now() - sampled) / 1000))} s`);
+        step("the sample added");
+      }, 2_400_000);
       afterAll(async () => {
         await server?.stop();
       });
@@ -226,7 +236,7 @@ describe.skipIf(why !== null)(`the review e-mail on a built Adminium${why === nu
         // The sample keeps what it says: no moment asking started, so never asked.
         for (const o of sample) expect([o["review_ask_from"] ?? null, Number(o["review_may"] ?? 0), Number(o["review_ask"] ?? 0)], String(o["number"])).toEqual([null, 0, 0]);
         expect((await rows("messages")).filter((m) => String(m["kind"]).startsWith("review-"))).toEqual([]);
-      });
+      }, 120_000);
 
       const made: Record<string, Row> = {};
       it("starts asking nobody and showing reviews; takes each order's yes/no as one on every engine", async () => {

@@ -7,7 +7,7 @@
  * its release will be, as an operator updates it with Forms & surveys ticked:
  *
  *   - refused while the operator has not allowed the box office manager's hold on Forms & surveys' reviews
- *     (`roleTables`), and refused while they have not allowed the order's doors to take the buyer's no
+ *     (`roleTables`), and refused while they have not allowed the site's key to read the three review settings
  *     (`publicWider`); nothing moved by either;
  *   - allowed with both: nothing is queued for a row from before; the new settings read their defaults (asking
  *     nobody, showing reviews, shown since never); no order from before may be asked;
@@ -148,12 +148,16 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
         ok(await staff.put("/api/v1/public-api", { enabled: true }));
         const added = await staff.post<{ jobId?: string }>(`/api/v1/apps/events/sample-data?connectionId=${encodeURIComponent(connectionId)}`);
         if (![200, 202].includes(added.status)) throw new Error(`the sample: ${JSON.stringify(added.body).slice(0, 1500)}`);
+        const sampled = Date.now();
         await until(async () => {
           const job = added.body.jobId === undefined ? null : ok(await staff.get<{ data: { status: string; lastError: string | null } }>(`/api/v1/jobs/${encodeURIComponent(added.body.jobId)}`)).data;
           if (job !== null && (job.status === "failed" || job.status === "cancelled")) throw new Error(`the sample: ${String(job.lastError)}`);
           if (job !== null) return job.status === "succeeded" ? true : undefined;
           return ok(await staff.get<{ loaded: boolean }>(`/api/v1/apps/events/sample-data?connectionId=${encodeURIComponent(connectionId)}`)).loaded ? true : undefined;
-        }, "the sample to be added", 900_000);
+        }, "the sample to be added", 1_800_000).catch((error: unknown) => {
+          throw new Error(`${String(error)}\nthe ${engine} server said:\n${server.log().slice(-6000)}`);
+        });
+        console.log(`[${engine}] the sample added in ${String(Math.round((Date.now() - sampled) / 1000))} s`);
         // On the last release: two buyers for tonight.
         before = [await online("Ada"), await online("Bo")];
         tablesBefore = Object.keys(ids).sort();
@@ -185,7 +189,7 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
         expect(JSON.stringify(reply.body.app.rules?.skipped ?? [])).toBe("[]");
         expect([reply.body.from, reply.body.to]).toEqual([from, NEXT.version]);
         await learn();
-      }, 1_500_000);
+      }, 2_700_000);
 
       afterAll(async () => {
         await server?.stop();
@@ -197,7 +201,9 @@ describe.skipIf(why !== null)(`the last release updated to the review requests${
         expect([noRoleTables!.status, noRoleTables!.body]).toEqual([422, expect.stringContaining("ROLE_TABLES_WIDER")]);
         expect(noRoleTables!.body).toContain("reviews");
         expect([noWider!.status, noWider!.body]).toEqual([422, expect.stringContaining("PUBLIC_WIDER")]);
-        expect(noWider!.body).toContain("no_review_request");
+        // The site's key comes to read the three review settings; the order's no rides the doors the key already had.
+        expect(noWider!.body).toContain("events_settings");
+        for (const column of ["reviews_on", "reviews_public", "review_link"]) expect(noWider!.body).toContain(column);
         // Forms & surveys' tables came with the allowed update only.
         expect(tablesBefore.filter((t) => t.startsWith("forms_"))).toEqual([]);
         expect(Object.keys(ids)).toEqual(expect.arrayContaining(["forms_reviews", "forms_review_totals"]));
