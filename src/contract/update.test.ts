@@ -105,11 +105,11 @@ const WORKED_OUT: Record<string, (row: Record<string, string | null>, column: st
   opens: (row, c) => row[c] === null || Number(row[c]) === 0,
   // When the order's opening check-in was scanned: worked out over the check-ins there were, so an order that came
   // holds that moment, and one that never came holds nothing.
-  // A moment as each engine's text has it: epoch digits, or a date and time whose offset may lack its minutes ("+00").
+  // A moment as each engine's text has it: an epoch number (whole or not), or a date and time whose offset may lack its minutes ("+00").
   came_spell: (row, c) => {
     const value = row[c];
     if (value === null) return true;
-    if (/^\d+$/.test(value)) return Number(value) > 0;
+    if (value.trim() !== "" && Number.isFinite(Number(value))) return Number(value) > 0;
     return !Number.isNaN(Date.parse(value.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00")));
   },
   order_came: (row, c) => row[c] === null || (Number.isInteger(Number(row[c])) && Number(row[c]) >= 0),
@@ -476,6 +476,7 @@ describe.skipIf(why !== null)(`the update of a live ${FROM} venue to ${TO}${why 
           for (const column of added[name]!) {
             const worked = WORKED_OUT[column];
             const off = now!.rows.filter((found) => (worked === undefined ? found[column] !== null : !worked(found, column)));
+            if (off.length > 0) console.info(`[off, ${engine}] ${name}.${column}: ${JSON.stringify(off.slice(0, 3).map((r) => r[column]))}`);
             expect([name, column, off.length]).toEqual([name, column, 0]);
           }
         }
