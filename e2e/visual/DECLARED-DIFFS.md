@@ -316,3 +316,24 @@ and dark; 390 light, dark and Arabic), `checkout-reviews` (the demo's venue aski
 no, 1280 and Arabic 390) and `box-reviews` (the box office's Reviews pane, the demo's manager: light and dark at 1280).
 The module's "See all" link reads in the page's own colour, underlined (`src/view/audience.css`): its accent colour
 fails AA on a light accent. Axe with contrast and target size on: no violation, `ALLOWED` unchanged.
+
+## 17. The reviews' screenshot review: 2 states moved, 15 added, remade
+
+Every new review screen is now seen at both widths, in both themes and in Arabic. Two fixes moved pixels:
+
+- **Latin digits in the reviews.** The module wrote its figures and dates with `Intl` in the page's language, so the
+  Arabic reviews mixed Arabic-Indic digits ("٤٫٣", "٢٠٢٦/٠٧/٢٧") with the Latin ones of the counts and every other
+  figure on the site ("4 تقييمات", "56.00 US$"). The app hands the module its own `Intl` tag (`intlTag`,
+  `src/app/fmt.ts`: `ar-EG-u-nu-latn`), as its own dates and money always were. Moved past the tolerance and remade:
+  `reviews--light-390-ar-EG`, `home-reviews--light-390-ar-EG`. Moved under it and kept: `reviews--light-1280-ar-EG`,
+  `band--light-390-ar-EG` (the digits only).
+- **A buyer's words in the Arabic box office.** The Reviews pane drew a review's title, words and reply in the page's
+  direction, so an English review's full stop stood at the start of its last line. They take their own direction
+  (`dir="auto"`, the name and the show in `<bdi>`), as the site's cards do. No baseline had the Arabic pane.
+
+New states: `home-reviews` dark 390; `event-reviews` (Paper Moons' page, its own block at the end: 1280 light and dark,
+390 light, dark and Arabic); `checkout-reviews` dark 390; `box-reviews` 390 light and Arabic; `box-reviews-hide` (a
+waiting review with Hide pressed: Forms & surveys' reasons and "never for its stars", 1280 and Arabic 390);
+`box-order-told` (the box office's new order for a buyer the venue knows, "Told them about review e-mails" ticked
+under the sentence to read out: 1280 light and dark, 390 light and Arabic). Axe with contrast and target size on: no
+violation, `ALLOWED` unchanged.

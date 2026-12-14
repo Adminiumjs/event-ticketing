@@ -513,6 +513,44 @@ async function reviewsPane(page: Page): Promise<void> {
   await expect(page.locator("#wv-rv-settings-h")).toBeVisible();
 }
 
+/** Paper Moons' page, the sample's past show: its own block of reviews at the end of the page. */
+async function showReviews(page: Page): Promise<void> {
+  await openShow(page, "Paper Moons");
+  await expect(page.locator('main [id^="reviews-"] .rv-card').first()).toBeVisible();
+}
+
+/** The pane's waiting review with "Hide" pressed: Forms & surveys' reasons, never for its stars. */
+async function reviewsPaneHide(page: Page): Promise<void> {
+  await reviewsPane(page);
+  await page.locator("article.wv-sk-card").first().getByRole("button", { name: await say(page, "Hide"), exact: true }).click();
+  await expect(page.locator("article.wv-sk-card fieldset")).toBeVisible();
+}
+
+/**
+ * The box office's new order while the venue asks for reviews: one Standard ticket for Neon Circuit, paid now, for a
+ * buyer the venue knows by the address typed, so "Told them about review e-mails" is offered under the sentence to
+ * read out first; ticked, as the desk does once it has said it.
+ */
+async function newOrderTold(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      const world = w.demo.world;
+      world.all("settings")[0]["reviews_on"] = true;
+      w.app.refresh();
+      await w.app.idle();
+      const neon = world.all("events").find((e: Record<string, unknown>) => e["name"] === "Neon Circuit");
+      const std = world.all("ticket_types").find((t: Record<string, unknown>) => t["event_id"] === neon["id"] && t["name"] === "Standard");
+      const email = String(world.all("customers")[0]["email"]);
+      w.app.openSheet("bxNew", { ev: neon["id"], q: { [String(std["id"])]: 1 }, names: {}, email, how: "paidnow", err: {}, key: "bo-visual-told", told: true });
+      await w.app.idle();
+    },
+    null,
+    "the new order, told",
+  );
+  await expect(page.locator('#sh-tick-say + [role="checkbox"]')).toHaveAttribute("aria-checked", "true");
+}
+
 // ── the states ──────────────────────────────────────────────────────────────
 
 interface State {
@@ -1087,14 +1125,17 @@ const STATES: State[] = [
   { id: "gate-terms", surface: "closed", drive: (p) => go(p, "legal"), proof: H1 },
   { id: "gate-sign-in", surface: "sign-in", drive: gateSignIn, proof: ".wv-gate-why", more: [PHONE] },
   { id: "gate-not-member", surface: "invited", drive: async () => undefined, proof: ".wv-gate h1" },
-  // The reviews: What's on's block of the venue's reviews, the reviews page (a rules screen), a review
-  // e-mail's page with a star tapped, checkout saying the venue will ask with the box to say no, and the box office's
-  // Reviews pane.
-  { id: "home-reviews", drive: async () => undefined, proof: "#reviews", at: "#reviews", looks: [PHONE, PHONE_AR] },
+  // The reviews: What's on's block of the venue's reviews, a show's own block, the reviews page (a rules screen), a
+  // review e-mail's page with a star tapped, checkout saying the venue will ask with the box to say no, the box office's
+  // Reviews pane (and its reasons to hide one), and its new order with "Told them about review e-mails".
+  { id: "home-reviews", drive: async () => undefined, proof: "#reviews", at: "#reviews", looks: [PHONE, PHONE_DARK, PHONE_AR] },
+  { id: "event-reviews", drive: showReviews, proof: 'main [id^="reviews-"]', at: 'main [id^="reviews-"]', more: [DARK, PHONE, PHONE_DARK, PHONE_AR] },
   { id: "reviews", drive: reviewsPage, proof: H1, more: [DARK, PHONE, PHONE_DARK, PHONE_AR, look("light", 1280, "ar-EG")] },
   { id: "review-link", drive: reviewLink, proof: '.rv-rate-star[aria-checked="true"]', more: [DARK, PHONE, PHONE_DARK, PHONE_AR] },
-  { id: "checkout-reviews", drive: neonHeldAsking, proof: "#co-rv-line", at: "#co-rv-line", more: [PHONE_AR] },
-  { id: "box-reviews", box: true, drive: reviewsPane, proof: "#wv-rv-settings-h", more: [DARK] },
+  { id: "checkout-reviews", drive: neonHeldAsking, proof: "#co-rv-line", at: "#co-rv-line", more: [PHONE_DARK, PHONE_AR] },
+  { id: "box-reviews", box: true, drive: reviewsPane, proof: "#wv-rv-settings-h", more: [DARK, PHONE, PHONE_AR] },
+  { id: "box-reviews-hide", box: true, drive: reviewsPaneHide, proof: "article.wv-sk-card fieldset", at: "article.wv-sk-card fieldset", more: [PHONE_AR] },
+  { id: "box-order-told", box: true, drive: newOrderTold, proof: "#sh-tick-say", at: "#sh-tick-say", more: [DARK, PHONE, PHONE_AR] },
 ];
 
 // ── axe ─────────────────────────────────────────────────────────────────────
