@@ -21,7 +21,7 @@ import { emailWords } from "./emails.ts";
 import { OVERVIEW_LAYOUT } from "./overview.ts";
 import { LOCALES, untranslated } from "./labels.ts";
 import { COUNTED_EVENTS } from "./public.ts";
-import { validateManifest } from "../testing/manifest/index.ts";
+import { validateManifest } from "@adminiumjs/manifest";
 
 const FILE = join(__dirname, "..", "..", "manifest.json");
 

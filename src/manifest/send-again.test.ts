@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 
 import manifest from "../../manifest.json";
-import { validateManifest } from "../testing/manifest/index.ts";
+import { validateManifest } from "@adminiumjs/manifest";
 
 type Entry = { table: string; key?: string; methods: string[]; writable?: string[]; newLink?: { column: string; kind: string; when?: unknown } };
 const entries = manifest.publicAccess as unknown as Entry[];

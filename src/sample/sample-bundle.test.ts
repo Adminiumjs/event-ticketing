@@ -11,8 +11,8 @@ import { describe, expect, it } from "vitest";
 
 import manifest from "../../manifest.json";
 import { sampleText } from "../../scripts/write-sample.ts";
-import { sampleBundleIssues, type SampleBundle } from "../testing/manifest/sample.ts";
-import type { Manifest } from "../testing/manifest/schema.ts";
+import { sampleBundleIssues, type SampleBundle } from "@adminiumjs/manifest";
+import type { Manifest } from "@adminiumjs/manifest";
 import { sampleBundle } from "./waveform.ts";
 
 const FILE = join(__dirname, "..", "..", "seeds", "events.sample.json");

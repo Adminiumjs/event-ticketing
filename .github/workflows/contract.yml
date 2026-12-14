@@ -46,9 +46,9 @@
 #                  (`REVIEW_FROM_VERSION`, fetched and held to RELEASES.json)
 #                  updated in place to this build, refused without the
 #                  operator's word on the role tables and the public widening.
-#   drift          the manifest validator this repo keeps a copy of, and the
-#                  untranslated ledger — each fails when it no longer matches
-#                  its source.
+#   drift          the untranslated ledger, which fails when it no longer
+#                  matches the words (the validator is the published package,
+#                  pinned to the floor).
 #   the builds     both hosted sides and the website's demo (`demo.json`).
 #
 # The contract runs as one job per database (`CONTRACT_ENGINES` picks the leg,
@@ -252,24 +252,11 @@ jobs:
           floor=$(node -p "require('./manifest.json').compatibility.minAdminiumVersion")
           test "v$floor" = "$ADMINIUM_REF" || { echo "manifest.json floors on $floor, the contract pins $ADMINIUM_REF" >&2; exit 1; }
 
-      # The validator copy is held to the release this app floors on (`ADMINIUM_REF`), not to Adminium's moving
-      # main: a change to the engine's validator after the floor must not turn this app's checks red; the copy
-      # moves with the floor, in the commit that raises it. Only the sources are read, so nothing is built.
-      - name: Check out Adminium, at the floor
-        uses: actions/checkout@v4
-        with:
-          repository: MoSofi/Adminium
-          ref: ${{ env.ADMINIUM_REF }}
-          path: .adminium-product
-          sparse-checkout: |
-            packages/manifest/src
-            packages/add-on-contracts/src
-
+      # The validator needs no step here: it is `@adminiumjs/manifest`, pinned to the floor in package.json, and
+      # `src/manifest-floor.test.ts` fails when the pin and `minAdminiumVersion` differ. The words ledger reads only
+      # this repo, so no Adminium checkout is needed.
       - name: The copies of other repos' files
-        run: |
-          mv .adminium-product "$RUNNER_TEMP/adminium-product"
-          ADMINIUM_REPO="$RUNNER_TEMP/adminium-product" node scripts/sync-manifest-validator.mjs --check
-          ADMINIUM_REPO="$RUNNER_TEMP/adminium-product" node scripts/untranslated.mjs --check
+        run: node scripts/untranslated.mjs --check
 
       - name: Types
         run: npx tsc -b
