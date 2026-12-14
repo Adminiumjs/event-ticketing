@@ -337,3 +337,31 @@ waiting review with Hide pressed: Forms & surveys' reasons and "never for its st
 `box-order-told` (the box office's new order for a buyer the venue knows, "Told them about review e-mails" ticked
 under the sentence to read out: 1280 light and dark, 390 light and Arabic). Axe with contrast and target size on: no
 violation, `ALLOWED` unchanged.
+
+## 18. How a review goes out, why one waits, Delete (Adminium 0.4.0-rc.6): 44 states moved, 5 added, remade
+
+The demo now starts as a new install does (the app's settings seed): the venue asks buyers for a review, shows
+reviews and publishes a new one at once, holding a flagged one. Its waiting review (Zeb L.'s, with a phone number in
+it) is the one the filter held. What moved, past the tolerance, and why:
+
+- **Checkout, because the venue now asks** (the seed, no longer off in the demo): checkout's line that the venue will
+  ask, with the box to say no, sits in every checkout state that shows the ways to pay. `checkout-now` (1280 light and
+  dark, 390 Arabic and German), `checkout-door` (1280 light and dark), `checkout-transfer`, `checkout-names-refused`,
+  `checkout-steps-open`, `checkout-training` (1280, 390 Arabic and German), `checkout-training-open`,
+  `checkout-training-refused` (1280, 390 Arabic), and each built-in skin's `checkout-now` (1280, 390 German) and
+  `checkout-training` (1280): Afterhours, Editorial, Poster.
+- **The reviews module's step 2.** The reviews page says the count once (no "4 reviews" over the list without a
+  filter): `reviews` (1280 light, dark, Arabic; 390 light, dark, Arabic). The review page says what the venue's mode
+  does with the review ("It goes on our site now, as …"), with the tick to show it and the name it shows with:
+  `review-link` (1280 light and dark; 390 light, dark, Arabic). The module isolates a buyer's name and writes Latin
+  digits itself (the app's own `intlTag` is gone): `band` 390 Arabic, `home-reviews` 390 Arabic, `event-reviews` 390
+  Arabic.
+- **The box office's Reviews pane**: how new reviews go out (three modes) in its settings card, the held review saying
+  what the filter found, the intro saying what the mode does, and the old line about the public key gone (the switch
+  now binds Adminium's read): `box-reviews` (1280 light and dark, 390 light and Arabic) and `box-reviews-hide` (1280,
+  390 Arabic).
+
+New states: `box-reviews-note` (an updated venue's one note offering to publish at once: 1280 light and dark, 390
+Arabic) and `box-reviews-delete` (the pane as Adminium's own admin, with no role of the app's, Delete pressed on the
+held review: the reasons and "This can't be undone": 1280 light, 390 Arabic). Axe with contrast and target size on:
+no violation, `ALLOWED` unchanged.

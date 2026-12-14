@@ -526,6 +526,39 @@ async function reviewsPaneHide(page: Page): Promise<void> {
   await expect(page.locator("article.wv-sk-card fieldset")).toBeVisible();
 }
 
+/** An updated venue's pane: it still checks each review first and was never asked, so the one note offers the change. */
+async function reviewsPaneNote(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      Object.assign(w.demo.world.all("settings")[0], { reviews_publish: "check", reviews_publish_asked: false });
+      w.app.refresh();
+      w.app.setState({ bx: "reviews" });
+      await w.app.idle();
+    },
+    null,
+    "an updated venue's reviews pane",
+  );
+  await expect(page.locator(".rv-st-note")).toBeVisible();
+}
+
+/** The pane as Adminium's own admin (no role of the app's) with Delete pressed on the held review: a reason, for good. */
+async function reviewsPaneDelete(page: Page): Promise<void> {
+  await run(
+    page,
+    async (w) => {
+      w.demo.boxOffice.person.roles.splice(0);
+      w.app.refresh();
+      w.app.setState({ bx: "reviews" });
+      await w.app.idle();
+    },
+    null,
+    "the reviews pane as Adminium's admin",
+  );
+  await page.locator("article.wv-sk-card").first().getByRole("button", { name: await say(page, "Delete"), exact: true }).click();
+  await expect(page.locator(".rv-st-delete")).toBeVisible();
+}
+
 /**
  * The box office's new order while the venue asks for reviews: one Standard ticket for Neon Circuit, paid now, for a
  * buyer the venue knows by the address typed, so "Told them about review e-mails" is offered under the sentence to
@@ -1134,6 +1167,9 @@ const STATES: State[] = [
   { id: "review-link", drive: reviewLink, proof: '.rv-rate-star[aria-checked="true"]', more: [DARK, PHONE, PHONE_DARK, PHONE_AR] },
   { id: "checkout-reviews", drive: neonHeldAsking, proof: "#co-rv-line", at: "#co-rv-line", more: [PHONE_DARK, PHONE_AR] },
   { id: "box-reviews", box: true, drive: reviewsPane, proof: "#wv-rv-settings-h", more: [DARK, PHONE, PHONE_AR] },
+  // An updated venue's one note on how reviews go out, and Delete as Adminium's admin (a reason, "can't be undone").
+  { id: "box-reviews-note", box: true, drive: reviewsPaneNote, proof: ".rv-st-note", at: ".rv-st-note", more: [DARK, PHONE_AR] },
+  { id: "box-reviews-delete", box: true, drive: reviewsPaneDelete, proof: ".rv-st-delete", at: "article.wv-sk-card", more: [PHONE_AR] },
   { id: "box-reviews-hide", box: true, drive: reviewsPaneHide, proof: "article.wv-sk-card fieldset", at: "article.wv-sk-card fieldset", more: [PHONE_AR] },
   { id: "box-order-told", box: true, drive: newOrderTold, proof: "#sh-tick-say", at: "#sh-tick-say", more: [DARK, PHONE, PHONE_AR] },
 ];
