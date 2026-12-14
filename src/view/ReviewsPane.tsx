@@ -7,7 +7,8 @@
  * While the site shows no reviews (`reviews_public` off) nothing is published, and a review sent before the switch
  * last went on (`reviews_public_since`) was promised to stay with the venue: it is never offered Publish. While the
  * venue asks nobody (`reviews_on` off, as every install starts: the settings row is the owner's own), a card says
- * where to turn it on. Someone else of the box office reads that the pane is a manager's.
+ * where to turn it on. Someone else of the box office reads that the pane is a manager's. A buyer's words (the name,
+ * the title, the review, the reply) take their own direction (`dir="auto"`, `<bdi>`), as the site's cards do.
  */
 import { CircleAlert, CircleCheck, CircleSlash, Info, Mail, MessageSquare, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -209,12 +210,20 @@ function ReviewCard({ review, settings, change }: { review: Row; settings: Reado
           </span>
         </span>
         <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-muted)" }}>
-          {text(review["shown_name"]) ?? tr("A buyer")} · <span className="wv-sk-mono">{fD(review["submitted_at"])}</span>
-          {show === null ? null : <> · {show}</>}
+          <bdi>{text(review["shown_name"]) ?? tr("A buyer")}</bdi> · <span className="wv-sk-mono">{fD(review["submitted_at"])}</span>
+          {show === null ? null : <> · <bdi>{show}</bdi></>}
         </span>
       </div>
-      {text(review["title"]) !== null ? <div style={{ fontWeight: "var(--weight-heavy)" }}>{text(review["title"])}</div> : null}
-      {text(review["body"]) !== null ? <p style={{ margin: 0, lineHeight: 1.6 }}>{text(review["body"])}</p> : null}
+      {text(review["title"]) !== null ? (
+        <div dir="auto" style={{ fontWeight: "var(--weight-heavy)" }}>
+          {text(review["title"])}
+        </div>
+      ) : null}
+      {text(review["body"]) !== null ? (
+        <p dir="auto" style={{ margin: 0, lineHeight: 1.6 }}>
+          {text(review["body"])}
+        </p>
+      ) : null}
       {state === "hidden" && hidden !== null ? (
         <p className="wv-sk-cmsg" style={{ margin: 0 }}>
           <CircleSlash size={14} aria-hidden="true" />
@@ -232,7 +241,7 @@ function ReviewCard({ review, settings, change }: { review: Row; settings: Reado
           <div className="wv-sk-label" style={{ fontSize: "var(--text-xs)", fontWeight: "var(--weight-bold)", color: "var(--fg-muted)" }}>
             {tr("Reply from {venue}", { venue })}
           </div>
-          {text(review["reply"])}
+          <div dir="auto">{text(review["reply"])}</div>
         </div>
       ) : null}
       {replying ? (

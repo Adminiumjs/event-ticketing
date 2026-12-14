@@ -24,7 +24,9 @@ export function setZone(z: string | null | undefined): void {
 export const venueZone = (): string => zone;
 export const venueCurrency = (): string => currency;
 
-const tagOf = () => (locale() === "ar-EG" ? "ar-EG-u-nu-latn" : locale());
+/** The `Intl` tag for a language: Arabic keeps the Latin digits the design draws. */
+export const intlTag = (tag: string): string => (tag === "ar-EG" ? "ar-EG-u-nu-latn" : tag);
+const tagOf = () => intlTag(locale());
 const cache = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>();
 function nf(key: string, make: () => Intl.NumberFormat): Intl.NumberFormat {
   const k = `${tagOf()}|${currency}|${key}`;

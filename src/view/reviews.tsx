@@ -5,8 +5,10 @@
  * The module is the same in every app (`../reviews-module/`); what is the venue's is here: the words (written out
  * sentence by sentence, so the word files know where each is shown) and the parts' places. What's on and the reviews
  * page sit outside the skin's slots, so each is drawn in the page's own width. The review e-mail's page is the page's
- * `<main>` itself (the module draws it, with the site's skip-link id), never one inside another.
+ * `<main>` itself (the module draws it, with the site's skip-link id), never one inside another. The module's numbers
+ * and dates are written as the rest of the site writes them (`intlTag`: Latin digits in Arabic).
  */
+import { intlTag } from "../app/fmt.ts";
 import type { ReviewVals } from "../app/vals/reviews.ts";
 import { tr } from "../i18n/tr.ts";
 import { ReviewForm, reviewLinkFromHash, ReviewsBlock, ReviewsPage, type RvKey, type RvWords } from "../reviews-module/index.ts";
@@ -74,7 +76,7 @@ export function ReviewsBand({ rv, about, lang, pad, gap = false }: { rv: ReviewV
   if (!rv.on || rv.source === null) return null;
   return (
     <div className={gap ? "wv-rv wv-rv--gap" : "wv-rv"} style={{ maxWidth: 1280, width: "100%", marginInline: "auto", paddingInline: pad }}>
-      <ReviewsBlock source={rv.source} about={about} words={rvWords} locale={lang} howChecked={howChecked()} fallbackName={aBuyer()} business={rv.business} allHref="reviews" go={goTo(rv, about)} id={about === null ? "reviews" : `reviews-${about}`} />
+      <ReviewsBlock source={rv.source} about={about} words={rvWords} locale={intlTag(lang)} howChecked={howChecked()} fallbackName={aBuyer()} business={rv.business} allHref="reviews" go={goTo(rv, about)} id={about === null ? "reviews" : `reviews-${about}`} />
     </div>
   );
 }
@@ -84,7 +86,7 @@ export function ReviewsScreen({ rv, lang, pad }: { rv: ReviewVals; lang: string;
   if (!rv.on || rv.source === null) return null;
   return (
     <div className="wv-screen wv-rv" style={{ maxWidth: 1080, width: "100%", marginInline: "auto", padding: `40px ${pad} 56px` }}>
-      <ReviewsPage source={rv.source} words={rvWords} locale={lang} things={rv.things} howChecked={howChecked()} fallbackName={aBuyer()} business={rv.business} about={rv.about} />
+      <ReviewsPage source={rv.source} words={rvWords} locale={intlTag(lang)} things={rv.things} howChecked={howChecked()} fallbackName={aBuyer()} business={rv.business} about={rv.about} />
     </div>
   );
 }
