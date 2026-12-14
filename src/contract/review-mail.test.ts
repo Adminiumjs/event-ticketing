@@ -467,9 +467,9 @@ describe.skipIf(why !== null)(`the review e-mail on a built Adminium${why === nu
           expect(await source.totals(String((await neon()).show.id))).toBeNull();
           expect(await aud.sendReviewLink(tokens.get("ada")!, { stars: 5, title: "Best night", body: "The sound was perfect." })).toEqual({ state: "waiting" });
           const kept = await until(async () => (await rows("forms_reviews")).find((r) => r["title"] === "Best night"), "Ada's review in Forms", 30_000);
-          expect((await manager.reviewHolds([kept.id])).get(String(kept.id))).toMatchObject({ private: "site-off" });
           expect(await refusal(() => manager.setReview(kept.id, { state: "published" }))).toMatchObject({ status: expect.any(Number) });
           expect((await row("forms_reviews", kept.id))["state"]).toBe("waiting");
+          expect((await manager.reviewHolds([kept.id])).get(String(kept.id))).toMatchObject({ private: "site-off" });
         } finally {
           ok(await staff.patch(`${data("settings")}/${String(s.id)}`, { values: { reviews_public: true } }));
         }

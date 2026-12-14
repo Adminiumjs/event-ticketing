@@ -267,7 +267,6 @@ describe.skipIf(why !== null)(`the last release updated to how a review goes out
         expect(await (await audience()).sendReviewLink(tokens.get("bo")!, { stars: 4, title: null, body: "Good night, long queue at the bar." })).toEqual({ state: "waiting" });
         const box = await door();
         const bo = await until(async () => (await rows("forms_reviews")).find((r) => r["body"] === "Good night, long queue at the bar."), "Bo's review in Forms", 30_000);
-        expect((await box.reviewHolds([bo.id])).get(String(bo.id))).toMatchObject({ mode: "check", held: false });
         // The one note's answer: publish at once, holding flagged ones; never asked again.
         const s = await settings();
         ok(await staff.patch(`${data("settings")}/${String(s.id)}`, { values: { reviews_publish: "hold", reviews_publish_asked: true } }));
@@ -280,6 +279,8 @@ describe.skipIf(why !== null)(`the last release updated to how a review goes out
           return got.list.length > 0 ? got : undefined;
         }, "the site to read Ada's review", 30_000);
         expect(page.list.map((r) => [r.stars, r.title])).toEqual([[5, "Loud and good"]]);
+        // Bo's review was taken under "check": its note says so, and it is not held.
+        expect((await box.reviewHolds([bo.id])).get(String(bo.id))).toMatchObject({ mode: "check", held: false });
       }, 180_000);
     });
   });
