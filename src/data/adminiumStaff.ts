@@ -267,7 +267,7 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
 
   /** Forms & surveys' reviews table, by its real name: Adminium's when it says one, else the add-on's own. */
   private reviewsTable(): string {
-    // The add-on's own table by its real name, as Adminium names it here: the moderation routes know it by that alone.
+    // The add-on's own table by its real name, as the staff config gives it (the data and moderation routes take it).
     return this.cfg.addOns["forms"]?.tables?.["reviews"] ?? this.cfg.tables["forms:reviews"] ?? "forms_reviews";
   }
 
@@ -290,36 +290,16 @@ export class AdminiumStaff implements BoxOfficePort, DoorPort {
     }
   }
 
-  private reviewsId$: Promise<string> | null = null;
-  /**
-   * Forms' reviews table as Adminium's moderation routes name it: by the table's id in the connection's schema
-   * (`main.forms_reviews`, `public.forms_reviews`, `<database>.forms_reviews`), where the data routes also take its
-   * real name and the staff config gives only that. Read once from the schema; its real name where it says none.
-   */
-  private reviewsId(conn: string): Promise<string> {
-    const real = this.reviewsTable();
-    this.reviewsId$ ??= this.read<{ model?: { tables?: { id?: unknown; name?: unknown; schema?: unknown }[] } }>(`/api/v1/connections/${encodeURIComponent(conn)}/schema`)
-      .then((got) => {
-        const found = (got.model?.tables ?? []).filter((t) => t.name === real && typeof t.id === "string");
-        return found.length === 1 ? String(found[0]!.id) : real;
-      })
-      .catch(() => {
-        this.reviewsId$ = null;
-        return real;
-      });
-    return this.reviewsId$;
-  }
-
   async reviewHolds(ids: readonly Id[]): Promise<Map<string, RvHold>> {
     if (this.cfg.addOns["forms"] === undefined || ids.length === 0) return new Map();
     const conn = this.cfg.connectionId ?? (await this.t.connection());
-    return readHolds((path) => this.read(path), conn, await this.reviewsId(conn), ids.map(String));
+    return readHolds((path) => this.read(path), conn, this.reviewsTable(), ids.map(String));
   }
 
   deleteReview(id: Id, reason: RvReason): Promise<void> {
     return answer(async () => {
       const conn = this.cfg.connectionId ?? (await this.t.connection());
-      await deleteReview((path, body) => this.mutate(path, "POST", body), conn, await this.reviewsId(conn), String(id), reason);
+      await deleteReview((path, body) => this.mutate(path, "POST", body), conn, this.reviewsTable(), String(id), reason);
     });
   }
 
