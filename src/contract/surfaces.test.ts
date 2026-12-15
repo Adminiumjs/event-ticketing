@@ -165,8 +165,10 @@ describe.skipIf(why !== null)(`several customer surfaces, on a built Adminium${w
         ok(await staff.post("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: [] }));
         ok(await staff.put("/api/v1/public-api", { enabled: true }));
         ok(await staff.put("/api/v1/settings/email", { publicOrigin: server.base }));
-        // The venue's one settings row, as the box office's first save of its settings makes it.
-        await (await staffDoor()).create("settings", { venue_name: "Waveform", address: "14 Foundry Lane", contact_email: "hello@waveform.example" });
+        // The venue's one settings row: the install seeds it, and the box office types the venue's details into it.
+        const owner = await staffDoor();
+        const seeded = (await owner.rows("settings"))[0]!;
+        await owner.update("settings", seeded.id, { venue_name: "Waveform", address: "14 Foundry Lane", contact_email: "hello@waveform.example" });
         // The Landing pages add-on attached, the privacy notice its pages need, and "Our story" live.
         const pages = addOnBundle("pages");
         const upload = await staff.post(`/api/v1/add-ons/upload?expectedSha512=${encodeURIComponent(pages.integrity)}`, pages.buffer);

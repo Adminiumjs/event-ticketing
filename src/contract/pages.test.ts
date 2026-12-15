@@ -164,8 +164,10 @@ function onAServer(sites: boolean, slot: number) {
         if (!plan.installable) throw new Error(`not installable: ${JSON.stringify(plan).slice(0, 2000)}`);
         ok(await staff.post("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: [] }));
         ok(await staff.put("/api/v1/public-api", { enabled: true }));
-        // The venue's one settings row, as the box office's first save of its settings makes it.
-        await (await doorOf("admin")).create("settings", { venue_name: "Waveform", address: "14 Foundry Lane", contact_email: "hello@waveform.example" });
+        // The venue's one settings row: the install seeds it, and the box office types the venue's details into it.
+        const owner = await doorOf("admin");
+        const seeded = (await owner.rows("settings"))[0]!;
+        await owner.update("settings", seeded.id, { venue_name: "Waveform", address: "14 Foundry Lane", contact_email: "hello@waveform.example" });
         before = ok(await new Caller(server.base).get<{ pages?: unknown }>(`${MOUNT}surface-config.json?pages=2`));
         // The Landing pages add-on, on the venue's database and attached to Event Ticketing; the privacy notice its pages need.
         const pages = addOnBundle("pages");

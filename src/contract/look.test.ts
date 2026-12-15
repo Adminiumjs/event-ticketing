@@ -142,8 +142,10 @@ describe.skipIf(why !== null)(`the owner's theme over the audience site, as the 
         if (!plan.installable) throw new Error(`not installable: ${JSON.stringify(plan).slice(0, 2000)}`);
         ok(await staff.post("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: [] }));
         ok(await staff.put("/api/v1/public-api", { enabled: true }));
-        // The venue's one settings row, as the box office's first save of its settings makes it.
-        await (await doorOf("admin")).create("settings", { venue_name: "Waveform", address: "14 Foundry Lane", contact_email: "hello@waveform.example" });
+        // The venue's one settings row: the install seeds it, and the box office types the venue's details into it.
+        const owner = await doorOf("admin");
+        const seeded = (await owner.rows("settings"))[0]!;
+        await owner.update("settings", seeded.id, { venue_name: "Waveform", address: "14 Foundry Lane", contact_email: "hello@waveform.example" });
         await person("manager", "events-box-office-manager");
         await person("box", "events-box-office");
         await person("deskDoor", "events-door", true);
