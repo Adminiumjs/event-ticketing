@@ -112,7 +112,8 @@ const WORKED_OUT: Record<string, (row: Record<string, string | null>, column: st
   reviews_on: (row, c) => row[c] === null || !yes(row[c]),
   reviews_public: (row, c) => row[c] === null || yes(row[c]),
   // How a new review goes out: an updated venue checks each one first, and was never asked about the change.
-  reviews_publish: (row, c) => row[c] === null || row[c] === "check",
+  // (SQLite's raw read quotes a text value: `'check'`.)
+  reviews_publish: (row, c) => row[c] === null || row[c] === "check" || row[c] === "'check'",
   reviews_publish_asked: (row, c) => row[c] === null || !yes(row[c]),
 };
 /**
