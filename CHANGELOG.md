@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.2.14 (December 2026)
+
+How a review goes out, and why one waits. It needs **Adminium 0.4.0-rc.8 or later** (0.2.13 needed 0.3.99): update
+Adminium first. It updates a venue on 0.2.13 in place and keeps every row: asking stays as the venue left it, every
+review from before stays as it is, and every new review is still checked first until a box office manager changes it.
+
+- **How new reviews go out.** Reviews › "How new reviews go out": "Check each one first" (every review waits),
+  "Publish at once, hold flagged ones" (one that Adminium's filter flags for abuse, a web address, a phone number,
+  copied words or shouting waits) or "Publish at once, no filter". Web and e-mail addresses are refused in every
+  mode. A change applies to reviews sent after it.
+- **An updated venue is asked once.** It keeps checking each review first; a note in the Reviews pane offers
+  publishing at once with flagged ones held. Either answer puts the note away.
+- **A new install asks buyers and publishes at once, holding flagged ones**, from its first settings row. The row
+  holds nothing of the owner's: the venue's name, address and contact e-mail may now be empty until they are typed
+  (an update lets them be empty and keeps what they hold).
+- **Why a review waits.** Each one in the Reviews pane says what the filter found: the hold itself, or advice while
+  each review is checked first; and a review sent while the site showed no reviews says it can't be published.
+- **"Show reviews on the site" off now means off**: Adminium serves the site no review and no stars, and Publish is
+  refused.
+- **Delete.** Adminium's Super Admin and Admin can delete a review for good, with a reason from the same list as
+  Hide. It can't be undone: the review leaves the site and the stars, and its order can't be reviewed again.
+- **The buyer is told** on the review page whether a review goes on the site now or is read first, and after
+  sending, whether it is up or will be checked.
+- **The review e-mails always carry Adminium's stop link**: Adminium sends none it cannot give one, so the line to
+  write to the venue instead is no longer sent.
+- **What the update must be allowed in the dashboard:** the wider public column (the site's key reads
+  `reviews_publish` of `events_settings`). It is refused without it, and nothing moves.
+- **If Forms & surveys was already on the server for another app**, press Connect on this app's page (Studio › Apps ›
+  Event Ticketing) and allow the site's key to read the published reviews.
+
 ## 0.2.13 (December 2026)
 
 Review requests. It needs **Adminium 0.3.99 or later**, as 0.2.12 did. It updates a venue on 0.2.12 in place and keeps

@@ -30,8 +30,10 @@ import { TABLES } from "./tables.ts";
  * skin package, Landing pages inside the site and the customer surfaces' gate). 0.2.12 keeps its words where
  * Adminium lets the venue change them and offers the languages Adminium adds. 0.2.13 asks a buyer who came to a show
  * for a review, with one reminder (off until a box office manager turns it on), and shows the published reviews.
+ * 0.2.14 lets the venue choose how a review goes out (checked first, or published at once with flagged ones held),
+ * says why one waits, and lets Adminium's Super Admin and Admin delete one for good.
  */
-export const VERSION = "0.2.13";
+export const VERSION = "0.2.14";
 
 /**
  * The Adminium release that first reads everything below: places counted by

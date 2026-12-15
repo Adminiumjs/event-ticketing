@@ -24,7 +24,7 @@ pay back.
 
 ## What it needs
 
-- Adminium **0.3.99** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.0-rc.8** or later, on SQLite, Postgres or MySQL.
 - Nothing else. **Invoices & Receipts** is offered at install: with it, an
   order paid in full gets its receipt by email, and the buyer can open it from
   their order. **Landing pages**, attached in Studio, puts your own pages
@@ -201,6 +201,47 @@ later from the app's settings.
 Once installed, the box office and the door are served at
 `/apps/events/staff/` and the audience site at `/apps/events/customer/`. A
 venue can also give the audience site a domain of its own.
+
+**Updating to 0.2.14 (from 0.2.13).** 0.2.14 needs Adminium 0.4.0-rc.8 or
+later: update Adminium first, then the app. What the update does:
+
+- **Nothing you set changes, and no review moves.** Asking stays as you left
+  it, and **every new review is still checked first**: Reviews › "How new
+  reviews go out" starts at "Check each one first", and a note in the
+  Reviews pane, shown once, offers "Publish at once, hold flagged ones".
+  Either answer puts the note away. A mode applies to reviews sent after it;
+  the reviews you have stay as they are.
+- **The modes.** "Check each one first": every review waits for you.
+  "Publish at once, hold flagged ones": a review goes on the site as it
+  comes, unless Adminium's filter finds abuse, a web address, a phone number,
+  the same words as another review, or shouting; then it waits, and the
+  Reviews pane says what was found. "Publish at once, no filter": nothing is
+  held. Web and e-mail addresses are refused in every mode. In "check each
+  one first" the pane still shows what the filter found, as advice.
+- **"Show reviews on the site" off now means off**: Adminium serves no review
+  and no stars through the site's key, nobody can publish, and a review sent
+  while it is off is never published.
+- **Delete**: Adminium's Super Admin and Admin can delete a review for good
+  in the Reviews pane, with a reason from the same list as Hide. It can't be
+  undone: the review leaves the site and the stars, and its order can't be
+  reviewed again.
+- **The buyer is told** on the review page whether a review goes on the site
+  now or is read first, and after sending, whether it is up or will be
+  checked.
+- **Tables.** The settings gain "How new reviews go out" and the note's
+  answer; the venue's name, address and contact e-mail may now be empty
+  (a new install's first settings row holds none of them until you type
+  them). The update asks you to allow the wider public column: the site's
+  key reads `reviews_publish` of `events_settings`.
+- **If Forms & surveys was already on this server for another app**, press
+  Connect on this app's page (Studio › Apps › Event Ticketing), or the
+  Reviews pane stays away. Connect asks you to allow the site's key to read
+  the published reviews; allow it, or the site shows none.
+
+A **new install** asks buyers for a review and publishes at once, holding
+flagged reviews, from the start: its first settings row says so, and holds
+nothing of the owner's (Settings asks for the venue's name, address and
+e-mail).
 
 **Moving from 0.2.12.** 0.2.13 can ask a buyer for a review after a show
 they came to (a ticket of their order scanned at the door): one e-mail at
